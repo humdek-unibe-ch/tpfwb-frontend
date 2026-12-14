@@ -16,15 +16,15 @@ SPDX-License-Identifier: MPL-2.0
  *   });
  *
  * - `take(checkId, size, state)` sets the viewport of `size`, waits until the page is settled
- *   (`waitUntilSettled`) and saves `<SELFHELP_E2E_SHOTS>/<checkId>-<size>-<state>.png`, lower case, no
- *   spaces. It saves only when `SELFHELP_E2E_SHOTS` names a folder (a worker sets it to
+ *   (`waitUntilSettled`) and saves `<TPFWB_E2E_SHOTS>/<checkId>-<size>-<state>.png`, lower case, no
+ *   spaces. It saves only when `TPFWB_E2E_SHOTS` names a folder (a worker sets it to
  *   `concepts/work/<task>/shots/part-<N>/`); pictures are never committed.
  * - A console error or an uncaught page error that is not in {@link CONSOLE_ALLOWLIST} fails the test
  *   when it ends, naming the message. That needs the `test` exported here instead of the one of
  *   `@playwright/test` (an automatic fixture does the check).
  *
  * The size table and the file-name rule live here once; the mobile web specs keep a small copy
- * (`sh-selfhelp_mobile/e2e/web/utils/shots.ts`) that must match it.
+ * (`tpfwb-mobile/e2e/web/utils/shots.ts`) that must match it.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,7 +70,7 @@ export const CONSOLE_ALLOWLIST: ReadonlyArray<{ pattern: RegExp; url?: RegExp; w
 ];
 
 export interface IPageShots {
-    /** Take (and, when `SELFHELP_E2E_SHOTS` is set, save) a picture; returns the file or `null` when nothing is saved. */
+    /** Take (and, when `TPFWB_E2E_SHOTS` is set, save) a picture; returns the file or `null` when nothing is saved. */
     take(checkId: string, size: TShotSize, state: string): Promise<string | null>;
     /** The console errors and page errors seen so far that are not allowlisted. */
     problems(): string[];
@@ -111,7 +111,7 @@ export function pageShots(page: Page): IPageShots {
             const previous = page.viewportSize();
             await page.setViewportSize(SHOT_SIZES[size]);
             await waitUntilSettled(page);
-            const folder = process.env.SELFHELP_E2E_SHOTS;
+            const folder = process.env.TPFWB_E2E_SHOTS;
             let file: string | null = null;
             if (folder) {
                 file = path.join(folder, `${shotName(checkId)}-${size}-${shotName(state)}.png`);

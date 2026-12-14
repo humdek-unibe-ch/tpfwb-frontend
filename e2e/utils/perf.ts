@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * and 2× it warns. `measure` wraps the timed action and asserts the hard
  * limit, logging timing so regressions are visible in CI output.
  *
- * Hard-limit scaling: `SELFHELP_E2E_PERF_HARD_MULTIPLIER` (default 1) scales
+ * Hard-limit scaling: `TPFWB_E2E_PERF_HARD_MULTIPLIER` (default 1) scales
  * ONLY the blocking limit — never the warn threshold, so slow runs are always
  * visible. The harness sets it > 1 when the backend runs on a single-threaded
  * `php -S` (Windows has no `PHP_CLI_SERVER_WORKERS` fork), where the browser's
@@ -27,7 +27,7 @@ export const PERF_BUDGETS = {
 } as const;
 
 function hardLimitMultiplier(): number {
-    const raw = Number(process.env.SELFHELP_E2E_PERF_HARD_MULTIPLIER ?? '1');
+    const raw = Number(process.env.TPFWB_E2E_PERF_HARD_MULTIPLIER ?? '1');
     return Number.isFinite(raw) && raw >= 1 ? raw : 1;
 }
 

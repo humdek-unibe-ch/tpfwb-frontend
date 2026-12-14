@@ -135,7 +135,7 @@ export interface IPageOptions {
 /** Create a `qa-` page with one text section (and publish it when asked). */
 /**
  * The id of the seeded `qa-feedback` page (`QaFrontendGoldenFixture`). Looked up by keyword: its id moves
- * whenever a migration seeds another page before the QA fixtures (94 became 95 with `sh-mobile-config`).
+ * whenever a migration seeds another page before the QA fixtures (94 became 95 with `tpfwb-mobile-config`).
  */
 export async function feedbackPageId(admin: BackendPersona): Promise<number> {
     if (process.env.QA_FEEDBACK_PAGE_ID) return Number(process.env.QA_FEEDBACK_PAGE_ID);

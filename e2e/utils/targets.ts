@@ -22,7 +22,7 @@ export interface IAdminCreds {
 /** Admin persona used for admin-scoped visual + a11y checks (defaults to the QA baseline admin). */
 export function adminCreds(): IAdminCreds {
     return {
-        email: process.env.QA_ADMIN_EMAIL ?? 'qa.admin@selfhelp.test',
+        email: process.env.QA_ADMIN_EMAIL ?? 'qa.admin@tpfwb.test',
         password: process.env.QA_ADMIN_PASSWORD ?? '',
         loginKeyword: process.env.QA_LOGIN_KEYWORD ?? 'login',
     };

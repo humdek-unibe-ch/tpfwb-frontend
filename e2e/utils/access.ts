@@ -7,8 +7,8 @@ SPDX-License-Identifier: MPL-2.0
  *
  * - Personas come from the screen registry by the persona contract of the
  *   backend fixture (`QaBaselineFixture`): one read-only user per distinct
- *   `admin.<area>.read`, `qa.read.<area-with-dashes>@selfhelp.test`, plus
- *   `qa.readupdate@selfhelp.test` and `qa.roleupdate@selfhelp.test`. No list of
+ *   `admin.<area>.read`, `qa.read.<area-with-dashes>@tpfwb.test`, plus
+ *   `qa.readupdate@tpfwb.test` and `qa.roleupdate@tpfwb.test`. No list of
  *   screens is copied here.
  * - One write-control matcher (verbs below) used for every screen.
  * - A recorder for every `/api/` response of a walk (400 and 403 fail it).
@@ -28,14 +28,14 @@ import { qaEnv } from './env';
 // ---------------------------------------------------------------------------
 
 /** The user of the read/update persona (view bit only on the QA items). */
-export const READ_UPDATE_EMAIL = 'qa.readupdate@selfhelp.test';
+export const READ_UPDATE_EMAIL = 'qa.readupdate@tpfwb.test';
 
 /**
  * The user of the role-editor persona: `admin.access`, `admin.role.read` and
  * `admin.role.update` and nothing else, so no `admin.permission.read`. It
  * proves the role form works for a role editor (fixture `qa_role_update`).
  */
-export const ROLE_UPDATE_EMAIL = 'qa.roleupdate@selfhelp.test';
+export const ROLE_UPDATE_EMAIL = 'qa.roleupdate@tpfwb.test';
 
 /** Permissions the role-editor persona holds (contract of `QaBaselineFixture`). */
 export const ROLE_UPDATE_PERMISSIONS: ReadonlySet<string> = new Set([
@@ -45,13 +45,13 @@ export const ROLE_UPDATE_PERMISSIONS: ReadonlySet<string> = new Set([
 ]);
 
 /** Interviewer: `form.on_behalf`; update on `qa_access_group` (December P10). */
-export const INTERVIEWER_EMAIL = 'qa.interviewer@selfhelp.test';
+export const INTERVIEWER_EMAIL = 'qa.interviewer@tpfwb.test';
 
 /**
  * Action editor without item grants: `admin.access`, `admin.action.read`,
  * `admin.action.update` (no create, no arms).
  */
-export const ACTION_EDITOR_EMAIL = 'qa.actioneditor@selfhelp.test';
+export const ACTION_EDITOR_EMAIL = 'qa.actioneditor@tpfwb.test';
 
 /** Permissions the action-editor persona holds (contract of `QaBaselineFixture`). */
 export const ACTION_EDITOR_PERMISSIONS: ReadonlySet<string> = new Set([
@@ -64,7 +64,7 @@ export const ACTION_EDITOR_PERMISSIONS: ReadonlySet<string> = new Set([
  * Blinded coordinator: users and jobs without `admin.action.arms.read`
  * (December P10). Read on `qa_access_group` from the access fixture.
  */
-export const BLINDED_EMAIL = 'qa.blinded@selfhelp.test';
+export const BLINDED_EMAIL = 'qa.blinded@tpfwb.test';
 
 /** Permissions the blinded persona holds (route rights only). */
 export const BLINDED_PERMISSIONS: ReadonlySet<string> = new Set([
@@ -74,7 +74,7 @@ export const BLINDED_PERMISSIONS: ReadonlySet<string> = new Set([
 ]);
 
 /** Participant the interviewer manages (`qa_access_group`). */
-export const PARTICIPANT_EMAIL = 'qa.participant@selfhelp.test';
+export const PARTICIPANT_EMAIL = 'qa.participant@tpfwb.test';
 
 /** Seeded randomized action the action-read persona may view (arms stay hidden). */
 export const BLIND_WALK_ACTION = 'qa_blind_walk';
@@ -114,11 +114,11 @@ export function screenOpensWith(screen: IAdminScreen, held: ReadonlySet<string>)
     return canOpenAdminScreen(screen, (permission) => held.has(permission));
 }
 
-/** `admin.page_version.read` -> `qa.read.page-version@selfhelp.test` (persona contract). */
+/** `admin.page_version.read` -> `qa.read.page-version@tpfwb.test` (persona contract). */
 export function readPersonaEmail(permission: string): string {
     const match = /^admin\.([a-z0-9_]+)\.read$/.exec(permission);
     if (!match) throw new Error(`"${permission}" is not an admin.<area>.read permission`);
-    return `qa.read.${match[1].replace(/_/g, '-')}@selfhelp.test`;
+    return `qa.read.${match[1].replace(/_/g, '-')}@tpfwb.test`;
 }
 
 /** One persona per distinct `admin.<area>.read` of the registry (the dashboard's `admin.access` has none). */

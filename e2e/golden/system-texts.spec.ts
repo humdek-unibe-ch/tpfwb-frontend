@@ -9,13 +9,13 @@ SPDX-License-Identifier: MPL-2.0
  *     inherited, a German override, the reset back to built-in; a long text (a mail body); a reader without
  *     `admin.text.update` (read only); the history of the overrides and a save over another tab's change refused
  *     with `409 text_changed`, then reloaded;
- *   - the configuration editor: the mail texts in place on `sh-mail-config` (English, a German override, a body
+ *   - the configuration editor: the mail texts in place on `tpfwb-mail-config` (English, a German override, a body
  *     without its required link placeholder refused by the server) and the "Mobile app texts" cards of
- *     `sh-mobile-config`;
+ *     `tpfwb-mobile-config`;
  *   - the Translations screen: units of every kind and a restricted editor's list.
  *
  * Personas of `QaBaselineFixture`: `qa.admin` and the read-only persona of `admin.text.read`
- * (`qa.read.text@selfhelp.test`). Every override the journey writes is reset at its end.
+ * (`qa.read.text@tpfwb.test`). Every override the journey writes is reset at its end.
  */
 import type { Locator, Page } from '@playwright/test';
 import { personaPassword, readPersonaEmail } from '../utils/access';
@@ -232,7 +232,7 @@ test.describe('golden: system texts', () => {
     test('the configuration editor shows the mail texts in place and refuses a body without its link', async ({ page }) => {
         const shots = pageShots(page);
         await signInAdmin(page);
-        await page.goto('/admin/pages/sh-mail-config');
+        await page.goto('/admin/pages/tpfwb-mail-config');
         const panel = page.getByTestId('config-system-texts');
         await expect(panel.getByRole('heading', { name: 'Mail texts' })).toBeVisible({ timeout: 30_000 });
         await waitUntilSettled(page);
@@ -263,7 +263,7 @@ test.describe('golden: system texts', () => {
         await saveTexts(page, panel.getByRole('button', { name: 'Save texts' }));
         await expect(subject.getByTestId('system-text-source')).not.toHaveText('Changed');
 
-        await page.goto('/admin/pages/sh-mobile-config');
+        await page.goto('/admin/pages/tpfwb-mobile-config');
         const mobile = page.getByTestId('config-system-texts');
         await expect(mobile.getByRole('heading', { name: 'Mobile app texts' })).toBeVisible({ timeout: 30_000 });
         await expect(mobile.getByTestId('config-text-group-mobile.update_required.').getByRole('textbox')).toHaveCount(5);

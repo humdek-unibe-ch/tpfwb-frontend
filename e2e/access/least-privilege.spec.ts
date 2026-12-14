@@ -98,10 +98,10 @@ async function showTableColumn(page: Page, label: string): Promise<void> {
 
 test.describe('access walk helpers', () => {
     test('persona emails follow the persona contract', () => {
-        expect(readPersonaEmail('admin.page_version.read')).toBe('qa.read.page-version@selfhelp.test');
-        expect(readPersonaEmail('admin.section.read')).toBe('qa.read.section@selfhelp.test');
+        expect(readPersonaEmail('admin.page_version.read')).toBe('qa.read.page-version@tpfwb.test');
+        expect(readPersonaEmail('admin.section.read')).toBe('qa.read.section@tpfwb.test');
         const emails = readPersonas().map((p) => p.email);
-        expect(emails).toContain('qa.read.section@selfhelp.test');
+        expect(emails).toContain('qa.read.section@tpfwb.test');
         expect(emails).not.toContain(READ_UPDATE_EMAIL);
         expect(new Set(emails).size).toBe(emails.length);
     });

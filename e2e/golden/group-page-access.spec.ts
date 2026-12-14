@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Makes its own `qa_` group, pictures: empty access; two pages with one granted;
  * after save and reopen. Removes the group at the end. Pictures at desktop and
- * phone when `SELFHELP_E2E_SHOTS` is set.
+ * phone when `TPFWB_E2E_SHOTS` is set.
  */
 import type { Page } from '@playwright/test';
 import { waitUntilSettled } from '../utils/formList';
