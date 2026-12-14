@@ -2911,7 +2911,7 @@ stays `>= 0.1.21`.
   the backend's `manager` block — a warning when a requested update sits
   unclaimed (the TPF Workbench Manager is not picking it up), an explanation when
   no manager token is configured, and the `manager_loop` health component.
-  All operator command snippets are wrapper-aware (`./shm.ps1` / `./shm.sh`).
+  All operator command snippets are wrapper-aware (`./tpfwb.ps1` / `./tpfwb.sh`).
 
 #### Changed
 - **System/update types now come from `@tpfwb/shared@1.6.0`**: the

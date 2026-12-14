@@ -45,7 +45,7 @@ async function loadWithEnvInstanceId(id: string | undefined): Promise<Mod> {
 async function loadWithDomInstanceId(id: string): Promise<Mod> {
     delete process.env.TPFWB_INSTANCE_ID;
     (globalThis as { document?: unknown }).document = {
-        documentElement: { dataset: { shInstance: id } },
+        documentElement: { dataset: { tpfwbInstance: id } },
     };
     vi.resetModules();
     try {

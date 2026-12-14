@@ -47,7 +47,7 @@ function about(detail: boolean, overrides: Partial<IPlatformAbout> = {}): IPlatf
             { name: 'PHP', version: v('8.4.2'), license: 'PHP-3.01' },
             { name: 'Symfony', version: v('7.4.1'), license: 'MIT' },
         ],
-        plugins: [{ name: 'sh-shp-llm', version: v('1.2.3'), license: null }],
+        plugins: [{ name: 'tpfwb-pl-llm', version: v('1.2.3'), license: null }],
         libraries: [{ name: 'doctrine/orm', version: v('3.3.1'), license: 'MIT' }],
         ...overrides,
     };

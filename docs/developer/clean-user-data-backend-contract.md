@@ -1,14 +1,14 @@
 # Clean User Data — Backend contract
 
-Audience: developers on `sh-selfhelp-fe` / `sh-selfhelp-be`
+Audience: developers on `tpfwb-frontend` / `tpfwb-backend`
 Status: **Implemented in core 0.1.42**, paired with frontend 0.1.68. This doc is kept as the rationale record for the contract, not as an open request.
-Applies to: `sh-selfhelp-be` `AdminUserService` / `AdminUserController` and this frontend's Users Management page
+Applies to: `tpfwb-backend` `AdminUserService` / `AdminUserController` and this frontend's Users Management page
 Source of truth: the backend service (`AdminUserService::cleanUserData()`) — this doc mirrors it
-Last verified: 2026-07-29
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-07-29
 
 > **Terminology.** **"TPF Workbench v1"** means the legacy PHP application (the
 > `sh-selfhelp` repo) whose behaviour this restores; **"TPF Workbench v2"** means the
-> current Symfony backend (`sh-selfhelp-be`). Neither refers to the `/cms-api/v1`
+> current Symfony backend (`tpfwb-backend`). Neither refers to the `/cms-api/v1`
 > API version or the `_v1` route-name suffix, both of which appear throughout and
 > are unrelated.
 
@@ -226,8 +226,8 @@ both floors moved together:
 
 | Repo | Field | Value |
 | --- | --- | --- |
-| `sh-selfhelp-fe` | `supports.core` | `>=0.1.41` → **`>=0.1.42 <0.2.0`** |
-| `sh-selfhelp-be` | `supports.frontend` | **`>=0.1.68`** |
+| `tpfwb-frontend` | `supports.core` | `>=0.1.41` → **`>=0.1.42 <0.2.0`** |
+| `tpfwb-backend` | `supports.frontend` | **`>=0.1.68`** |
 
 Frontend ships as **0.1.68**, core as **0.1.42**. The floor is raised even
 though no request/response shape changed: pre-0.1.42 cores answer

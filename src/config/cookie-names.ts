@@ -58,7 +58,7 @@ function readInstanceId(): string {
   }
   // Browser: mirrored onto <html data-tpfwb-instance> by the root layout.
   if (typeof document !== 'undefined' && document.documentElement) {
-    return document.documentElement.dataset.shInstance ?? '';
+    return document.documentElement.dataset.tpfwbInstance ?? '';
   }
   return '';
 }

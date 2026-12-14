@@ -567,7 +567,7 @@ describe('SystemMaintenancePage', () => {
         expect(screen.getByText(/no manager has ever polled this instance/i)).toBeInTheDocument();
         expect(screen.getByText('tpfwb-manager instance process-operations qa-instance')).toBeInTheDocument();
         // Wrapper-aware note so operators on the wrapper do not copy a broken command.
-        expect(screen.getAllByText('./shm.ps1').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('./tpfwb.ps1').length).toBeGreaterThan(0);
     });
 
     it('explains a missing manager token in the stale warning', () => {
