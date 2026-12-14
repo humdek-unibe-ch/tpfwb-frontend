@@ -1,5 +1,5 @@
 {
-  "format": "selfhelp/section-bundle",
+  "format": "tpfwb/section-bundle",
   "version": "3.0",
   "sections": [
     {
@@ -127,8 +127,8 @@
                       },
                       "texts": {
                         "text": {
-                          "en-GB": "Building accessible, cross-platform interfaces for the SelfHelp CMS.",
-                          "de-CH": "Entwickelt barrierefreie, plattformübergreifende Oberflächen für das SelfHelp-CMS."
+                          "en-GB": "Building accessible, cross-platform interfaces for the TPF Workbench CMS.",
+                          "de-CH": "Entwickelt barrierefreie, plattformübergreifende Oberflächen für das TPF Workbench-CMS."
                         }
                       }
                     },

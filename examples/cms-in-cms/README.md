@@ -42,7 +42,7 @@ import, so a template imports on any installation, any number of times, with a k
 
 ## Required envelope
 
-Every CMS-in-CMS bundle is a page bundle of version `3.0` (`"format": "selfhelp/page-bundle"`,
+Every CMS-in-CMS bundle is a page bundle of version `3.0` (`"format": "tpfwb/page-bundle"`,
 `"version": "3.0"`); another format or version is refused (`400 bundle_format`, `400 bundle_version`).
 A section holds its values in `properties` (name → one value) and `texts` (key → locale → text); see
 [`docs/reference/ai-prompts/index.md`](../../docs/reference/ai-prompts/index.md). It must include:
@@ -114,7 +114,7 @@ A CMS list needs no `data_table`: it **is** the form (inputs sit directly inside
 `entry-list` and `entry-record` compositions bind rows the same way (`data_table`, `own_entries_only`,
 `scope`, `load_record_from`; `entry-list` keeps an optional `filter`). A `data_config` block with `table`
 on an entry holder is **not** a row-binding mechanism at runtime. Authoritative style references:
-`sh-selfhelp_backend/docs/reference/styles/composite.md` and `docs/developer/form-lists.md`.
+`tpfwb-backend/docs/reference/styles/composite.md` and `docs/developer/form-lists.md`.
 
 ### Option codes and labels
 
@@ -199,9 +199,9 @@ already used by a bundle (both give it CSS in the web build), so a copied class 
 
 The six files are `3.0` bundles. They were written by `scripts/build-cms-example-bundles.mjs` until `2.0`;
 that script still writes the old shape and stops with a message when run, so until it is ported to `3.0`
-edit the JSON files and copy each changed file to `sh-selfhelp_backend/tests/fixtures/examples/`.
+edit the JSON files and copy each changed file to `tpfwb-backend/tests/fixtures/examples/`.
 
-Backend mirrors live under `sh-selfhelp_backend/tests/fixtures/examples/` and are byte-identical copies.
+Backend mirrors live under `tpfwb-backend/tests/fixtures/examples/` and are byte-identical copies.
 Backend CI imports every template (`tests/Golden/CmsInCmsTemplateBundlesImportTest.php`), round-trips it
 through export and import on fresh ids (`tests/Integration/CMS/Admin/FormListTemplatePortabilityTest.php`),
 and drives each one through manager add/edit/delete and the public page

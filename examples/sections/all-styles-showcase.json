@@ -1,5 +1,5 @@
 {
-  "format": "selfhelp/section-bundle",
+  "format": "tpfwb/section-bundle",
   "version": "3.0",
   "sections": [
     {
@@ -65,8 +65,8 @@
               "style_name": "highlight",
               "texts": {
                 "text": {
-                  "en-GB": "The SelfHelp CMS renders everywhere from one import.",
-                  "de-CH": "Das SelfHelp-CMS rendert überall aus einem einzigen Import."
+                  "en-GB": "The TPF Workbench CMS renders everywhere from one import.",
+                  "de-CH": "Das TPF Workbench-CMS rendert überall aus einem einzigen Import."
                 },
                 "highlight_highlight": {
                   "en-GB": "everywhere",
@@ -94,8 +94,8 @@
                   "de-CH": "Inhalte einmal erfassen, im Web und nativ ausspielen."
                 },
                 "cite": {
-                  "en-GB": "SelfHelp docs",
-                  "de-CH": "SelfHelp-Dokumentation"
+                  "en-GB": "TPF Workbench docs",
+                  "de-CH": "TPF Workbench-Dokumentation"
                 }
               }
             },
