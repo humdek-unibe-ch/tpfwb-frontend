@@ -3040,7 +3040,7 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   `http://localhost:3000/admin/plugins-host/<id>/dist/plugin.css` and
   short-circuits the downstream `resolvePluginAssetUrl()` check
   (which only resolves URLs that are still relative). Pure relative
-  URLs are now preserved as relative, with the `_shDevReload` token
+  URLs are now preserved as relative, with the `_tpfwbDevReload` token
   appended via `URLSearchParams` so that `resolvePluginAssetUrl()`
   can subsequently anchor them against the plugin's runtime URL.
   Absolute (`http://…`) and host-relative (`/plugin-artifacts/…`)
