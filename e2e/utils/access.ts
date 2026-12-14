@@ -333,7 +333,7 @@ export interface IWriteControlRight {
 export const WRITE_CONTROL_RIGHTS: readonly IWriteControlRight[] = [
     {
         screen: 'languages',
-        pattern: /^(add language|delete language)/,
+        pattern: /^(add language|delete )/,
         permission: 'admin.language.update',
         reason: 'POST and DELETE /admin/languages need admin.language.update',
     },

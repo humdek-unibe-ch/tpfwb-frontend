@@ -66,6 +66,7 @@ import {
     type IControl,
     type TWriteVerb,
 } from '../utils/access';
+import { openFilterCard, showColumn } from '../utils/adminTable';
 import { loginAs } from '../utils/loginAs';
 import { qaEnv } from '../utils/env';
 import { ARMS_HIDDEN_EXPLANATION, ARMS_HIDDEN_TEXT } from '../../src/utils/api-error-texts';
@@ -480,6 +481,8 @@ test.describe('least privilege: read and update, view grant only on the QA items
             await recorder.settle(page);
             result.walked.push('Pages (qa-feedback)');
             const banner = page.getByText('You can view this page but not change it.');
+            // The banner waits for the page details, which load on their own request.
+            await banner.waitFor({ state: 'visible', timeout: 20_000 }).catch(() => undefined);
             if (!(await banner.isVisible().catch(() => false))) {
                 problems.push('Pages (qa-feedback): the read-only banner is not shown for a view-only grant');
             }
@@ -517,6 +520,7 @@ test.describe('least privilege: a role editor without the permission catalogue r
         );
         expect(opened, 'the Roles screen opens from the menu').toBe(true);
 
+        await openFilterCard(page);
         const search = page.getByRole('textbox', { name: 'Search roles' });
         const roleRow = async (name: string): Promise<Locator> => {
             // The list filters when the filter is applied, not while typing.
@@ -532,7 +536,7 @@ test.describe('least privilege: a role editor without the permission catalogue r
         // A role it holds in full: the edit dialog opens and names every permission.
         recorder.screen = 'Roles (edit qa_read_role)';
         const held = await roleRow('qa_read_role');
-        await held.getByRole('button', { name: 'Edit role' }).click();
+        await held.getByRole('button', { name: 'Edit qa_read_role' }).click();
         const dialog = page.getByRole('dialog');
         await dialog.waitFor({ state: 'visible', timeout: 15_000 });
         await recorder.settle(page);
@@ -556,7 +560,7 @@ test.describe('least privilege: a role editor without the permission catalogue r
         // A role it does not hold in full (qa_read_update has every read and update right): no enabled edit (can_update).
         recorder.screen = 'Roles (qa_read_update)';
         const above = await roleRow('qa_read_update');
-        await expect(above.getByRole('button', { name: 'Edit role' })).toBeDisabled();
+        await expect(above.getByRole('button', { name: 'Edit qa_read_update' })).toBeDisabled();
         result.walked.push('Roles (qa_read_update, edit disabled)');
 
         summarise(ROLE_UPDATE_EMAIL, recorder, result);
@@ -789,7 +793,9 @@ test.describe('least privilege: December action reader sees a blinded randomized
         // Dry run: with the record of the trigger log it answers with the neutral outcome (same probe of the detail).
         recorder.screen = 'Actions (Dry run)';
         await recorder.expectRefusal(DETAIL_PROBE_REFUSED, async () => {
-            await row.getByRole('button', { name: 'Dry run' }).click();
+            // Dry run sits in the row's "More actions" menu.
+            await row.getByRole('button', { name: /^More actions for / }).click();
+            await page.getByRole('menuitem', { name: 'Dry run' }).click();
             const dryRun = page.getByRole('dialog');
             await dryRun.getByRole('textbox', { name: 'Record ref' }).fill(recordRef);
             await dryRun.getByRole('button', { name: 'Run dry run' }).click();
@@ -822,6 +828,8 @@ test.describe('least privilege: December blinded coordinator', () => {
         const jobsOpened = await openFromMenuAndScan(page, recorder, screenById('scheduled-jobs'), [], problems, result, BLINDED_PERMISSIONS);
         expect(jobsOpened, 'the Scheduled Jobs screen opens from the menu').toBe(true);
 
+        // The rows are told apart by their place in the action ("Job 0"), in the Origin column hidden by default.
+        await showColumn(page, 'Origin');
         const taskRow = page.getByRole('row').filter({ hasText: 'Job 0' });
         await expect(taskRow, 'the done task job (the group change) of the randomized block is listed').toHaveCount(1, { timeout: 20_000 });
         await expect(taskRow.getByText(ARMS_HIDDEN_TEXT).first(), 'the list hides the description of the job').toBeVisible();
@@ -838,6 +846,7 @@ test.describe('least privilege: December blinded coordinator', () => {
 
         // The queued mail waits a month: widen the date range to find it.
         recorder.screen = 'Scheduled Jobs (queued mail job)';
+        await openFilterCard(page);
         await page.getByRole('textbox', { name: 'Date From' }).fill('');
         await page.getByRole('textbox', { name: 'Date To' }).fill('');
         await page.getByRole('button', { name: /apply filters/i }).click();
@@ -877,6 +886,7 @@ test.describe('least privilege: December blinded coordinator', () => {
         // ---- Users: the participant, its disabled write controls, the timeline (also with the action filter), the membership history
         const usersOpened = await openFromMenuAndScan(page, recorder, screenById('users'), [], problems, result, BLINDED_PERMISSIONS);
         expect(usersOpened, 'the Users screen opens from the menu').toBe(true);
+        await openFilterCard(page);
         await page.getByRole('textbox', { name: /search users/i }).fill('QA Participant');
         await page.getByRole('button', { name: /apply filters/i }).click();
         await recorder.settle(page);
@@ -896,6 +906,7 @@ test.describe('least privilege: December blinded coordinator', () => {
 
         // The action filter is a server filter (`action_id`): only the jobs of the action stay.
         recorder.screen = 'Users (timeline, action filter)';
+        await openFilterCard(page);
         await page.getByRole('combobox', { name: 'Action' }).click();
         await page.getByRole('option', { name: BLIND_WALK_ACTION }).click();
         await page.getByRole('button', { name: 'Apply Filters' }).click();
@@ -1011,6 +1022,7 @@ test.describe('least privilege: December user reader opens timeline', () => {
         const opened = await openFromMenuAndScan(page, recorder, usersScreen, [], problems, result, held);
         expect(opened, 'the Users screen opens from the menu').toBe(true);
 
+        await openFilterCard(page);
         const search = page.getByRole('textbox', { name: /search users/i });
         if ((await search.count()) > 0) {
             await search.fill('QA Participant');

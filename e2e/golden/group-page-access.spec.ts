@@ -10,6 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * phone when `SELFHELP_E2E_SHOTS` is set.
  */
 import type { Page } from '@playwright/test';
+import { openFilterCard } from '../utils/adminTable';
 import { waitUntilSettled } from '../utils/formList';
 import { gotoLogin, submitLogin } from '../utils/loginAs';
 import { BackendPersona, createGroup } from '../utils/liveSync';
@@ -32,6 +33,7 @@ async function signInAsAdmin(page: Page): Promise<void> {
 async function openPageAccess(page: Page, groupName: string): Promise<void> {
     await page.goto('/admin/groups');
     await waitUntilSettled(page);
+    await openFilterCard(page);
     await page.getByLabel('Search groups').fill(groupName);
     await waitUntilSettled(page);
     const row = page.getByRole('row', { name: new RegExp(groupName) }).first();
