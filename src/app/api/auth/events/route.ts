@@ -217,9 +217,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
             return new NextResponse(null, { status: 502 });
         }
         bootstrap = parsed;
-    } catch {
+    } catch (err) {
+        bffDiagLog('auth-events', 'bootstrap fetch threw', {
+            error: String(err),
+            cause: String((err as { cause?: unknown } | null)?.cause),
+        });
         return new NextResponse(null, { status: 503 });
     }
+    bffDiagLog('auth-events', 'hub subscribe start', { hubUrl: bootstrap.hubUrl });
 
     // Step 2: subscribe to the Mercure hub. The hub holds the long-lived
     // SSE socket; we just pipe its body to the browser. Mercure accepts
@@ -248,7 +253,11 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
             // down the upstream subscription instead of leaking it.
             signal: req.signal,
         } as RequestInit);
-    } catch {
+    } catch (err) {
+        bffDiagLog('auth-events', 'hub subscribe threw', {
+            error: String(err),
+            cause: String((err as { cause?: unknown } | null)?.cause),
+        });
         // Hub unreachable. EventSource will surface `error` and reconnect.
         return new NextResponse(null, { status: 503 });
     }
