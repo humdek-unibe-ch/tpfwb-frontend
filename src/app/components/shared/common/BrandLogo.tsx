@@ -6,8 +6,9 @@ SPDX-License-Identifier: MPL-2.0
 
 import { Group, Text, useComputedColorScheme } from '@mantine/core';
 import Image from 'next/image';
+import { BRAND_ASSETS, BRAND_NAME } from '../../../../config/brand.config';
 
-interface SelfHelpLogoProps {
+interface BrandLogoProps {
   size?: number;
   /**
    * Compact renders a small logo mark + small product name on one tight row —
@@ -16,15 +17,15 @@ interface SelfHelpLogoProps {
   variant?: 'default' | 'compact';
 }
 
-export function SelfHelpLogo({ size = 30, variant = 'default' }: SelfHelpLogoProps) {
+export function BrandLogo({ size = 30, variant = 'default' }: BrandLogoProps) {
   // useComputedColorScheme resolves 'auto' to the actual light/dark surface;
   // colorScheme alone stays 'auto' and would keep the black mark on a dark UI.
   const computedColorScheme = useComputedColorScheme('light');
 
   const logoSrc =
     computedColorScheme === 'dark'
-      ? '/assets/images/logo_negative.svg'
-      : '/assets/images/logo.svg';
+      ? BRAND_ASSETS.logoNegative
+      : BRAND_ASSETS.logo;
   const isCompact = variant === 'compact';
   const markSize = isCompact ? Math.min(size, 24) : size;
 
@@ -32,15 +33,15 @@ export function SelfHelpLogo({ size = 30, variant = 'default' }: SelfHelpLogoPro
     <Group gap={isCompact ? 8 : 'xs'} wrap="nowrap">
       <Image
         src={logoSrc}
-        // Compact sits next to the visible "SelfHelp" word; empty alt avoids
+        // Compact sits next to the visible product name; empty alt avoids
         // a duplicate accessible name (brief P2 sidebar header).
-        alt={isCompact ? '' : 'SelfHelp Logo'}
+        alt={isCompact ? '' : BRAND_NAME}
         width={markSize}
         height={markSize}
         className="object-contain"
       />
       <Text fw={isCompact ? 600 : 700} size={isCompact ? 'sm' : 'xl'} lh={1}>
-        SelfHelp
+        {BRAND_NAME}
       </Text>
     </Group>
   );
