@@ -8,7 +8,7 @@ In file @mantine-styles.sql check and add the style that i am giving.
 
 ## Process Overview
 
-This document outlines the systematic process for integrating new Mantine components into the SelfHelp frontend system. The process involves three main phases:
+This document outlines the systematic process for integrating new Mantine components into the TPF Workbench frontend system. The process involves three main phases:
 
 1. **Information Gathering & Analysis**
 2. **SQL Structure Implementation**
@@ -1469,7 +1469,7 @@ Add the component import to the imports section at the top of `src/app/component
 import {
     // ... existing imports ...
     ActionIconStyle  // Add this line
-} from './SelfHelpStyles';
+} from './TpfwbStyles';
 ```
 
 #### 2. Add Case Statement

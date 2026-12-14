@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-11T00:00:00Z",
-  "title": "Design System: SelfHelp 2 admin",
+  "title": "Design System: TPF Workbench admin",
   "extensions": {
     "colorMeta": {
       "action-blue": { "role": "primary", "displayName": "Action Blue", "canonical": "var(--mantine-color-blue-6)", "tonalRamp": ["#1971c2", "#1c7ed6", "#228be6", "#339af0", "#4dabf7", "#74c0fc", "#a5d8ff", "#d0ebff"] },

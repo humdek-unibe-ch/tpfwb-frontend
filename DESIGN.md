@@ -1,5 +1,5 @@
 ---
-name: SelfHelp 2 admin
+name: TPF Workbench admin
 description: The admin look is Mantine 9 defaults plus a small set of shared parts; screens are built from them, never restyled.
 colors:
   action-blue: "#228be6"
@@ -59,7 +59,7 @@ components:
     height: "36px"
 ---
 
-# Design System: SelfHelp 2 admin
+# Design System: TPF Workbench admin
 
 ## Overview
 

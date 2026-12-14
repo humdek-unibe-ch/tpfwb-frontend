@@ -2,15 +2,15 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-# SelfHelp Frontend
+# TPF Workbench Frontend
 
-React frontend for SelfHelp based on [MaterialPro NextJs template](https://www.wrappixel.com/templates/materialpro-nextjs-admin-dashboard-app-directory/).
+React frontend for TPF Workbench based on [MaterialPro NextJs template](https://www.wrappixel.com/templates/materialpro-nextjs-admin-dashboard-app-directory/).
 
 ## Install & update
 
 **Production / testing servers:** this frontend is never deployed from a git
 checkout. It ships as a signed Docker image that
-[`sh-manager`](https://github.com/humdek-unibe-ch/sh-manager) installs and
+[`tpfwb-manager`](https://github.com/humdek-unibe-ch/tpfwb-manager) installs and
 updates together with the backend stack:
 
 ```bash
@@ -24,8 +24,8 @@ See the manager repo's `docs/operator/install.md` (Linux production) and
 **Development:**
 
 ```bash
-git clone https://github.com/humdek-unibe-ch/sh-selfhelp_frontend.git
-cd sh-selfhelp_frontend
+git clone https://github.com/humdek-unibe-ch/tpfwb-frontend.git
+cd tpfwb-frontend
 npm install
 # Point at your local backend (default: http://localhost/symfony):
 #   .env.local → NEXT_PUBLIC_API_URL=http://localhost/symfony
@@ -86,7 +86,7 @@ npm run test:access     # → e2e/access   (least-privilege walk: restricted QA 
 
 Each command runs the **same** harness against a different suite. The harness:
 
-1. Locates the backend (`SELFHELP_BACKEND_DIR`, else the sibling `../sh-selfhelp_backend`).
+1. Locates the backend (`TPFWB_BACKEND_DIR`, else the sibling `../tpfwb-backend`).
 2. Starts the throwaway test services: `docker compose -f docker-compose.test.yml up -d --wait`.
 3. Generates JWT test keys if missing (`lexik:jwt:generate-keypair --skip-if-exists`).
 4. Seeds the QA database: `composer test:reset-db`.
@@ -100,14 +100,14 @@ Each command runs the **same** harness against a different suite. The harness:
 `composer test:reset-db`) owns the canonical QA data — the `qa-feedback` form
 page, the `qa_message` field, and the `subject`-group ACL — and the harness
 exports matching QA env defaults. The golden spec logs in as
-`qa.user@selfhelp.test`, opens `/qa-feedback`, fills `qa_message`, submits, and
+`qa.user@tpfwb.test`, opens `/qa-feedback`, fills `qa_message`, submits, and
 asserts the success alert.
 
 ### Prerequisites
 
 - Docker (for `docker-compose.test.yml`).
-- The backend repo available as a sibling (`../sh-selfhelp_backend`) or via
-  `SELFHELP_BACKEND_DIR`, with its PHP deps installed (`composer install`).
+- The backend repo available as a sibling (`../tpfwb-backend`) or via
+  `TPFWB_BACKEND_DIR`, with its PHP deps installed (`composer install`).
 - Node deps installed (`npm ci`) — the harness runs it automatically only if
   `node_modules` is missing.
 
@@ -119,16 +119,16 @@ machine with nothing running.
 
 | Env var | Effect |
 | --- | --- |
-| `SELFHELP_BACKEND_DIR` | Path to the backend repo (default `../sh-selfhelp_backend`). |
-| `SELFHELP_E2E_EXTERNAL_STACK=1` | Stack is already running — skip all orchestration, just run Playwright against `BASE_URL`. |
-| `SELFHELP_E2E_SKIP_DOCKER=1` | Don't manage Docker (services already up). |
-| `SELFHELP_E2E_SKIP_RESET=1` | Don't reset/seed the DB (keep current data). |
-| `SELFHELP_E2E_SKIP_BUILD=1` | Reuse the existing `.next` build. |
-| `SELFHELP_E2E_SKIP_PW_INSTALL=1` | Don't run `playwright install chromium`. |
-| `SELFHELP_E2E_STOP_DOCKER=1` | `docker compose … down` on exit. |
-| `SELFHELP_E2E_BACKEND_HOST` / `SELFHELP_E2E_BACKEND_PORT` | Backend bind/host (default `127.0.0.1:8000`). |
-| `SELFHELP_E2E_FRONTEND_HOST` / `SELFHELP_E2E_FRONTEND_PORT` | Frontend bind/host (default `127.0.0.1:3000`). |
-| `SELFHELP_E2E_PERF_HARD_MULTIPLIER` | Scales only the perf **block** limit (not warns). The harness sets `3` on Windows (single-threaded `php -S`) and `1` elsewhere; CI keeps the strict default. |
+| `TPFWB_BACKEND_DIR` | Path to the backend repo (default `../tpfwb-backend`). |
+| `TPFWB_E2E_EXTERNAL_STACK=1` | Stack is already running — skip all orchestration, just run Playwright against `BASE_URL`. |
+| `TPFWB_E2E_SKIP_DOCKER=1` | Don't manage Docker (services already up). |
+| `TPFWB_E2E_SKIP_RESET=1` | Don't reset/seed the DB (keep current data). |
+| `TPFWB_E2E_SKIP_BUILD=1` | Reuse the existing `.next` build. |
+| `TPFWB_E2E_SKIP_PW_INSTALL=1` | Don't run `playwright install chromium`. |
+| `TPFWB_E2E_STOP_DOCKER=1` | `docker compose … down` on exit. |
+| `TPFWB_E2E_BACKEND_HOST` / `TPFWB_E2E_BACKEND_PORT` | Backend bind/host (default `127.0.0.1:8000`). |
+| `TPFWB_E2E_FRONTEND_HOST` / `TPFWB_E2E_FRONTEND_PORT` | Frontend bind/host (default `127.0.0.1:3000`). |
+| `TPFWB_E2E_PERF_HARD_MULTIPLIER` | Scales only the perf **block** limit (not warns). The harness sets `3` on Windows (single-threaded `php -S`) and `1` elsewhere; CI keeps the strict default. |
 | `QA_USER_EMAIL` / `QA_USER_PASSWORD` / `QA_FORM_PAGE_KEYWORD` / `QA_FORM_FIELDS` / `QA_FORM_SUBMIT_LABEL` / `QA_LOGIN_KEYWORD` | Override individual QA values (defaults mirror the backend fixture). |
 | `QA_ADMIN_EMAIL` / `QA_ADMIN_PASSWORD` | Admin persona for the admin-scoped `a11y` + `visual` checks (defaults to the seeded `qa.admin`, exported by the harness so those checks run with no skips). |
 | `QA_PLUGIN_ADMIN_PATH` / `QA_ADMIN_EDITOR_PATH` / `QA_VISUAL_PUBLIC_PATHS` / `QA_VISUAL_ADMIN_PATHS` | Override the a11y/visual page targets (defaults: `/admin/plugins`, `/admin/pages`, home+login, `/admin`+`/admin/pages`+`/admin/users`). |
@@ -156,7 +156,7 @@ The harness runs every backend command with `APP_ENV=test`, so Symfony loads the
 backend's `.env.test` (+ `.env.test.local`). That file points `DATABASE_URL` at
 the `docker-compose.test.yml` MySQL (host port **3307**, distinct from a local
 dev MySQL on 3306), and Doctrine's `when@test` config **appends `_test`** to the
-database name — so a base name of `selfhelp` becomes the **`selfhelp_test`**
+database name — so a base name of `tpfwb` becomes the **`tpfwb_test`**
 database the reset command creates and seeds. You do **not** set `DATABASE_URL`
 by hand locally. In CI, a real `DATABASE_URL` env var is exported at the job
 level and takes precedence over `.env.test`, pointing Symfony at the GitHub

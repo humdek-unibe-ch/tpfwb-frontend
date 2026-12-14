@@ -1,23 +1,93 @@
-/*
-SPDX-FileCopyrightText: 2026 Humdek, University of Bern
-SPDX-License-Identifier: MPL-2.0
-*/
 # Changelog
 
-All user-visible changes to the SelfHelp frontend are tracked here.
+## 0.1.0 - 2026-12-12
 
-Format: each release gets a `## vX.Y.Z` heading followed by grouped
-bullets under **Added**, **Changed**, **Fixed**, and **Removed**.
-No engineering diary, no implementation detail — that belongs in
-`dev_log.md`. Architectural rationale belongs in
-the architecture document `ssr-bff-architecture.md`.
+First version as TPF Workbench (`tpfwb-frontend`). The entries of the earlier versions follow below, under "Before TPF Workbench".
 
-## Unreleased
+Formerly: `sh-selfhelp_frontend`, SelfHelp frontend 0.1.0 to 0.3.0; entries below.
+
+### What this package contains (summary of the work before the rebrand)
+
+#### Public site
+
+- Next.js App Router SSR/BFF public website that draws the finished page tree from the backend
+- Recursive CMS section rendering through style components and `BasicStyle`
+- Public header, footer, menus and branding from the navigation payload
+- Visitor auth flows: login, logout, refresh, 2FA, password reset, registration
+- System texts from `GET /texts/web` (`useSystemText`) with English fallback
+- Language resolution from `/languages` (`isDefault`) and `language_id` on visitor requests
+
+#### Admin CMS
+
+- Permission-aware admin shell, navbar, search and screen routing
+- Screens for pages, sections, users, roles, groups, assets, actions, cache, audit, data, languages, scheduled jobs, page versions, plugins, CMS apps
+- Refine.dev data hooks over the BFF proxy to `/cms-api/v1`
+- Roles and grants drawn from server `can_update` / `can_delete` / `can_assign` flags
+- System page ("about the platform") and maintenance update lanes
+
+#### Page editor
+
+- Section tree editor, inspector, field search and remembered splitter
+- One text input for all section and page texts (text store wave)
+- Properties for the five section settings; option labels as option texts
+- Live preview surface (inline web pane, mobile iframe, theme/language sync)
+- Page lock awareness for delete/publish and idle-ended continue editing
+- Version comparison against text-store snapshots
+
+#### Lists and forms
+
+- Entry-form-list and data-view styles with server `list_state` / `list_error`
+- List routes for state, quick actions, history, version, compare and restore
+- Form update with `expected_version` and stale-version handling
+- Interpolation picker and chips keyed by immutable field keys
+- Data browser with excluded/test filters and private form uploads
+- CMS-in-CMS apps, page export/import and scaffold wizards
+
+#### Access screens
+
+- Users page with filters, bulk actions, CSV export/import and clean-user-data
+- Group and role member lists; registration codes
+- Asset browser with ACL, folders, edit/replace and bundles
+- Needs-attention and scheduled-job attention screens
+- Access catalogue screens driven by generated admin-screens and api-routes
+
+#### Translations
+
+- Translations workbench: entries, summary, unpublished, save, export, import
+- Section texts listed once across pages; Open in editor to the listed page
+- System texts and global values editors
+- Action subject/body and menu label translation through the one text input
+
+#### Live sync
+
+- Shared SSE connection across tabs (Web Locks + BroadcastChannel)
+- Sync topics, ACL stamp, page `sync` block and page-view counting
+- Plugin manager and auth event streams through the BFF
+
+#### Proxy and security
+
+- httpOnly auth cookies (`tpfwb_auth`, `tpfwb_refresh`) and CSRF double-submit
+- BFF routes under `src/app/api/` that hide tokens from the browser
+- Anonymous preview guard; preview cookie cleared on logout
+- Rate-limit and structured API error reading (`error` code, `message` text)
+
+#### Tooling
+
+- Vitest unit suite, Playwright e2e profiles, access and golden gates
+- `access:screens` export and api-route contract tests
+- License header check, ESLint layer rules, TypeScript build
+- Brand folder `public/brand/` with `BrandLogo` and `src/config/brand.config.ts`
+
+## Before TPF Workbench
+
+The entries of the versions before the rebrand, as they were written, one heading level down. Names in them are the new ones (the map renamed them); version numbers are the old ones.
+
+### Unreleased
 
 Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
-`@selfhelp/shared` 1.38.0.
+`@tpfwb/shared` 1.38.0.
 
-### Removed
+#### Removed
 - The English label constants of the visitor components (`FORM_LIST_TEXT`,
   `ON_BEHALF_TEXT`); `noBuiltInLabels.test.ts` keeps them out.
 - The language-independent literal guard (`language-independent-literal.test.ts`):
@@ -30,7 +100,7 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
   signed-in account menu is always Profile and Log out.
 - Mantine `*Alias` type aliases kept only for old imports.
 
-### Changed
+#### Changed
 - Texts of sections and pages come from the text store (task
   `2026-12-04-text-store`, part 1). The section inspector has one language switch
   for all its texts; a language that has no text shows the default language's text
@@ -42,11 +112,11 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
   of a saved option is read-only, and a save that reuses a code earlier data used
   shows the notice "Option values already in use". The select, radio, combobox and
   segmented-control styles draw the label the server fills into every option, or
-  the code. Section and page bundles are `selfhelp/section-bundle` and
-  `selfhelp/page-bundle` version `3.0` (`properties` and `texts`); the six
+  the code. Section and page bundles are `tpfwb/section-bundle` and
+  `tpfwb/page-bundle` version `3.0` (`properties` and `texts`); the six
   CMS-in-CMS bundles, the page examples and the section examples are converted,
   and an older bundle is refused. Needs the backend of this task and
-  `@selfhelp/shared` 1.38.0 (installed from the sibling build until the release
+  `@tpfwb/shared` 1.38.0 (installed from the sibling build until the release
   pins it).
 - The page version comparison reads the new snapshot: a section's texts under
   `translations`, its properties under `properties`, the settings flat on the
@@ -81,8 +151,8 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
   settings, assets, records, plugin items, global values, system texts), offers
   the default language for system and global texts, and **Open in editor** goes
   to the System texts screen or the global values for those kinds.
-- The mail texts on `sh-mail-config` and the nine update texts on
-  `sh-mobile-config` are system texts shown in place, with their own language
+- The mail texts on `tpfwb-mail-config` and the nine update texts on
+  `tpfwb-mobile-config` are system texts shown in place, with their own language
   switch and **Save texts**; a body without its required link is refused with the
   server's message.
 - Text-like values (`Q&amp;A`) show as characters and a value never keeps an
@@ -94,7 +164,7 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
 - Group page-access type `IGroupPageAcl` matches the server
   (`page_id`, `page_keyword`, `page_url`, `acl_select`).
 - The condition builder page picker maps pages by keyword only.
-- Pins `@selfhelp/shared` **1.37.0** and removes leftover compatibility fallbacks
+- Pins `@tpfwb/shared` **1.37.0** and removes leftover compatibility fallbacks
   from pre-0.2 contracts (legacy section-create response aliases, old auth-events
   bootstrap shape, deprecated field aliases and soft guards).
 - Removes the retired field `meta` from every field and translation type and
@@ -107,7 +177,7 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
   `npm run test:access`: the single-threaded local backend timed out with
   parallel workers.
 
-### Added
+#### Added
 - The **Global values** screen (`/admin/global-values`, `admin.text.read`) in the
   System menu and the admin search: someone who may read texts but not pages can
   now open the global values and their history (read only without
@@ -116,7 +186,7 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
   built-in text grouped by area (server, web, mobile, mail) with its source in
   each language (built-in, inherited, changed); `admin.text.update` saves and
   resets overrides. Found by the admin search.
-- The global values (`{{globals.<name>}}`) are edited on `sh-global-values` with
+- The global values (`{{globals.<name>}}`) are edited on `tpfwb-global-values` with
   their history.
 - The **System texts** screen has a history button that lists every saved change
   of the overrides, with who and when (`GET /admin/texts/system/history`).
@@ -129,7 +199,7 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
   (`admin.action.create`); a refused import of actions, menus or assets lists
   every problem with its path.
 - History of menus and of the navigation settings.
-- ESLint layer rules (`selfhelp/layers` in `eslint.config.mjs`, task
+- ESLint layer rules (`tpfwb/layers` in `eslint.config.mjs`, task
   `2026-12-07-structure-checks`): no `fetch` / default `axios` outside
   `src/api/` (and the server-side BFF doors), and `src/api/` / `src/utils/` /
   `src/types/` import no `src/app/components`. Today's six breaks are listed F576
@@ -138,7 +208,7 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
   backend (port 8100) and `next dev` (port 3100) and keeps them running,
   `npm run test:dev -- <specs>` runs specs against it without a reset, and
   `npm run e2e:down` stops it again. `e2e/utils/shots.ts` takes desktop and phone
-  pictures when `SELFHELP_E2E_SHOTS` is set and fails a test that logs a console
+  pictures when `TPFWB_E2E_SHOTS` is set and fails a test that logs a console
   error. The kept-alive stack owns its own database, Redis database, live-sync
   topics and backend copy, so it runs beside `npm run test:golden` and the other
   profile runs, started or stopped in any order; simultaneous starts end with one
@@ -158,17 +228,17 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
   example `de-CH`) and the light/dark mode (`page.colorScheme`), so a plugin
   shows its own texts in the page's language and follows dark mode where the
   site theme does not reach. The SurveyJS survey follows the site language.
-  Needs `@selfhelp/shared` with these fields (1.33.0 or later; 1.36.0 is pinned).
-- The **Mobile app** configuration page (`sh-mobile-config`) groups its update
+  Needs `@tpfwb/shared` with these fields (1.33.0 or later; 1.36.0 is pinned).
+- The **Mobile app** configuration page (`tpfwb-mobile-config`) groups its update
   texts (the system texts `mobile.update_*`) into two cards: "Update required
   screen" and "Update available hint" (same grouping as the mail texts).
 - Configuration pages scroll again when they are longer than the window
-  (`sh-mail-config`, `sh-mobile-config`).
+  (`tpfwb-mail-config`, `tpfwb-mobile-config`).
 - Collapsing and expanding a card that holds a code editor (for example
-  Properties on `sh-cms-preferences`) no longer crashes the page. Collapsed
+  Properties on `tpfwb-cms-preferences`) no longer crashes the page. Collapsed
   sections everywhere keep their content mounted and only hide it.
 
-### Fixed
+#### Fixed
 - A screen reader no longer hears the key twice on a system text's "Reset to
   built-in" button ("Reset web.form_list.filter_any to built-in").
 - The section inspector no longer shows "TYPE ID · UNDEFINED" and an empty
@@ -207,8 +277,8 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
   editor, as the System texts screen does. Before, it used the single-line
   editor, which dropped the headings, paragraphs and the activation link, so
   the server refused every save.
-- The Plugins admin safe-mode alert names `php bin/console selfhelp:safe-mode
-  --disable` (the removed `selfhelp:plugin:safe-mode` command is gone).
+- The Plugins admin safe-mode alert names `php bin/console tpfwb:safe-mode
+  --disable` (the removed `tpfwb:plugin:safe-mode` command is gone).
 - `npm run e2e:up` no longer opens console windows on Windows.
 - Group page access: reopening the dialog after a save shows the saved Can see
   ticks again when the group was still in the React Query cache (the modal
@@ -224,7 +294,7 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
   reaching the server after the reloaded page took the lock). It asks for the lock
   again; only the server's `lock_idle_ended` answer ends the session.
 
-### Changed
+#### Changed
 - Participant timeline: three tabs. "History" is the shared admin table, grouped
   by day, with each effect under its cause (even on a later day), long chains
   folded and the details of a line opened in place; its filters use the same card
@@ -240,7 +310,7 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
 - Admin: dropdowns and date pickers open docked to their field, at its width,
   like the admin search (participant pages unchanged).
 
-### Fixed
+#### Fixed
 - Actions: Save now asks for the subject and body of a reminder and for the
   group of an "Add group" or "Remove group" job. A new action shows its
   preselected trigger. "Reminder for" can be searched.
@@ -252,12 +322,12 @@ Release as **v0.3.0**: needs core 0.3.0 (`supports.core` `>=0.3.0 <0.4.0`) and
 - Saving a user shows one success message instead of two.
 - The section inspector no longer shows "TYPE ID · UNDEFINED".
 
-## v0.2.1 — 2026-12-02
+### v0.2.1 — 2026-12-02
 
-Requires core **0.2.0** and plugin API **0.3.0**; pins `@selfhelp/shared`
+Requires core **0.2.0** and plugin API **0.3.0**; pins `@tpfwb/shared`
 **1.34.0**.
 
-### Added
+#### Added
 - **Translations** screen (`/admin/translations`, Languages menu): summary of
   missing texts per language and kind, in-place editing with Save / Save changed,
   refusal messages, a queued-jobs choice when an action save touches planned jobs,
@@ -266,8 +336,8 @@ Requires core **0.2.0** and plugin API **0.3.0**; pins `@selfhelp/shared`
   writes and import-apply still use each item’s own right.
 - Menu builder **History** on each item (navigation item revision history).
 
-### Changed
-- Pins `@selfhelp/shared` **1.34.0** (translation workbench types and endpoints; includes the plugin SDK of 1.33.0).
+#### Changed
+- Pins `@tpfwb/shared` **1.34.0** (translation workbench types and endpoints; includes the plugin SDK of 1.33.0).
 - **Translations** screen redesign: compact list (grouped by item, plain-text
   source) plus one editor panel that reuses each item’s own editor, live
   formatting/variable checks, Save and next (Ctrl+Enter), and import/export that
@@ -277,7 +347,7 @@ Requires core **0.2.0** and plugin API **0.3.0**; pins `@selfhelp/shared`
   for `html`; live checks count formatting tags only for HTML.
 - Cache tier `REAL_TIME` refetches when its screen opens (F472).
 
-### Fixed
+#### Fixed
 - The admin search finds every menu screen. Translations, CMS Apps, Pages, Menus,
   Registration Codes, Needs Attention and System Maintenance were missing; the
   search now comes from the screen registry, so a new screen cannot be left out.
@@ -285,12 +355,12 @@ Requires core **0.2.0** and plugin API **0.3.0**; pins `@selfhelp/shared`
 - The Translations screen reloads its lists each time it opens, so a text edited
   in the page editor (or any other editor) meanwhile is listed without a page reload.
 
-## v0.2.0 — 2026-11-28
+### v0.2.0 — 2026-11-28
 
-Requires core **0.2.0** and plugin API **0.3.0**; pins `@selfhelp/shared`
+Requires core **0.2.0** and plugin API **0.3.0**; pins `@tpfwb/shared`
 **1.32.0**.
 
-### Added
+#### Added
 - **Participant timeline** (`/admin/users/<id>/timeline`, opened from the Users
   list and the user form): the story of one participant by day, with a card per
   kind of event, the chain record → jobs → reminders drawn as connectors
@@ -333,7 +403,7 @@ Requires core **0.2.0** and plugin API **0.3.0**; pins `@selfhelp/shared`
 - **Clean user data** tells what was erased, what was detached and which scheduled
   jobs were cancelled or redacted, from the server's counts.
 
-### Changed
+#### Changed
 - The page version "Delete" is now "Hide" (the version stays in the history).
 - Page Delete and Publish follow the rights the server sends for the page, not the
   type of the page.
@@ -346,29 +416,29 @@ Requires core **0.2.0** and plugin API **0.3.0**; pins `@selfhelp/shared`
   `scripts/build-cms-example-bundles.mjs` writes them that way, and
   `examples/README.md` states the rule for authors.
 
-### Removed
+#### Removed
 - `impersonate_user_code` is no longer offered in the variable overrides of an
   action; a config that still contains it opens, and the entry is dropped on
   save.
 
-## v0.1.79 — 2026-11-26
+### v0.1.79 — 2026-11-26
 
-### Changed
-- Pins the published `@selfhelp/shared` **1.31.0** (`package.json` and the
+#### Changed
+- Pins the published `@tpfwb/shared` **1.31.0** (`package.json` and the
   lockfile).
 
-### Fixed
+#### Fixed
 - **Full-stack CI workflows create the backend `.env`.** `e2e-access`,
   `e2e-golden`, `lighthouse` and `visual-snapshots` copy the backend's
   `.env.default` to `.env` and run `composer install --no-scripts`, as the
   backend's own workflows do. The post-install `cache:clear` needs `.env` and
-  reads API routes from the test database (`selfhelp_test_test`), which only
+  reads API routes from the test database (`tpfwb_test_test`), which only
   exists after `test:reset-db`; it failed, and the `e2e-access` PR check
   could not start.
 - **Release workflows give Vitest the backend route table.** `frontend-release`
   and `publish-verify` check out the backend's
   `docs/reference/access/api-routes.json` (backend `main` for a tag) and set
-  `SELFHELP_BACKEND_DIR`, as `frontend-tests` does; without it the route
+  `TPFWB_BACKEND_DIR`, as `frontend-tests` does; without it the route
   contract test failed and no image was published for the tag.
 - **Playwright jobs run on `ubuntu-24.04`.** GitHub's `ubuntu-latest` became
   Ubuntu 26.04 in November 2026, where Playwright 1.60.0 cannot install
@@ -376,7 +446,7 @@ Requires core **0.2.0** and plugin API **0.3.0**; pins `@selfhelp/shared`
   pinned until Playwright is raised (1.65 supports 26.04); the Linux visual
   baselines stay comparable.
 
-### Added
+#### Added
 - **Record history shows plugin writes.** A version a plugin wrote reads
   "via plugin" instead of failing to name its source.
 - **Plugin host hooks UI (pairs with core 0.1.52).** Live sync applies each
@@ -413,7 +483,7 @@ Requires core **0.2.0** and plugin API **0.3.0**; pins `@selfhelp/shared`
 - **Plugin resource types on the role screen.** When an enabled plugin adds a
   data-access resource type, each role's menu offers "<Type> permissions".
 
-### Fixed
+#### Fixed
 - **Plugin admin pages wait for the user** before checking their permission,
   instead of flashing "No access".
 - **The role screen's plugin resource types** refresh when a plugin is enabled
@@ -423,22 +493,22 @@ Requires core **0.2.0** and plugin API **0.3.0**; pins `@selfhelp/shared`
 - **The impersonation banner no longer hides the bottom right corner.** While
   it shows, the page gets room at the bottom of the banner's height.
 
-### Changed
+#### Changed
 - The checkboxes of every role permission matrix have an accessible name
   ("update <resource>").
 - `supports.core` raised to `>=0.1.52 <0.2.0`; `requiredApiVersion` is `0.2.0`.
 
 ---
 
-## v0.1.78 — 2026-11-24
+### v0.1.78 — 2026-11-24
 
-**Language-independent sentinel via `@selfhelp/shared` 1.30.0**
+**Language-independent sentinel via `@tpfwb/shared` 1.30.0**
 
 Pairs with shared **1.30.0** and core **0.1.51**.
 
-### Changed
+#### Changed
 
-- Pins the published `@selfhelp/shared` 1.30.0 (`package.json` and the lockfile).
+- Pins the published `@tpfwb/shared` 1.30.0 (`package.json` and the lockfile).
 - Property and “all languages” checks use `LANGUAGE_INDEPENDENT_ID` /
   `isLanguageIndependent` / `LANGUAGE_INDEPENDENT_LOCALE` instead of a bare `1`.
 - Content-field defaults no longer invent language id 1 as English when the
@@ -448,19 +518,19 @@ Pairs with shared **1.30.0** and core **0.1.51**.
 - Version file links default `file_language` to `LANGUAGE_INDEPENDENT_ID`.
 - An inline list form builds its prefill row on `LANGUAGE_INDEPENDENT_ID`.
 
-## v0.1.77 — 2026-11-23
+### v0.1.77 — 2026-11-23
 
 **Live sync follow-ups: idle resume, lock for delete/publish, typed fields**
 
 Requires core **>=0.1.50** (`lock_idle_ended`, wider `GET …/lock`, delete/publish
 respect another person's edit lock).
 
-### Added
+#### Added
 
 - After an idle lock ends, the editor offers **Continue editing** (take-over) instead of silently renewing.
 - Callers who may only delete or publish a page see who is editing, with Delete/Publish/version-delete paused until the lock ends.
 
-### Fixed
+#### Fixed
 
 - Typed text in a translatable form field survives a live page refresh.
 - After "Your editing session ended" the banner keeps offering **Continue editing** when the lock is read again (tab switch, lock notice) and nobody else holds the page; it no longer turns into "Start editing", which the server refuses once.
@@ -470,21 +540,21 @@ respect another person's edit lock).
 - `e2e-stack` keeps `--grep "live sync"` as one Playwright argument on Windows.
 - `next build` no longer leaves a dirty `next-env.d.ts` in the working tree.
 
-### Changed
+#### Changed
 
-- Page payloads use `@selfhelp/shared` `pageFromPayload` (local copy removed).
-- Pins the published `@selfhelp/shared` 1.29.0 (`package.json` and the lockfile).
+- Page payloads use `@tpfwb/shared` `pageFromPayload` (local copy removed).
+- Pins the published `@tpfwb/shared` 1.29.0 (`package.json` and the lockfile).
 
 ---
 
-## v0.1.76 — 2026-11-20
+### v0.1.76 — 2026-11-20
 
 **Live sync: open pages and lists follow changes made by others**
 
 Requires core **>=0.1.49** (change notices, the access stamp and the page
 `sync` block). This floor is also the first core with `fully_held` on role
 items, which the asset and role pickers already read. The client uses the
-`@selfhelp/shared` 1.28.0 sync module; `package.json` and the lockfile pin the
+`@tpfwb/shared` 1.28.0 sync module; `package.json` and the lockfile pin the
 published 1.28.0.
 
 **Added**
@@ -544,7 +614,7 @@ published 1.28.0.
   client gate lets a call through when you hold any one of the rights an
   endpoint lists.
 - The permissions guide now says page access for a group is one right,
-  `select`. The release-manifest test names `@selfhelp/shared` 1.27.0, the
+  `select`. The release-manifest test names `@tpfwb/shared` 1.27.0, the
   version the package pins.
 
 **Fixed**
@@ -571,11 +641,11 @@ published 1.28.0.
   `PLUGINS_MANIFEST`) and a 403 branch in the API client that never ran
   (the backend does not send `error_type`). No behaviour change.
 
-## v0.1.75 — 2026-11-19
+### v0.1.75 — 2026-11-19
 
 **Roles and group access limited by what you hold; one read permission per admin area**
 
-Requires core **>=0.1.48** (the renamed permissions). `@selfhelp/shared` stays
+Requires core **>=0.1.48** (the renamed permissions). `@tpfwb/shared` stays
 pinned at 1.26.0 until the release step after publishing.
 
 **Added**
@@ -670,13 +740,13 @@ pinned at 1.26.0 until the release step after publishing.
   `admin.mobile_preview.view`; core renames or splits them, with no
   compatibility.
 
-## v0.1.74 — 2026-11-18
+### v0.1.74 — 2026-11-18
 
 **Access cleanup (groups see, roles edit)**
 
 - Group page access is one right: a single **Can see** checkbox per page.
   Members who can see a page can use its forms. Requires core **>=0.1.47** and
-  `@selfhelp/shared` **1.26.0** (`package.json` pin; leave `package-lock.json`
+  `@tpfwb/shared` **1.26.0** (`package.json` pin; leave `package-lock.json`
   for the release step after publishing, F151).
 - Roles list recognises full access from `is_superuser` (not the name `admin`);
   that role can be renamed and cannot be deleted.
@@ -688,7 +758,7 @@ pinned at 1.26.0 until the release step after publishing.
 - Public form, validate and profile screens show only the intended API error
   text — never the HTTP reason phrase (`Bad Request`).
 
-## v0.1.73 — 2026-11-18
+### v0.1.73 — 2026-11-18
 
 **Admin editor polish**
 
@@ -696,27 +766,27 @@ pinned at 1.26.0 until the release step after publishing.
   (localStorage).
 - Shared field search at the top of the page and section inspectors (label,
   name and help text; Esc clears; `/` and Ctrl/Cmd+K focus).
-- Admin sidebar header: SelfHelp logo on the left, compact preview and debug
+- Admin sidebar header: TPF Workbench logo on the left, compact preview and debug
   icon buttons on the right (no floating bug over the logo).
 - CMS app scaffold wizard: mark Text / Text area fields as translatable, per-type
   help, and a *Needs setup* hint for Select, Radio, Image and Files. Requires
   core **>=0.1.46**.
 
-## v0.1.72 — 2026-11-17
+### v0.1.72 — 2026-11-17
 
 **Entry List with Form is its own form:** `entry-form-list` carries the form
 fields; its input children are the form body and submits use
 `section_id = <list id>`. The add-section dialog and drag-and-drop refuse
 form-style sections under a list (`FORM_SECTION_STYLE_NAMES` from
-`@selfhelp/shared` 1.25.0). List column/filter/quick-action editors still
+`@tpfwb/shared` 1.25.0). List column/filter/quick-action editors still
 offer the list's own inputs (or a foreign table's columns) by name.
 
-Requires core **>=0.1.45**. Pairs with `@selfhelp/shared` 1.25.0: `package.json`
+Requires core **>=0.1.45**. Pairs with `@tpfwb/shared` 1.25.0: `package.json`
 pins it; leave `package-lock.json` for the release step after publishing (F151).
 Until 1.25.0 is on npm, verify with the local packed artifact
 (`_artifacts/shared-1.25.0/`).
 
-## v0.1.71 — 2026-11-13
+### v0.1.71 — 2026-11-13
 
 **CMS app media and publish (F165–F166):** `FileInputStyle` shows stored files
 with Replace/Remove and sends contract-4 ops; list cells use `{files:[…]}` with
@@ -733,13 +803,13 @@ four stay as before.
 
 
 Requires core **>=0.1.44** for the entry-list styles, their routes and the
-record history. Pairs with `@selfhelp/shared` 1.24.0: `package.json` and the
+record history. Pairs with `@tpfwb/shared` 1.24.0: `package.json` and the
 lockfile pin it. A registry-backed `npm ci` therefore needs 1.24.0 to be
 published first (order of the release: shared, then the consumers, then the
 tags); until then the build is verified against the local packed artifact
 described in the shared repository (`docs/developer/release-and-versioning.md`).
 
-### Added
+#### Added
 - **Entry lists.** The new `entry-form-list` style shows a person's own
   entries as a table or as cards and lets them add, view, edit and delete one
   without leaving the page, in a dialog or on the page itself. The first paint
@@ -788,7 +858,7 @@ described in the shared repository (`docs/developer/release-and-versioning.md`).
   until an editor opens them. The template guide lists a compact and a spacious
   set of classes for each.
 
-### Changed
+#### Changed
 - **The CMS app wizard builds one list.** Scaffold now creates the CMS list
   (`/cms/<name>`, with the form inside it), a read-only public list and a
   public detail page over the same data; the preview says what each page does,
@@ -808,13 +878,13 @@ described in the shared repository (`docs/developer/release-and-versioning.md`).
 
 ---
 
-## v0.1.70 — 2026-11-11
+### v0.1.70 — 2026-11-11
 
 Requires core **>=0.1.43** for the navigation warning tags and the asset
 rework. The rest of the release works against any core in range.
 (0.1.69 was never tagged; this is the first published build of the wave.)
 
-### Added
+#### Added
 - **Assets: edit and replace.** Each asset has an Edit action: change its
   name, default alt text, folder, who can see it and who can manage it, or drop
   in a new file. A replaced file keeps the asset's address, so every page using
@@ -877,7 +947,7 @@ rework. The rest of the release works against any core in range.
 - Description tags respect the language you are editing, so a description
   that exists only in another language no longer hides an empty panel entry.
 - **About this platform.** The `version` section draws one designed card: title
-  and SelfHelp version badge, tabs per non-empty group with counts, a filter
+  and TPF Workbench version badge, tabs per non-empty group with counts, a filter
   box, and a table of name / licence badge / version. The website list is
   generated from the installed packages at build time, never typed. Visitors see
   names and licences; exact versions show only for people who may read the
@@ -896,7 +966,7 @@ rework. The rest of the release works against any core in range.
   clicking through the site, a hover prefetch and visits from the site itself
   send nothing.
 
-### Changed
+#### Changed
 - **Assets: clearer drag and drop.** Dragging on the asset page scrolls the
   page by itself near the top and bottom edge, and the mouse wheel scrolls
   while you drag. Grab an asset or folder anywhere on its name, not only the
@@ -950,7 +1020,7 @@ rework. The rest of the release works against any core in range.
   instead of one, so a long list is no longer cut off.
 - **Cleaning a user's data** also lists "all files uploaded by this user".
   Requires core **>=0.1.43**.
-- Uses `@selfhelp/shared` 1.22.1 (rate-limit helpers for the login, 2FA and
+- Uses `@tpfwb/shared` 1.22.1 (rate-limit helpers for the login, 2FA and
   password-reset messages; `files_public` on file-input).
 
 - **Child-page navigation styling.** The left sidebar gains a divider on its
@@ -964,10 +1034,10 @@ rework. The rest of the release works against any core in range.
 - The public-menu exclusion rule is now read from the backend rather than
   reproduced in the frontend, so the builder's verdict cannot drift from what
   the public menu actually renders.
-- Uses `@selfhelp/shared` 1.23.0 (the types of the about-the-platform block
+- Uses `@tpfwb/shared` 1.23.0 (the types of the about-the-platform block
   and of the extended system version).
 
-### Fixed
+#### Fixed
 - **Web logins count per visitor address.** The dedicated login route forwards
   `X-Forwarded-For` to the backend the same way the catch-all proxy does, so
   the per-address rate limit (core 0.1.43) also covers sign-in from the site.
@@ -1046,20 +1116,20 @@ rework. The rest of the release works against any core in range.
 - Admin edits no longer refetch pages, sections, versions and languages twice
   after each change, and section-only changes no longer reload the page list.
 
-### Removed
+#### Removed
 - The unused `hookTypes` lookup constants. The backend dropped that lookup
   type.
 
 ---
 
-## v0.1.68 — 2026-07-29
+### v0.1.68 — 2026-07-29
 
 Requires core **>=0.1.42**. Both sides must land: the backend pins
 `supports.frontend >=0.1.68`, and the registry resolver refuses an
 incompatible pair.
 
-### Added
-- **Clean user data (restored from SelfHelp v1).** Users Management gains a
+#### Added
+- **Clean user data (restored from TPF Workbench v1).** Users Management gains a
   "Clean user data" row action that removes everything a user produced —
   activity logs, submitted input data, and scheduled actions — while keeping
   the user account itself. It is the erasure path for a GDPR request, as
@@ -1069,13 +1139,13 @@ incompatible pair.
 - Cleaning reports what was removed; the admin Users list "Activity" column
   drops to 0 for the cleaned user.
 
-### Changed
+#### Changed
 - The `clean-data` endpoint's client-side permission gate moves from unset to
   `admin.user.update`, matching the backend route permission. The backend
   additionally requires delete-level access to the specific user, which is a
   resource-side check the client gate deliberately does not mirror.
 
-### Fixed
+#### Fixed
 - **Cleaning user data now actually erases it.** Core versions before 0.1.42
   answered `200 {"cleaned": true}` from a stub that deleted nothing. The action
   was unreachable from the UI until this release, so no erasure was ever
@@ -1085,13 +1155,13 @@ incompatible pair.
 
 ---
 
-## v0.1.67 — 2026-07-28
+### v0.1.67 — 2026-07-28
 
 Requires core **>=0.1.41**. Both sides must land: the backend pins
 `supports.frontend >=0.1.67`, and the registry resolver refuses an
 incompatible pair.
 
-### Changed
+#### Changed
 - **Asset bytes are fetched from `url`, never `file_path` (breaking).** Core
   0.1.41 moved asset files out of the backend document root, so the old static
   `/uploads/assets/...` URLs now 404. Every image, video, preview, download and
@@ -1108,7 +1178,7 @@ incompatible pair.
   from the backend's `uploads/assets/` and is unaffected — it stays served
   by Next.
 
-### Added
+#### Added
 - **Per-folder "Public — anyone can view" toggle** on the Assets page. Public
   folders are readable by everyone, including logged-out visitors, which keeps
   logos and public-page imagery working. Enabling asks for confirmation and
@@ -1122,17 +1192,17 @@ incompatible pair.
   expected state now, so a lock placeholder is shown instead of a broken image,
   with no error toast.
 
-## v0.1.63 — 2026-07-09
+### v0.1.63 — 2026-07-09
 
-### Changed
-- **`@selfhelp/shared` `1.21.6`** — canonical `buildPagesResolvePath` for SSR +
+#### Changed
+- **`@tpfwb/shared` `1.21.6`** — canonical `buildPagesResolvePath` for SSR +
   browser resolve; shared form-record prefill; Live Preview uses backend
   `/pages/resolve` (no local route matcher). Do not pin shared `2.x`/`3.x`
   tags from the feature-branch staging history.
 - **`entry-record`** — uses **Load record from route parameter**
   (`load_record_from`) like `entry-record-form`; author SQL **Filter** removed
   from the style. CMS-in-CMS detail bundles updated. Requires core `>=0.1.36`
-  and `@selfhelp/shared` `1.21.6`.
+  and `@tpfwb/shared` `1.21.6`.
 - **Public hover prefetch** — warms `PAGE_BY_PATH` via `/pages/resolve` (same
   cache key as SSR / `DynamicPageClient`), not keyword-only slots.
 - **Column inspectors** — `SelectedColumnsField` is an alias of
@@ -1145,18 +1215,18 @@ incompatible pair.
 
 ---
 
-## v0.1.62 — 2026-07-09
+### v0.1.62 — 2026-07-09
 
 Entry-table / entry-holder / form field editors: proper URL pickers, column
 mapper, sort-column dropdown, and inline SQL filter builder.
 
-### Added
+#### Added
 - **`FieldsMapField`** — visual column + label mapper for `entry-table` (`fields-map` type).
 - **`DataTableColumnSelectField`** — clearable default sort column picker (`select-data_table_column`).
 - **`useResolvedDataTableName`** — shared hook resolving `data_table` id → table name for column-driven editors.
 - **Filter preview panel** — entry-filter builder shows normalized filter, stored procedure call, and SQL shape via `POST /admin/data/query-preview`.
 
-### Changed
+#### Changed
 - **`EntryFilterField`** — loads columns from the bound data table, removes duplicate label + raw Monaco editor (entry-list filters).
 - **Field catalog** (core `0.1.36`) — `add_url` / `edit_url` / `redirect_on_save` → `select-page-keyword`; `fields_map` → `fields-map`; `filter` → `entry-filter`; `form-record` / `form-log` use `data_table` instead of legacy `name`.
 - **CMS-in-CMS bundles** — form sections bind `data_table` via `@section:<form>` tokens; public list/detail and CMS list pages wrap content in a padded `container` shell (`size: lg` + `css_mobile` spacing) for readable import previews on web and native.
@@ -1167,7 +1237,7 @@ Restore legacy **field-based** data binding for `entry-list` / `entry-record`
 (property fields instead of `data_config`). Pairs with core `0.1.35` (breaking;
 reimport CMS-in-CMS bundles).
 
-### Added
+#### Added
 - **Entry filter SQL builder** — section inspector renders `filter` with the
   data-config SQL builder + Monaco editor on `entry-list` / `entry-record`.
 - **Selected columns picker** — `selected_columns` reloads options when
@@ -1175,22 +1245,22 @@ reimport CMS-in-CMS bundles).
 - **`load_as_table` web renderer** — `EntryListStyle` wraps hydrated children
   in `<table><tbody><tr><td>` when enabled.
 
-### Changed
+#### Changed
 - **CMS-in-CMS example bundles** — six templates rewritten to use
   `fields.data_table` / `own_entries_only` / `filter` / `scope`; detail holders
   scope rows with `filter` + `{{route.record_id}}` only; `data_config` no longer
   binds entry rows.
-- **`@selfhelp/shared` types** — `IEntryListStyle` / `IEntryRecordStyle` carry
+- **`@tpfwb/shared` types** — `IEntryListStyle` / `IEntryRecordStyle` carry
   binding fields; `style-schema.snapshot.json` updated.
 
 ---
 
-## v0.1.60 — 2026-07-08
+### v0.1.60 — 2026-07-08
 
 First-class **CMS Apps** product unit. Pairs with core `0.1.34` (breaking
 admin API: `/admin/cms-apps*` replaces `POST /admin/pages/cms-app`).
 
-### Added
+#### Added
 - **Multilingual option grid** — select, radio, combobox, and segmented-control
   sections edit stable codes plus every public language's label in one table,
   with precise validation, examples, and copy buttons.
@@ -1203,8 +1273,8 @@ admin API: `/admin/cms-apps*` replaces `POST /admin/pages/cms-app`).
 - **Empty shell + scaffold** — create an empty app, then scaffold pages via
   `POST /admin/cms-apps/{id}/scaffold` (separate from create).
 
-### Changed
-- Web and mobile option renderers now share `@selfhelp/shared` parsing and
+#### Changed
+- Web and mobile option renderers now share `@tpfwb/shared` parsing and
   legacy `text`/`label` fallback behavior; form submissions remain code-only.
 - All six CMS-in-CMS templates now exercise stable enum codes and
   `{{_field_label}}` output on their public surfaces.
@@ -1213,11 +1283,11 @@ admin API: `/admin/cms-apps*` replaces `POST /admin/pages/cms-app`).
   (documented in `examples/cms-in-cms/README.md`); import of legacy
   CMS-in-CMS page-only bundles is rejected by core.
 - CMS app response types (`ICmsApp`, `ICmsAppPage`, `TCmsAppRole`) come from
-  `@selfhelp/shared` (no parallel local contract).
+  `@tpfwb/shared` (no parallel local contract).
 - CMS Apps navbar adds **Import template** (examples gallery); **Scaffold**
   remains on the app detail page (needs app id).
 
-### Fixed
+#### Fixed
 - Example template imports no longer fail when keyword prefixes contain underscores
   (e.g. `demo_team_members_`): CMS app slugs are sanitised to kebab-case, empty
   shells are reused, and sample-record import is available in the Import dialog.
@@ -1225,21 +1295,21 @@ admin API: `/admin/cms-apps*` replaces `POST /admin/pages/cms-app`).
   as the detail page; operator guide at `docs/user/cms-apps.md`.
 - Team Members example styling refreshed for a modern public directory look.
 
-### Removed
+#### Removed
 - Legacy create-wizard call to `POST /admin/pages/cms-app` (and the old
   `CmsAppWizardModal` on the pages list).
 
 ---
 
-## v0.1.59 — 2026-07-06
+### v0.1.59 — 2026-07-06
 
 Navigation overhaul — strict contract v2, no backward compatibility — plus the
 CMS-in-CMS polish wave (entry-table rename, record edit mode, template
-gallery). Pairs with core `0.1.33` and `@selfhelp/shared` `1.21.5` (breaking
+gallery). Pairs with core `0.1.33` and `@tpfwb/shared` `1.21.5` (breaking
 wave previously staged as shared `2.0.0`–`3.0.1`, then republished as `1.21.5`:
 navigation contract v2 plus the `show-user-input` → `entry-table` rename).
 
-### Added
+#### Added
 - **Start from template gallery** — the Export/Import dialog's example tab
   becomes a template gallery: six curated CMS-in-CMS apps (team members, news,
   FAQ accordion, events, contact directory, testimonials) with descriptions and
@@ -1305,7 +1375,7 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
   the asset dropdown now refetches on open/focus so new uploads appear
   without a full browser refresh (`useAssets` `fresh` option).
 
-### Changed
+#### Changed
 - **Admin navbar accordion redesign** — the left admin menu is grouped into
   persistent multi-open accordion sections (Pages / Menus / Users & Access /
   Content / Automation / System / Admin) with inline quick actions (create
@@ -1325,15 +1395,15 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
   with `PasswordInput` fields and a back-to-sign-in link; core 0.1.33 flags
   `reset-password` / `validate` / `maintenance` headless.
 - Header/footer/burger rendering and active states now come from
-  `@selfhelp/shared` (`isMenuItemActiveOnWeb`, footer helpers,
+  `@tpfwb/shared` (`isMenuItemActiveOnWeb`, footer helpers,
   `isDoubleWebHeaderPreset`); local duplicates were deleted.
-- **`show-user-input` renamed `entry-table`** (`@selfhelp/shared` `1.21.5`):
+- **`show-user-input` renamed `entry-table`** (`@tpfwb/shared` `1.21.5`):
   the renderer is `EntryTableStyle.tsx`, dispatched on `style_name:
   'entry-table'` with `IEntryTableStyle` / `IEntryTableEntry` types. No alias
   is kept — sections keep working because the backend renames the style row in
   the same release.
 - Navigation bundle export/import panel accepts only the strict
-  `selfhelp/navigation-bundle` **v2.0** (menus with `preset` / `max_depth` /
+  `tpfwb/navigation-bundle` **v2.0** (menus with `preset` / `max_depth` /
   `item_limit`, items with `layer`, translations with `aria_label`).
 - Admin navigation API types are strict: menu definitions carry `key`,
   `is_system`, `preset`, `max_depth`, `item_limit`; items carry `layer`,
@@ -1348,7 +1418,7 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
   keyword via the navigation route list (off-menu pages open as modal pages on
   mobile instead of failing to load by path).
 
-### Removed
+#### Removed
 - `config` handling on menus (`config.footer_layout` replaced by the preset).
 - Child-source / auto-include UI assumptions and the legacy
   `navigation.types.ts` vocabulary file.
@@ -1356,9 +1426,9 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
 - The pill-tab-only child-page navigation (now one of the `children_nav`
   modes) and the old header `AdminButton`.
 
-## v0.1.58 — 2026-07-01
+### v0.1.58 — 2026-07-01
 
-### Added
+#### Added
 - **Menu builder admin UI** at `/admin/navigation`: edit web header, web footer,
   mobile drawer, and mobile bottom tabs; drag reorder; child-source modes;
   exclusions; convert auto-children; startup/search settings; and web header
@@ -1379,7 +1449,7 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
   templates importable from the admin export/import dialog.
 - **Playwright visual spec** for the public navigation header (`e2e/visual/navigation-header.spec.ts`).
 
-### Changed
+#### Changed
 - **Website header** now renders from `GET /navigation` via
   `WebsiteHeaderRenderer` (six Mantine-inspired presets) instead of
   page-level `web_nav_render` grouping.
@@ -1388,9 +1458,9 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
 - **Public branch navigation** uses shared menu resolution instead of per-page
   render modes.
 - Raised `supports.core` `>=0.1.31` → `>=0.1.32` for the menu-builder backend
-  wave. Pairs with `@selfhelp/shared` `1.21.0`.
+  wave. Pairs with `@tpfwb/shared` `1.21.0`.
 
-### Removed
+#### Removed
 - Page-level **header/footer position** editors (`MenuPositionEditor`,
   `DragDropMenuPositioner`).
 - **`GlobalDynamicNav` / `VirtualNavigation`** and page-level
@@ -1398,9 +1468,9 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
 
 ---
 
-## v0.1.57 — 2026-06-30
+### v0.1.57 — 2026-06-30
 
-### Added
+#### Added
 - **DB-driven public routing (host issue #30).** The catch-all route turns the
   slug into a path and resolves the page server-side via the new open-access
   endpoint `GET /cms-api/v1/pages/resolve`, replacing client-side keyword parsing.
@@ -1435,7 +1505,7 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
   (read-only on public pages, full access on CMS-app pages). Admins always have
   access.
 
-### Changed
+#### Changed
 - **Reset-password / Validate styles read route params.** They consume
   `route_params.user_id` / `route_params.token` from the resolver instead of
   parsing the URL; `ROUTES.RESET_PASSWORD` is `/reset`.
@@ -1453,11 +1523,11 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
 - Raised `supports.core` `>=0.1.28` → `>=0.1.31`: every public page is now resolved
   through `/pages/resolve`, which first ships in core `0.1.31` (backend
   `supports.frontend` raised to `>=0.1.57` in lockstep). Pairs with
-  `@selfhelp/shared >=1.20.0` (the navigation module + page-icon/nav-render types
+  `@tpfwb/shared >=1.20.0` (the navigation module + page-icon/nav-render types
   + the optional `IPageContent.modal_width`/`modal_height`; caret bumped
   `^1.18.0` → `^1.20.0`).
 
-### Fixed
+#### Fixed
 - **Off-menu web pages no longer open in a modal.** Visiting a public page that is
   not on the web header/footer (for example the legacy seeded `/home` page after a
   navigation menu replace import) now renders as a normal full page. Web modals are
@@ -1479,15 +1549,15 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
 
 ---
 
-## v0.1.56 — 2026-06-30
+### v0.1.56 — 2026-06-30
 
-### Changed
+#### Changed
 - **Data Config Builder: the Scope field is a plain text input.** Scope is only
   the identifier the retrieved data is stored under for interpolation
   (`{{scope.field_key}}`), not interpolated content, so it no longer uses the
   rich mention editor — just type the name.
 
-### Fixed
+#### Fixed
 - **Data Config Builder: the last/only data source can now be removed.** The
   remove (trash) action is available on every data source tab, and saving with
   zero data sources persists a cleared `data_config`. Previously the last source
@@ -1497,9 +1567,9 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
 
 ---
 
-## v0.1.55 — 2026-06-29
+### v0.1.55 — 2026-06-29
 
-### Added
+#### Added
 - **Rich-text rendering for `text` and `blockquote` content (host issue #56).**
   These fields are now authored as full WYSIWYG (`textarea`) in the CMS, and the
   public renderers (`TextStyle`, `BlockquoteStyle`) display the authored block
@@ -1513,13 +1583,13 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
   for structured fields, the example as a formatted, syntax-aware code block with
   a one-click **Copy** button.
 
-### Changed
-- **Mail-config editor grouped by e-mail.** The `sh-mail-config` content fields
+#### Changed
+- **Mail-config editor grouped by e-mail.** The `tpfwb-mail-config` content fields
   are arranged into one card per e-mail (Welcome, Confirmation, Recovery,
   Password changed, 2FA) with Subject and Body stacked full-width, replacing the
   cramped auto-fill grid that overflowed the subject inputs.
 
-### Fixed
+#### Fixed
 - **Single-line mention editors wrap instead of horizontal-scrolling.** `text` /
   `markdown-inline` fields (e.g. "Welcome: Subject") now wrap long content and
   grow vertically up to a cap, so the value is readable; interpolation tokens
@@ -1529,9 +1599,9 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
 
 ---
 
-## v0.1.54 — 2026-06-29
+### v0.1.54 — 2026-06-29
 
-### Added
+#### Added
 - **Type-driven CMS field editors (host issue #56).** The editor is now chosen
   purely from the field **type**: `text` is a single-line `{{`-aware input,
   `markdown-inline` adds inline bold/italic/underline/link, `textarea` is the rich
@@ -1549,7 +1619,7 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
   button, strong link, muted text, callout box, inline code) via a palette
   dropdown.
 
-### Fixed
+#### Fixed
 - **Reseeded mails keep their styling.** The `email-*` style presets now persist
   on the real `<a>` / `<p>` / `<h*>` elements through load → edit → save (a global
   Tiptap attribute instead of a span-only mark), so a reseeded mail body no longer
@@ -1564,9 +1634,9 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
 - The page / config interpolation picker only appears on fields that actually
   render variables.
 
-## v0.1.53 — 2026-06-29
+### v0.1.53 — 2026-06-29
 
-### Added
+#### Added
 - **The `{{` interpolation picker is now global (host issue #56).** Every CMS
   text surface offers the variable picker: the **page / config** content + property
   fields, the **action** subject and body editors, the **data-config** SQL filter,
@@ -1580,7 +1650,7 @@ navigation contract v2 plus the `show-user-input` → `entry-table` rename).
   picker offers `recipient.*`, `record.<field_key>` (from the action's selected
   data table) and `system.*`; the page/global picker offers `system.*` + `globals.*`.
 
-### Changed
+#### Changed
 - **Mail-config & page tokens are namespaced.** The picker on the mail-config page
   (and other pages) offers the `system.*` / `system.special.*` tokens the backend
   actually renders, matching the rewritten seeded auth mail templates.
@@ -1593,9 +1663,9 @@ endpoint that backs every context, plus the `system.*` mail namespace), so
 
 ---
 
-## v0.1.52 — 2026-06-29
+### v0.1.52 — 2026-06-29
 
-### Changed
+#### Changed
 - **Interpolation v2 — variables are immutable, labels are human (host issue
   #56).** The `{{` variable picker now inserts the stable data-column
   `field_key` (e.g. `{{d.section_230}}`) and shows the column `display_name` as
@@ -1606,13 +1676,13 @@ endpoint that backs every context, plus the `system.*` mail namespace), so
   it applies to every field that uses the mention editor (text, markdown-inline,
   textarea, data-config, condition builder, actions).
 
-### Added
+#### Added
 - **`{{` variable completion in markdown fields.** Markdown (Monaco) fields now
   offer the same variable picker as the rich-text/inline fields through a Monaco
   completion provider — type `{{` to insert a variable (shows the label, inserts
   the token). `json`/`css` code editors are intentionally excluded.
 
-### Fixed
+#### Fixed
 - **`show-user-input` headers follow the column display name.** Table headers now
   default to the column `display_name` (from the new section `field_labels` map),
   so renaming a column relabels its header automatically instead of showing the
@@ -1622,16 +1692,16 @@ endpoint that backs every context, plus the `system.*` mail namespace), so
 
 Depends on core **0.1.25** (DataVariableResolver token → `field_key`,
 render-time `retrieved_data` scope keyed by `field_key`, and the
-`show-user-input` `field_labels` payload) and `@selfhelp/shared` **>=1.17.1**
+`show-user-input` `field_labels` payload) and `@tpfwb/shared` **>=1.17.1**
 (the `IShowUserInputStyle.field_labels` type), so `supports.core` is raised
 `>=0.1.24` → `>=0.1.25`. Pre-release wipe: old name-based interpolation tokens
 are not migrated.
 
 ---
 
-## v0.1.51 — 2026-06-29
+### v0.1.51 — 2026-06-29
 
-### Fixed
+#### Fixed
 - **Modals are dismissible only via their own close / cancel control by
   default.** Close-on-outside-click and close-on-Escape are now off globally
   (Mantine `Modal` theme defaults + `ModalWrapper`), so an accidental click
@@ -1652,9 +1722,9 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
 
 ---
 
-## v0.1.50 — 2026-06-29
+### v0.1.50 — 2026-06-29
 
-### Fixed
+#### Fixed
 - **Real-time SSE no longer opens one connection per browser tab.** The
   ACL / impersonation / system-update stream (`/api/auth/events`) and the
   plugin-manager stream (`/api/plugins/events`) are now shared across all tabs
@@ -1665,7 +1735,7 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   open" report). On browsers without Web Locks it falls back to a per-tab
   connection that is released while the tab is hidden and reopened on focus.
 
-### Added
+#### Added
 - **Opt-in SSE / BFF diagnostics** (`PREVIEW_DIAG=1` /
   `NEXT_PUBLIC_PREVIEW_DIAG=1`), dark by default, for measuring live SSE
   connection counts and per-request proxy latency during an investigation.
@@ -1674,9 +1744,9 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
 
 ---
 
-## v0.1.49 — 2026-06-29
+### v0.1.49 — 2026-06-29
 
-### Added
+#### Added
 - **Data-table & column display-name locking (host issue #56).** The data
   browser column editor (`DataTableEditorModal`) now shows an `Auto` / `Manual`
   badge per column and a "Reset to auto" action that clears a manual label so it
@@ -1690,7 +1760,7 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   (`/admin/data?tableIds=<id>`), so an editor renaming the form display name can
   see when the data-table label is locked and jump straight to it.
 
-### Changed
+#### Changed
 - The column display-name PATCH and the new
   `PATCH /cms-api/v1/admin/data/tables/{tableName}/display-name`
   (permission `admin.data.update_tables`) are wired through
@@ -1699,9 +1769,9 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   `getSection` exposes an optional `data_table` block; those contracts first
   ship in core 0.1.24, so `supports.core` is raised `0.1.23` -> `0.1.24`.
 
-## v0.1.48 — 2026-06-26
+### v0.1.48 — 2026-06-26
 
-### Changed
+#### Changed
 - **Data columns now use an immutable key + human label (host issue #56).** The
   admin data-table column endpoints return `{ id, fieldKey, displayName }`
   instead of `{ id, name }`. The data browser shows the curated `displayName`
@@ -1722,7 +1792,7 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   by a later form submission shows up in the picker without re-saving the
   section. `getSection` responses are now `{ section, fields, languages }`.
 
-### Added
+#### Added
 - **Edit column display labels.** The "Manage table" modal can rename a
   column's human label without touching its storage key, via the new
   `PATCH /cms-api/v1/admin/data/tables/{tableName}/columns/display-name`
@@ -1731,9 +1801,9 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
 > Requires core `>=0.1.23` (the `field_key`/`display_name` data-column split);
 > `supports.core` raised `0.1.21 -> 0.1.23`.
 
-## v0.1.47 — 2026-06-25
+### v0.1.47 — 2026-06-25
 
-### Fixed
+#### Fixed
 - **Mobile Live Preview iframe no longer trips the browser "can escape its
   sandboxing" warning.** The mobile preview frame is trusted first-party content
   (the same-origin `/mobile-preview` image, or the local Expo dev server) that
@@ -1743,30 +1813,30 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   isolation while emitting the console warning, so it has been removed. No change
   to behavior; adds no new core dependency, so `supports.core` stays `>=0.1.21`.
 
-## v0.1.46 — 2026-06-25
+### v0.1.46 — 2026-06-25
  - fix mobiel preview reload in produciton
 
-## v0.1.45 — 2026-06-25
+### v0.1.45 — 2026-06-25
 
-### Fixed
+#### Fixed
 - **Switching browser tabs no longer restarts the mobile Live Preview.** The
   mobile iframe remains mounted while its preview tab is in the background, so
   returning preserves navigation, scroll position, and transient app state.
   The Mobile toggle and reload controls still provide explicit teardown and
   restart behavior.
 
-## v0.1.44 — 2026-06-25
+### v0.1.44 — 2026-06-25
 
-### Fixed
+#### Fixed
 - **Managed local instances can reach the installed mobile preview on the
   frontend port.** The Next.js server now proxies same-origin
   `/mobile-preview/*` requests to the private `mobile-preview:8080` Docker
   service, matching the production Traefik path and avoiding a broken 404 on
   `/mobile-preview/version.json`.
 
-## v0.1.43 — 2026-06-24
+### v0.1.43 — 2026-06-24
 
-### Fixed
+#### Fixed
 - **The mobile preview's bottom menu is no longer cut off.** The device frame is
   now sized to the body height **minus its own bezel chrome**, so the full phone —
   including the bottom navigation tab bar — fits without the bottom being clipped.
@@ -1777,16 +1847,16 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   overflowed its column top and bottom — it now shares the exact 16px margin and
   gap as the web preview on every side.
 
-### Changed
+#### Changed
 - **The mobile preview device bezel is back.** The v0.1.42 flat web-style card is
   replaced again by the dark, rounded phone/tablet bezel (drop shadow + matching
   corner radii) so the preview reads as a real device, like the standalone mobile
   web image. The header device/orientation controls and instant (no-reload)
   device switching are unchanged.
 
-## v0.1.42 — 2026-06-24
+### v0.1.42 — 2026-06-24
 
-### Changed
+#### Changed
 - **The Live Preview controls are reorganised into the top header.** The device
   (phone / tablet), orientation (portrait / landscape), and the mobile-only
   reload now sit on the **right** of the header; the **Mobile** and **Draft**
@@ -1799,15 +1869,15 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   overflow — and the framed iframe fills the full body height beside it, so the
   two panes read as a consistent pair.
 
-## v0.1.41 — 2026-06-24
+### v0.1.41 — 2026-06-24
 
-### Added
+#### Added
 - **The Live Preview remembers your device-frame controls.** The chosen device
   (phone / tablet), orientation (portrait / landscape), and whether the mobile
   pane is shown now persist across a reload of the preview tab instead of
   resetting to phone / portrait / shown every time.
 
-### Fixed
+#### Fixed
 - **"Refresh both previews" now actually refreshes the web pane.** The web pane
   renders cached page content, so remounting it on its own just replayed the
   cache and recent edits never appeared. Refresh now invalidates the
@@ -1822,16 +1892,16 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   kept — a deliberate "Published" preview is no longer flipped back to draft on
   reload.
 
-### Changed
+#### Changed
 - **The mobile preview now sits in a device bezel.** The right-hand pane is
   wrapped in a dark, rounded phone/tablet frame (matching the standalone mobile
   web image's device frame) instead of a thin 1px border, so the preview reads
   as a real device. Phone and tablet use a slightly different corner radius.
   Visual only — no behaviour change.
 
-## v0.1.40 — 2026-06-24
+### v0.1.40 — 2026-06-24
 
-### Fixed
+#### Fixed
 - **The Live Preview no longer freezes (or empties the mobile menu) when the
   language changes.** Pushing the language to the embedded mobile frame over the
   bridge made the frame rotate its token and refetch everything; under the two-way
@@ -1842,24 +1912,24 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   syncing it live, so there is nothing to loop on. **Theme (light / dark / auto)
   still syncs live both ways with no reload.** No contract change.
 
-### Changed
+#### Changed
 - **Switching the preview language now reloads the mobile pane** (a brief
   "Starting up…") instead of updating it in place. The web pane still updates
   instantly; the mobile frame remounts at the new language. Switching the colour
   scheme still updates both panes live with no reload.
 
-## v0.1.39 — 2026-06-24
+### v0.1.39 — 2026-06-24
 
-### Added
+#### Added
 - **Theme and language are now shared between the two preview panes.** Switching
   the colour scheme (light / dark / auto) or the language in the web pane updates
   the mobile frame, and switching them in the mobile profile updates the web pane —
   both ways, with no reload, so the previews always match. Requires
-  `@selfhelp/shared >= 1.15.3` and mobile `>= 0.1.17`.
+  `@tpfwb/shared >= 1.15.3` and mobile `>= 0.1.17`.
 
-## v0.1.38 — 2026-06-24
+### v0.1.38 — 2026-06-24
 
-### Changed
+#### Changed
 - **The mobile device controls now sit on a floating pill over the mobile pane.**
   The phone/tablet and portrait/landscape switches plus a mobile-only reload moved
   off the top toolbar onto a small rounded bar directly above the phone frame, so
@@ -1873,16 +1943,16 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   Expo dev bundle compiles on the first open, the mobile frame now says so under
   the spinner instead of showing an unexplained, seemingly stuck loader.
 
-### Fixed
+#### Fixed
 - **Reloading only the mobile preview no longer sticks on a perpetual spinner.**
   The mobile frame now remounts only once a fresh preview code has been minted
   (after a mobile reload, a "Refresh both", or returning to a hidden tab), instead
   of briefly remounting onto the already-consumed code and wedging the cross-origin
   Expo dev frame until the tab was hidden and shown again.
 
-## v0.1.37 — 2026-06-24
+### v0.1.37 — 2026-06-24
 
-### Changed
+#### Changed
 - **The Live Preview web pane is now built directly into the page — it is no
   longer an iframe.** The desktop preview renders the real website (header menu,
   page content and footer) inline next to the mobile frame, so it loads faster (no
@@ -1900,7 +1970,7 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
   keeps its phone/tablet × portrait/landscape device frame (its device controls
   moved onto a floating pill over the mobile pane in v0.1.38).
 
-### Removed
+#### Removed
 - The separate web-preview iframe and its responsive-width control, plus the
   manual Stop control (the web pane is always live; the mobile frame auto-pauses
   only while the tab is hidden).
@@ -1908,13 +1978,13 @@ Floor-neutral (no new backend dependency), so `supports.core` stays `>=0.1.24`.
 These are floor-neutral Live Preview changes (no new backend dependency — the web
 pane reuses the existing public content API and the mobile pane the existing mint
 endpoint + bridge), so `supports.core` stays `>= 0.1.21`. Pairs with the
-`selfhelp-mobile-preview` image `>= 0.1.15`.
+`tpfwb-mobile-preview` image `>= 0.1.15`.
 
 ---
 
-## v0.1.36 — 2026-06-24
+### v0.1.36 — 2026-06-24
 
-### Fixed
+#### Fixed
 - **Opening DevTools (or losing window focus) no longer pauses the preview.** The
   preview frames now unload **only when the browser tab is actually hidden** (or
   you press **Stop**) — not when the window merely loses focus — so opening
@@ -1934,7 +2004,7 @@ endpoint + bridge), so `supports.core` stays `>= 0.1.21`. Pairs with the
   in development the editor's **Turbopack compile is warmed in the background**, so
   you no longer pay the ~10 s cold-compile stall on the first return.
 
-### Changed
+#### Changed
 - **The synced page is mirrored into the address bar.** As you navigate inside the
   preview, the master URL updates to `/admin/preview/<keyword>`, so the current
   page is **shareable** and **survives a reload** (both frames reopen on it).
@@ -1947,20 +2017,20 @@ endpoint + bridge), so `supports.core` stays `>= 0.1.21`. Pairs with the
   auth / server / info); the shell top bar still owns the device chrome.
 
 These are floor-neutral Live Preview fixes (no new backend dependency), so
-`supports.core` stays `>= 0.1.21`. Pairs with the `selfhelp-mobile-preview` image
+`supports.core` stays `>= 0.1.21`. Pairs with the `tpfwb-mobile-preview` image
 `>= 0.1.15` (in-frame debug FAB + app-wide off-menu modals + status-aware page
 errors).
 
 ---
 
-## v0.1.35 — 2026-06-24
+### v0.1.35 — 2026-06-24
 
-### Changed
+#### Changed
 - **CMS Live Preview — synchronized web ↔ mobile navigation.** The shell now owns
   the **canonical preview page**: clicking a link in either frame reports the new
   page up to the shell, which drives the **other** frame to the same CMS keyword,
   so web and mobile never drift apart — a clean QA flow. Sync uses a small
-  `postMessage` **preview bridge** (the new `@selfhelp/shared` `1.15.2` contract):
+  `postMessage` **preview bridge** (the new `@tpfwb/shared` `1.15.2` contract):
   a `PreviewShellBridge` mounted in the public website shell reports navigations
   and accepts soft "navigate to keyword" commands (no reload), with a per-frame
   loop guard so the two frames never ping-pong. A keyword that doesn't exist on
@@ -1983,23 +2053,23 @@ errors).
 - **Iframe sandboxing.** Both preview iframes run sandboxed
   (`allow-scripts allow-same-origin allow-forms allow-popups`, no top-navigation).
 
-This release adopts `@selfhelp/shared` `^1.15.2` and pairs with the
-`selfhelp-mobile-preview` image `>= 0.1.14` (which renders the matching mobile
+This release adopts `@tpfwb/shared` `^1.15.2` and pairs with the
+`tpfwb-mobile-preview` image `>= 0.1.14` (which renders the matching mobile
 bridge + draft banner). It adds **no** new backend dependency, so `supports.core`
 stays `>= 0.1.21`.
 
 ---
 
-## v0.1.34 — 2026-06-24
+### v0.1.34 — 2026-06-24
 
-### Changed
+#### Changed
 - **CMS Live Preview — one shared control bar, frames-only canvas.** The top bar
   (with the back button) now hosts every control: shared **Show Web** / **Show
   Mobile** toggles, the **Draft** (vs published) switch, **Reload**, and a
   **Stop / Load** button, with the per-platform groups (Web: responsive width +
   open-in-new-tab; Mobile: device / orientation / language) directly beneath. The
   area below the bar holds nothing but the preview frames. The **Draft** toggle
-  is now shared: it re-mints the mobile pane **and** writes the `sh_preview`
+  is now shared: it re-mints the mobile pane **and** writes the `tpfwb_preview`
   cookie so the same-origin web pane (which resolves preview at SSR) matches.
 - **Live Preview no longer freezes dev — iframes are unloaded when idle.**
   Embedding two live apps in iframes makes each one its own live-reload client,
@@ -2017,7 +2087,7 @@ stays `>= 0.1.21`.
   web page* is a plain link to the live public page (web only), while *Live
   preview* is the full web + mobile studio.
 
-### Fixed
+#### Fixed
 - **Login submit button & links are readable in dark mode.** The seeded neutral
   **`dark`** accent (which renders near-black) made the submit button and the
   reset/register links blend into a dark-mode background. The renderer now treats
@@ -2025,7 +2095,7 @@ stays `>= 0.1.21`.
   colours and the links fall back to the theme link colour — light mode is
   unchanged. (No backend change: the seeded `color` default stays `dark`.)
 
-### Removed
+#### Removed
 - **Mobile Preview panel removed from the page inspector.** The right-side
   inspector no longer embeds the quick-snippet Mobile Preview panel; the
   full-screen **Live preview** (now in the sections toolbar) is the single place
@@ -2033,9 +2103,9 @@ stays `>= 0.1.21`.
 
 ---
 
-## v0.1.33 — 2026-06-23
+### v0.1.33 — 2026-06-23
 
-### Added
+#### Added
 - **Full-screen CMS Live Preview (test the real flow in a device frame).** A new
   **"Live preview"** button in the page editor header opens a dedicated,
   chrome-free preview surface (`/admin/preview/<keyword>`) in a **new tab**.
@@ -2053,7 +2123,7 @@ stays `>= 0.1.21`.
   so the surface only exists for CMS preview — never on normal public pages
   (core `>=0.1.21`).
 
-### Changed
+#### Changed
 - **Page-editor Mobile Preview panel — tidier toolbar, unchanged behaviour.** The
   inspector's Mobile Preview panel (still collapsed by default) groups its
   device / orientation / language / draft controls into a clean bordered toolbar.
@@ -2062,16 +2132,16 @@ stays `>= 0.1.21`.
 
 ---
 
-## v0.1.32 — 2026-06-23
+### v0.1.32 — 2026-06-23
 
-### Added
+#### Added
 - **Mobile preview in System Maintenance — see, install/enable, and update.** The
   *Current instance* table now shows the installed **Mobile preview** image
   version (from the core's `mobile_preview_version`), or a **"Not installed"**
   badge for instances without it. A new **"Update / enable mobile preview"**
   section mirrors the frontend-only update lane: a registry-fed target picker,
   **Check mobile preview compatibility** (preflight), and a request that
-  **installs/enables** the optional `selfhelp-mobile-preview` image on instances
+  **installs/enables** the optional `tpfwb-mobile-preview` image on instances
   that predate default provisioning, or **updates** it to a newer compatible
   version. A `mobile_preview_compatibility` preflight error blocks a preview the
   running core cannot satisfy; the request reuses `admin.system.update`, never
@@ -2079,7 +2149,7 @@ stays `>= 0.1.21`.
   the `useMobilePreviewUpdateReleases` / `useMobilePreviewUpdatePreflight` /
   `useRequestMobilePreviewUpdateMutation` hooks (core `>=0.1.20`).
 
-### Changed
+#### Changed
 - **Mobile preview panel auto-resolves its origin (zero-config live-reload).** The
   page-editor Mobile Preview panel no longer needs `NEXT_PUBLIC_MOBILE_PREVIEW_ORIGIN`
   to be set: it probes, in order, an explicit env override → the installed image
@@ -2090,7 +2160,7 @@ stays `>= 0.1.21`.
   the graceful "unavailable" card pointing at System Maintenance to enable the
   service — it never blocks the editor.
 
-### Fixed
+#### Fixed
 - **Page-editor mobile preview now actually loads.** The preview iframe stayed
   blank with a *"Permission metadata missing for API call:
   /api/mobile-preview/session"* error because the session mint called the raw
@@ -2099,11 +2169,11 @@ stays `>= 0.1.21`.
   endpoint (gated by `admin.mobile_preview.create`), so it carries the required
   permission metadata and the one-time code is minted on load and on every reload.
 
-## v0.1.31 — 2026-06-23
+### v0.1.31 — 2026-06-23
 
-### Added
+#### Added
 - **Mobile preview in the page editor.** A new **Mobile preview** section in the
-  page inspector (`MobilePreviewPanel`) embeds the `selfhelp-mobile-preview` web
+  page inspector (`MobilePreviewPanel`) embeds the `tpfwb-mobile-preview` web
   image in an iframe so editors see the current page rendered as the mobile app,
   with device (phone/tablet), orientation, language, and draft toggles. It mints
   a short-lived, single-use preview code through a new protected BFF route
@@ -2115,30 +2185,30 @@ stays `>= 0.1.21`.
   development). When no preview is deployed (the `<origin>/version.json` probe
   404s) the panel shows a graceful "unavailable" state instead of an error.
   Requires core ≥ 0.1.19 (the mobile-preview session endpoints) and
-  `@selfhelp/shared` ≥ 1.14.25 (the preview-session contract types).
+  `@tpfwb/shared` ≥ 1.14.25 (the preview-session contract types).
 
-### Changed
-- Bumped `@selfhelp/shared` to `^1.14.25` for the mobile preview-session types
+#### Changed
+- Bumped `@tpfwb/shared` to `^1.14.25` for the mobile preview-session types
   (`IMobilePreviewSessionRequest` / `IMobilePreviewSessionData`).
 - Raised the `release-manifest.json` `supports.core` floor `>=0.1.17` → `>=0.1.19`
   (the page-editor preview depends on the core mobile-preview mint endpoint).
 
 ---
 
-## v0.1.30 — 2026-06-23
+### v0.1.30 — 2026-06-23
 
-### Fixed
+#### Fixed
 - **Anonymous preview no longer 401-loops the public site.** The backend
   (core ≥ 0.1.18) now rejects an anonymous `preview=true` with `401`. The
-  long-lived, admin-set `sh_preview` cookie can outlive a session (an admin
+  long-lived, admin-set `tpfwb_preview` cookie can outlive a session (an admin
   enables preview, then logs out or the session expires), which left every
   anonymous SSR render requesting the unpublished draft and failing. Preview is
   now gated on a live session: `resolvePreviewSSR` only reports preview when an
   auth/refresh cookie is present, and `clearAuthCookies` (logout + session
-  expiry) clears `sh_preview`. Anonymous visitors always get the published view.
+  expiry) clears `tpfwb_preview`. Anonymous visitors always get the published view.
   Mirrors the mobile client's preview-policy gate. Requires core ≥ 0.1.18.
 
-### Removed
+#### Removed
 - **Dead form-submit success toast.** `useFormSubmission` read
   `response.data.success`/`message`, which the backend submit/update responses
   never send, so the toast never fired. Removed the dead branch; success
@@ -2147,20 +2217,20 @@ stays `>= 0.1.21`.
 
 ---
 
-## v0.1.29 — 2026-06-22
+### v0.1.29 — 2026-06-22
 
-### Fixed
+#### Fixed
 - **`select` now shows its label.** The `select` style has always had a `label`
   field in the CMS, but `SelectStyle` never passed it to Mantine, so the field
   rendered with no caption (unlike `combobox`). The label now renders for both
-  single and multi-select. Requires `@selfhelp/shared` ≥ 1.14.19 (which adds
+  single and multi-select. Requires `@tpfwb/shared` ≥ 1.14.19 (which adds
   `ISelectStyle.label`).
 
 ---
 
-## v0.1.28 — 2026-06-22
+### v0.1.28 — 2026-06-22
 
-### Added
+#### Added
 - **Form / interactive style fields render (capability pass).** `number-input`
   honours `prefix` / `suffix` / `thousand_separator` / `allow_negative` /
   `hide_controls`; `color-input` honours `with_eye_dropper` / `disallow_input` /
@@ -2168,7 +2238,7 @@ stays `>= 0.1.21`.
   `keep_mounted` / `placement`; `switch` honours `with_thumb_indicator` +
   `thumb_icon` (icon picker); `text-input` + `textarea` honour `shared_max_length`
   (HTML `maxLength`); `progress-root` honours `shared_radius`. Requires
-  `@selfhelp/shared` ≥ 1.14.17.
+  `@tpfwb/shared` ≥ 1.14.17.
 - **Inline rich-text in CMS content now renders on the frontend.** The `text`,
   `blockquote`, and `list-item` styles preserve the author's inline formatting
   (bold / italic / underline / link) from `markdown-inline` fields instead of
@@ -2189,11 +2259,11 @@ stays `>= 0.1.21`.
   `media_loop` / `media_autoplay` (+ `media_muted` / `poster_src` for video)
   playback toggles.
 
-### Changed
+#### Changed
 - `TextStyle`, `BlockquoteStyle`, and `ListItemStyle` render the safe inline subset
   via the shared `renderRichInline` helper instead of `DOMPurify`-stripping all tags.
 
-### Fixed
+#### Fixed
 - **`carousel` arrows did nothing and slides showed as tiny thumbnails.** The
   `web_carousel_slide_size` percentage slider is saved as a bare number (e.g.
   `100` meaning 100%), but Mantine reads a unit-less `slideSize` as pixels, so
@@ -2226,9 +2296,9 @@ stays `>= 0.1.21`.
   `onError`, so the broken image stuck. The renderer now also detects an
   already-broken image on mount and swaps to `fallback_src` explicitly.
 
-## v0.1.27 — 2026-06-22
+### v0.1.27 — 2026-06-22
 
-### Changed
+#### Changed
 - **Layout styles are now cross-platform configurable (web + mobile).** The layout
   renderers read the promoted `shared_*` fields instead of the old `web_*` ones so a
   single authored value drives both platforms: `flex`, `group`, `stack`, `grid`,
@@ -2240,9 +2310,9 @@ stays `>= 0.1.21`.
   `shared_divider_label_position`; `paper` reads `shared_border`. Platform-only
   richness stays web-only (`grid.web_grid_overflow`, `center.web_center_inline`,
   `scroll-area` scrollbar props, `paper.web_paper_shadow`). Pairs with
-  `@selfhelp/shared` `1.14.12` and backend migration `Version20260622063129`.
+  `@tpfwb/shared` `1.14.12` and backend migration `Version20260622063129`.
 
-### Added
+#### Added
 - **`paper` gained an optional auto-styled `title`.** When empty the surface renders
   exactly as before (a plain `Paper`); when filled, the renderer draws a styled
   heading above the content (HTML-stripped to plain text). It never creates a child
@@ -2254,16 +2324,16 @@ stays `>= 0.1.21`.
   while `shared_vertical_spacing` drives row spacing. Replaces the old
   `web_breakpoints`/`web_spacing` handling. (`SimpleGridStyle.tsx`)
 
-### Removed
+#### Removed
 - **`container` and `paper` dropped `web_px`/`web_py`.** Padding now comes from the
   portable `shared_spacing` control (renders on web + mobile); the renderers keep a
   fixed inner `padding="md"` default. (`ContainerStyle.tsx`, `PaperStyle.tsx`)
 
 ---
 
-## v0.1.26 — 2026-06-19
+### v0.1.26 — 2026-06-19
 
-### Fixed
+#### Fixed
 - **CMS `css` escape hatch now actually overrides Mantine on Card/Paper-based
   styles (and every other core component).** The root layout and the slug shell
   imported the **unlayered** `@mantine/core/styles.css` on top of the *layered*
@@ -2277,21 +2347,21 @@ stays `>= 0.1.21`.
   where the `css` field's `@layer utilities` classes can override it. Verified
   live on desktop + small-screen web in light and dark.
 
-### Removed
+#### Removed
 - **`card` dropped the redundant `web_card_padding` field.** It duplicated the
   portable `shared_spacing` padding (which renders on web + mobile), so the
   renderer now keeps a fixed Mantine `padding="md"` inner default (also the
   `Card.Section` image-bleed reference) and authors tune padding through the
-  shared **Spacing** control. Pairs with `@selfhelp/shared` `1.14.11` and backend
+  shared **Spacing** control. Pairs with `@tpfwb/shared` `1.14.11` and backend
   migration `Version20260619205908`. (`CardStyle.tsx`)
 
 ---
 
-## v0.1.25 — 2026-06-19
+### v0.1.25 — 2026-06-19
 
-### Changed
+#### Changed
 - **`card`, `card-segment`, `checkbox`, `chip`, `code`, `title` renderers follow
-  the backend style polish wave** (requires core `>= 0.1.15` + `@selfhelp/shared`
+  the backend style polish wave** (requires core `>= 0.1.15` + `@tpfwb/shared`
   `1.14.9`):
   - **card** — optional auto-styled `title` (heading, HTML-stripped) and
     `img_src` (top image via the asset picker) render only when filled; border is
@@ -2310,11 +2380,11 @@ stays `>= 0.1.21`.
 
 ---
 
-## v0.1.24 — 2026-06-19
+### v0.1.24 — 2026-06-19
 
-### Changed
+#### Changed
 - **`accordion` / `accordion-item` renderers follow the backend accordion polish
-  wave** (requires core `>= 0.1.15` + `@selfhelp/shared` `1.14.8`):
+  wave** (requires core `>= 0.1.15` + `@tpfwb/shared` `1.14.8`):
   - `AccordionStyle` reads the promoted cross-platform `shared_accordion_variant`
     (was the web-only `web_accordion_variant`) for the Mantine `variant`.
   - `AccordionItemStyle` renders the new optional `description` content field as a
@@ -2323,11 +2393,11 @@ stays `>= 0.1.21`.
 
 ---
 
-## v0.1.23 — 2026-06-19
+### v0.1.23 — 2026-06-19
 
-### Changed
+#### Changed
 - **`alert`, `badge`, `avatar`, `button` and `login` renderers follow the
-  backend style polish wave** (requires core `>= 0.1.15` + `@selfhelp/shared`
+  backend style polish wave** (requires core `>= 0.1.15` + `@tpfwb/shared`
   `1.14.7`):
   - **button** — reads the cross-platform `shared_variant` instead of the removed
     `web_variant`, and now falls back to the external `url` field when no internal
@@ -2347,7 +2417,7 @@ stays `>= 0.1.21`.
 - New focused renderer tests cover each of the above (`ButtonStyle`,
   `BadgeStyle`, `AvatarStyle`, `AlertStyle`, `LoginStyle`).
 
-### Fixed
+#### Fixed
 - **Section inspector property/override selects are always clearable.** A select
   for a property or `shared_*`/`web_*`/`mobile_*` override (e.g. badge
   `web_variant`) could be seeded with `config.clearable: false`, which hid the
@@ -2356,9 +2426,9 @@ stays `>= 0.1.21`.
   falls back to the inherited/shared value and clearing a shared field reverts to
   the style default. Covered by a focused `section-field-connectors` test.
 
-## v0.1.22 — 2026-06-18
+### v0.1.22 — 2026-06-18
 
-### Added
+#### Added
 - **Web renderers for the last five established catalog styles** that were
   previously falling through to `UnknownStyle`: `entry-list`, `entry-record`,
   `loop` (backend-hydrated children wrappers), `entry-record-delete` (a
@@ -2367,11 +2437,11 @@ stays `>= 0.1.21`.
   mirrors the mobile renderer). Every `web`/`both` style in the shared registry
   now has a real core renderer.
 - **Exhaustive web renderer parity test** (`BasicStyle.test.tsx`): any
-  `web`/`both` style in `@selfhelp/shared` that lacks a `STYLE_IMPLS` entry now
+  `web`/`both` style in `@tpfwb/shared` that lacks a `STYLE_IMPLS` entry now
   fails CI instead of silently rendering `UnknownStyle`, mirroring the mobile
   `registry-parity` guard.
 
-### Changed
+#### Changed
 - **Compatibility floor raised to core `>=0.1.15`** (`release-manifest.json`):
   this frontend now depends on the backend mobile-rendering style-schema
   contract (style `renderTarget`, the required per-field `scope` that drives
@@ -2380,15 +2450,15 @@ stays `>= 0.1.21`.
 
 ---
 
-## v0.1.21 — 2026-06-18
+### v0.1.21 — 2026-06-18
 
-### Added
+#### Added
 - **Blocking lint & test CI gates.** A type-aware ESLint flat config
   (typescript-eslint) is now enforced: ESLint (`--max-warnings=0`) and the Vitest
   suite must pass on every PR/push and again before any tagged Docker
   publish/GitHub release.
 
-### Changed
+#### Changed
 - **React Query keys for the page list, public page content, page
   sections/fields, page versions, unpublished changes, the admin section
   utilities and the cache stats/health views now come from one registry**
@@ -2405,7 +2475,7 @@ stays `>= 0.1.21`.
   previously shipped only structural CSS and looked cramped/misaligned inside the
   admin modal).
 - **CMS style names are now kebab-case (cross-repo rename).** The camelCase CMS
-  style names were renamed to kebab-case in lockstep with `@selfhelp/shared`
+  style names were renamed to kebab-case in lockstep with `@tpfwb/shared`
   1.8.0 (which moved the `style_name` discriminator) and the backend `styles`
   rows: `resetPassword`→`reset-password`, `twoFactorAuth`→`two-factor-auth`,
   `noAccess`→`no-access`, `notFound`→`not-found`, `entryList`→`entry-list`,
@@ -2417,15 +2487,15 @@ stays `>= 0.1.21`.
   (`AuthApi.resetPassword()`, the `multiSelect` field-config flag, the
   `RefContainerStyle` component) are intentionally unchanged. Sections reference
   styles by FK id, so the DB side is a metadata rename, not a content migration.
-- Bumped the `@selfhelp/shared` dependency to `^1.8.0` to pick up the kebab-case
+- Bumped the `@tpfwb/shared` dependency to `^1.8.0` to pick up the kebab-case
   style contract.
 - **CMS identifier naming conventions are documented in `AGENTS.md`** as a
-  cross-repo contract so backend seeds/DB, `@selfhelp/shared`, the frontend
+  cross-repo contract so backend seeds/DB, `@tpfwb/shared`, the frontend
   `BasicStyle`/`FieldRenderer`, and the mobile renderers stay in lockstep:
   **style names → `kebab-case`**, **field names → `snake_case`**, **field types →
   `kebab-case`**.
 
-### Fixed
+#### Fixed
 - **Editing a page or its sections now refreshes the screen reliably.** Page and
   section mutations (create / update / move / remove / delete, add-section) now
   invalidate the same centralized query keys the read hooks subscribe to, so the
@@ -2447,7 +2517,7 @@ stays `>= 0.1.21`.
   SSR stream flush, so an `auto` + OS-dark visitor paints dark on the first frame.
   The bootstrap now also defaults to `auto` (resolving the OS preference) rather
   than `light` when no choice is saved, and the resolved choice is persisted to
-  the `sh_color_scheme` cookie on the first visit — so a brand-new OS-dark
+  the `tpfwb_color_scheme` cookie on the first visit — so a brand-new OS-dark
   visitor no longer flashes light-then-dark, and the preference is initialised
   instead of being re-derived on every reload.
 - **Adding a section now selects it and flags the page as publishable.** The
@@ -2467,14 +2537,14 @@ stays `>= 0.1.21`.
   alongside the existing recipient check, so Save stays disabled until they are
   filled.
 
-### Removed
+#### Removed
 - **Duplicate HeroUI-named style folder.** Deleted
   the `heroui/` folder of the Mantine styles (13 renderers + a local
   `intentColor.ts`). The frontend renders Mantine only; those styles (`dialog`,
   `popover`, `menu`, `menu-item`, `toast`, `skeleton`, `skeleton-group`,
   `spinner`, `tag`, `tag-group`, `search-field`, `input-group`, `input-otp`) are
   plain Mantine renderers under `mantine/`, and intent→color mapping now comes
-  solely from the shared `mapIntentToMantine` (`@selfhelp/shared`) instead of the
+  solely from the shared `mapIntentToMantine` (`@tpfwb/shared`) instead of the
   removed local duplicate.
 - Dead code: the unreachable 401 branch in the Refine auth `onError`, the unused
   `endpointKey` API argument, the stale `registered.ts` reference in the
@@ -2483,7 +2553,7 @@ stays `>= 0.1.21`.
   and invalidated keys no reader subscribed to (the add-sibling UI uses the
   Add-Section modal, not these hooks).
 
-### Security
+#### Security
 - **Patched five dependency vulnerabilities flagged by Dependabot.** Upgraded
   `dompurify` to 3.4.11 (fixes the `IN_PLACE` DOM-clobbering XSS bypass plus five
   other alerts) and forced patched versions of the transitive `qs` (6.15.2),
@@ -2496,9 +2566,9 @@ stays `>= 0.1.21`.
   `inflight@1.0.6` (only pulled in by the old `glob@7`). A clean `npm install` no
   longer prints deprecation warnings.
 
-## v0.1.20 — 2026-06-17
+### v0.1.20 — 2026-06-17
 
-### Fixed
+#### Fixed
 - **Installing a plugin no longer bounces you to the login page.** The
   v0.1.19 fix covered the Refine `check()`, but two other layers still read a
   brief backend restart (while the manager applies a plugin / system
@@ -2512,9 +2582,9 @@ stays `>= 0.1.21`.
   cookies were always intact — now the UI knows it, so a plugin install no
   longer makes you think you have to sign in again.
 
-## v0.1.19 — 2026-06-17
+### v0.1.19 — 2026-06-17
 
-### Fixed
+#### Fixed
 - **No more forced logout when the backend restarts.** Applying a plugin or
   system operation restarts the instance's Symfony services for a few seconds,
   during which `/api/auth/user-data` answers with a transient network error or
@@ -2525,9 +2595,9 @@ stays `>= 0.1.21`.
   `401 logged_in:false` expiry, so a restart is ridden out in place and only a
   real session expiry signs you out.
 
-## v0.1.18 — 2026-06-16
+### v0.1.18 — 2026-06-16
 
-### Added
+#### Added
 - **Styled system error pages.** The 404 (`notFound`), 403 (`noAccess` /
   no-access-guest) and generic "missing" pages now render through dedicated
   CMS-driven styles (`NotFoundStyle`, `NoAccessStyle`, `MissingStyle`) instead
@@ -2545,7 +2615,7 @@ stays `>= 0.1.21`.
   `fields_map`, a leading date or `#` column is shown, and the per-row trash
   icon only appears for rows the backend marks as deletable (`_can_delete`).
 
-### Changed
+#### Changed
 - **Deleting a section now permanently destroys it everywhere, independent of
   any page.** `deleteSection` calls the new `DELETE /admin/sections/{id}`
   endpoint (no page id) and invalidates the page-sections, ref-container and
@@ -2564,19 +2634,19 @@ stays `>= 0.1.21`.
   (`{{user_name}}`, `{{user_email}}`, `{{user_code}}`, `{{id_users}}`) inside the
   empty subject/body fields, demonstrating the placeholders the backend expands
   at send time. The hints are display-only and disappear as soon as you type.
-- **`showUserInput` types come from `@selfhelp/shared`.** `IShowUserInputStyle`
+- **`showUserInput` types come from `@tpfwb/shared`.** `IShowUserInputStyle`
   and `IShowUserInputEntry` are now imported from the shared package and the
   local duplicate definitions were deleted, matching the error-style imports and
   removing the drift risk of two diverging copies of the same contract.
 
-### Fixed
+#### Fixed
 - The select field placeholder now renders correctly.
 - The publishing panel reads correctly in dark mode (inline styles replace the
   theme-blind ones).
 - Page content authored as HTML is sanitized and rendered as HTML instead of
   showing escaped markup.
 
-### Removed
+#### Removed
 - **The orphaned client-side `forceDeleteSection` stack.** The
   `ADMIN_SECTIONS_FORCE_DELETE` endpoint entry, the `forceDeleteSection` API
   client method, the `useForceDeleteSectionMutation` hook and the
@@ -2585,9 +2655,9 @@ stays `>= 0.1.21`.
   permanently destroying a section now goes solely through the new
   `DELETE /admin/sections/{id}` endpoint.
 
-## v0.1.17 — 2026-06-16
+### v0.1.17 — 2026-06-16
 
-### Added
+#### Added
 - **The System Maintenance page now tells you at a glance whether an update is
   available and what the newest version is.** Previously the page showed the
   current versions and a manual target-version picker, but never answered the
@@ -2602,11 +2672,11 @@ stays `>= 0.1.21`.
   degrades to "Could not check" when the registry is unreachable. Backed by a new
   tested `version.utils` comparator and `SystemMaintenancePage` tests.
 
-## v0.1.16 — 2026-06-16
+### v0.1.16 — 2026-06-16
 
-### Changed
+#### Changed
 - **The System Maintenance update view now shows the planned steps up front and
-  ticks them live.** While an update ran, the SelfHelp Manager only wrote back
+  ticks them live.** While an update ran, the TPF Workbench Manager only wrote back
   its detailed per-step report at the very end, so the page showed just a status
   badge and a progress bar mid-update and then revealed every step at once when
   it finished ("after the end we see all the actions, but not while they're
@@ -2614,14 +2684,14 @@ stays `>= 0.1.21`.
   derived from the update kind — core (resolve → backup → pull → recreate →
   migrate → health) or frontend-only (resolve → pull → recreate → health) — and
   advances it from the live lifecycle status over the existing `system-update`
-  SSE stream, mirroring the SelfHelp Manager's own console. Once the manager
+  SSE stream, mirroring the TPF Workbench Manager's own console. Once the manager
   reports its detailed steps, those (with per-step detail) take over. Covered by
   `SystemMaintenancePage` tests for the in-flight plan, the frontend-only plan,
   and the detailed-steps takeover.
 
-## v0.1.15 — 2026-06-16
+### v0.1.15 — 2026-06-16
 
-### Fixed
+#### Fixed
 - **The maintenance message renders its formatting instead of showing raw
   `<p>` tags.** The system maintenance alert is authored as HTML (the
   operator's note, surfaced through `{{system.maintenance_message}}`), but the
@@ -2632,9 +2702,9 @@ stays `>= 0.1.21`.
   attributes are stripped. Covered by an `AlertStyle` test (plain text,
   formatted HTML, and an XSS payload that must be dropped).
 
-## v0.1.14 — 2026-06-16
+### v0.1.14 — 2026-06-16
 
-### Fixed
+#### Fixed
 - **You are no longer logged out when an instance restarts.** A plugin
   install / uninstall / update or a system update restarts the backend, which
   made a burst of API calls all `401` at once. Each one POSTed the *same*
@@ -2650,7 +2720,7 @@ stays `>= 0.1.21`.
   event stream (and on stream re-connect) so the installed/removed result
   appears on its own.
 
-### Changed
+#### Changed
 - **Live updates are event-driven; polling is only a disconnected fallback.**
   Plugin-operation and system-update views no longer poll on a fixed timer.
   They refresh from the authenticated Mercure/SSE stream and fall back to a
@@ -2663,7 +2733,7 @@ stays `>= 0.1.21`.
   network failures with backoff during the manager's restart window — a genuine
   `4xx` still fails fast and a `401` still means "signed out".
 
-### Added
+#### Added
 - **Step tracking for plugin operations.** Install / update / uninstall now show
   a step checklist (queued → running → propagate → done, or the failure step)
   driven by the live operation, with the action button staying disabled and
@@ -2674,22 +2744,22 @@ stays `>= 0.1.21`.
   backing up → updating → migrating → health-check → done — instead of a bare
   spinner, and repaints the moment the manager advances it.
 
-### Fixed (UI)
+#### Fixed (UI)
 - **Status pills are no longer clipped.** A global Mantine `Badge` theme override
   lets every pill render its full label (no mid-word truncation) across the CMS
   tables.
 
-## v0.1.13 — 2026-06-15
+### v0.1.13 — 2026-06-15
 
-### Fixed
+#### Fixed
 - **Every cookie is now namespaced per instance — no more cross-instance bleed.**
   v0.1.12 isolated only the httpOnly session cookies; the browser-readable ones
-  (`sh_csrf`, `sh_lang`, `sh_accept_locale`, `sh_color_scheme`, `sh_preview`,
-  `sh_impersonate_target_email`) were still shared across instances on the same
+  (`tpfwb_csrf`, `tpfwb_lang`, `tpfwb_accept_locale`, `tpfwb_color_scheme`, `tpfwb_preview`,
+  `tpfwb_impersonate_target_email`) were still shared across instances on the same
   host, so language, theme and preview state could leak between
   `localhost:9111` and `localhost:9100`. All cookies now carry the
-  `…_<SELFHELP_INSTANCE_ID>` suffix. The server reads the id from its env; the
-  browser reads it back from `<html data-sh-instance>` (mirrored by the root
+  `…_<TPFWB_INSTANCE_ID>` suffix. The server reads the id from its env; the
+  browser reads it back from `<html data-tpfwb-instance>` (mirrored by the root
   layout), so the SET name always matches the READ name on both sides. A plain
   dev checkout (no instance id) keeps the historical names.
 - **Plugin install shows real, sticky progress.** The **Install** button used to
@@ -2699,31 +2769,31 @@ stays `>= 0.1.21`.
   disabled and shows the live step (**Installing… / Updating…**) for the whole
   background run, survives a page reload mid-install, and can't be triggered twice.
 
-### Changed
+#### Changed
 - **System update buttons reflect the whole operation.** "Request update / Request
   frontend update" now stay in their loading state for the entire in-flight update
   (not just the brief request), matching the plugin install button — so an update
   in progress is obvious and the buttons can't be re-fired mid-operation.
 
-## v0.1.12 — 2026-06-15
+### v0.1.12 — 2026-06-15
 
-### Fixed
+#### Fixed
 - **Logging into / updating one instance no longer logs you out of the others.**
   When several instances run on the same host separated only by port
   (`localhost:9111`, `localhost:9100`, …) the browser shared ONE cookie jar
-  (cookies are scoped by host, not port), so the httpOnly `sh_auth` / `sh_refresh`
+  (cookies are scoped by host, not port), so the httpOnly `tpfwb_auth` / `tpfwb_refresh`
   session cookies collided: a token minted by one instance was rejected by the
   next, whose silent refresh then wiped the shared cookie and bounced every
-  instance to the login screen. The session cookies (`sh_auth`, `sh_refresh`,
-  `sh_impersonate`) are now namespaced per instance (`…_<SELFHELP_INSTANCE_ID>`),
+  instance to the login screen. The session cookies (`tpfwb_auth`, `tpfwb_refresh`,
+  `tpfwb_impersonate`) are now namespaced per instance (`…_<TPFWB_INSTANCE_ID>`),
   so each instance keeps its own session and a restart/update of one no longer
   disturbs the others. The double-submit CSRF cookie stays shared (harmless).
   After upgrading, each instance asks for a single fresh login as the old shared
   cookie is retired.
 
-## v0.1.11 — 2026-06-15
+### v0.1.11 — 2026-06-15
 
-### Added
+#### Added
 - **Maintenance page.** While the instance is in maintenance the backend returns
   a clean `503` for normal page traffic; the slug route now detects that and
   renders the seeded, styled `maintenance` CMS page — including the operator's
@@ -2732,7 +2802,7 @@ stays `>= 0.1.21`.
   404 page) is shown when the seeded page is missing or unreachable, so visitors
   always get a styled "we'll be right back" screen rather than a raw error.
 
-### Changed
+#### Changed
 - **Adaptive plugin-operation status tracking.** The admin plugin manager now
   polls quickly (every 2s) only while an install / uninstall / disable / purge
   operation is actually in flight, and stops once every operation reaches a
@@ -2742,9 +2812,9 @@ stays `>= 0.1.21`.
   and uninstall / purge now invalidate the operations cache so fast polling
   engages immediately when an action is triggered.
 
-## v0.1.10 — 2026-06-15
+### v0.1.10 — 2026-06-15
 
-### Fixed
+#### Fixed
 - **The System Maintenance page locks both update requests while one runs.**
   While an update operation (core OR frontend) is in flight, the "Request update"
   and "Request frontend update" buttons are now disabled and a notice explains
@@ -2752,9 +2822,9 @@ stays `>= 0.1.21`.
   a frontend swap mid core update) and corrupt the instance. The buttons
   re-enable when the operation reaches a terminal state.
 
-## v0.1.9 — 2026-06-15
+### v0.1.9 — 2026-06-15
 
-### Fixed
+#### Fixed
 - **A backend restart no longer logs the operator out.** Installing or updating
   a plugin briefly restarts the backend; during that window a silent-refresh
   attempt that could not reach the backend (a network error or a `502`/`503`
@@ -2766,9 +2836,9 @@ stays `>= 0.1.21`.
   catch-all proxy returns `503` (with the cookies intact) instead of a
   session-killing `401` when the backend is briefly unavailable.
 
-## v0.1.8 — 2026-06-15
+### v0.1.8 — 2026-06-15
 
-### Added
+#### Added
 - **Frontend-only updates from the CMS.** The System Maintenance page gains an
   "Update frontend only" section: an admin can pick a registry-published
   frontend version (newest first, with manual entry as an offline fallback), run
@@ -2778,12 +2848,12 @@ stays `>= 0.1.21`.
   frontend. The swap is stateless — no destructive-migration warning, no backup
   prompt, no typed confirmation — and, like every update request, the browser
   never sends an `instance_id` and needs `admin.system.update` to submit. The
-  SelfHelp Manager re-resolves the signed frontend release and performs the
+  TPF Workbench Manager re-resolves the signed frontend release and performs the
   authoritative compatibility check before swapping only the frontend container.
 
-## v0.1.7 — 2026-06-15
+### v0.1.7 — 2026-06-15
 
-### Fixed
+#### Fixed
 - **Public pages no longer 500 with `Cannot find module 'jsdom-<hash>'`.**
   Server-side HTML sanitization (`isomorphic-dompurify`, which lazily loads
   `jsdom`) crashed every server-rendered page that sanitizes content — the
@@ -2805,9 +2875,9 @@ stays `>= 0.1.21`.
   the proxy encoding fix the payload now parses cleanly and the session lasts
   its full TTL.
 
-## v0.1.6 — 2026-06-12
+### v0.1.6 — 2026-06-12
 
-### Fixed
+#### Fixed
 - **Creates no longer "succeed silently then 409" behind the BFF.** The
   catch-all proxy forwarded the browser's `Accept-Encoding` (Chrome includes
   `zstd`) to Symfony, whose web server compressed large responses with
@@ -2820,7 +2890,7 @@ stays `>= 0.1.21`.
 - **Plugin runtime shims now work in the production image.** The
   `/api/plugins/runtime-shim/<specifier>` route enumerated module exports
   with a live `import()`, which the Next standalone image cannot satisfy
-  (its pruned `node_modules` lacks `@selfhelp/shared`, `@mantine/*`, and
+  (its pruned `node_modules` lacks `@tpfwb/shared`, `@mantine/*`, and
   `@tanstack/react-query`), so every plugin failed to load with a 500 on
   managed installs. The Docker build now emits a build-time export
   manifest (`runtime-shim-exports.json`) next to `server.js`, and the
@@ -2834,32 +2904,32 @@ stays `>= 0.1.21`.
 
 ---
 
-## v0.1.5 — 2026-06-12
+### v0.1.5 — 2026-06-12
 
-### Added
+#### Added
 - **Manager-loop status on the System page**: the update status now renders
   the backend's `manager` block — a warning when a requested update sits
-  unclaimed (the SelfHelp Manager is not picking it up), an explanation when
+  unclaimed (the TPF Workbench Manager is not picking it up), an explanation when
   no manager token is configured, and the `manager_loop` health component.
   All operator command snippets are wrapper-aware (`./shm.ps1` / `./shm.sh`).
 
-### Changed
-- **System/update types now come from `@selfhelp/shared@1.6.0`**: the
+#### Changed
+- **System/update types now come from `@tpfwb/shared@1.6.0`**: the
   in-tree mirror (`system.types.ts`) is deleted —
   it only existed while the published shared package predated the system
   contracts. `ISystemVersion`, `IUpdatePreflight`, `IUpdateStatus`,
   `IUpdateStatusManager`, … are imported from the shared bridge
   (`src/shared`), so the cross-repo contract has a single definition.
 
-### Removed
+#### Removed
 - The hardcoded `v3.1.2` badge in the admin navbar (the real version is
   reported on the System page).
 
 ---
 
-## v0.1.4 — 2026-06-10
+### v0.1.4 — 2026-06-10
 
-### Added
+#### Added
 - **Automatic registry release candidate**: tagging the frontend now sends the
   new version + built image digest to the unified registry's
   `auto-core-release` workflow, which checks compatibility against the latest
@@ -2869,13 +2939,13 @@ stays `>= 0.1.21`.
   core range (`supports.core`) and `requiredApiVersion` — read both by the
   release descriptor step and by the registry resolver at the released tag.
 
-### Changed
+#### Changed
 - `release/frontend-release.template.json` now carries channel/build metadata
   only; the compatibility ranges moved to `release-manifest.json`.
 
-## v0.1.3 — 2026-06-10
+### v0.1.3 — 2026-06-10
 
-### Fixed
+#### Fixed
 - **`frontend-release` tag pipeline no longer dies at the SARIF upload**: the
   workflow was missing the `security-events: write` permission, so
   `github/codeql-action/upload-sarif` failed with "Resource not accessible by
@@ -2886,18 +2956,18 @@ stays `>= 0.1.21`.
   `continue-on-error` so an advisory code-scanning hiccup can never block a
   tagged release again.
 
-### Changed
-- `@selfhelp/shared` dependency raised to `^1.5.0` (deployment-kind + update
+#### Changed
+- `@tpfwb/shared` dependency raised to `^1.5.0` (deployment-kind + update
   releases contracts). This ships the dependency bump tagged as `v0.1.2`,
   whose release pipeline never completed.
 
-## v0.1.1 — 2026-06-10
+### v0.1.1 — 2026-06-10
 
 Version numbering note: the changelog jumps from `v0.0.6` to `v0.1.1` to align
 with the `package.json` version line (already `0.1.0` for the platform 0.1.0
 release), which the System Maintenance screen now self-reports.
 
-### Added
+#### Added
 - **Registry-fed update picker**: the System Maintenance "Target version" field
   is now an autocomplete fed by `GET /admin/system/update/releases` (core
   versions published in the official registry, newest first, current version
@@ -2908,28 +2978,28 @@ release), which the System Maintenance screen now self-reports.
   composer setup), from the new `deployment` field in
   `GET /admin/system/version`.
 
-### Changed
+#### Changed
 - When the backend reports `frontend_version: unknown` (no
-  `SELFHELP_FRONTEND_VERSION` set — typical for dev), the screen now shows the
+  `TPFWB_FRONTEND_VERSION` set — typical for dev), the screen now shows the
   frontend's own build-time package version labelled "self-reported" instead of
   the bare `unknown`.
 
 ---
 
-## v0.0.6 — 2026-06-08
+### v0.0.6 — 2026-06-08
 
-### Added
+#### Added
 - **System Maintenance admin screen** (`/admin/system`): view this instance's
-  SelfHelp / backend / frontend / plugin-API / DB-migration versions and
+  TPF Workbench / backend / frontend / plugin-API / DB-migration versions and
   installed-plugin compatibility, and see aggregated system health.
 - **Connected update flow**: run an update compatibility preflight for a target
-  version and request a signed update for this instance (the SelfHelp Manager
+  version and request a signed update for this instance (the TPF Workbench Manager
   performs the Docker work). A blocked preflight disables the request; a
   destructive database migration requires an explicit risk acknowledgement plus a
   typed confirmation. Live operation status with a progress bar and per-step
   detail.
 - **Maintenance mode** toggle and a read-only **safe mode** indicator, with
-  on-screen `sh-manager` guidance for server-side backups and support bundles.
+  on-screen `tpfwb-manager` guidance for server-side backups and support bundles.
 - The screen honours the `admin.system.read`, `admin.system.update`, and
   `admin.system.maintenance` permissions; the browser never sends an instance id
   (the backend derives it), and env-forced maintenance is shown read-only.
@@ -2938,9 +3008,9 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
 
 ---
 
-## v0.0.5 — 2026-05-28
+### v0.0.5 — 2026-05-28
 
-### Fixed
+#### Fixed
 - `isDevelopmentRuntimeUrl()` no longer flags same-origin plugin
   runtime URLs as development installs. The previous check only
   inspected `protocol === 'http:'` and a localhost hostname, so a
@@ -2951,7 +3021,7 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   on any localhost dev host — which matched the localhost hostname
   rule and tripped every downstream dev branch (`openDevelopmentReloadSources`
   opened a 404 SSE connection to
-  `/plugin-artifacts/<id>-<ver>/__selfhelp_plugin_reload`,
+  `/plugin-artifacts/<id>-<ver>/__tpfwb_plugin_reload`,
   `resolvePluginAssetUrl()` enabled the legacy `dist/` rewrite path,
   the registerOne error hint told the user to start a dev runtime
   server that does not exist). The fix adds an origin equality
@@ -2984,14 +3054,14 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   source; this client-side fix is defence-in-depth for legacy DB
   rows persisted before the backend fix shipped).
 
-## v0.0.4 — 2026-05-28
+### v0.0.4 — 2026-05-28
 
-### Added
+#### Added
 - `PluginRuntime` now emits two new `logger.debug` events on the
   development hot-reload path:
   - `Plugin development reload stream open` when an EventSource
     successfully connects to the plugin dev runtime's
-    `__selfhelp_plugin_reload` endpoint, and
+    `__tpfwb_plugin_reload` endpoint, and
   - `Plugin development reload event received` whenever an SSE
     `reload` event arrives (including the payload data).
 
@@ -3002,11 +3072,11 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   broadcast unconditionally, so combining the two gives a full
   edit-to-reload trace without bisecting either codebase.
 
-## v0.0.3 — 2026-05-28
+### v0.0.3 — 2026-05-28
 
-### Changed
+#### Changed
 - Plugin runtime shim now consumes the canonical singleton contract
-  from `@selfhelp/shared/plugin-sdk` instead of duplicating the list
+  from `@tpfwb/shared/plugin-sdk` instead of duplicating the list
   across three files. `runtime-globals.ts`, `runtime-globals.client.ts`,
   and the `/api/plugins/runtime-shim/[...moduleName]/route.ts`
   allowlist all read from `PLUGIN_RUNTIME_SHIM_SPECIFIERS` /
@@ -3015,10 +3085,10 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   to the shared list plus one matching `import * as` in
   `runtime-globals.client.ts`; TypeScript flags any drift at compile
   time.
-- Bumped `@selfhelp/shared` peer dep from `^1.1.0` to `^1.2.0` to
+- Bumped `@tpfwb/shared` peer dep from `^1.1.0` to `^1.2.0` to
   pick up the new runtime-shim contract export.
 
-### Added
+#### Added
 - Host now stashes and shims `@mantine/notifications` and
   `react/jsx-dev-runtime` so plugin dev-runtime servers (Vite
   middleware mode, which injects the JSX dev runtime automatically)
@@ -3026,7 +3096,7 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   Mantine or a second React copy. Fixes plugin dev live reload for
   plugins that consume notifications or run under a Vite dev server.
 
-### Fixed
+#### Fixed
 - Plugin manager API client now matches the backend route table. The
   previous routes (`/admin/plugins/install`, `/admin/plugins/{id}` for
   DELETE, `/admin/plugins/{id}/update`, …) returned 405/404 because
@@ -3043,7 +3113,7 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   now `/api` so the call flows through the BFF proxy. SSR / server
   components can still pass an explicit `/cms-api/v1` override.
 
-### Added
+#### Added
 - Plugins page tabs (`Installed` / `Available` / `Sources`) are now
   persisted to the URL via `?tab=` so refresh / bookmark / share
   open on the selected tab. The default tab (`installed`) keeps the
@@ -3061,7 +3131,7 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
 - `@mantine/dropzone/styles.css` registered globally in `layout.tsx`
   so the new Dropzone renders correctly out of the box.
 
-### Changed
+#### Changed
 - Install plugin, Purge plugin, and Add/Edit source modals now use the
   shared `ModalWrapper` from
   `src/app/components/shared/common/CustomModal/CustomModal.tsx` per
@@ -3074,10 +3144,10 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
 - The Sources panel marks host-managed rows with a lock icon, disables
   the delete button, and only allows toggling `Enabled` on system
   sources. The default `humdek-public` registry pointing to
-  https://humdek-unibe-ch.github.io/sh2-plugin-registry/ ships with
+  https://humdek-unibe-ch.github.io/tpfwb-registry/ ships with
   every install and is rendered exactly this way.
 
-### Added
+#### Added
 - New **Available** tab on `Admin → Plugins` (`PluginsPage` + new
   `AvailablePluginsPanel`). Lists every plugin advertised by the
   enabled `PluginSource`s and exposes a one-click **Install** button
@@ -3092,10 +3162,10 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
 - Two new BFF routes for the user impersonation feature:
   `POST /api/admin/users/[userId]/impersonate` (start) and
   `POST /api/admin/users/stop-impersonate` (stop). Both routes match the
-  existing `sh_auth` / `sh_refresh` pattern: the impersonation JWT is
+  existing `tpfwb_auth` / `tpfwb_refresh` pattern: the impersonation JWT is
   stripped from the upstream JSON envelope and stored in an **httpOnly**
-  cookie (`sh_impersonate`); the matching non-secret hint cookie
-  (`sh_impersonate_target_email`) is the only thing JavaScript can read
+  cookie (`tpfwb_impersonate`); the matching non-secret hint cookie
+  (`tpfwb_impersonate_target_email`) is the only thing JavaScript can read
   about the session. Stop blacklists the JWT upstream and clears both
   cookies regardless of upstream outcome so the admin is never trapped.
 - Reactive impersonation store at `src/app/store/impersonation.store.ts`
@@ -3115,7 +3185,7 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   hits the new BFF route, refreshes the store, and reloads the page
   so the React tree rebuilds against the original admin's session.
 
-### Changed
+#### Changed
 - The impersonation banner is now mounted **once at the root client
   boundary** (`ClientProviders`) instead of inside the admin shell or
   the website footer. The banner self-hides outside an active session,
@@ -3165,7 +3235,7 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   which matches the actual access policy and unblocks impersonation
   on any page that uses `ProfileStyle`.
 
-### Fixed
+#### Fixed
 - **Critical security regression.** The impersonation JWT used to be
   written from the browser via `document.cookie`, which made it readable
   by any JavaScript on the page (XSS-vulnerable). The JWT now lives in
@@ -3181,7 +3251,7 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   `UsersPage.tsx`.
 - Removed leftover commented import in `AuthButton.tsx`.
 
-### Removed
+#### Removed
 - `IMPERSONATE_COOKIE_MAX_AGE` constant (we now use the server-supplied
   `expires_in` so cookie lifetime always matches the JWT lifetime).
 - `stopImpersonation` helper in `useAuth` — replaced by the
@@ -3189,9 +3259,9 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   upstream instead of just deleting cookies client-side.
 
 ---
-## Unreleased — 2026-05
+### Unreleased — 2026-05
 
-### Added
+#### Added
 - `simple-grid` and `grid-column` now accept their responsive Mantine v9
   shapes natively — `mantine_cols` and `mantine_grid_span` parse a
   stringified JSON object such as `{"base":1,"sm":2,"lg":3}` /
@@ -3210,7 +3280,7 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   parsers behave — the canonical onboarding doc for anyone editing the
   generated examples or the backend prompt template.
 
-### Changed
+#### Changed
 - All curated AI prompt example JSONs in
   `docs/AI Prompts/generated examples/` were rewritten to the
   mobile-first guardrails: responsive `mantine_cols` objects, `min-w-0`
@@ -3220,11 +3290,11 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   `mantine_carousel_slide_size` switched from `100` (px, scroll trap) to
   `100%` so carousels fit the viewport on phones.
 - The CMS editor's **Mobile CSS** picker (`css_mobile` field) is now
-  filtered through the curated `@selfhelp/shared/cms-classes` allow-list
+  filtered through the curated `@tpfwb/shared/cms-classes` allow-list
   so editors only see classes the planned native renderer can compile.
   The **Custom CSS** picker (`css` field) keeps the full Tailwind set.
 
-### Fixed
+#### Fixed
 - Importing the showcase JSON failed with HTTP 422 because two field
   names did not match the backend schema. `mantine_wrap` on `group` is
   rewritten to `mantine_group_wrap` (`'wrap'` → `'1'`, `'nowrap'` →
@@ -3233,13 +3303,13 @@ See [docs/developer/system-maintenance-admin.md](docs/developer/system-maintenan
   `fix-ai-examples.mjs`, patches both patterns across every
   curated example.
 
-## v0.1.0 — 2026-04
+### v0.1.0 — 2026-04
 
 Major refactor: server-rendered public pages, httpOnly-cookie auth via a
 Next.js Backend-For-Frontend proxy, and a clean tiered cache policy in
 TanStack Query.
 
-### Added
+#### Added
 - GDPR-compliant `/privacy` notice is now a CMS-managed page (seeded by
   Symfony migration `Version20260425090000` on the backend), translatable
   in en-GB and de-CH out of the box. The page is marked `is_system = 1`
@@ -3289,14 +3359,14 @@ TanStack Query.
   the rendered layout is centred, padded and visually grouped.
 - Server Components render public pages (`src/app/[[...slug]]`), admin
   shell (`src/app/admin`), root layout and the seeded `/privacy` notice.
-  Page title is final on first paint (no "SelfHelp V2" flicker).
+  Page title is final on first paint (no "TPF Workbench V2" flicker).
 - BFF: all Symfony calls go through `/api/*` on Next.js. Access & refresh
-  tokens live in httpOnly `sh_auth` / `sh_refresh` cookies. Silent-refresh
+  tokens live in httpOnly `tpfwb_auth` / `tpfwb_refresh` cookies. Silent-refresh
   happens server-side on 401 and also preemptively in `src/proxy.ts`.
-- CSRF double-submit: `sh_csrf` cookie + `X-CSRF-Token` header on unsafe
+- CSRF double-submit: `tpfwb_csrf` cookie + `X-CSRF-Token` header on unsafe
   methods. A `GET /api/csrf` endpoint is exposed for API-only clients
   (Postman, curl).
-- Accept-Language-aware locale bootstrap via `sh_accept_locale` cookie;
+- Accept-Language-aware locale bootstrap via `tpfwb_accept_locale` cookie;
   resolved against the live `/languages` list on the server — no hardcoded
   `locale → id` map anywhere.
 - Hover-prefetch on navigation links (`usePagePrefetch`): moving the
@@ -3336,7 +3406,7 @@ TanStack Query.
   in the menu immediately. The previous PHP-FPM-blocking polling
   implementation has been removed; PHP no longer holds long-lived SSE
   connections. Backend setup (Mercure hub Docker compose, JWT secret
-  coordination) is documented in `sh-selfhelp_backend/README.md`.
+  coordination) is documented in `tpfwb-backend/README.md`.
 - Shared navigation transform helpers in `src/utils/navigation.utils.ts`
   (`transformNavigationPages`, `selectMenuPages`, `selectFooterPages`,
   `selectProfilePages`) used by both the SSR menu / profile fetch and
@@ -3347,7 +3417,7 @@ TanStack Query.
   users no longer see "Profile" flash into "Profil"; the translated
   text is in the very first painted frame.
 
-### Changed
+#### Changed
 - The login button (and any unauthenticated visit to `/admin/...`)
   now lands on the CMS-managed `/login` page. The static
   `/auth/login` route is reserved for the documented runtime
@@ -3377,12 +3447,12 @@ TanStack Query.
   in `ssr-bff-architecture.md` §5.
 - Admin store keeps `selectedKeyword` (a string) instead of a deep page
   object, so inspector edits no longer re-render the tree.
-- Language selection writes `sh_lang` cookie and scopes invalidation to
+- Language selection writes `tpfwb_lang` cookie and scopes invalidation to
   `frontend-pages` + `page-by-keyword` only.
 - Next.js `middleware.ts` renamed and relocated to `src/proxy.ts` for
   Next 16 compatibility.
 
-### Fixed
+#### Fixed
 - The login button no longer dead-ends on the static
   `/auth/login` fallback when the CMS-managed `/login` page is
   available. Migration `Version20260425110000` flips
@@ -3413,7 +3483,7 @@ TanStack Query.
   data subscriptions moved into a panel that is only mounted while
   the menu is open.
 
-### Removed
+#### Removed
 - Every browser-side JWT / `localStorage` token helper and related
   `jwt-decode` dependency.
 - Static `src/app/privacy/{page,layout}.tsx` — the privacy notice is now
@@ -3442,7 +3512,7 @@ TanStack Query.
 - Direct `dompurify` import — every sanitizer now goes through
   `isomorphic-dompurify`.
 
-### Dependencies
+#### Dependencies
 - Mass upgrade wave on same-majors: Mantine 9.0.1 → 9.0.2, Tiptap
   3.10 → 3.22, Next 16.0.3 → 16.2.4, TanStack Query 5.90 → 5.99,
   axios 1.13 → 1.15, plus 40+ minor bumps.
@@ -3453,7 +3523,7 @@ TanStack Query.
 
 ---
 
-## v0.0.2
+### v0.0.2
 
 - Replaced MUI with Mantine v8.
 - Added Tailwind CSS.
@@ -3464,7 +3534,7 @@ TanStack Query.
 
 ---
 
-## v0.0.1
+### v0.0.1
 
 - Initial commit.
 - MUI v5, React v18, Next.js v14.
