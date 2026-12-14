@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-12-07.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
@@ -25,9 +25,9 @@ import them from a Client Component** — the file is server-only.
 
 | Helper                                    | Returns                                                         | Notes                                                                                                     |
 |-------------------------------------------|-----------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
-| `resolveLanguageSSR()`                    | `{ id, locale, htmlLang, languages }`                           | Priority chain: `sh_lang` cookie → `sh_accept_locale` hint → first language from `/languages`. Never returns a hardcoded id. |
-| `resolvePreviewSSR()`                     | `boolean`                                                        | Reads `sh_preview` cookie; gated on the user actually being an admin (cookie alone is not enough).        |
-| `resolveColorSchemeSSR()`                 | `'light' \| 'dark' \| 'auto'`                                    | Reads `sh_color_scheme` cookie; falls back to `'auto'`.                                                   |
+| `resolveLanguageSSR()`                    | `{ id, locale, htmlLang, languages }`                           | Priority chain: `tpfwb_lang` cookie → `tpfwb_accept_locale` hint → first language from `/languages`. Never returns a hardcoded id. |
+| `resolvePreviewSSR()`                     | `boolean`                                                        | Reads `tpfwb_preview` cookie; gated on the user actually being an admin (cookie alone is not enough).        |
+| `resolveColorSchemeSSR()`                 | `'light' \| 'dark' \| 'auto'`                                    | Reads `tpfwb_color_scheme` cookie; falls back to `'auto'`.                                                   |
 | `getAuthMeSSR()`                          | `IAuthMeResponse \| null`                                       | Calls Symfony `/auth/me` on behalf of the request. Caller decides what `null` means (anonymous vs error). |
 | `getPublicLanguagesSSR()`                 | `ILanguage[] \| null`                                            | Public — used to seed `['public-languages']`.                                                             |
 | `getNavigationSSR(languageId)`            | `INavigationPayload`                                             | Menu trees from `GET /navigation`; seeds the SSR header/footer chrome. Replaces the legacy `getMenuPagesSSR` helper. |
@@ -48,8 +48,8 @@ import them from a Client Component** — the file is server-only.
 
 | Context                                                                         | Source of truth      | When to use                                                                                                                                                                              |
 |---------------------------------------------------------------------------------|----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `LanguageContext` (`src/app/components/contexts/LanguageContext.tsx`)            | `sh_lang` cookie     | Read the current language id (`useLanguageContext()`). Switching language calls `setCurrentLanguageId` which writes the cookie via `writeBrowserCookie` and invalidates language-scoped query keys. |
-| `PreviewModeContext` (`src/app/components/contexts/PreviewModeContext.tsx`)      | `sh_preview` cookie  | Read / toggle admin preview mode (`usePreviewMode()`). Initial value comes from `resolvePreviewSSR()` so SSR and client agree on first paint — **do not** use Zustand for this.            |
+| `LanguageContext` (`src/app/components/contexts/LanguageContext.tsx`)            | `tpfwb_lang` cookie     | Read the current language id (`useLanguageContext()`). Switching language calls `setCurrentLanguageId` which writes the cookie via `writeBrowserCookie` and invalidates language-scoped query keys. |
+| `PreviewModeContext` (`src/app/components/contexts/PreviewModeContext.tsx`)      | `tpfwb_preview` cookie  | Read / toggle admin preview mode (`usePreviewMode()`). Initial value comes from `resolvePreviewSSR()` so SSR and client agree on first paint — **do not** use Zustand for this.            |
 
 ## Hooks
 
@@ -68,8 +68,8 @@ import them from a Client Component** — the file is server-only.
 | `transformNavigationPages(rawPages)`                                                    | `src/utils/navigation.utils.ts`           | Page-tree transform used by `useAppNavigation` and admin page lists; public chrome menus come from `GET /navigation`.                                                     |
 | `getPageTitle(page)`                                                                    | `src/utils/navigation.utils.ts`           | Resolves the user-visible label for any nav entry: translated `title` if present, otherwise the keyword formatted as a sentence.          |
 | `writeBrowserCookie(name, value, maxAge)`                                               | `src/utils/auth.utils.ts`                 | The only sanctioned way to write a preference cookie from the browser. Used by `LanguageContext`, `PreviewModeContext`, and `cookieColorSchemeManager`. Stamps `path=/`, `SameSite=Lax`, and `Secure` on HTTPS.       |
-| `readCsrfToken()`                                                                       | `src/utils/auth.utils.ts`                 | Reads the non-`httpOnly` `sh_csrf` cookie for the Axios CSRF interceptor.                                                                                                                                            |
-| `cookieColorSchemeManager()`                                                            | `src/utils/cookie-color-scheme-manager.ts`| Custom Mantine `ColorSchemeManager` whose `get` / `set` go through the `sh_color_scheme` cookie instead of `localStorage`. Eliminates the SSR/client first-paint flicker on the theme toggle.                       |
+| `readCsrfToken()`                                                                       | `src/utils/auth.utils.ts`                 | Reads the non-`httpOnly` `tpfwb_csrf` cookie for the Axios CSRF interceptor.                                                                                                                                            |
+| `cookieColorSchemeManager()`                                                            | `src/utils/cookie-color-scheme-manager.ts`| Custom Mantine `ColorSchemeManager` whose `get` / `set` go through the `tpfwb_color_scheme` cookie instead of `localStorage`. Eliminates the SSR/client first-paint flicker on the theme toggle.                       |
 
 ## BFF routes
 
@@ -77,8 +77,8 @@ import them from a Client Component** — the file is server-only.
 |------------------------------------------------------|---------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `/api/[...path]`                                     | any           | Catch-all. Forwards every Symfony call from the browser, attaches `Authorization`, validates `X-CSRF-Token`, handles silent refresh + replay.                                                                                                       |
 | `/api/auth/login` / `/api/auth/logout` / `/api/auth/refresh` | POST  | Dedicated routes that own cookie writes — keep token rotation and cookie clearing atomic.                                                                                                                                                              |
-| `/api/auth/events`                                   | GET (SSE)     | Mercure subscription proxy. Reads `sh_auth`, asks Symfony for the discovery payload (`hubUrl`, `impersonationTopic`, `systemUpdateTopic`, `syncTopics`, `token`), pipes the upstream `text/event-stream` to the browser. Source for `useAclEventStream`.                                              |
-| `/api/csrf`                                          | GET           | One-shot bootstrap for non-browser clients. Returns `{ csrf_token, cookie_name, header_name }` and sets `sh_csrf` if missing. The only mutation-exempt endpoint.                                                                                      |
+| `/api/auth/events`                                   | GET (SSE)     | Mercure subscription proxy. Reads `tpfwb_auth`, asks Symfony for the discovery payload (`hubUrl`, `impersonationTopic`, `systemUpdateTopic`, `syncTopics`, `token`), pipes the upstream `text/event-stream` to the browser. Source for `useAclEventStream`.                                              |
+| `/api/csrf`                                          | GET           | One-shot bootstrap for non-browser clients. Returns `{ csrf_token, cookie_name, header_name }` and sets `tpfwb_csrf` if missing. The only mutation-exempt endpoint.                                                                                      |
 
 ## Cookies
 
@@ -88,13 +88,13 @@ themselves live in `src/config/cookie-names.ts` and re-exports from
 
 | Constant                       | Cookie name        | Source                                                                                          |
 |--------------------------------|--------------------|-------------------------------------------------------------------------------------------------|
-| `AUTH_COOKIE`                  | `sh_auth`          | BFF — httpOnly                                                                                  |
-| `REFRESH_COOKIE`               | `sh_refresh`       | BFF — httpOnly                                                                                  |
-| `CSRF_COOKIE`                  | `sh_csrf`          | `src/proxy.ts` (Edge)                                                                           |
-| `LANG_COOKIE`                  | `sh_lang`          | `LanguageContext` via `writeBrowserCookie`                                                      |
-| `ACCEPT_LOCALE_COOKIE`         | `sh_accept_locale` | `src/proxy.ts` (hint, not user-controlled)                                                      |
-| `PREVIEW_COOKIE`               | `sh_preview`       | `PreviewModeContext` via `writeBrowserCookie`                                                   |
-| `COLOR_SCHEME_COOKIE`          | `sh_color_scheme`  | `cookieColorSchemeManager` via `writeBrowserCookie`                                             |
+| `AUTH_COOKIE`                  | `tpfwb_auth`          | BFF — httpOnly                                                                                  |
+| `REFRESH_COOKIE`               | `tpfwb_refresh`       | BFF — httpOnly                                                                                  |
+| `CSRF_COOKIE`                  | `tpfwb_csrf`          | `src/proxy.ts` (Edge)                                                                           |
+| `LANG_COOKIE`                  | `tpfwb_lang`          | `LanguageContext` via `writeBrowserCookie`                                                      |
+| `ACCEPT_LOCALE_COOKIE`         | `tpfwb_accept_locale` | `src/proxy.ts` (hint, not user-controlled)                                                      |
+| `PREVIEW_COOKIE`               | `tpfwb_preview`       | `PreviewModeContext` via `writeBrowserCookie`                                                   |
+| `COLOR_SCHEME_COOKIE`          | `tpfwb_color_scheme`  | `cookieColorSchemeManager` via `writeBrowserCookie`                                             |
 
 ## See also
 

@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-12-12 (Languages screen: delete marks, restore needs `admin.language.update`, task `2026-12-11-database-fixes` P5); 2026-12-08 (group ACL response shape now built by backend `AdminGroupPageAccessService`, task `2026-12-08-architecture-cleanup` review); 2026-12-07.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
@@ -86,7 +86,7 @@ the request, then handle a 403" flash.
 
 ### Why server-side
 
-Previously the admin layout only verified *authentication* (a valid `sh_auth`
+Previously the admin layout only verified *authentication* (a valid `tpfwb_auth`
 cookie + non-empty `/auth/user-data`). A logged-in user **without** the relevant
 admin permission still rendered the page, so the page's data hook fired and
 showed a spinner before the backend rejected the request. The fix moves the

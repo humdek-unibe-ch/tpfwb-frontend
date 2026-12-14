@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: CMS administrators and content editors (non-technical).
 Status: active.
-Applies to: SelfHelp2 admin Translations screen (`/admin/translations`).
+Applies to: TPF Workbench admin Translations screen (`/admin/translations`).
 Last verified: 2026-12-11.
 Source of truth: Observable behaviour of the Translations screen in this frontend build.
 
@@ -24,7 +24,7 @@ Search for **Translations** in the admin sidebar. On a narrow screen, open the s
 3. **Filters** — language, kind, status (missing or all), search, and rows per page. They start hidden: click **Filters** in the header to show or hide them (the button shows how many filters are set, and the screen remembers your choice). The language list also offers the site default for system and global texts ("Deutsch (de-CH): system and global texts"): those have a built-in or global text to translate from even in the default language.
 4. **Work area** — a list on the left and one editor on the right:
    - **List** — texts grouped by item, with a status dot (missing, translated, saved, refused), the field label, and the source as one line of plain text.
-   - **Editor** — the selected text: rendered source, target in the editor that matches how the value is stored (plain input for menu labels, titles and other plain texts; rich text or single-line with variables for HTML fields; markdown or code in Monaco), live checks for formatting tags (HTML only) and variables, Skip, and **Save and next** (Ctrl+Enter / Cmd+Enter). Use **Open in editor** to jump to the item’s own screen (a system text opens the [System texts](system-texts.md) screen, a global value the global values on `sh-global-values`).
+   - **Editor** — the selected text: rendered source, target in the editor that matches how the value is stored (plain input for menu labels, titles and other plain texts; rich text or single-line with variables for HTML fields; markdown or code in Monaco), live checks for formatting tags (HTML only) and variables, Skip, and **Save and next** (Ctrl+Enter / Cmd+Enter). Use **Open in editor** to jump to the item’s own screen (a system text opens the [System texts](system-texts.md) screen, a global value the global values on `tpfwb-global-values`).
 5. **Pages to publish** — pages whose draft text differs from what visitors see. Publish one page or several you are allowed to publish.
 6. **Export / Import** — download or upload XLIFF 1.2 or CSV for professional translators (details below).
 
@@ -50,7 +50,7 @@ Expected result: the list status updates, the next missing or listed text is sel
 2. **Import** — choose the returned file and click **Preview**. Review the text and counts for new, changed, unchanged, conflicting and refused lines. Lines that lose a tag or a variable are refused (`tags_mismatch` / `variables_mismatch`). Tick **Accept** only for conflicts you still want to overwrite. Choose what to do with queued jobs when listed, then click **Apply** to see how many lines were saved, unchanged or refused.
 3. Publish pages from **Pages to publish** after a successful apply.
 
-The server does not keep the file: each preview and each apply uploads it again. For a longer agency walkthrough see the backend guide *Translating with an agency* in the SelfHelp backend docs.
+The server does not keep the file: each preview and each apply uploads it again. For a longer agency walkthrough see the backend guide *Translating with an agency* in the TPF Workbench backend docs.
 
 ## Menus
 

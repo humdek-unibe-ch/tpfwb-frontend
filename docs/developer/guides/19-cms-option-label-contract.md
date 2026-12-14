@@ -7,14 +7,14 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Frontend and backend engineers.  
 Status: active.  
-Applies to: SelfHelp2 CMS option-based styles (`select`, `radio`, `combobox`, `segmented-control`).  
+Applies to: TPF Workbench CMS option-based styles (`select`, `radio`, `combobox`, `segmented-control`).  
 Last verified: 2026-12-09.  
-Source of truth: `@selfhelp/shared` option helpers and text keys, backend `OptionLabelHydrator` and `StructureTexts`, style renderers, and `OptionCatalogEditor`.
+Source of truth: `@tpfwb/shared` option helpers and text keys, backend `OptionLabelHydrator` and `StructureTexts`, style renderers, and `OptionCatalogEditor`.
 
 An option has two parts that live in two places:
 
 - the style's catalog field (a property, language-neutral): the stable option codes, their order and optional metadata. An item is `{ value, sort?, disabled?, meta? }`.
-- the label of each option (a text, one per language): stored in the text store under the item text key `<catalog field>.<code>` (`options.release`). `@selfhelp/shared` writes and reads the key through `textItemKey` / `parseTextItemKey`; the PHP side and the shared encoder test read one fixture file, `sh-selfhelp_backend/tests/fixtures/text-store/key-encoding.json`, so both agree.
+- the label of each option (a text, one per language): stored in the text store under the item text key `<catalog field>.<code>` (`options.release`). `@tpfwb/shared` writes and reads the key through `textItemKey` / `parseTextItemKey`; the PHP side and the shared encoder test read one fixture file, `tpfwb-backend/tests/fixtures/text-store/key-encoding.json`, so both agree.
 
 Catalog field names are `options` (select), `radio_options`, `combobox_options`, and `segmented_control_data`. They all use the same shared parser and resolver.
 
@@ -37,11 +37,11 @@ The server resolves the label when it renders a section (published or preview), 
 2. the text in the default language
 3. no text: the item carries no `label` and the renderer shows the option code itself
 
-The renderers call `resolveOptions(catalog)` of `@selfhelp/shared`: `label` when the item has one, else `value`. There is no client-side language chain.
+The renderers call `resolveOptions(catalog)` of `@tpfwb/shared`: `label` when the item has one, else `value`. There is no client-side language chain.
 
 ## Renderer alignment
 
-- Web renderers (`SelectStyle`, `RadioStyle`, `ComboboxStyle`, `SegmentedControlStyle`) and mobile renderers use the same shared resolver from `@selfhelp/shared`.
+- Web renderers (`SelectStyle`, `RadioStyle`, `ComboboxStyle`, `SegmentedControlStyle`) and mobile renderers use the same shared resolver from `@tpfwb/shared`.
 - Hidden input form submission remains unchanged: the selected code is posted, not the label.
 - Backend multiplicity comes from the owning style (`is_multiple` or `web_combobox_multi_select`), not from the number of selected codes.
 

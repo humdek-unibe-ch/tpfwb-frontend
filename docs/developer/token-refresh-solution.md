@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-16.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
@@ -143,7 +143,7 @@ exists **server-side**: the Edge proxy (`src/proxy.ts`) and the BFF routes both
 refresh against Symfony `/auth/refresh-token`, and Symfony **rotates the refresh
 token on every successful call** (it is single-use).
 
-When the SelfHelp Manager restarts the backend during a **plugin
+When the TPF Workbench Manager restarts the backend during a **plugin
 install / update / uninstall** or a **system update**, a burst of in-flight
 requests all `401` at once. Without coordination each one POSTs the *same*
 refresh token: the first call rotates it; every later call then sends a

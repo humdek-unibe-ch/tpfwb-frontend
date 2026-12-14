@@ -7,13 +7,13 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: CMS administrators and content editors (non-technical).
 Status: active.
-Applies to: SelfHelp2 admin System texts screen (`/admin/system-texts`) and the global values (`/admin/global-values`, also on the configuration page `sh-global-values`).
+Applies to: TPF Workbench admin System texts screen (`/admin/system-texts`) and the global values (`/admin/global-values`, also on the configuration page `tpfwb-global-values`).
 Last verified: 2026-12-11 (Global values screen in the System menu).
 Source of truth: Observable behaviour of the System texts screen and the configuration editor in this frontend build.
 
 ## System texts
 
-System texts are the words SelfHelp brings along: server messages (a refused login), the labels of the website
+System texts are the words TPF Workbench brings along: server messages (a refused login), the labels of the website
 ("Reset search and filters", the pager), the screens of the mobile app and the mails. Each one ships in English;
 you can change it in every language.
 
@@ -28,7 +28,7 @@ in the admin sidebar or with the admin search.
 3. **Areas** — the texts grouped by where they appear: server, web, mobile, mail, and one group per plugin.
 4. **One card per text** — its key, the text in the chosen language, the `{{variables}}` it may use, and the ones it
    must keep ("Must keep: …"). A badge says where the text comes from in this language:
-   - **Built-in** — the text SelfHelp ships in this language;
+   - **Built-in** — the text TPF Workbench ships in this language;
    - **Built-in English** — no text in this language, visitors see the English one;
    - **Inherited from …** — no text in this language, visitors see the default language's (marked "changed" when
      an admin changed that one);
@@ -45,8 +45,8 @@ in the admin sidebar or with the admin search.
 A text that drops a variable it must keep (for example the activation link of a mail) is refused with a
 message, and nothing is saved.
 
-The mail texts also show on the configuration page `sh-mail-config` and the nine update texts of the mobile app on
-`sh-mobile-config` ("Update required screen", "Update available hint"), in place, with their own language switch and
+The mail texts also show on the configuration page `tpfwb-mail-config` and the nine update texts of the mobile app on
+`tpfwb-mobile-config` ("Update required screen", "Update available hint"), in place, with their own language switch and
 **Save texts**. They are the same texts as on this screen.
 
 ### History
@@ -61,13 +61,13 @@ If another admin saved one of the texts you changed after you opened the screen,
 saved. The screen says "Someone else changed these texts since you opened them. Reload, then make your change again."
 Your unsaved edits stay in the inputs until you reload, so you can copy them. **Reload texts** reads the texts again,
 shows the other admin's version and drops your unsaved edits; then make your change again and save. The same happens
-on `sh-mail-config` and `sh-mobile-config`.
+on `tpfwb-mail-config` and `tpfwb-mobile-config`.
 
 ## Global values
 
 Global values are texts every page, mail and action can use as `{{globals.<name>}}`, for example the name of the
 study. Open **System > Global values** in the admin menu (or search "global"); people who may edit pages also find
-the same panel on the configuration page `sh-global-values`. Each value has a text per language; a language without a
+the same panel on the configuration page `tpfwb-global-values`. Each value has a text per language; a language without a
 text shows the default language's text.
 
 - Reading needs the right to read texts, changing them the right to update texts. Someone with only the right to read

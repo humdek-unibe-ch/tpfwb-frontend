@@ -6,9 +6,9 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Frontend developers and agents.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-12-08.
-Source of truth: `eslint.config.mjs` (`selfhelp/layers/*` blocks) and workspace `concepts/rules.md` rule 1.4c.
+Source of truth: `eslint.config.mjs` (`tpfwb/layers/*` blocks) and workspace `concepts/rules.md` rule 1.4c.
 
 The browser reaches the backend through a fixed layer stack. ESLint enforces it in the existing lint gate (`npm run lint -- --max-warnings=0`). A new break fails lint; do not add an exception.
 
@@ -26,13 +26,13 @@ Server-side doors call Symfony directly and are correct: the BFF routes `src/app
 
 ## What the lint forbids
 
-Config blocks in `eslint.config.mjs`, named `selfhelp/layers/...`, severity `error`:
+Config blocks in `eslint.config.mjs`, named `tpfwb/layers/...`, severity `error`:
 
-1. **No network call outside the API layer** (`selfhelp/layers/no-fetch-outside-api`, `selfhelp/layers/no-axios-outside-api`): for `src/**/*.{ts,tsx}` except `src/api/**`, `src/app/api/**`, `src/app/_lib/**`, `src/config/server.config.ts`, and test files (`**/__tests__/**`, `**/*.test.{ts,tsx}`):
+1. **No network call outside the API layer** (`tpfwb/layers/no-fetch-outside-api`, `tpfwb/layers/no-axios-outside-api`): for `src/**/*.{ts,tsx}` except `src/api/**`, `src/app/api/**`, `src/app/_lib/**`, `src/config/server.config.ts`, and test files (`**/__tests__/**`, `**/*.test.{ts,tsx}`):
    - `no-restricted-syntax` on a call of `fetch`, `window.fetch`, or `globalThis.fetch`
    - `no-restricted-imports` on the **default** import of `axios`
    - Named `AxiosError` / `isAxiosError` and type imports from `axios` stay allowed (they are not a call)
-2. **Lower layers import no component** (`selfhelp/layers/api-no-component`, `selfhelp/layers/utils-types-no-component`): for `src/api/**`, `src/utils/**`, `src/types/**`, `no-restricted-imports` patterns that match an `…/app/components/…` segment in relative import strings and `@/components` alias paths
+2. **Lower layers import no component** (`tpfwb/layers/api-no-component`, `tpfwb/layers/utils-types-no-component`): for `src/api/**`, `src/utils/**`, `src/types/**`, `no-restricted-imports` patterns that match an `…/app/components/…` segment in relative import strings and `@/components` alias paths
 
 Messages name rule 1.4c and tell you to add a function in `src/api/` (or move a shared type out of `src/app/components/`).
 

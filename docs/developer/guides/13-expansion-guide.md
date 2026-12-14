@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-03.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
@@ -68,7 +68,7 @@ export function useNewFeatures() {
 
 1. **Create style component**:
 ```typescript
-// src/app/components/styles/SelfHelpStyles/NewStyle.tsx
+// src/app/components/styles/TpfwbStyles/NewStyle.tsx
 export function NewStyle({ style }: { style: TStyle }) {
     const content = getFieldContent(style, 'content');
 

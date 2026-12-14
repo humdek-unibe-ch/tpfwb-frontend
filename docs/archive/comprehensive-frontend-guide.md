@@ -2,11 +2,11 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-# SelfHelp Frontend - Comprehensive Developer Guide
+# TPF Workbench Frontend - Comprehensive Developer Guide
 
 Audience: Maintainers (historical reference only).
 Status: archived.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-03.
 Source of truth: Superseded by current code and the active docs; kept for history.
 
@@ -75,7 +75,7 @@ This comprehensive guide has been organized into modular sections for better mai
 
 ---
 
-**This guide serves as the definitive reference for understanding and extending the SelfHelp frontend application. Keep it updated as the architecture evolves!**
+**This guide serves as the definitive reference for understanding and extending the TPF Workbench frontend application. Keep it updated as the architecture evolves!**
 - **Performance**: Optimized caching and lazy loading
 - **Accessibility**: WCAG compliant with proper ARIA support
 
@@ -154,7 +154,7 @@ src/
 ### JWT Token Management
 
 The browser never stores JWTs directly. Login/logout calls go through Next.js
-auth routes, which set or clear httpOnly `sh_auth` / `sh_refresh` cookies. All
+auth routes, which set or clear httpOnly `tpfwb_auth` / `tpfwb_refresh` cookies. All
 application API traffic goes through the `/api/*` BFF catch-all, where silent
 refresh and request replay are handled server-side.
 
@@ -745,7 +745,7 @@ src/app/components/
 │   │   └── WebsiteFooterOptimized.tsx # Optimized footer
 │   └── styles/         # Dynamic style components (82+ types)
 │       ├── BasicStyle.tsx             # Main style component factory
-│       ├── SelfHelpStyles.ts          # Style exports
+│       ├── TpfwbStyles.ts          # Style exports
 │       ├── ContainerStyle.tsx         # Layout styles
 │       ├── HeadingStyle.tsx           # Typography styles
 │       ├── ImageStyle.tsx             # Media styles
@@ -762,7 +762,7 @@ src/app/components/
 │   │   ├── CustomModal.tsx            # Modal wrapper
 │   │   ├── LanguageSelector.tsx       # Language switcher
 │   │   ├── ThemeToggle.tsx            # Dark/light mode toggle
-│   │   ├── SelfHelpLogo.tsx           # Brand logo
+│   │   ├── BrandLogo.tsx           # Brand logo (`public/brand/` via `src/config/brand.config.ts`)
 │   │   ├── BurgerMenuClient.tsx       # Mobile menu
 │   │   ├── navbar-links-group/        # Navigation components
 │   │   └── debug/                     # Debug system components
@@ -1604,7 +1604,7 @@ interface ILanguageContextValue {
 ### Authentication-Aware Language System
 
 **Non-Authenticated Users**:
-- Language preference stored in `sh_lang` cookie for SSR
+- Language preference stored in `tpfwb_lang` cookie for SSR
 - Uses public `/languages` endpoint
 - Server and client both resolve the same initial language
 
@@ -2301,7 +2301,7 @@ export function useNewFeatureData() {
 
 1. **Create style component**:
 ```typescript
-// src/app/components/styles/SelfHelpStyles/NewStyle.tsx
+// src/app/components/styles/TpfwbStyles/NewStyle.tsx
 export function NewStyle({ style }: { style: TStyle }) {
     const content = getFieldContent(style, 'content');
     
@@ -2698,4 +2698,4 @@ This system gives CMS users complete control over styling while maintaining perf
 
 ---
 
-**This guide serves as the definitive reference for understanding and extending the SelfHelp frontend application. Keep it updated as the architecture evolves!**
+**This guide serves as the definitive reference for understanding and extending the TPF Workbench frontend application. Keep it updated as the architecture evolves!**

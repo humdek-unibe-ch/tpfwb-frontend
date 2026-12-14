@@ -6,14 +6,14 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-03.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## JWT Token Management
 
 The browser never stores JWTs directly. Login/logout calls go through Next.js
-auth routes, which set or clear httpOnly `sh_auth` / `sh_refresh` cookies. All
+auth routes, which set or clear httpOnly `tpfwb_auth` / `tpfwb_refresh` cookies. All
 application API traffic goes through the `/api/*` BFF catch-all, where silent
 refresh and request replay are handled server-side.
 

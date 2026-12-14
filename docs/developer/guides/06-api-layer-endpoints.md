@@ -6,14 +6,14 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-12-04.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 > **BFF routing.** Axios is configured with `baseURL = '/api'`, so every
 > `apiClient.get('/admin/...')` call lands on the Next.js BFF proxy
 > (`src/app/api/[...path]/route.ts`), not on Symfony directly. The proxy
-> attaches `Authorization: Bearer <sh_auth>`, validates `X-CSRF-Token`,
+> attaches `Authorization: Bearer <tpfwb_auth>`, validates `X-CSRF-Token`,
 > handles silent refresh, and rewrites token-bearing response bodies into
 > httpOnly cookies. See `docs/developer/ssr-bff-architecture.md` §15
 > for the full lifecycle.

@@ -6,12 +6,12 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend (cross-platform with the react-expo native renderer).
+Applies to: TPF Workbench Next.js frontend (cross-platform with the react-expo native renderer).
 Last verified: 2026-12-09.
 Source of truth: Runtime renderers in this repo, the live backend style schema, and the committed `style-schema.snapshot.json` in this folder.
 
 This folder is the **frontend-side companion** to the LLM workflow that
-produces importable section JSON for SelfHelp pages. The prompt itself is
+produces importable section JSON for TPF Workbench pages. The prompt itself is
 generated on the backend from the live style/field schema; this guide
 explains how the pieces fit together, the **current** field-naming and
 field-scope contract, and how the curated examples here are kept valid.
@@ -26,11 +26,11 @@ field-scope contract, and how the curated examples here are kept valid.
 
 | Artefact | Path | Editable? |
 | --- | --- | --- |
-| Hand-maintained prompt base (stable rules) | `sh-selfhelp_backend/docs/ai/prompt_template_base.md` | **Yes** |
+| Hand-maintained prompt base (stable rules) | `tpfwb-backend/docs/ai/prompt_template_base.md` | **Yes** |
 | Live API endpoint (base + dynamic catalog) | `GET /cms-api/v1/admin/ai/section-prompt-template` | n/a (runtime) |
 | Machine-readable catalog | same endpoint with `?format=json` | n/a |
 | Task-filtered catalog | same endpoint with `?styles=card,simple-grid,…` | n/a |
-| Offline snapshot of the rendered prompt | `sh-selfhelp_backend/docs/ai/ai_section_generation_prompt.md` | No (regenerated, **not** the runtime source) |
+| Offline snapshot of the rendered prompt | `tpfwb-backend/docs/ai/ai_section_generation_prompt.md` | No (regenerated, **not** the runtime source) |
 | Curated example JSON | `../../../examples/sections/*.json` | Yes (manual curation, validated) |
 | DB-free schema snapshot used by validation | `style-schema.snapshot.json` (this folder) | No (regenerated from the live schema) |
 
@@ -45,7 +45,7 @@ file and re-hitting the endpoint is enough — no rebuild, no migrations.
 ## What the LLM produces
 
 A single JSON **section bundle** — an object
-`{ "format": "selfhelp/section-bundle", "version": "3.0", "sections": [ … ] }` —
+`{ "format": "tpfwb/section-bundle", "version": "3.0", "sections": [ … ] }` —
 that the admin UI's **Import Sections** flow accepts at:
 
 ```text
@@ -141,7 +141,7 @@ Practical rules the prompt enforces:
 - Stacked variants (`dark:`, `hover:`) are preserved.
 
 The native renderer reads the raw `css_mobile` field and classifies each
-token via `@selfhelp/shared` (`classifyClassString`): **allow** (kept),
+token via `@tpfwb/shared` (`classifyClassString`): **allow** (kept),
 **remap** (rewritten to a native-safe equivalent), or **drop** (removed).
 The validator in this folder fails any example whose `css_mobile` contains
 a dropped token, so non-portable tokens cannot land in a curated example.
@@ -204,10 +204,10 @@ section, valid-field-for-style, no obsolete naming (`mantine_*` / non-reserved
 real locales and the default language in every text, the text keys of the items
 of a structured property (`unknown_text_key`), slot parent/child constraints,
 `renderTarget` warnings, default-omission warnings, and `css_mobile`
-classification (errors on dropped tokens) using `@selfhelp/shared`.
+classification (errors on dropped tokens) using `@tpfwb/shared`.
 
 When the backend schema changes, refresh the snapshot from the backend's style
-audit: `php scripts/build-style-audit.php` in `sh-selfhelp_backend` (reads the
+audit: `php scripts/build-style-audit.php` in `tpfwb-backend` (reads the
 database) writes `docs/reference/styles/style-field-audit.generated.json`, then
 `node scripts/refresh-style-schema-snapshot.mjs` here copies what the validator
 needs from it. Re-run the validator.
@@ -230,7 +230,7 @@ When a generation goes wrong:
 1. Reproduce with a focused snippet of the produced JSON.
 2. Identify the structural root cause (wrong scope/locale, missing rule,
    ambiguous wording).
-3. Edit `sh-selfhelp_backend/docs/ai/prompt_template_base.md` (stable rules
+3. Edit `tpfwb-backend/docs/ai/prompt_template_base.md` (stable rules
    only — never hardcode per-style field names there).
 4. Hit `GET /cms-api/v1/admin/ai/section-prompt-template` to confirm the
    catalog still resolves; optionally regenerate the offline snapshot.

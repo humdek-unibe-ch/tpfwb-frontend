@@ -1,12 +1,12 @@
-# SelfHelp CMS - Admin User Guide
+# TPF Workbench CMS - Admin User Guide
 
 Audience: Non-technical CMS administrators and content operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend (admin UI).
+Applies to: TPF Workbench Next.js frontend (admin UI).
 Last verified: 2026-12-11 (Global values screen).
 Source of truth: Observable admin UI behavior of the current build.
 
-This is a non-technical orientation for people who manage content and users in the SelfHelp admin UI. It describes what the admin UI lets you do; for implementation details, see the [developer docs](../developer/index.md).
+This is a non-technical orientation for people who manage content and users in the TPF Workbench admin UI. It describes what the admin UI lets you do; for implementation details, see the [developer docs](../developer/index.md).
 
 ## What you can do in the admin UI
 

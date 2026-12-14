@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-12-10.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
@@ -38,7 +38,7 @@ interface ILanguageContextValue {
 ## Authentication-Aware Language System
 
 **Non-Authenticated Users**:
-- Language preference stored in `sh_lang` cookie for SSR
+- Language preference stored in `tpfwb_lang` cookie for SSR
 - Uses public `/languages` endpoint
 - Server and client both resolve the same initial language
 
@@ -53,8 +53,8 @@ Language is resolved server-side **once per request** by
 `resolveLanguageSSR()` (in `src/app/_lib/server-fetch.ts`) using a strict
 priority chain:
 
-1. `sh_lang` cookie — the explicit user choice, stamped on every change
-2. `sh_accept_locale` hint — set by `src/proxy.ts` from the
+1. `tpfwb_lang` cookie — the explicit user choice, stamped on every change
+2. `tpfwb_accept_locale` hint — set by `src/proxy.ts` from the
    browser's `Accept-Language` header on the very first visit
 3. First language returned by the live `/languages` endpoint — the DB is
    the source of truth, so no hardcoded id can drift when an admin
@@ -68,7 +68,7 @@ page, and `generateMetadata` only hits Symfony once.
 
 ## Switching language (browser)
 
-`LanguageContext.setCurrentLanguageId` stamps the `sh_lang` cookie via
+`LanguageContext.setCurrentLanguageId` stamps the `tpfwb_lang` cookie via
 the shared `writeBrowserCookie` helper (`src/utils/auth.utils.ts`) and
 invalidates the language-scoped query keys. The next SSR pass picks
 the cookie up automatically; the URL is **not** modified — there is no
@@ -144,7 +144,7 @@ t('web.on_behalf.saved_for', { name }); // fills {{name}}
 `useSystemText()` (`src/hooks/useSystemText.ts`) loads the texts once per language (query key
 `SYSTEM_TEXTS(languageId)`, prefetched by the slug layout through `getSystemTextsSSR`) and keeps them until the
 `texts` sync tag marks them stale. Until they arrive, and outside a `LanguageProvider`, every key is its generated
-English default, so a component never shows a key. The keys are typed (`TWebSystemTextKey` of `@selfhelp/shared`).
+English default, so a component never shows a key. The keys are typed (`TWebSystemTextKey` of `@tpfwb/shared`).
 Admins change the texts on the System texts screen (see the [System texts guide](../../user/system-texts.md)).
 Visitor components keep no English label of their own: `src/app/components/frontend/__tests__/noBuiltInLabels.test.ts`
 fails on the old label constants and their English values.

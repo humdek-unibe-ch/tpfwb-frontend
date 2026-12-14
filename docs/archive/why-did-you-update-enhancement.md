@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Maintainers (historical reference only).
 Status: archived.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-03.
 Source of truth: Superseded by current code and the active docs; kept for history.
 

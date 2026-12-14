@@ -6,11 +6,11 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-12-07.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
-This document explains **why** the SelfHelp frontend is structured the
+This document explains **why** the TPF Workbench frontend is structured the
 way it is after the v0.1.0 refactor, and **where to put new code** so it
 fits the pattern. It is meant to be read once, from top to bottom, by
 any developer touching this repo.
@@ -45,7 +45,7 @@ If you want the step-by-step history with every bug we chased, see
 
 Before v0.1.0 the public site was a client-only SPA. Every page load:
 
-1. Rendered an empty shell with the default `<title>SelfHelp V2</title>`.
+1. Rendered an empty shell with the default `<title>TPF Workbench V2</title>`.
 2. Kicked off the nav request.
 3. Kicked off the page-content request only *after* nav resolved the id.
 4. Replaced the title, rendered the real DOM, ran hydration.
@@ -100,7 +100,7 @@ keep the wrapper server-side.
 ### 2.2 Good patterns
 
 - **Async server wrapper → client island.** `src/app/not-found.tsx`
-  reads the `sh_auth` cookie and hands a plain boolean to
+  reads the `tpfwb_auth` cookie and hands a plain boolean to
   `NotFoundClient.tsx`, which renders the Mantine button (Mantine
   components are client). Don't try to pass functions (like
   `component={Link}`) across the boundary — React 19 forbids it.
@@ -136,8 +136,8 @@ backend on behalf of the user. In this repo the BFF is
 The motivation is **security** and **simplicity**:
 
 - **No JWT in JavaScript.** Access and refresh tokens are set by the
-  BFF as `httpOnly`, `SameSite=Lax`, `Secure` cookies (`sh_auth`,
-  `sh_refresh`). JavaScript can not read them, XSS can not steal them.
+  BFF as `httpOnly`, `SameSite=Lax`, `Secure` cookies (`tpfwb_auth`,
+  `tpfwb_refresh`). JavaScript can not read them, XSS can not steal them.
 - **Silent refresh is transparent.** The proxy buffers every request,
   forwards it to Symfony with the current bearer, and if Symfony
   replies 401 with `logged_in: true`, refreshes the tokens and replays
@@ -145,7 +145,7 @@ The motivation is **security** and **simplicity**:
 - **Same-origin.** `/api/*` is on `localhost:3000` (or the production
   host), so cookies just work — no CORS, no cross-site cookie quirks.
 - **CSRF double-submit.** Unsafe methods carry an `X-CSRF-Token` header
-  matched against the `sh_csrf` cookie. The proxy rejects anything
+  matched against the `tpfwb_csrf` cookie. The proxy rejects anything
   that doesn't match.
 - **Preemptive refresh for SSR.** Server Components can *read* cookies
   but cannot *write* them — so `src/proxy.ts` rotates tokens at the
@@ -158,7 +158,7 @@ The motivation is **security** and **simplicity**:
 Browser                Next.js                 Symfony
    │   POST /api/x         │                       │
    ├──────────────────────>│  X-CSRF match         │
-   │                       │  attach sh_auth       │
+   │                       │  attach tpfwb_auth       │
    │                       ├──────────────────────>│
    │                       │          200 OR 401   │
    │                       │<──────────────────────┤
@@ -176,7 +176,7 @@ Browser                Next.js                 Symfony
 Browser                Edge proxy            Next.js RSC              Symfony
    │   GET /test3          │                       │                     │
    ├──────────────────────>│                       │                     │
-   │                       │  decode sh_auth JWT   │                     │
+   │                       │  decode tpfwb_auth JWT   │                     │
    │                       │  exp soon? refresh:   │                     │
    │                       ├───────────────────────────────────────────> │
    │                       │  rotate req.cookies   │                     │
@@ -218,7 +218,7 @@ headers:                   // constant baseline; no Authorization!
 
 Three interceptors do the entire heavy lift:
 
-1. **Request**: on POST / PUT / PATCH / DELETE, read `sh_csrf` from
+1. **Request**: on POST / PUT / PATCH / DELETE, read `tpfwb_csrf` from
    `document.cookie` and attach it as `X-CSRF-Token`.
 2. **Response success**: pass through.
 3. **Response error**:
@@ -384,7 +384,7 @@ queries read. On **re-connect** the stream invalidates once (the
 a manager-driven backend restart never strands the UI on stale data and never
 needs a manual full-page refresh.
 
-This is the same pattern the SelfHelp Manager console uses (`GET /api/events`),
+This is the same pattern the TPF Workbench Manager console uses (`GET /api/events`),
 so the two tools behave identically: instant updates, no idle polling, a poll
 only as a disconnected safety net.
 
@@ -411,7 +411,7 @@ Refine is used **narrowly and on purpose**:
   is done server-side (admin layout cookie check + Symfony ACLs) so
   Refine's client gates would only add jitter.
 - Refine's own resource CRUD UI — admin pages are hand-authored to fit
-  SelfHelp's section editor.
+  TPF Workbench's section editor.
 - `useList`, `useOne`, etc. on the public side — we use TanStack Query
   directly for full control over keys and cache tiers.
 
@@ -450,7 +450,7 @@ src/
 │   │   ├── _lib/proxy.ts           # forwardBufferedToSymfony, refreshInternal
 │   │   ├── auth/login/route.ts     # set cookies on login
 │   │   ├── auth/logout/route.ts    # clear cookies
-│   │   └── csrf/route.ts           # bootstrap sh_csrf for API-only callers
+│   │   └── csrf/route.ts           # bootstrap tpfwb_csrf for API-only callers
 │   └── _lib/server-fetch.ts        # RSC helpers that hit Symfony directly
 ├── proxy.ts                        # Edge middleware: silent refresh, csrf bootstrap
 ├── providers/
@@ -502,8 +502,8 @@ Adding a new cookie?
 - Add its name to `src/config/cookie-names.ts`.
 - Write it from either the BFF proxy or a dedicated `/api/*` route.
 - Never read auth cookies from JavaScript — they are `httpOnly` on
-  purpose. The only browser-readable cookies are `sh_csrf` (for the
-  double-submit header) and `sh_accept_locale` (hint only).
+  purpose. The only browser-readable cookies are `tpfwb_csrf` (for the
+  double-submit header) and `tpfwb_accept_locale` (hint only).
 
 Need to share a widget between two admin screens?
 - Write it as a Server Component if it does no client work.

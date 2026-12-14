@@ -4,18 +4,18 @@ SPDX-License-Identifier: MPL-2.0
 */
 # Plugin system (web)
 
-Audience: Developers writing or reviewing the web part of a SelfHelp plugin.
+Audience: Developers writing or reviewing the web part of a TPF Workbench plugin.
 Status: active.
-Applies to: SelfHelp2 frontend >= 0.1.79, `@selfhelp/shared` plugin SDK `PLUGIN_API_VERSION` 0.3.0.
+Applies to: TPF Workbench frontend >= 0.1.79, `@tpfwb/shared` plugin SDK `PLUGIN_API_VERSION` 0.3.0.
 Last verified: 2026-12-01 (the `page` a style receives); the rest 2026-11-26.
-Source of truth: `src/app/components/frontend/plugin-runtime/PluginRuntime.ts`, `@selfhelp/shared/plugin-sdk`, backend `docs/plugins/`.
+Source of truth: `src/app/components/frontend/plugin-runtime/PluginRuntime.ts`, `@tpfwb/shared/plugin-sdk`, backend `docs/plugins/`.
 
 The host loads each enabled plugin's ESM file from `/plugin-artifacts/<id>-<version>/` (URL from `GET /cms-api/v1/plugins/manifest`), then calls the package's exported `register(api)`. Plugins are not loaded as webpack remotes or `remoteEntry.js` bundles.
 
 ## How a plugin registers
 
 ```ts
-import { definePlugin } from '@selfhelp/shared/plugin-sdk';
+import { definePlugin } from '@tpfwb/shared/plugin-sdk';
 
 export const register = definePlugin({
   pluginApiVersion: '0.3.0',
@@ -43,11 +43,11 @@ From `IPluginApi` (see shared plugin-sdk):
 | `sectionAnchor(sectionId)` | CSS selector `.section-<id>` for guided tours |
 | `sanitizeHtml` | DOMPurify rules used by core pages |
 
-Do not import host internals. Do not bundle React, Mantine, React Query or `@selfhelp/shared` — they come from the host.
+Do not import host internals. Do not bundle React, Mantine, React Query or `@tpfwb/shared` — they come from the host.
 
 ## What a plugin style receives
 
-`src/app/components/frontend/styles/PluginStyleHost.tsx` draws every plugin section and passes the style its `pageModal` (the popup the page is shown in) and the typed `page` (`IPluginStylePage` of `@selfhelp/shared/plugin-sdk`):
+`src/app/components/frontend/styles/PluginStyleHost.tsx` draws every plugin section and passes the style its `pageModal` (the popup the page is shown in) and the typed `page` (`IPluginStylePage` of `@tpfwb/shared/plugin-sdk`):
 
 | Field | Value |
 | --- | --- |

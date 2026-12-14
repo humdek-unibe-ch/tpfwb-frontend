@@ -69,7 +69,7 @@ Body: { "folders"?: string[] }   // empty/omitted = all readable folders
 
 ```json
 {
-  "bundle_type": "selfhelp/asset-bundle",
+  "bundle_type": "tpfwb/asset-bundle",
   "bundle_version": "1.0",
   "exported_at": "2026-07-22T10:00:00Z",
   "assets": [

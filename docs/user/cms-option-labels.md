@@ -36,4 +36,4 @@ When the list or record holder has a **Scope**, put the scope in front of the ge
 
 The generated tokens belong to `entry-list` and `entry-record` compositions. A **data view** and the cells of a list draw the stored value as it is, so keep the codes readable (`Approved`, `Scheduled`) wherever a data view shows them, and use a composition when a translated label is needed.
 
-If an option has no label in the visitor's language, SelfHelp shows the default language's label; if it has none there either, it shows the code.
+If an option has no label in the visitor's language, TPF Workbench shows the default language's label; if it has none there either, it shows the code.

@@ -2,18 +2,18 @@
 
 Audience: frontend developers.
 Status: active.
-Applies to: frontend 0.1.72 with core 0.1.45 and later, `@selfhelp/shared` 1.25.0.
+Applies to: frontend 0.1.72 with core 0.1.45 and later, `@tpfwb/shared` 1.25.0.
 Last verified: 2026-11-17.
-Source of truth: `src/app/components/frontend/styles/form-list/`, `src/hooks/useFormList.ts`, `src/hooks/useFormListUrlState.ts`, `src/hooks/useUnsavedChangesGuard.ts`, `src/utils/form-list*.ts`, the list editors under `src/app/components/cms/shared/field-components/form-list/`, and the backend contract in `sh-selfhelp_backend/docs/reference/api/22-form-lists.md`.
+Source of truth: `src/app/components/frontend/styles/form-list/`, `src/hooks/useFormList.ts`, `src/hooks/useFormListUrlState.ts`, `src/hooks/useUnsavedChangesGuard.ts`, `src/utils/form-list*.ts`, the list editors under `src/app/components/cms/shared/field-components/form-list/`, and the backend contract in `tpfwb-backend/docs/reference/api/22-form-lists.md`.
 
-The styles `entry-form-list` (create, view, edit, delete over the generic data store) and `data-view` (the same list, read only) are drawn by one component, `FormListStyle`. The server decides everything a person may see and do (rows, columns, buttons, history); this code draws what the server sent and never evaluates access. Backend concepts: `sh-selfhelp_backend/docs/developer/form-lists.md`, `data-query-engine.md` and `record-history.md`; the person-facing description is `sh-selfhelp_backend/docs/user/entry-lists.md`.
+The styles `entry-form-list` (create, view, edit, delete over the generic data store) and `data-view` (the same list, read only) are drawn by one component, `FormListStyle`. The server decides everything a person may see and do (rows, columns, buttons, history); this code draws what the server sent and never evaluates access. Backend concepts: `tpfwb-backend/docs/developer/form-lists.md`, `data-query-engine.md` and `record-history.md`; the person-facing description is `tpfwb-backend/docs/user/entry-lists.md`.
 
 ## Where things live
 
 | Part | Files |
 | --- | --- |
 | Renderer | `styles/form-list/FormListStyle.tsx` (state, panels, dialogs), `FormListToolbar`, `FormListRows` (table, cards and the record template of the `custom` layout), `FormListCell`, `FormListRowActions`, `FormListRecord` and `FormListRecordView` (dialog or page panel), `FormListHistory` and `FormListChanges`, `FormListConfirmDialog`, `FormListErrorState`, `FormList.module.css` |
-| Dispatch | `BasicStyle.tsx` and `SelfHelpStyles.ts` (both style names), `src/types/common/styles.types.ts` |
+| Dispatch | `BasicStyle.tsx` and `TpfwbStyles.ts` (both style names), `src/types/common/styles.types.ts` |
 | Server reads | `src/api/frontend/form-list.api.ts` (BFF `/api/lists/...`), routes in `src/config/api.config.ts` (`FORM_LIST_*`, taken from the shared map) |
 | State and cache | `src/hooks/useFormList.ts`, `useFormListUrlState.ts`, `src/utils/form-list.utils.ts`, `form-list-cache.utils.ts`, `REACT_QUERY_CONFIG` (`FORM_LIST` tier, `FORM_LIST_*` keys) |
 | Unsaved input | `FormStyle.tsx` (dirty tracking, list context), `FormListFormContext.tsx`, `src/hooks/useUnsavedChangesGuard.ts` |
@@ -39,7 +39,7 @@ checked by `src/config/__tests__/cms-app-template-forms.test.ts` (every token is
 
 ## The URL is the list state
 
-The grammar lives in `@selfhelp/shared` (`formListState.ts`), shared with mobile and mirrored by the backend parser:
+The grammar lives in `@tpfwb/shared` (`formListState.ts`), shared with mobile and mirrored by the backend parser:
 
 ```text
 <key>.page=2   <key>.q=anna   <key>.sort=title:asc   <key>.f.<id>=value   <key>.record=17   <key>.mode=view|edit|create

@@ -3,12 +3,12 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 -->
 
-# SelfHelp Frontend Documentation
+# TPF Workbench Frontend Documentation
 
 Audience: Frontend developers, technical operators, CMS administrators, and AI coding agents.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
-Last verified: 2026-12-10.
+Applies to: TPF Workbench Next.js frontend.
+Last verified: 2026-12-12.
 Source of truth: Frontend source code, `AGENTS.md`, the current SSR/BFF architecture docs, and shared/backend contracts.
 
 Navigation entrypoint for the frontend documentation, organized by audience and purpose per the Documentation Rules in `AGENTS.md`.

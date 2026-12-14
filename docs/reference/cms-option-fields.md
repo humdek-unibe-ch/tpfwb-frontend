@@ -9,13 +9,13 @@ Audience: Developers and technical operators.
 Status: active.  
 Applies to: Option-based CMS styles.  
 Last verified: 2026-12-09.  
-Source of truth: `@selfhelp/shared/src/content/optionLabels.ts`, `@selfhelp/shared` text keys (`textItemKey`), backend `OptionLabelHydrator` and `StructureTexts`, and the section inspector's option editor.
+Source of truth: `@tpfwb/shared/src/content/optionLabels.ts`, `@tpfwb/shared` text keys (`textItemKey`), backend `OptionLabelHydrator` and `StructureTexts`, and the section inspector's option editor.
 
 ## Field contract
 
 - Catalog (a property, one value for everybody): `options`, `radio_options`, `combobox_options`, or `segmented_control_data`, depending on style. An item is `{ "value", "sort"?, "disabled"?, "meta"? }`. The `value` is the code that names one answer for as long as the item exists. The stored catalog holds no label.
 - Label of an option (a text, one per language): kept in the text store under the key `<catalog field>.<code>` (`options.release`; a code with characters outside letters, digits, `.`, `_`, `-` is written percent-encoded by `textItemKey`). A text for a code the catalog does not list is refused with `400 text_item_unknown`.
-- When the server renders a section (published or preview) it fills `label` into every catalog item in the visitor's language: the requested language, then the default language. An option with no text carries no `label` and shows its code (`resolveOptions` of `@selfhelp/shared`).
+- When the server renders a section (published or preview) it fills `label` into every catalog item in the visitor's language: the requested language, then the default language. An option with no text carries no `label` and shows its code (`resolveOptions` of `@tpfwb/shared`).
 
 Example, as a bundle section (`3.0`):
 
