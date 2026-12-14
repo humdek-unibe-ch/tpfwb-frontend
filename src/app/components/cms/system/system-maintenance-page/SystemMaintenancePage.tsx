@@ -1035,8 +1035,8 @@ export function SystemMaintenancePage() {
                             </List.Item>
                         </List>
                         <Text size="xs" c="dimmed">
-                            Using the wrapper? Replace <Code>tpfwb-manager</Code> with <Code>./shm.ps1</Code> (Windows) or{' '}
-                            <Code>./shm.sh</Code> (Linux/macOS) in the commands above.
+                            Using the wrapper? Replace <Code>tpfwb-manager</Code> with <Code>./tpfwb.ps1</Code> (Windows) or{' '}
+                            <Code>./tpfwb.sh</Code> (Linux/macOS) in the commands above.
                         </Text>
                     </Stack>
                 </Paper>
@@ -1087,8 +1087,8 @@ export function SystemMaintenancePage() {
                                         server (or schedule it with <Code>--watch</Code>).
                                     </Text>
                                     <Text size="xs" c="dimmed">
-                                        Using the wrapper? Replace <Code>tpfwb-manager</Code> with <Code>./shm.ps1</Code> (Windows)
-                                        or <Code>./shm.sh</Code> (Linux/macOS).
+                                        Using the wrapper? Replace <Code>tpfwb-manager</Code> with <Code>./tpfwb.ps1</Code> (Windows)
+                                        or <Code>./tpfwb.sh</Code> (Linux/macOS).
                                     </Text>
                                 </Stack>
                             </Alert>

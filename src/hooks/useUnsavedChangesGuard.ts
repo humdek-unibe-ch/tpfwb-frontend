@@ -51,7 +51,7 @@ interface IGuardRef {
 /** The guards of the forms that are open now; the most recently opened is asked first. */
 const openGuards = new Set<IGuardRef>();
 
-type TGuardWindow = Window & { __shUnsavedChangesPopState?: (event: PopStateEvent) => void };
+type TGuardWindow = Window & { __tpfwbUnsavedChangesPopState?: (event: PopStateEvent) => void };
 
 function onPopState(event: PopStateEvent): void {
     for (const guard of Array.from(openGuards).reverse()) {
@@ -74,10 +74,10 @@ function onPopState(event: PopStateEvent): void {
 if (typeof window !== 'undefined') {
     // A hot reload evaluates this module again: replace, never add a second listener.
     const guardWindow = window as TGuardWindow;
-    if (guardWindow.__shUnsavedChangesPopState) {
-        window.removeEventListener('popstate', guardWindow.__shUnsavedChangesPopState, true);
+    if (guardWindow.__tpfwbUnsavedChangesPopState) {
+        window.removeEventListener('popstate', guardWindow.__tpfwbUnsavedChangesPopState, true);
     }
-    guardWindow.__shUnsavedChangesPopState = onPopState;
+    guardWindow.__tpfwbUnsavedChangesPopState = onPopState;
     window.addEventListener('popstate', onPopState, true);
 }
 

@@ -352,20 +352,20 @@ function cacheBustUrl(rawUrl: string, token: string): string {
         const pathPart = queryIdx === -1 ? beforeHash : beforeHash.slice(0, queryIdx);
         const existingQuery = queryIdx === -1 ? '' : beforeHash.slice(queryIdx + 1);
         const params = new URLSearchParams(existingQuery);
-        params.set('_shDevReload', token);
+        params.set('_tpfwbDevReload', token);
         const queryString = params.toString();
         return `${pathPart}${queryString === '' ? '' : `?${queryString}`}${hash}`;
     }
     try {
         const url = new URL(rawUrl, typeof window === 'undefined' ? 'http://localhost' : window.location.href);
-        url.searchParams.set('_shDevReload', token);
+        url.searchParams.set('_tpfwbDevReload', token);
         if (rawUrl.startsWith('/') && !rawUrl.startsWith('//')) {
             return `${url.pathname}${url.search}${url.hash}`;
         }
         return url.href;
     } catch {
         const separator = rawUrl.includes('?') ? '&' : '?';
-        return `${rawUrl}${separator}_shDevReload=${encodeURIComponent(token)}`;
+        return `${rawUrl}${separator}_tpfwbDevReload=${encodeURIComponent(token)}`;
     }
 }
 

@@ -81,6 +81,23 @@ jobs:
         ports: ['6379:6379']
         options: >-
           --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=5s --health-retries=20
+      # Mercure hub for live events (/api/auth/events, /api/plugins/events), as in the
+      # backend's backend-tests.yml. The key matches MERCURE_JWT_SECRET below (F677).
+      mercure:
+        image: dunglas/mercure:v0.16
+        env:
+          SERVER_NAME: ":80"
+          MERCURE_PUBLISHER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
+          MERCURE_SUBSCRIBER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
+          MERCURE_EXTRA_DIRECTIVES: |
+            anonymous
+            cors_origins *
+            publish_origins *
+            subscriptions
+        ports: ['3002:80']
+        options: >-
+          --health-cmd="wget --quiet --spider http://localhost/healthz"
+          --health-interval=5s --health-timeout=5s --health-retries=20
 
     env:
       # The harness inherits these; real env vars take precedence over the
@@ -91,7 +108,10 @@ jobs:
       BASE_URL: http://127.0.0.1:3000
       NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
       SYMFONY_INTERNAL_URL: http://127.0.0.1:8000
-      # Harness knobs: GitHub `services` already provide DB/Redis, and we
+      MERCURE_URL: http://127.0.0.1:3002/.well-known/mercure
+      MERCURE_PUBLIC_URL: http://127.0.0.1:3002/.well-known/mercure
+      MERCURE_JWT_SECRET: "!ChangeThisTestMercureHubJWTSecretKey!"
+      # Harness knobs: GitHub `services` already provide DB/Redis/Mercure, and we
       # install Chromium with system deps below — so skip those harness steps.
       TPFWB_BACKEND_DIR: ${{ github.workspace }}/tpfwb-backend
       TPFWB_E2E_SKIP_DOCKER: '1'

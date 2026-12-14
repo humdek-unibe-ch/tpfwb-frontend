@@ -14,8 +14,8 @@ checkout. It ships as a signed Docker image that
 updates together with the backend stack:
 
 ```bash
-shm instance install --id website1 --domain website1.example.ch --provision ...
-shm instance update website1
+tpfwb instance install --id website1 --domain website1.example.ch --provision ...
+tpfwb instance update website1
 ```
 
 See the manager repo's `docs/operator/install.md` (Linux production) and
