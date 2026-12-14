@@ -9,7 +9,7 @@ import {
     type INavigationMenu,
     type INavigationMenuItem,
     type TWebHeaderPreset,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 import { WebsiteHeaderLayout } from '../WebsiteHeaderLayout';
 

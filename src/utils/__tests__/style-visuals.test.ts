@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { describe, it, expect } from 'vitest';
-import { BASE_STYLE_REGISTRY } from '@selfhelp/shared/registry';
+import { BASE_STYLE_REGISTRY } from '@tpfwb/shared/registry';
 import { getStyleVisual, KNOWN_STYLE_NAMES } from '../style-visuals';
 
 // A representative slice of the catalog across every family, used to assert

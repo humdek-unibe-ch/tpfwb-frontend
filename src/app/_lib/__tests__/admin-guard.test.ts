@@ -43,7 +43,7 @@ const getAuthMeResultMock = vi.mocked(getAuthMeSSRResult);
 
 function seed({ loggedIn, outcome }: { loggedIn: boolean; outcome?: SsrAuthOutcome }): void {
     cookiesMock.mockResolvedValue({
-        get: () => (loggedIn ? { name: 'sh_auth', value: 'tok' } : undefined),
+        get: () => (loggedIn ? { name: 'tpfwb_auth', value: 'tok' } : undefined),
     } as unknown as Awaited<ReturnType<typeof cookies>>);
     if (outcome) {
         getAuthMeResultMock.mockResolvedValue(outcome);

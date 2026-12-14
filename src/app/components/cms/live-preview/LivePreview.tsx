@@ -16,7 +16,7 @@ SPDX-License-Identifier: MPL-2.0
  *     website chrome (header menu + in-app theme/language/profile controls +
  *     footer). It reuses the admin shell's providers + React Query cache, so it
  *     is cheap in dev (no second app instance) and always available;
- *   - the MOBILE pane is the real `selfhelp-mobile-preview` web image in a
+ *   - the MOBILE pane is the real `tpfwb-mobile-preview` web image in a
  *     device frame (phone / tablet × portrait / landscape); changing the
  *     device/orientation RESIZES the column via CSS only (no reload);
  *   - FREE NAVIGATION: the mobile one-time code is minted WITHOUT a keyword
@@ -24,7 +24,7 @@ SPDX-License-Identifier: MPL-2.0
  *     read-only render allowlist);
  *   - SYNCHRONIZED NAVIGATION: the shell owns the canonical page. In-pane web
  *     links/buttons are intercepted via `PreviewNavigationContext` (no admin
- *     navigation); the mobile frame runs the `@selfhelp/shared` postMessage
+ *     navigation); the mobile frame runs the `@tpfwb/shared` postMessage
  *     bridge and reports its navigations. Either source updates the canonical
  *     keyword → the web pane re-renders + the mobile frame gets a SOFT navigate
  *     command (no reload), with a per-frame "expected keyword" loop guard;
@@ -53,7 +53,7 @@ SPDX-License-Identifier: MPL-2.0
  * @module components/cms/live-preview/LivePreview
  */
 
-import { isOnAnyMobileMenu } from '@selfhelp/shared';
+import { isOnAnyMobileMenu } from '@tpfwb/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -94,7 +94,7 @@ import { previewDiagLog } from '../../../../utils/preview-diag';
 /**
  * localStorage flag: the live preview defaults to DRAFT only the FIRST time it
  * is ever opened in a browser. After that the user's saved choice (the
- * `sh_preview` cookie) wins, so a deliberate "published" preview is no longer
+ * `tpfwb_preview` cookie) wins, so a deliberate "published" preview is no longer
  * reset to draft on every reload.
  */
 const LIVE_PREVIEW_DRAFT_DEFAULTED_KEY = 'sh:live-preview:draft-defaulted';
@@ -133,7 +133,7 @@ export function LivePreview({ keyword, initialPath, modal }: ILivePreviewProps) 
 
     // Draft / published is owned by the shared PreviewModeContext (the same one
     // the inline web pane + public site read). The toolbar switch toggles it and
-    // the mobile mint binds it; `togglePreviewMode` also writes the `sh_preview`
+    // the mobile mint binds it; `togglePreviewMode` also writes the `tpfwb_preview`
     // cookie so a manual reload keeps the choice.
     const { isPreviewMode, togglePreviewMode } = usePreviewMode();
     const draft = isPreviewMode;
@@ -210,7 +210,7 @@ export function LivePreview({ keyword, initialPath, modal }: ILivePreviewProps) 
     }, [previewRouteParams]);
 
     // Default the preview to DRAFT the FIRST time it is ever opened (parity with
-    // the old default), then RESPECT the user's saved choice. The `sh_preview`
+    // the old default), then RESPECT the user's saved choice. The `tpfwb_preview`
     // cookie already persists draft across reloads, so forcing it on every open
     // would reset a deliberate "published" preview on refresh — the localStorage
     // flag makes the default a one-time thing.

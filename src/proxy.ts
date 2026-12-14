@@ -7,8 +7,8 @@ SPDX-License-Identifier: MPL-2.0
  * runs on every matching request before the page renders. Responsibilities:
  *
  *   1. **Preemptive silent refresh of the access token (SSR path)**. If the
- *      `sh_auth` JWT is past its `exp` (or within a short safety window)
- *      *and* a `sh_refresh` cookie is present, we POST to Symfony
+ *      `tpfwb_auth` JWT is past its `exp` (or within a short safety window)
+ *      *and* a `tpfwb_refresh` cookie is present, we POST to Symfony
  *      `/auth/refresh-token`, rotate both cookies on the outgoing response,
  *      and — crucially — rewrite `req.cookies` so Server Components that
  *      run for this very request read the *new* access token. Without this
@@ -22,7 +22,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  *   2. **Admin cookie gate (fast path only)**: redirect to `/login` (the
  *      CMS-managed login page) if `/admin/*` is requested without an
- *      `sh_auth` cookie. The cookie is httpOnly so the proxy can read it
+ *      `tpfwb_auth` cookie. The cookie is httpOnly so the proxy can read it
  *      even though the browser JS cannot. *This is NOT a full auth check*;
  *      a forged cookie would still reach Symfony which then rejects the
  *      request. It only avoids rendering the admin shell for obviously-
@@ -30,24 +30,24 @@ SPDX-License-Identifier: MPL-2.0
  *      (`src/app/[[...slug]]/page.tsx`) takes care of the static
  *      `/auth/login` fallback when the CMS payload is empty.
  *
- *   3. **`sh_accept_locale` bootstrap**: capture the browser's preferred
+ *   3. **`tpfwb_accept_locale` bootstrap**: capture the browser's preferred
  *      locale tag (e.g. `en-GB`, `de-CH`) as a *hint*. The actual locale →
  *      language-id resolution happens in the root Server Component via
  *      `resolveLanguageSSR`, which consults the live `/languages` list (the
  *      `languages` table is user-editable, so a hardcoded map here would
  *      drift the moment an admin renames / deletes / adds a language).
- *      We deliberately do NOT initialise `sh_lang` (the numeric id cookie)
+ *      We deliberately do NOT initialise `tpfwb_lang` (the numeric id cookie)
  *      here — only the app writes that, once it has verified the id
  *      against the authoritative list.
  *
- *   4. **`sh_csrf` bootstrap**: set a random token once per browser so the
+ *   4. **`tpfwb_csrf` bootstrap**: set a random token once per browser so the
  *      double-submit pattern used by `/api/*` POST/PUT/PATCH/DELETE works.
  *
  * ## File location (important)
  * Next 16 requires this file to live in the **`src/` folder** when the app
  * uses `src/app/` (which we do). Keeping it at the project root silently
  * disables it — no error, just no execution. That is exactly what bit us:
- * a stale `middleware.ts` at the repo root was being ignored, so `sh_csrf`
+ * a stale `middleware.ts` at the repo root was being ignored, so `tpfwb_csrf`
  * was never bootstrapped and every browser-initiated mutation returned
  * `403 CSRF validation failed` on a fresh session.
  *
@@ -270,7 +270,7 @@ export async function proxy(req: NextRequest): Promise<NextResponse> {
         });
     }
 
-    // ── (4) sh_accept_locale bootstrap — locale *hint* only ─────────────
+    // ── (4) tpfwb_accept_locale bootstrap — locale *hint* only ─────────────
     if (!req.cookies.get(LOCALE_HINT_COOKIE)) {
         const locale = pickAcceptLocale(req.headers.get('accept-language'));
         if (locale) {
@@ -283,7 +283,7 @@ export async function proxy(req: NextRequest): Promise<NextResponse> {
         }
     }
 
-    // ── (5) sh_csrf bootstrap ───────────────────────────────────────────
+    // ── (5) tpfwb_csrf bootstrap ───────────────────────────────────────────
     // Non-httpOnly so the browser can read it to build the X-CSRF-Token
     // header for mutating requests.
     if (!req.cookies.get(CSRF_COOKIE)) {

@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { isStylePlacementAllowed, type TStylePlatform } from '@selfhelp/shared/registry';
+import { isStylePlacementAllowed, type TStylePlatform } from '@tpfwb/shared/registry';
 import { type IStyle } from '../../../../../../types/responses/admin/styles.types';
 import { isStyleOnPagePlatform, isStyleOnPlatform, type TPlatformFilter } from '../../../../../../utils/style-platform.utils';
 import { MAX_SECTIONS, MAX_UNUSED_SECTIONS, type AddSectionTab, ADD_SECTION_TAB } from './addSectionModal.constants';

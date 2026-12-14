@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * LivePreviewMobileFrame — the mobile (device) half of the Live Preview stage.
  *
  * Presentational: renders the availability states (checking / unavailable) and,
- * when available, the real `selfhelp-mobile-preview` iframe inside a device
+ * when available, the real `tpfwb-mobile-preview` iframe inside a device
  * bezel (dark rounded phone/tablet frame). The bezel + screen are sized via the
  * `frame` layout computed by the parent (which subtracts the bezel chrome so the
  * bottom of the device — including the mobile bottom tab bar — is never clipped).
@@ -101,7 +101,7 @@ export function LivePreviewMobileFrame({
                         <Stack gap="xs">
                             <Text size="sm">
                                 No mobile preview is running at <code>{previewOrigin}</code>.
-                                Enable the <code>selfhelp-mobile-preview</code> service
+                                Enable the <code>tpfwb-mobile-preview</code> service
                                 {isDev ? (
                                     <>
                                         , or start the Expo dev server (

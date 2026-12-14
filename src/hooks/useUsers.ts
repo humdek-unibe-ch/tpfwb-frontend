@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { AdminUserApi } from '../api/admin/user.api';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
 import type {
@@ -153,12 +153,15 @@ const notifyBulkResult = (result: IBulkOperationResult, pastTenseAction: string)
  * that only need the users list to populate a filter dropdown can gate it on
  * first interaction so the list isn't fetched on every page open.
  */
-export function useUsers(params: IUsersListParams = {}, options?: { enabled?: boolean }) {
+export function useUsers(params: IUsersListParams = {}, options?: { enabled?: boolean; keepPrevious?: boolean }) {
   return useQuery({
     queryKey: USER_QUERY_KEYS.list(params),
     queryFn: () => AdminUserApi.getUsers(params),
     staleTime: REACT_QUERY_CONFIG.CACHE_TIERS.USER_DATA.staleTime,
     enabled: options?.enabled ?? true,
+    // `keepPrevious`: the Users list keeps its rows on screen while a filter or page change loads (DESIGN.md
+    // Loading). Pickers and the member modal leave it off, so they never show another filter's people.
+    placeholderData: options?.keepPrevious ? keepPreviousData : undefined,
   });
 }
 
@@ -626,13 +629,13 @@ export function useImpersonateUser() {
  *
  * Calls `/api/admin/users/stop-impersonate`, which:
  *   - tells Symfony to blacklist the impersonation JWT,
- *   - clears `sh_impersonate` (httpOnly) and
- *     `sh_impersonate_target_email` cookies on the response,
+ *   - clears `tpfwb_impersonate` (httpOnly) and
+ *     `tpfwb_impersonate_target_email` cookies on the response,
  *   - publishes an `impersonation-status` Mercure event so other open
  *     tabs / devices flip their banner without an extra round-trip.
  *
  * On success we clear the local store and reload — the next request
- * will carry the original admin's `sh_auth` cookie, exactly as if the
+ * will carry the original admin's `tpfwb_auth` cookie, exactly as if the
  * impersonation never happened.
  */
 export function useStopImpersonate() {

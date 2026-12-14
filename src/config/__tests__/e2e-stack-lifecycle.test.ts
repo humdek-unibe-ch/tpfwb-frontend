@@ -192,7 +192,7 @@ describe('stopRecordedStack', () => {
 describe('fixtureRemainders', () => {
     it('names the plugins the lock file still lists', () => {
         const dir = tmpDir();
-        fs.writeFileSync(path.join(dir, 'selfhelp.plugins.lock.json'), '{"plugins":{"qa-live":{}}}');
+        fs.writeFileSync(path.join(dir, 'tpfwb.plugins.lock.json'), '{"plugins":{"qa-live":{}}}');
         expect(fixtureRemainders(dir, ['qa-live', 'other'])).toEqual(['qa-live']);
         expect(fixtureRemainders(dir, [])).toEqual([]);
         expect(fixtureRemainders(path.join(dir, 'missing'), ['qa-live'])).toEqual([]);
@@ -210,24 +210,24 @@ describe('syncBackendSnapshot', () => {
         fs.writeFileSync(path.join(source, 'composer.json'), '{}');
         fs.writeFileSync(path.join(source, 'src', 'a.php'), '<?php');
         fs.writeFileSync(path.join(source, 'var', 'cache', 'x'), 'x');
-        fs.writeFileSync(path.join(source, 'config', 'selfhelp_plugin_bundles.php'), '<?php return [];');
-        fs.writeFileSync(path.join(source, 'selfhelp.plugins.lock.json'), '{"qa-live":1}');
+        fs.writeFileSync(path.join(source, 'config', 'tpfwb_plugin_bundles.php'), '<?php return [];');
+        fs.writeFileSync(path.join(source, 'tpfwb.plugins.lock.json'), '{"qa-live":1}');
 
         // An earlier stack left plugin state and a changed file in the copy.
         fs.mkdirSync(path.join(dest, 'config'), { recursive: true });
-        fs.writeFileSync(path.join(dest, 'config', 'selfhelp_plugin_bundles.php'), 'old');
-        fs.writeFileSync(path.join(dest, 'selfhelp.plugins.lock.json'), 'old');
+        fs.writeFileSync(path.join(dest, 'config', 'tpfwb_plugin_bundles.php'), 'old');
+        fs.writeFileSync(path.join(dest, 'tpfwb.plugins.lock.json'), 'old');
 
         syncBackendSnapshot(source, dest);
         expect(fs.readFileSync(path.join(dest, 'src', 'a.php'), 'utf8')).toBe('<?php');
         expect(fs.existsSync(path.join(dest, 'composer.json'))).toBe(true);
         expect(fs.existsSync(path.join(dest, 'var', 'cache'))).toBe(false);
-        expect(fs.existsSync(path.join(dest, 'config', 'selfhelp_plugin_bundles.php'))).toBe(false);
-        expect(fs.existsSync(path.join(dest, 'selfhelp.plugins.lock.json'))).toBe(false);
+        expect(fs.existsSync(path.join(dest, 'config', 'tpfwb_plugin_bundles.php'))).toBe(false);
+        expect(fs.existsSync(path.join(dest, 'tpfwb.plugins.lock.json'))).toBe(false);
         expect(fs.existsSync(path.join(dest, 'var'))).toBe(true);
         // The checkout is untouched.
         expect(fs.existsSync(path.join(source, 'var', 'cache', 'x'))).toBe(true);
-        expect(fs.existsSync(path.join(source, 'selfhelp.plugins.lock.json'))).toBe(true);
+        expect(fs.existsSync(path.join(source, 'tpfwb.plugins.lock.json'))).toBe(true);
     });
 
     it('refuses a copy inside the checkout', () => {

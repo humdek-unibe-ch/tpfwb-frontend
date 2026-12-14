@@ -12,13 +12,13 @@ SPDX-License-Identifier: MPL-2.0
  *
  * No-polling policy:
  *   - `useAdminPlugins` is configured with `staleTime: Infinity`; the
- *     admin shell subscribes to the Mercure `selfhelp/plugins/state`
+ *     admin shell subscribes to the Mercure `tpfwb/plugins/state`
  *     topic and invalidates the query when an operation completes.
  *   - The list query is cheap on its own, so we do *not* introduce a
  *     refresh interval.
  */
 
-import type { IPluginSettingsView, IResourceUsage } from '@selfhelp/shared/plugin-sdk';
+import type { IPluginSettingsView, IResourceUsage } from '@tpfwb/shared/plugin-sdk';
 import { permissionAwareApiClient } from '../base.api';
 import { API_CONFIG } from '../../config/api.config';
 import type { IBaseApiResponse } from '../../types/responses/common/response-envelope.types';
@@ -35,7 +35,7 @@ import type {
 } from '../../types/responses/admin/plugins.types';
 
 /**
- * Result payload of the pre-install `.shplugin` archive inspection.
+ * Result payload of the pre-install `.tpfwbplugin` archive inspection.
  *
  * `manifest` and `compatibility` may be `null` when the archive fails
  * before reaching those stages (e.g. corrupted ZIP, missing plugin.json,
@@ -93,7 +93,7 @@ export const AdminPluginApi = {
      *
      * For `source ∈ {registry, url, paste}` pass a JSON body with the
      * source-specific fields. For `source = 'archive'` pass the
-     * `.shplugin` file as a `File` and the helper sends multipart.
+     * `.tpfwbplugin` file as a `File` and the helper sends multipart.
      */
     async install(body:
         | { source: 'registry'; registryEntry: Record<string, unknown>; sourceName?: string }
@@ -119,7 +119,7 @@ export const AdminPluginApi = {
     },
 
     /**
-     * Pre-install inspection for `.shplugin` uploads. Returns the parsed
+     * Pre-install inspection for `.tpfwbplugin` uploads. Returns the parsed
      * manifest + compatibility / capabilities / signature status so the
      * UI can render a preview card before committing.
      *
@@ -254,7 +254,7 @@ export const AdminPluginApi = {
 
     /**
      * Force-cancel a stuck operation row. Mirrors the
-     * `selfhelp:plugin:cancel-operation` CLI command so admins can
+     * `tpfwb:plugin:cancel-operation` CLI command so admins can
      * clear a stuck operation without dropping to a shell.
      */
     async cancelOperation(operationId: number): Promise<IBaseApiResponse<IAdminPluginOperation>> {

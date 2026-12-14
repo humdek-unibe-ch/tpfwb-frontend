@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import {
     flattenFormRecordPrefillValues,
     parseFormRecordPrefill,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 const FIXTURE = {
     section_data: [

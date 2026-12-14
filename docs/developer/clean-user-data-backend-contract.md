@@ -6,8 +6,8 @@ Applies to: `sh-selfhelp-be` `AdminUserService` / `AdminUserController` and this
 Source of truth: the backend service (`AdminUserService::cleanUserData()`) — this doc mirrors it
 Last verified: 2026-07-29
 
-> **Terminology.** **"SelfHelp v1"** means the legacy PHP application (the
-> `sh-selfhelp` repo) whose behaviour this restores; **"SelfHelp v2"** means the
+> **Terminology.** **"TPF Workbench v1"** means the legacy PHP application (the
+> `sh-selfhelp` repo) whose behaviour this restores; **"TPF Workbench v2"** means the
 > current Symfony backend (`sh-selfhelp-be`). Neither refers to the `/cms-api/v1`
 > API version or the `_v1` route-name suffix, both of which appear throughout and
 > are unrelated.
@@ -41,7 +41,7 @@ Errors surface as non-2xx — `403` on system users and insufficient permissions
 `404` unknown user, `401` unauthenticated — so "any 2xx means the data is gone"
 holds against core >=0.1.42.
 
-## 2. What SelfHelp v1 did
+## 2. What TPF Workbench v1 did
 
 `sh-selfhelp/server/component/user/UserModel.php:292` — `clean_user_data($uid)`:
 
@@ -55,14 +55,14 @@ holds against core >=0.1.42.
 The user account itself is **kept** — this is deliberately not `delete_user()`.
 It is the GDPR "erase what I produced, keep the (inactive) account" path.
 
-## 3. SelfHelp v2 mapping — the nuances that matter
+## 3. TPF Workbench v2 mapping — the nuances that matter
 
-The SelfHelp v1 table list does not translate one-to-one. Decisions needed:
+The TPF Workbench v1 table list does not translate one-to-one. Decisions needed:
 
-| SelfHelp v1 | SelfHelp v2 | Note |
+| TPF Workbench v1 | TPF Workbench v2 | Note |
 | --- | --- | --- |
 | `user_activity` | **`Transaction`** (`transactions`) | This is what the admin Users list counts as the "Activity" column (`$user->getTransactions()->count()` in `formatUserForDetail`). See §4 — this one is a real judgement call. |
-| — | `PageView` / `PageViewReferrer` | **Nothing to clean.** SelfHelp v2 page views are pseudonymous daily aggregates (`visitor_hash`, no `id_users`). Do not attempt per-user deletion here. |
+| — | `PageView` / `PageViewReferrer` | **Nothing to clean.** TPF Workbench v2 page views are pseudonymous daily aggregates (`visitor_hash`, no `id_users`). Do not attempt per-user deletion here. |
 | `dataRows` | **`DataRow`** (plain `id_users` column) + **`DataCell`** | Both deleted, **cells first**. The `cascade: ['persist','remove']` on `DataRow::$dataCells` is ORM-level and does **not** fire on the bulk DQL path used here — see the corrections below. |
 | `scheduledJobs` | **`ScheduledJob`** (`id_users`, `onDelete: 'CASCADE'`) | |
 | `scheduledJobs_users` | **`ScheduledJobRecipient`** (`id_users`, `onDelete: 'SET NULL'`) | **Deleted first, by `id_users`.** The FK is `SET NULL`, not cascade, so deleting the user's own jobs would leave behind any recipient row pointing at them on **someone else's** job — a record of what this user was sent, which an erasure covers. Recipient/reminder rows on the user's *own* jobs cascade from `scheduled_jobs`. |
@@ -95,7 +95,7 @@ easy to re-derive from the same source:
 
 ## 4. The one real design decision: audit trails
 
-`Transaction` is SelfHelp v2's **audit log**, not just an activity feed. Deleting a user's
+`Transaction` is TPF Workbench v2's **audit log**, not just an activity feed. Deleting a user's
 transactions:
 
 - makes the frontend "Activity" column drop to 0 (that is the visible, expected
@@ -105,7 +105,7 @@ transactions:
   transaction (`LookupService::TRANSACTION_TYPES_*`, via `logUserTransaction`)
   for exactly the same reason every other mutation does.
 
-**Decided: (a) erase them.** Closest to SelfHelp v1 and to a GDPR erasure request. The
+**Decided: (a) erase them.** Closest to TPF Workbench v1 and to a GDPR erasure request. The
 clean operation's own audit entry is written **after** the wipe so it survives,
 and inside the same transaction so a late failure rolls the erasure back rather
 than leaving it unlogged. The frontend modal copy ("all activity logs", "all
@@ -135,8 +135,8 @@ The admin Users list "Activity" column **does** drop to 0: it counts the same
 
 ## 5. Authorization
 
-SelfHelp v1 gated on "acting admin is of a higher level than the target". The
-SelfHelp v2 equivalent already exists in the same service:
+TPF Workbench v1 gated on "acting admin is of a higher level than the target". The
+TPF Workbench v2 equivalent already exists in the same service:
 
 ```php
 if (!$this->canAccessUser($currentUserId, $userId, DataAccessSecurityService::PERMISSION_DELETE)) {
@@ -160,7 +160,7 @@ Follow `deleteUser()`:
 
 ## 6. Implementation requirements
 
-- Wrap in `$this->executeInTransaction(...)` (SelfHelp v1's manual
+- Wrap in `$this->executeInTransaction(...)` (TPF Workbench v1's manual
   begin/commit/rollback).
 - Use `findUserOrThrow($userId)`.
 - Write a transaction log entry via `logUserTransaction(...)` naming the user and
@@ -169,7 +169,7 @@ Follow `deleteUser()`:
   `CacheService::CATEGORY_USERS`→`invalidateAllListsInCategory()` — the Users
   list caches the activity count. The frontend already invalidates its own React
   Query `['users','list']` and `['users','detail',id]` keys on success.
-- **Fail loudly.** SelfHelp v1 swallowed exceptions and returned `false`; a partial or
+- **Fail loudly.** TPF Workbench v1 swallowed exceptions and returned `false`; a partial or
   failed erasure must surface as a non-2xx `ServiceException`, not a `200` with
   `cleaned: false`. The frontend treats any 2xx as "data is gone".
 
@@ -239,5 +239,5 @@ now refuses the pair in either direction.
 Backend docs updated in the same wave: `docs/reference/api/07-admin-users.md`
 (which already claimed "Remove all user-generated content and data" — true of
 the intent, false of the stub) and `user-management-api.md` now state the
-concrete SelfHelp v2 entity scope, the acting-user semantics, and the §4 audit decision,
+concrete TPF Workbench v2 entity scope, the acting-user semantics, and the §4 audit decision,
 plus the cross-repo compatibility matrix floor note.

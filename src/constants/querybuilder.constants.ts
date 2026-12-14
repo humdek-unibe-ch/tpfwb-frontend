@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * Common control classnames used across query builder components
  */
 export const QUERY_BUILDER_CONTROL_CLASSNAMES = {
-    queryBuilder: 'selfhelp-condition-builder queryBuilder-justified queryBuilder-branches',
+    queryBuilder: 'tpfwb-condition-builder queryBuilder-justified queryBuilder-branches',
     ruleGroup: 'ruleGroup',
     rule: 'rule',
     addRule: 'addRule modal-high-z',

@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Admin route-group Server Component layout.
  *
  * Responsibilities (in order):
- *  1. Hard gate: if the httpOnly `sh_auth` cookie is missing OR
+ *  1. Hard gate: if the httpOnly `tpfwb_auth` cookie is missing OR
  *     `/auth/user-data` returns a definitive "not authenticated" answer
  *     (4xx / empty envelope), redirect to login. A *transient* backend
  *     outage (5xx / network while the manager restarts Symfony for a
@@ -39,20 +39,20 @@ import { getQueryClient } from '../../providers/query-client';
  * Overrides the root `title.template` for any admin child so the browser
  * tab clearly shows both the section name and the product brand, e.g.:
  *
- *   Users page         → "Users · Admin · SelfHelp"
- *   Index (no title)   → "Admin · SelfHelp"
+ *   Users page         → "Users · Admin · TPF Workbench"
+ *   Index (no title)   → "Admin · TPF Workbench"
  *
  * Individual admin pages only need `export const metadata = { title: 'X' }`
  * — the template below composes the suffix automatically. Prevents the
- * previous "every admin tab just says SelfHelp" problem.
+ * previous "every admin tab just says TPF Workbench" problem.
  *
  * `robots` is also hardened here: admin pages should never be indexed even
  * if the middleware is ever bypassed.
  */
 export const metadata: Metadata = {
     title: {
-        default: 'Admin · SelfHelp',
-        template: '%s · Admin · SelfHelp',
+        default: 'Admin · TPF Workbench',
+        template: '%s · Admin · TPF Workbench',
     },
     robots: { index: false, follow: false },
 };
@@ -69,7 +69,8 @@ export default async function AdminRouteLayout({ children }: { children: React.R
     await Promise.all([
         queryClient
             .prefetchQuery({
-                queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.ADMIN_PAGES,
+                // The navbar's list without deleted pages; the key must equal `useAdminPages`'s.
+                queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.ADMIN_PAGES_LIST({}),
                 queryFn: async () => {
                     const raw = await getAdminPagesSSR();
                     return unwrapSsrList(raw);

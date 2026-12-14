@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { resolveWebStartupPath } from '@selfhelp/shared';
+import { resolveWebStartupPath } from '@tpfwb/shared';
 import { useAppNavigation } from '../../../../hooks/useAppNavigation';
 import { useAuth } from '../../../../hooks/useAuth';
 

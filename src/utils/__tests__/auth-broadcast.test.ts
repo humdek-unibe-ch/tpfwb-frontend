@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { subscribeAuthBroadcast, broadcastAuthChange, type AuthBroadcastMessage } from '../auth-broadcast';
 
-const CHANNEL_NAME = 'selfhelp-auth';
+const CHANNEL_NAME = 'tpfwb-auth';
 const hasBroadcastChannel = typeof BroadcastChannel !== 'undefined';
 
 /** Let queued BroadcastChannel messages flush. */

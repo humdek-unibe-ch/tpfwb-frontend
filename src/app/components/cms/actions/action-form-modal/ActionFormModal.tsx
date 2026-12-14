@@ -31,26 +31,10 @@ import { useActionSaveFlow } from './useActionSaveFlow';
 import { ARMS_HIDDEN_EXPLANATION, ARMS_HIDDEN_TEXT, isApiErrorCode } from '../../../../../utils/api-error-texts';
 import { useAllGroups } from '../../../../../hooks/useGroups';
 import { sanitizeActionConfigOnLoad } from '../action-config-builder/sanitize-config';
-import { NOTIFICATION_JOB_TYPES, notificationTranslationBase, plainTextOf } from '../action-config-builder/config-keys';
+import { NOTIFICATION_JOB_TYPES, newActionConfig, notificationTranslationBase, plainTextOf } from '../action-config-builder/config-keys';
 
-const DEFAULT_ACTION_CONFIG: IActionConfig = {
-  blocks: [{
-    block_name: 'Block',
-    jobs: [{
-      job_name: 'Job',
-      job_type: 'notification',
-      schedule_time: {
-        job_schedule_types: 'immediately'
-      },
-      notification: {
-        notification_types: 'email',
-        recipient: '{{recipient.email}}',
-        subject: 'block_0.job_0.notification.subject',
-        body: 'block_0.job_0.notification.body'
-      }
-    }]
-  }]
-};
+const GROUP_JOB_TYPES: readonly string[] = ['add_group', 'remove_group'];
+const REMINDER_JOB_TYPES: readonly string[] = ['notification_with_reminder', 'notification_with_reminder_for_diary'];
 
 const _MonacoFieldEditor = dynamic(() => import('../../shared/monaco-field-editor/MonacoFieldEditor').then(m => m.MonacoFieldEditor), { ssr: false });
 
@@ -74,9 +58,9 @@ export function ActionFormModal({ opened, onClose, mode, actionId }: IActionForm
   const [trigger, setTrigger] = useState<string>('finished');
   const [dataTableId, setDataTableId] = useState<string>('');
   const [triggerConfig, setTriggerConfig] = useState<IActionTriggerConfig>({});
-  const [configObj, setConfigObj] = useState<IActionConfig>(DEFAULT_ACTION_CONFIG);
+  const [configObj, setConfigObj] = useState<IActionConfig>(newActionConfig);
   const [actionTranslations, setActionTranslations] = useState<{ [key: string]: { [languageId: number]: string } }>({});
-  const lastBuilderJsonRef = useRef<string>(JSON.stringify(DEFAULT_ACTION_CONFIG));
+  const lastBuilderJsonRef = useRef<string>('');
 
   // Every group, for the group pickers of the triggers and the stop rules. The create
   // modal stays mounted on the Actions page, so the list is read while an editor is
@@ -95,6 +79,8 @@ export function ActionFormModal({ opened, onClose, mode, actionId }: IActionForm
   );
 
   const triggerCode = resolveTriggerCode(trigger, triggerLookups);
+  // A new action starts with the code `finished`; the options are keyed by lookup id.
+  const selectedTriggerId = String(triggerLookups.find((l) => l.lookupCode === trigger)?.id ?? trigger);
   const recordTableIdForSchedule = isRecordTriggerCode(triggerCode)
     ? Number(dataTableId) || undefined
     : undefined;
@@ -125,9 +111,9 @@ export function ActionFormModal({ opened, onClose, mode, actionId }: IActionForm
         lastBuilderJsonRef.current = JSON.stringify({ blocks: [] });
       }
     } else if (mode === 'create' && opened) {
-      lastBuilderJsonRef.current = JSON.stringify(DEFAULT_ACTION_CONFIG);
+      lastBuilderJsonRef.current = JSON.stringify(configObj);
     }
-  }, [mode, details, opened]);
+  }, [mode, details, opened, configObj]);
 
   const syncSignature = `${mode}|${opened ? 'open' : 'closed'}|${actionId ?? ''}|${details ? 'ready' : 'loading'}`;
   const [lastSyncSignature, setLastSyncSignature] = useState<string | null>(null);
@@ -146,7 +132,7 @@ export function ActionFormModal({ opened, onClose, mode, actionId }: IActionForm
       setTrigger('finished');
       setDataTableId('');
       setTriggerConfig({});
-      setConfigObj(DEFAULT_ACTION_CONFIG);
+      setConfigObj(newActionConfig());
     }
   }
 
@@ -184,6 +170,15 @@ export function ActionFormModal({ opened, onClose, mode, actionId }: IActionForm
             const tBase = notificationTranslationBase(block, job, bIndex, jIndex);
             if (!hasText(job.notification?.subject, `${tBase}.subject`)) return 'Notification subject';
             if (!hasText(job.notification?.body, `${tBase}.body`)) return 'Notification body';
+          }
+          if (GROUP_JOB_TYPES.includes(job.job_type) && !job.job_add_remove_groups?.length) return 'Group to add or remove';
+          // Without its text the server would send the text key itself to the participant.
+          if (REMINDER_JOB_TYPES.includes(job.job_type)) {
+            for (const [rIndex, reminder] of (job.reminders ?? []).entries()) {
+              const rBase = notificationTranslationBase(block, job, bIndex, jIndex, reminder, rIndex);
+              if (!hasText(reminder.notification?.subject, `${rBase}.subject`)) return `Subject of reminder ${rIndex + 1}`;
+              if (!hasText(reminder.notification?.body, `${rBase}.body`)) return `Body of reminder ${rIndex + 1}`;
+            }
           }
         }
       }
@@ -299,7 +294,7 @@ export function ActionFormModal({ opened, onClose, mode, actionId }: IActionForm
                 <TextInput label="Action name" placeholder="Enter action name" value={name} onChange={(e) => setName(e.currentTarget.value)} required size="sm" />
               </div>
               <div className={classes.gridCol4}>
-                <Select label="Trigger type" data={triggerData} value={trigger} onChange={handleTriggerChange} placeholder="Select trigger" searchable required size="sm" />
+                <Select label="Trigger type" data={triggerData} value={selectedTriggerId} onChange={handleTriggerChange} placeholder="Select trigger" searchable required size="sm" />
               </div>
               <div className={classes.gridCol4}>
                 <ActionTriggerFields

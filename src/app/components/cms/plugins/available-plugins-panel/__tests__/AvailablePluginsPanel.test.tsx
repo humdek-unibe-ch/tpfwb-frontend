@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Component coverage for the admin "Available plugins" version picker (#49).
  *
  * The unified registry publishes MULTIPLE versions per plugin and the backend
- * resolver classifies each one against this SelfHelp's core/plugin-API version.
+ * resolver classifies each one against this TPF Workbench's core/plugin-API version.
  * The picker must NEVER confuse "latest overall" with "latest compatible", so
  * these tests assert the UI contract (Testing Rule 22/26 spirit — the UI
  * enforces the contract, not just the backend):
@@ -59,10 +59,10 @@ import { AvailablePluginsPanel } from '../AvailablePluginsPanel';
 
 function registryEntryFor(version: string): Record<string, unknown> {
     return {
-        id: 'sh2-shp-survey-js',
+        id: 'tpfwb-pl-survey_js',
         version,
         channel: 'stable',
-        releaseUrl: `releases/plugins/sh2-shp-survey-js-${version}.json`,
+        releaseUrl: `releases/plugins/tpfwb-pl-survey_js-${version}.json`,
     };
 }
 
@@ -77,7 +77,7 @@ function compatibleVersion(version: string): IAdminPluginAvailableVersion {
         requiredRange: '>=0.1.0 <0.2.0',
         requiredPluginApiRange: '>=0.1.0 <0.2.0',
         reason: null,
-        releaseUrl: `releases/plugins/sh2-shp-survey-js-${version}.json`,
+        releaseUrl: `releases/plugins/tpfwb-pl-survey_js-${version}.json`,
         state: 'latest-compatible',
         registryEntry: registryEntryFor(version),
     };
@@ -93,8 +93,8 @@ function incompatibleVersion(version: string): IAdminPluginAvailableVersion {
         selected: false,
         requiredRange: '>=0.2.0 <0.3.0',
         requiredPluginApiRange: '>=0.1.0 <0.2.0',
-        reason: 'Requires SelfHelp >=0.2.0 <0.3.0 (current 0.1.0).',
-        releaseUrl: `releases/plugins/sh2-shp-survey-js-${version}.json`,
+        reason: 'Requires TPF Workbench >=0.2.0 <0.3.0 (current 0.1.0).',
+        releaseUrl: `releases/plugins/tpfwb-pl-survey_js-${version}.json`,
         state: 'incompatible',
         registryEntry: registryEntryFor(version),
     };
@@ -105,9 +105,9 @@ function multiVersionEntry(overrides: Partial<IAdminPluginAvailable> = {}): IAdm
     const versions = [incompatibleVersion('0.2.0'), compatibleVersion('0.1.0')];
     return {
         sourceName: 'humdek-public',
-        pluginId: 'sh2-shp-survey-js',
+        pluginId: 'tpfwb-pl-survey_js',
         name: 'SurveyJS',
-        description: 'SurveyJS integration for SelfHelp.',
+        description: 'SurveyJS integration for TPF Workbench.',
         version: '0.1.0',
         channel: 'stable',
         trustLevel: 'official',
@@ -148,7 +148,7 @@ describe('AvailablePluginsPanel — multi-version picker', () => {
         // backend operations query — exactly the state after a page reload in the
         // middle of an install. The button must reflect it, not offer a re-click.
         state.operations = [
-            { id: 4242, pluginId: 'sh2-shp-survey-js', type: 'install', status: 'running' } as IAdminPluginOperation,
+            { id: 4242, pluginId: 'tpfwb-pl-survey_js', type: 'install', status: 'running' } as IAdminPluginOperation,
         ];
 
         renderWithProviders(<AvailablePluginsPanel enabledSourcesCount={1} />);
@@ -175,7 +175,7 @@ describe('AvailablePluginsPanel — multi-version picker', () => {
         // Hard contract: the default-selected entry is 0.1.0 (newest COMPATIBLE),
         // never the newest-overall 0.2.0 — proving the picker resolves correctly.
         expect(body.registryEntry.version).toBe('0.1.0');
-        expect(body.registryEntry.releaseUrl).toBe('releases/plugins/sh2-shp-survey-js-0.1.0.json');
+        expect(body.registryEntry.releaseUrl).toBe('releases/plugins/tpfwb-pl-survey_js-0.1.0.json');
     });
 
     it('blocks install and surfaces the standardized compatibility error when nothing is compatible', () => {
@@ -191,12 +191,12 @@ describe('AvailablePluginsPanel — multi-version picker', () => {
                     versions: [incompatibleVersion('0.2.0')],
                     compatibilityError: {
                         component: 'plugin',
-                        component_id: 'sh2-shp-survey-js',
+                        component_id: 'tpfwb-pl-survey_js',
                         current_version: null,
                         target_version: '0.2.0',
                         required_range: '>=0.2.0 <0.3.0',
                         blocking: true,
-                        message: 'No published version of sh2-shp-survey-js is compatible with SelfHelp 0.1.0.',
+                        message: 'No published version of tpfwb-pl-survey_js is compatible with TPF Workbench 0.1.0.',
                     },
                 }),
             ],
@@ -205,7 +205,7 @@ describe('AvailablePluginsPanel — multi-version picker', () => {
         renderWithProviders(<AvailablePluginsPanel enabledSourcesCount={1} />);
 
         expect(
-            screen.getByText(/No published version of sh2-shp-survey-js is compatible/i),
+            screen.getByText(/No published version of tpfwb-pl-survey_js is compatible/i),
         ).toBeInTheDocument();
         // The required range is surfaced so the operator knows what core is needed.
         expect(screen.getByText(/requires >=0\.2\.0 <0\.3\.0/i)).toBeInTheDocument();

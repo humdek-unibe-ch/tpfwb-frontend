@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type * as SharedRegistry from '@selfhelp/shared/registry';
+import type * as SharedRegistry from '@tpfwb/shared/registry';
 import { renderWithProviders } from '../../../../../test-utils/renderWithProviders';
 
 /**
@@ -37,7 +37,7 @@ vi.mock('../../plugin-runtime', () => ({
     usePluginStyleComponent: (name: string) => (name === 'qa-plugin-style' ? QaPluginStyle : undefined),
 }));
 
-vi.mock('@selfhelp/shared/registry', async (importOriginal) => {
+vi.mock('@tpfwb/shared/registry', async (importOriginal) => {
     const actual = await importOriginal<typeof SharedRegistry>();
     return { ...actual, isStyleSupportedOnPlatform: () => true };
 });

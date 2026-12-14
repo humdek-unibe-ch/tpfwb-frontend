@@ -16,15 +16,15 @@ SPDX-License-Identifier: MPL-2.0
  *   });
  *
  * - `take(checkId, size, state)` sets the viewport of `size`, waits until the page is settled
- *   (`waitUntilSettled`) and saves `<SELFHELP_E2E_SHOTS>/<checkId>-<size>-<state>.png`, lower case, no
- *   spaces. It saves only when `SELFHELP_E2E_SHOTS` names a folder (a worker sets it to
+ *   (`waitUntilSettled`) and saves `<TPFWB_E2E_SHOTS>/<checkId>-<size>-<state>.png`, lower case, no
+ *   spaces. It saves only when `TPFWB_E2E_SHOTS` names a folder (a worker sets it to
  *   `concepts/work/<task>/shots/part-<N>/`); pictures are never committed.
  * - A console error or an uncaught page error that is not in {@link CONSOLE_ALLOWLIST} fails the test
  *   when it ends, naming the message. That needs the `test` exported here instead of the one of
  *   `@playwright/test` (an automatic fixture does the check).
  *
  * The size table and the file-name rule live here once; the mobile web specs keep a small copy
- * (`sh-selfhelp_mobile/e2e/web/utils/shots.ts`) that must match it.
+ * (`tpfwb-mobile/e2e/web/utils/shots.ts`) that must match it.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,13 +50,27 @@ export const CONSOLE_ALLOWLIST: ReadonlyArray<{ pattern: RegExp; url?: RegExp; w
         // An anonymous visitor's first call for the signed-in user answers 401 by design; the browser logs
         // every failed fetch as a console error although the page handles it (seen on /login and /reset).
         pattern: /Failed to load resource: the server responded with a status of 401/,
-        url: /\/api\/auth\/user-data$/,
+        url: /\/api\/auth\/user-data(\?|$)/,
         why: 'the user-data read of a signed-out visitor is answered 401 on purpose',
+    },
+    {
+        // The system-texts journey saves a mail body without its required link; the server refuses it with
+        // 400 placeholder_missing and the editor shows the message under the field (the state under test).
+        pattern: /Failed to load resource: the server responded with a status of 400/,
+        url: /\/admin\/texts\/system(\?|$)/,
+        why: 'a system text without a required placeholder is refused 400 on purpose',
+    },
+    {
+        // The system-texts journey saves over a text another tab changed; the server refuses it with
+        // 409 text_changed and the screen offers "Reload texts" (the state under test).
+        pattern: /Failed to load resource: the server responded with a status of 409/,
+        url: /\/admin\/texts\/system(\?|$)/,
+        why: 'a save over a text someone else changed is refused 409 on purpose',
     },
 ];
 
 export interface IPageShots {
-    /** Take (and, when `SELFHELP_E2E_SHOTS` is set, save) a picture; returns the file or `null` when nothing is saved. */
+    /** Take (and, when `TPFWB_E2E_SHOTS` is set, save) a picture; returns the file or `null` when nothing is saved. */
     take(checkId: string, size: TShotSize, state: string): Promise<string | null>;
     /** The console errors and page errors seen so far that are not allowlisted. */
     problems(): string[];
@@ -97,7 +111,7 @@ export function pageShots(page: Page): IPageShots {
             const previous = page.viewportSize();
             await page.setViewportSize(SHOT_SIZES[size]);
             await waitUntilSettled(page);
-            const folder = process.env.SELFHELP_E2E_SHOTS;
+            const folder = process.env.TPFWB_E2E_SHOTS;
             let file: string | null = null;
             if (folder) {
                 file = path.join(folder, `${shotName(checkId)}-${size}-${shotName(state)}.png`);

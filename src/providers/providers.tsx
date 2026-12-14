@@ -130,7 +130,7 @@ interface IClientProvidersProps {
     children: React.ReactNode;
     /** Optional dehydrated state piped from a Server Component. */
     dehydratedState?: DehydratedState;
-    /** Initial language id resolved from `sh_lang` cookie on the server. */
+    /** Initial language id resolved from `tpfwb_lang` cookie on the server. */
     initialLanguageId?: number;
     /**
      * Public languages resolved on the server. Threaded through to
@@ -139,13 +139,13 @@ interface IClientProvidersProps {
      */
     initialLanguages?: ILanguage[];
     /**
-     * Preview flag resolved from the `sh_preview` cookie on the server.
+     * Preview flag resolved from the `tpfwb_preview` cookie on the server.
      * `PreviewModeProvider` uses it to seed `isPreviewMode` so SSR and
      * first client render agree.
      */
     initialPreviewMode?: boolean;
     /**
-     * Color scheme resolved from the `sh_color_scheme` cookie on the
+     * Color scheme resolved from the `tpfwb_color_scheme` cookie on the
      * server. Passed to `MantineProvider.defaultColorScheme` so the UI
      * kit starts from the same cookie-backed value as the root `<html>`.
      */

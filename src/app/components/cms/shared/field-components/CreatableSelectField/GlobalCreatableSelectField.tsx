@@ -13,7 +13,7 @@ import { CreatableSelectField, CREATABLE_SELECT_CONFIGS } from './CreatableSelec
  * - `'web'`    : full Tailwind set (default — used by the `css` field).
  * - `'mobile'` : curated mobile-safe subset (used by the `css_mobile`
  *                field). The mobile renderer only understands the
- *                classes in `@selfhelp/shared/cms-classes` allow-list,
+ *                classes in `@tpfwb/shared/cms-classes` allow-list,
  *                so showing anything else in the picker would mislead
  *                the editor.
  */

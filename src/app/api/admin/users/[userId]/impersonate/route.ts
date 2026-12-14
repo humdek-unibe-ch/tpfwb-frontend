@@ -20,7 +20,7 @@ SPDX-License-Identifier: MPL-2.0
  * impersonation token would be `document.cookie = ...`, which makes the
  * token readable from any JavaScript on the page (XSS-vulnerable). This
  * file is the architectural fix for that — the token is locked away the
- * exact same way the regular `sh_auth` JWT is.
+ * exact same way the regular `tpfwb_auth` JWT is.
  */
 
 import { type NextRequest, NextResponse } from 'next/server';

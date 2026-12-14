@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: CMS administrators and content editors (non-technical).  
 Status: active.  
-Applies to: SelfHelp2 frontend Host Admin.  
+Applies to: TPF Workbench frontend Host Admin.  
 Last verified: 2026-11-13.  
 Source of truth: `/admin/cms-apps` UI behaviour.
 

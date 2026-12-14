@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 "use client";
 
 import { useRef, useState } from 'react';
-import { Table, Text, ActionIcon, Group, Tooltip, Badge, Checkbox, Anchor } from '@mantine/core';
+import { Table, Text, ActionIcon, Group, Tooltip, Badge, Checkbox, Anchor, Center } from '@mantine/core';
 import { IconTrash, IconDownload, IconEye, IconPencil, IconFolder, IconGripVertical, IconHistory } from '@tabler/icons-react';
 import type { IAsset } from '../../../../../api/admin/asset.api';
 import { getAssetUrl } from '../../../../../utils/asset-url.utils';
@@ -13,15 +13,20 @@ import { isMarkedDeleted } from '../../../../../utils/deleted.utils';
 import { adminTableClasses as tableStyles } from '../../shared/admin-table';
 import { DeletedBadge, DELETED_ROW_STYLE, RestoreActionIcon } from '../../shared/deleted-items';
 import { RevisionHistoryModal } from '../../../shared/history';
-import { assetLabel, getAssetTypeInfo, isImageAsset } from '../assets.utils';
+import { usePublicLanguages } from '../../../../../hooks/useLanguages';
+import { assetAlt, assetLabel, getAssetTypeInfo, isImageAsset } from '../assets.utils';
 import { AssetThumbnail } from './AssetThumbnail';
 import { assetDragData, useAssetDraggable, useAssetDropTarget } from './assets-dnd';
 import { contentIsInside, dropRowClass, isBeingDragged, useAssetTree } from './assets-tree.context';
 import dndStyles from './assets-tree.module.css';
 
-/** Horizontal step of one folder level, and the width of a folder's chevron. */
+/**
+ * Horizontal step of one folder level; the width a folder's chevron takes (22 px button + `xs` gap), so
+ * rows below a folder start where its grip does; and the slot for a thumbnail or icon, so names line up.
+ */
 export const TREE_INDENT = 24;
-export const CHEVRON_WIDTH = 28;
+export const CHEVRON_WIDTH = 32;
+export const ICON_SLOT = 40;
 
 /** Who can see an asset: one badge per group; no groups = public. */
 function AccessBadges({ asset }: { asset: IAsset }) {
@@ -53,6 +58,7 @@ export function AssetRow({ asset, depth, folderLink }: IAssetRowProps) {
   const rowRef = useRef<HTMLTableRowElement | null>(null);
   const handleRef = useRef<HTMLDivElement | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const { defaultLanguage } = usePublicLanguages();
 
   const marked = isMarkedDeleted(asset);
 
@@ -74,6 +80,7 @@ export function AssetRow({ asset, depth, folderLink }: IAssetRowProps) {
   const deliveryUrl = getAssetUrl(asset.url);
   const typeInfo = getAssetTypeInfo(asset);
   const label = assetLabel(asset);
+  const alt = assetAlt(asset, defaultLanguage?.id);
 
   return (
     <>
@@ -101,7 +108,13 @@ export function AssetRow({ asset, depth, folderLink }: IAssetRowProps) {
               <IconGripVertical size={16} />
             </span>
           ) : null}
-          {isImageAsset(asset) && <AssetThumbnail src={deliveryUrl} alt={asset.alt || label} canView={asset.can_view} />}
+          {isImageAsset(asset) ? (
+            <AssetThumbnail src={deliveryUrl} alt={alt || label} canView={asset.can_view} />
+          ) : (
+            <Center w={ICON_SLOT} style={{ flexShrink: 0, color: `var(--mantine-color-${typeInfo.color}-6)` }} aria-hidden>
+              {typeInfo.icon}
+            </Center>
+          )}
           <div style={{ minWidth: 0 }}>
             <Group gap="xs" wrap="nowrap">
               <Text size="sm" fw={500} truncate>{label}</Text>
@@ -110,8 +123,8 @@ export function AssetRow({ asset, depth, folderLink }: IAssetRowProps) {
             {label !== asset.uuid && (
               <Text size="xs" c="dimmed" ff="monospace" truncate>{asset.uuid}</Text>
             )}
-            {asset.alt && (
-              <Text size="xs" c="dimmed" truncate>Alt: {asset.alt}</Text>
+            {alt && (
+              <Text size="xs" c="dimmed" truncate>Alt: {alt}</Text>
             )}
             {folderLink && (
               <Anchor
@@ -185,7 +198,7 @@ export function AssetRow({ asset, depth, folderLink }: IAssetRowProps) {
               <ActionIcon
                 variant="subtle"
                 color="gray"
-                aria-label="History"
+                aria-label={`History of ${label}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setHistoryOpen(true);

@@ -9,6 +9,7 @@ import { IconDashboard, IconLayoutSidebarLeftExpand, IconSearch } from '@tabler/
 import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import type { IAdminMenuPreviewLink } from '../../../../../../utils/admin-navigation-membership';
+import { BRAND_ASSETS, BRAND_NAME } from '../../../../../../config/brand.config';
 import { AuthButton, PreviewModeToggle } from '../../../../shared';
 import type { TNavbarGroup, TNavbarItem } from '../AdminNavbar';
 import classes from './AdminNavbarRail.module.css';
@@ -100,8 +101,8 @@ export function AdminNavbarRail({ groups, onExpand, onSearch }: IAdminNavbarRail
         <Box className={classes.rail}>
             <Stack gap={6} align="center" className={classes.header}>
                 <Image
-                    src={colorScheme === 'dark' ? '/assets/images/logo_negative.svg' : '/assets/images/logo.svg'}
-                    alt="SelfHelp"
+                    src={colorScheme === 'dark' ? BRAND_ASSETS.logoNegative : BRAND_ASSETS.logo}
+                    alt={BRAND_NAME}
                     width={28}
                     height={28}
                     className="object-contain"

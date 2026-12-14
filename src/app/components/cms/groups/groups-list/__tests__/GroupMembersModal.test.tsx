@@ -11,7 +11,7 @@ import type { IUserBasic, IUsersListResponse } from '../../../../../../types/res
 
 const member = (id: number, over: Partial<IUserBasic> = {}): IUserBasic => ({
     id,
-    email: `user${id}@selfhelp.test`,
+    email: `user${id}@tpfwb.test`,
     name: `User ${id}`,
     user_name: `user${id}`,
     last_login: null,
@@ -45,7 +45,7 @@ describe('GroupMembersModal', () => {
     it('lists the members of the group from the users list', async () => {
         const spy = vi.spyOn(AdminUserApi, 'getUsers').mockResolvedValue(page([member(1), member(2)], 42));
         setup();
-        expect(await screen.findByText('user1@selfhelp.test')).toBeInTheDocument();
+        expect(await screen.findByText('user1@tpfwb.test')).toBeInTheDocument();
         expect(screen.getByText('Members of Editors')).toBeInTheDocument();
         expect(spy).toHaveBeenCalledWith(expect.objectContaining({ id_groups: 7, page: 1, pageSize: 20 }));
     });
@@ -53,7 +53,7 @@ describe('GroupMembersModal', () => {
     it('searches and filters the members by status on Apply', async () => {
         const spy = vi.spyOn(AdminUserApi, 'getUsers').mockResolvedValue(page([member(1)]));
         setup();
-        await screen.findByText('user1@selfhelp.test');
+        await screen.findByText('user1@tpfwb.test');
 
         fireEvent.change(screen.getByRole('textbox', { name: 'Search members' }), { target: { value: 'anna' } });
         fireEvent.click(screen.getByRole('button', { name: /Apply/ }));

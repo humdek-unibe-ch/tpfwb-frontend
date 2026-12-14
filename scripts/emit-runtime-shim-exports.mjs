@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  * lines. In dev it enumerates them with a live `import()`, but the Next.js
  * standalone runtime image prunes `node_modules` down to what static
  * tracing sees — the shim's escape-hatch dynamic import is invisible to
- * tracing, so packages like `@selfhelp/shared` and `@mantine/core` are
+ * tracing, so packages like `@tpfwb/shared` and `@mantine/core` are
  * absent at runtime and the import fails with a 500.
  *
  * This script runs in the Docker builder stage (full `node_modules`),
@@ -23,7 +23,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { PLUGIN_RUNTIME_SHIM_SPECIFIERS } from '@selfhelp/shared/plugin-sdk';
+import { PLUGIN_RUNTIME_SHIM_SPECIFIERS } from '@tpfwb/shared/plugin-sdk';
 
 const outPath = process.argv[2];
 if (!outPath) {

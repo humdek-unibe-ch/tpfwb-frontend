@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../../../test-utils/renderWithProviders';
 import type { IRegistrationCode } from '../../../../../types/responses/admin/registration-codes.types';
+import type * as FilterControlsModule from '../../../shared/common/FilterControls';
 
 /**
  * The admin registration-code page must respect the backend permission model in
@@ -69,7 +70,8 @@ vi.mock('../../../shared/common/PageHeader', () => ({
 vi.mock('../../../shared/common/EmptyState', () => ({
     EmptyState: ({ title }: { title: string }) => <div>{title}</div>,
 }));
-vi.mock('../../../shared/common/FilterControls', () => ({
+vi.mock('../../../shared/common/FilterControls', async (importOriginal) => ({
+    ...(await importOriginal<typeof FilterControlsModule>()),
     FilterActions: () => <div data-testid="filter-actions" />,
 }));
 
@@ -85,7 +87,7 @@ function consumedCode(overrides: Partial<IRegistrationCode> = {}): IRegistration
         consumed_at: '2026-06-02 12:30:00',
         is_consumed: true,
         id_users: 77,
-        user_email: 'qa.user@selfhelp.test',
+        user_email: 'qa.user@tpfwb.test',
         ...overrides,
     };
 }
@@ -101,7 +103,7 @@ describe('RegistrationCodesPage', () => {
         renderWithProviders(<RegistrationCodesPage />);
 
         expect(screen.getByText('QAQA1234ABCD')).toBeInTheDocument();
-        expect(screen.getByText('qa.user@selfhelp.test')).toBeInTheDocument();
+        expect(screen.getByText('qa.user@tpfwb.test')).toBeInTheDocument();
         expect(screen.getByText('Registered User')).toBeInTheDocument();
     });
 

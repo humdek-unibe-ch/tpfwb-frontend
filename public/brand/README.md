@@ -1,0 +1,1 @@
+The logo files of TPF Workbench. To change the logo, replace these three files with files of the same names: `logo.svg` (light background), `logo-negative.svg` (dark background), `favicon.svg`. Nothing else needs to change; `src/config/brand.config.ts` names them.

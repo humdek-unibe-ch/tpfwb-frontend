@@ -14,7 +14,7 @@ import '@mantine/dates/styles.css';
 import '@mantine/carousel/styles.css';
 import '@mantine/tiptap/styles.css';
 import { AppShell } from '@mantine/core';
-import { isDoubleWebHeaderPreset, resolveWebHeaderPreset } from '@selfhelp/shared';
+import { isDoubleWebHeaderPreset, resolveWebHeaderPreset } from '@tpfwb/shared';
 import { DebugMenu } from '../../components/shared/common/debug';
 import { AdminEditCornerButton } from '../../components/shared/auth/AdminEditCornerButton';
 import { PreviewModeIndicator } from '../../components/shared/common/PreviewModeIndicator';

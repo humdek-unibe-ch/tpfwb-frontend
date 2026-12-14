@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { INavigationMenu, INavigationMenuItem } from '@selfhelp/shared';
+import type { INavigationMenu, INavigationMenuItem } from '@tpfwb/shared';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 import { FooterLinks } from '../FooterLinks';
 

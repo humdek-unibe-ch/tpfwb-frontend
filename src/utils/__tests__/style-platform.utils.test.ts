@@ -20,7 +20,7 @@ import {
     _resetPluginStyleRegistry,
     type IStyleRegistryEntry,
     type TStylePlatform,
-} from '@selfhelp/shared/registry';
+} from '@tpfwb/shared/registry';
 import {
     getStylePlatform,
     getStylePlatformByName,
@@ -42,15 +42,13 @@ function makeStyle(name: string, renderTarget?: TStylePlatform): IStyle {
         id: 1,
         name,
         description: null,
-        typeId: 1,
-        type: 'component',
         renderTarget,
         relationships: { allowedChildren: [], allowedParents: [] },
     };
 }
 
 beforeAll(() => {
-    extendStyleRegistry({ 'qa-mobile-only': MOBILE_ONLY }, { pluginId: 'qa-shp-platform-utils' });
+    extendStyleRegistry({ 'qa-mobile-only': MOBILE_ONLY }, { pluginId: 'qa-tpfwb-pl-platform-utils' });
 });
 afterAll(() => {
     _resetPluginStyleRegistry();

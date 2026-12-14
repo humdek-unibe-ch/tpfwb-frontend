@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Per-style interfaces for the Mantine renderer.
  *
- * THIS FILE IS NOW A THIN SHIM OVER `@selfhelp/shared`.
+ * THIS FILE IS NOW A THIN SHIM OVER `@tpfwb/shared`.
  *
  * Most CMS style shapes are owned by the shared package so the web
  * frontend and the new mobile app speak the same field shape. The
@@ -430,7 +430,7 @@ export interface IDataContainerStyle extends IBaseStyle {
 
 /**
  * `version` ("about the platform"). The platform block (`about`) and the
- * translatable headings belong to `@selfhelp/shared`, because the mobile app
+ * translatable headings belong to `@tpfwb/shared`, because the mobile app
  * draws the same block. They are picked from the shared type, not copied, so
  * this shape cannot drift from the contract. Only the legacy base (`fields`
  * accessor) is local.
@@ -444,7 +444,7 @@ export interface IVersionStyle
     style_name: 'version';
 }
 
-// `IEntryTableStyle` / `IEntryTableEntry` are owned by `@selfhelp/shared`
+// `IEntryTableStyle` / `IEntryTableEntry` are owned by `@tpfwb/shared`
 // (re-exported above) so the web + mobile renderers share one source of truth.
 
 // ===== Discriminated union of all styles =====

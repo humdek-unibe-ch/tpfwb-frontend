@@ -135,11 +135,11 @@ const coordinators = new Map<string, Coordinator>();
 const ownRestarters = new Map<string, Set<() => void>>();
 
 function lockName(endpoint: string): string {
-    return `selfhelp-sse-leader:${endpoint}`;
+    return `tpfwb-sse-leader:${endpoint}`;
 }
 
 function channelName(endpoint: string): string {
-    return `selfhelp-sse:${endpoint}`;
+    return `tpfwb-sse:${endpoint}`;
 }
 
 /** Web Locks + BroadcastChannel + EventSource are all required for the shared path. */

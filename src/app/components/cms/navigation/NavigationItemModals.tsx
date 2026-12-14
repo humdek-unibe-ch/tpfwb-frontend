@@ -30,7 +30,7 @@ import { SelectIconField } from '../../shared/common/SelectIconField';
 import { useAdminPages } from '../../../../hooks/useAdminPages';
 import { useLanguageContext } from '../../contexts/LanguageContext';
 import { isMobileMenuKey, menuPlatformForKey, type TMenuKey } from './navigation-builder.constants';
-import type { TNavigationChildrenNavMode } from '@selfhelp/shared';
+import type { TNavigationChildrenNavMode } from '@tpfwb/shared';
 import {
     buildPageLookup,
     buildResolvedLabelByItemId,

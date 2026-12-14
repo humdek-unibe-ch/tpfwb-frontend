@@ -9,9 +9,9 @@ SPDX-License-Identifier: MPL-2.0
 //
 // Resolution order (first match wins):
 //   1. If the server has already stamped `<html data-mantine-color-scheme>`
-//      (explicit light/dark from the `sh_color_scheme` cookie), we leave it
+//      (explicit light/dark from the `tpfwb_color_scheme` cookie), we leave it
 //      alone and exit. No flash, no work.
-//   2. The `sh_color_scheme` cookie — the only client-readable source of
+//   2. The `tpfwb_color_scheme` cookie — the only client-readable source of
 //      truth for the user's explicit choice.
 //   3. Fallback `light`.
 //
@@ -28,7 +28,7 @@ SPDX-License-Identifier: MPL-2.0
         }
 
         var cookieScheme = null;
-        var cookieMatch = document.cookie.match(/(?:^|;\s*)sh_color_scheme=([^;]+)/);
+        var cookieMatch = document.cookie.match(/(?:^|;\s*)tpfwb_color_scheme=([^;]+)/);
         if (cookieMatch) {
             var raw = decodeURIComponent(cookieMatch[1]);
             if (raw === "light" || raw === "dark" || raw === "auto") {

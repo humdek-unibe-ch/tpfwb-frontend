@@ -90,14 +90,14 @@ describe('RegisterStyle', () => {
 
         // Mantine appends a required-asterisk inside the <label>, so match the
         // accessible name by substring rather than exact text.
-        await user.type(screen.getByLabelText(/Email/i), 'qa.guest@selfhelp.test');
+        await user.type(screen.getByLabelText(/Email/i), 'qa.guest@tpfwb.test');
         await user.type(screen.getByLabelText(/Validation Code/i), 'ABCD1234');
         await user.click(screen.getByRole('button', { name: 'Register' }));
 
         expect(mutateMock).toHaveBeenCalledTimes(1);
         expect(mutateMock).toHaveBeenCalledWith({
             page_id: 42,
-            email: 'qa.guest@selfhelp.test',
+            email: 'qa.guest@tpfwb.test',
             code: 'ABCD1234',
         });
     });
@@ -113,7 +113,7 @@ describe('RegisterStyle', () => {
     it('surfaces the backend error message for an already-used code', () => {
         setRegisterState({
             isError: true,
-            error: { response: { status: 422, data: { error: 'This registration code has already been used.' } } },
+            error: { response: { status: 422, data: { error: 'code_used', message: 'This registration code has already been used.' } } },
         });
         renderWithProviders(<RegisterStyle style={makeStyle()} styleProps={{}} cssClass="section-1" />);
 
@@ -133,13 +133,13 @@ describe('RegisterStyle', () => {
 
         expect(screen.queryByLabelText(/Validation Code/i)).not.toBeInTheDocument();
 
-        await user.type(screen.getByLabelText(/Email/i), 'qa.guest@selfhelp.test');
+        await user.type(screen.getByLabelText(/Email/i), 'qa.guest@tpfwb.test');
         await user.click(screen.getByRole('button', { name: 'Register' }));
 
         expect(mutateMock).toHaveBeenCalledTimes(1);
         expect(mutateMock).toHaveBeenCalledWith({
             page_id: 42,
-            email: 'qa.guest@selfhelp.test',
+            email: 'qa.guest@tpfwb.test',
         });
     });
 

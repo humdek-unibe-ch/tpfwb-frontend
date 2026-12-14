@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { IPageLockStatus } from '@selfhelp/shared';
+import type { IPageLockStatus } from '@tpfwb/shared';
 
 const api = vi.hoisted(() => ({
     acquirePageLock: vi.fn(),

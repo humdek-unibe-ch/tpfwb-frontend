@@ -22,10 +22,10 @@ SPDX-License-Identifier: MPL-2.0
  * ## Flow
  *
  * 1. Read the session JWT from the httpOnly cookies (none: a guest, see below).
- *    - When impersonation is active, prefer `sh_impersonate` so the
+ *    - When impersonation is active, prefer `tpfwb_impersonate` so the
  *      upstream Mercure subscription is scoped to the *effective* user
  *      (the impersonation target).
- *    - Otherwise fall back to `sh_auth` (the original/admin session).
+ *    - Otherwise fall back to `tpfwb_auth` (the original/admin session).
  * 2. Call Symfony's `GET /cms-api/v1/auth/events` to get the Mercure
  *    discovery payload `{ hubUrl, impersonationTopic, systemUpdateTopic,
  *    syncTopics, token, expiresIn }` (the two personal topics are `null` for a guest).
@@ -180,7 +180,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // Prefer the impersonation token when present so the stream follows
     // the same effective identity as the rest of the app session. Once
     // the impersonation cookie expires (same maxAge as the JWT), the next
-    // reconnect naturally falls back to `sh_auth` and re-subscribes as
+    // reconnect naturally falls back to `tpfwb_auth` and re-subscribes as
     // the original admin.
     let bootstrap: MercureBootstrap;
     const bootstrapStart = Date.now();

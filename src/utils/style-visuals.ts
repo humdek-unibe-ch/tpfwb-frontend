@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Per-style VISUAL metadata (row icon + accent HUE) for the CMS page-sections
  * tree.
  *
- * The backend style catalog (`IStyle`) and `@selfhelp/shared` carry NO UI icon /
+ * The backend style catalog (`IStyle`) and `@tpfwb/shared` carry NO UI icon /
  * colour hint — those are purely a frontend affordance so an editor can tell a
  * `container` from an `image` from a `login` at a glance in the section list.
  * This registry is therefore a frontend-only lookup keyed by the cross-repo

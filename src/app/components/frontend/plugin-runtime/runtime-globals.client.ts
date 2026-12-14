@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  * Plugin runtime — client-only global stash population.
  *
  * Imports the host's singleton modules and copies them onto
- * `globalThis.__SELFHELP_RUNTIME__` so the runtime shims served by
+ * `globalThis.__TPFWB_RUNTIME__` so the runtime shims served by
  * `/api/plugins/runtime-shim/<name>` can re-export the exact same
  * module instances to plugin bundles. See `runtime-globals.ts` for
  * the full resolution strategy.
@@ -17,7 +17,7 @@ SPDX-License-Identifier: MPL-2.0
  * imported here (not in `runtime-globals.ts`) because Next.js refuses
  * to import them from a Server Component graph.
  *
- * The canonical list of singletons lives in `@selfhelp/shared/plugin-sdk`.
+ * The canonical list of singletons lives in `@tpfwb/shared/plugin-sdk`.
  * After updating the list there, add the matching `import * as` +
  * stash assignment below (and only here — the import map and the
  * route-handler allowlist are derived from the shared list
@@ -33,13 +33,13 @@ import * as mantineCore from '@mantine/core';
 import * as mantineHooks from '@mantine/hooks';
 import * as mantineNotifications from '@mantine/notifications';
 import * as reactQuery from '@tanstack/react-query';
-import * as selfhelpShared from '@selfhelp/shared';
-import * as selfhelpSharedPluginSdk from '@selfhelp/shared/plugin-sdk';
-import * as selfhelpSharedRegistry from '@selfhelp/shared/registry';
+import * as tpfwbShared from '@tpfwb/shared';
+import * as tpfwbSharedPluginSdk from '@tpfwb/shared/plugin-sdk';
+import * as tpfwbSharedRegistry from '@tpfwb/shared/registry';
 import {
     PLUGIN_RUNTIME_SHIM_SPECIFIERS,
     type TPluginRuntimeShimSpecifier,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 import { registerWebHostServices } from './register-web-host-services';
 
 type IPluginRuntimeGlobals = Partial<Record<TPluginRuntimeShimSpecifier, unknown>>
@@ -47,7 +47,7 @@ type IPluginRuntimeGlobals = Partial<Record<TPluginRuntimeShimSpecifier, unknown
 
 declare global {
     interface Window {
-        __SELFHELP_RUNTIME__?: IPluginRuntimeGlobals;
+        __TPFWB_RUNTIME__?: IPluginRuntimeGlobals;
     }
 }
 
@@ -70,9 +70,9 @@ const HOST_SINGLETONS: Record<TPluginRuntimeShimSpecifier, unknown> = {
     '@mantine/hooks': mantineHooks,
     '@mantine/notifications': mantineNotifications,
     '@tanstack/react-query': reactQuery,
-    '@selfhelp/shared': selfhelpShared,
-    '@selfhelp/shared/plugin-sdk': selfhelpSharedPluginSdk,
-    '@selfhelp/shared/registry': selfhelpSharedRegistry,
+    '@tpfwb/shared': tpfwbShared,
+    '@tpfwb/shared/plugin-sdk': tpfwbSharedPluginSdk,
+    '@tpfwb/shared/registry': tpfwbSharedRegistry,
 };
 
 /**
@@ -92,12 +92,12 @@ export function populatePluginRuntimeGlobals(): void {
     if (populated) {
         return;
     }
-    const existing = window.__SELFHELP_RUNTIME__;
+    const existing = window.__TPFWB_RUNTIME__;
     const stash: IPluginRuntimeGlobals = existing ?? {};
     for (const specifier of PLUGIN_RUNTIME_SHIM_SPECIFIERS) {
         stash[specifier] = HOST_SINGLETONS[specifier];
     }
-    window.__SELFHELP_RUNTIME__ = stash;
+    window.__TPFWB_RUNTIME__ = stash;
     registerWebHostServices();
     populated = true;
 }

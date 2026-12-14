@@ -2,7 +2,7 @@
 
 Audience: Maintainers (historical reference only).
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-03.
 Source of truth: Current code and active docs supersede everything here.
 

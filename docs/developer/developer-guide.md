@@ -2,11 +2,11 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-# SelfHelp Frontend Developer Guide
+# TPF Workbench Frontend Developer Guide
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-12-08.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
@@ -31,7 +31,7 @@ Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Project Overview
 
-The SelfHelp frontend is a comprehensive content management system (CMS) built with modern React/Next.js architecture. It serves as both a public-facing website and an admin panel for content management, user administration, and system configuration.
+The TPF Workbench frontend is a comprehensive content management system (CMS) built with modern React/Next.js architecture. It serves as both a public-facing website and an admin panel for content management, user administration, and system configuration.
 
 ### Key Features
 - **Dual Interface**: Public website + Admin CMS
@@ -214,7 +214,7 @@ export function usePageContentByKeyword(keyword: string) {
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd sh-selfhelp_frontend_react
+cd tpfwb-frontend_react
 
 # Install dependencies
 npm install
@@ -245,7 +245,7 @@ npm run build
 npm run lint
 ```
 
-Layer rules live in `eslint.config.mjs` under `selfhelp/layers/*` (workspace rule 1.4c). Details, the F576 exception list, and how to fix a violation: [architecture-layers.md](architecture-layers.md).
+Layer rules live in `eslint.config.mjs` under `tpfwb/layers/*` (workspace rule 1.4c). Details, the F576 exception list, and how to fix a violation: [architecture-layers.md](architecture-layers.md).
 
 ## Development Workflow
 
@@ -280,7 +280,7 @@ Layer rules live in `eslint.config.mjs` under `selfhelp/layers/*` (workspace rul
 
 ### Language Management
 The application uses **ID-based language system**, persisted in the
-`sh_lang` cookie and resolved server-side by `resolveLanguageSSR()`:
+`tpfwb_lang` cookie and resolved server-side by `resolveLanguageSSR()`:
 ```typescript
 // Language context provides current language ID (seeded from SSR)
 const { currentLanguageId, setCurrentLanguageId } = useLanguageContext();

@@ -11,10 +11,10 @@ import { readCookieValue } from '../../utils/auth.utils';
 /**
  * Reactive impersonation state.
  *
- * The actual JWT (`sh_impersonate`) is httpOnly — JavaScript cannot see
+ * The actual JWT (`tpfwb_impersonate`) is httpOnly — JavaScript cannot see
  * it. To draw the "You are impersonating ..." banner the browser only
  * needs the *target email*, which lives in the matching non-httpOnly
- * cookie `sh_impersonate_target_email` set by the BFF route.
+ * cookie `tpfwb_impersonate_target_email` set by the BFF route.
  *
  * ## How updates reach the store
  *

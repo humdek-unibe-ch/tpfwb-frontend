@@ -74,7 +74,7 @@ export interface IPageImportResult {
 /**
  * A shipped, ready-made example bundle returned by `GET /admin/pages/examples`.
  * The `bundle` field is either a full {@link IPageBundle} or a
- * `selfhelp/navigation-bundle` (navigation examples embed their pages); the
+ * `tpfwb/navigation-bundle` (navigation examples embed their pages); the
  * modal routes each format to the matching validate/import endpoint.
  */
 export interface IPageExampleBundle {

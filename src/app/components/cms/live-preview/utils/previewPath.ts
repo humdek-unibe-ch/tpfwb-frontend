@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
  * @module components/cms/live-preview/utils/previewPath
  */
 
-import { normalizePagesResolvePath } from '@selfhelp/shared';
+import { normalizePagesResolvePath } from '@tpfwb/shared';
 
 /** Strip hash/search and normalize for resolve (shared contract). */
 export function normalizePreviewPath(rawPath: string): string {

@@ -3,7 +3,7 @@
 Before returning anything print in chat `❤️AGENTS.md` so that we know the rules are used
 
 ## Project Overview
-SelfHelp Frontend is a Next.js App Router application for the SelfHelp CMS. It renders public CMS pages and provides an admin CMS for pages, sections, users, roles, groups, assets, actions, cache, audit, data, languages, scheduled jobs, and page versions.
+TPF Workbench Frontend is a Next.js App Router application for the TPF Workbench CMS. It renders public CMS pages and provides an admin CMS for pages, sections, users, roles, groups, assets, actions, cache, audit, data, languages, scheduled jobs, and page versions.
 
 Read `docs/developer/ssr-bff-architecture.md` first for current architecture. `docs/archive/architecture-legacy.md` is useful but partly historical.
 
@@ -15,7 +15,7 @@ Read `docs/developer/ssr-bff-architecture.md` first for current architecture. `d
 - Dynamic style components are dispatched through `BasicStyle.tsx`.
 - UI uses Mantine plus Tailwind dynamic CMS classes.
 - Admin CMS is permission-aware and backed by endpoint permission metadata.
-- Shared contracts are gradually moving through `@selfhelp/shared`.
+- Shared contracts are gradually moving through `@tpfwb/shared`.
 
 ## Source of Truth Priority
 When sources conflict, use this priority order:
@@ -28,7 +28,7 @@ If docs conflict with implementation, flag the conflict instead of assuming the 
 
 ## Documentation Rules
 
-These rules apply to every documentation change in active SelfHelp2 repositories. Copy this section unchanged across repository `AGENTS.md` files so agents get the same documentation contract without following a central link.
+These rules apply to every documentation change in active TPF Workbench repositories. Copy this section unchanged across repository `AGENTS.md` files so agents get the same documentation contract without following a central link.
 
 - Organize documentation by audience and purpose, not by implementation history: `docs/developer/` for technical architecture/workflow docs, `docs/user/` for non-technical feature/admin/operator guides, `docs/reference/` for exact contracts/tables/schemas/API details, `docs/cookbook/` for task recipes, `docs/operations/` for install/deploy/publish/runbooks, and `docs/archive/` for historical notes.
 - Every docs root should have `docs/README.md` as the navigation entrypoint. Tiny repos may keep documentation in the root `README.md` until they need more than one doc. Preserve canonical exceptions such as backend `docs/plugins/` when moving files would break important links; add indexes/status notes first, migrate only after references are updated.
@@ -41,7 +41,7 @@ These rules apply to every documentation change in active SelfHelp2 repositories
 
 ## Style Documentation Rules
 
-CMS styles are a cross-repo contract (backend field seeds + `@selfhelp/shared` types + the frontend/mobile renderers in `src/app/components/frontend/styles/`). The canonical reference lives in the **backend** repo at `docs/reference/styles/`: auth-flow styles have dedicated pages under `auth/`; atomic styles are documented as `## <style>` sections in their category page.
+CMS styles are a cross-repo contract (backend field seeds + `@tpfwb/shared` types + the frontend/mobile renderers in `src/app/components/frontend/styles/`). The canonical reference lives in the **backend** repo at `docs/reference/styles/`: auth-flow styles have dedicated pages under `auth/`; atomic styles are documented as `## <style>` sections in their category page.
 
 - When you **add a new style renderer**, add the matching auth page or category section and link the catalog row in backend `docs/reference/styles/index.md`.
 - When you **change an existing style renderer** in a way that affects its fields, behaviour, modes, defaults, or field-content contract, update the matching backend auth page or category section in the same change.
@@ -81,10 +81,10 @@ CMS styles are a cross-repo contract (backend field seeds + `@selfhelp/shared` t
 ## Release and Compatibility Rules
 - Current package version is pre-1.0.0. Until version 1.0.0 is released, backward compatibility is not required by default.
 - Pre-1.0.0 breaking changes are allowed when they simplify the architecture, remove stale contracts, or align frontend behavior with backend/shared contracts.
-- Even before 1.0.0, document contract impact and coordinate changes that affect Symfony APIs, `@selfhelp/shared`, mobile clients, persisted CMS content, or public URLs.
+- Even before 1.0.0, document contract impact and coordinate changes that affect Symfony APIs, `@tpfwb/shared`, mobile clients, persisted CMS content, or public URLs.
 - After version 1.0.0, preserve backward compatibility unless explicitly told otherwise.
 - Post-1.0.0 breaking changes require explicit approval and migration notes.
-- **Frontend ⇄ backend version pinning (always check on coupled changes).** When a frontend feature starts depending on a backend feature (a new / changed / removed `/cms-api` endpoint, response field, permission, or behavior), update the version contract in the SAME change: raise `release-manifest.json` → `supports.core` here to the first backend (`core`) version that ships it, AND raise the backend's `release-manifest.json` → `supports.frontend` to this frontend version. These two SemVer ranges are the bidirectional gate the registry resolver (`sh2-plugin-registry/scripts/resolve-core-candidate.mjs`) uses to refuse an incompatible frontend+backend release; `@selfhelp/shared` only catches typed response-shape drift, not version pairing. Keep the backend's `docs/developer/cross-repo-compatibility-matrix.md` "Current floor" note in sync, and re-check both `supports.*` floors before finishing any change that touches the frontend↔backend contract.
+- **Frontend ⇄ backend version pinning (always check on coupled changes).** When a frontend feature starts depending on a backend feature (a new / changed / removed `/cms-api` endpoint, response field, permission, or behavior), update the version contract in the SAME change: raise `release-manifest.json` → `supports.core` here to the first backend (`core`) version that ships it, AND raise the backend's `release-manifest.json` → `supports.frontend` to this frontend version. These two SemVer ranges are the bidirectional gate the registry resolver (`tpfwb-registry/scripts/resolve-core-candidate.mjs`) uses to refuse an incompatible frontend+backend release; `@tpfwb/shared` only catches typed response-shape drift, not version pairing. Keep the backend's `docs/developer/cross-repo-compatibility-matrix.md` "Current floor" note in sync, and re-check both `supports.*` floors before finishing any change that touches the frontend↔backend contract.
 
 ## Tech Stack
 - Next.js 16 App Router, React 19, TypeScript strict mode.
@@ -108,7 +108,7 @@ CMS styles are a cross-repo contract (backend field seeds + `@selfhelp/shared` t
 - `src/providers`: Server/client providers, QueryClient factory, Refine auth provider.
 - `src/types`: Request/response/style/auth/navigation types.
 - `src/utils`: Sanitization, auth cookies, permissions, navigation, debug, mutation errors.
-- `src/shared`: Bridge re-exports from `@selfhelp/shared`.
+- `src/shared`: Bridge re-exports from `@tpfwb/shared`.
 
 ## Architecture Rules
 - Default to Server Components. Add `'use client'` only for state, effects, browser APIs, events, Mantine components requiring client-side interactivity, Refine, React Query, or other client-only hooks.
@@ -140,7 +140,7 @@ CMS styles are a cross-repo contract (backend field seeds + `@selfhelp/shared` t
 - For admin rendering changes, verify SSR prefetch and permission gates do not create a blank shell, stale permissions, or sluggish editing flows.
 
 ## Rendering Strategy Rules
-- SelfHelp uses a hybrid SSR-first rendering model, not pure SSR and not pure CSR.
+- TPF Workbench uses a hybrid SSR-first rendering model, not pure SSR and not pure CSR.
 - Public CMS routes must stay SSR-first: resolve language, preview mode, metadata, navigation, and page content on the server when possible.
 - Keep `src/app/[[...slug]]/layout.tsx` and `src/app/[[...slug]]/page.tsx` as Server Components unless there is explicit approval to change the rendering model.
 - Use Client Components for interactive islands: forms, auth widgets, language/theme controls, preview controls, drag/drop, rich editors, Refine, Zustand, React Query hooks, and browser APIs.
@@ -189,22 +189,22 @@ CMS styles are a cross-repo contract (backend field seeds + `@selfhelp/shared` t
 - Preserve recursive section rendering behavior unless intentionally changing frontend rendering.
 - Preserve field extraction, interpolation, condition, and localization behavior.
 - Do not change dynamic style registration casually.
-- Keep frontend style registration aligned with backend style definitions and `@selfhelp/shared` where applicable.
-- **CMS naming conventions (cross-repo contract — keep all four repos in lockstep).** These three identifier kinds each have ONE casing. They are shared by the backend `styles` / `fields` / `fieldType` seeds + DB, `@selfhelp/shared` (`STYLE_REGISTRY`, the `I<Name>Style` field interfaces), the frontend `BasicStyle` dispatcher + `FieldRenderer`, and the mobile renderers, so a rename in one place must land in every repo at once.
+- Keep frontend style registration aligned with backend style definitions and `@tpfwb/shared` where applicable.
+- **CMS naming conventions (cross-repo contract — keep all four repos in lockstep).** These three identifier kinds each have ONE casing. They are shared by the backend `styles` / `fields` / `fieldType` seeds + DB, `@tpfwb/shared` (`STYLE_REGISTRY`, the `I<Name>Style` field interfaces), the frontend `BasicStyle` dispatcher + `FieldRenderer`, and the mobile renderers, so a rename in one place must land in every repo at once.
   - **Style names → `kebab-case`.** The `style_name` (the `BasicStyle`/registry dispatcher key) must be lowercase kebab-case (e.g. `reset-password`, `two-factor-auth`, `no-access`, `not-found`, `ref-container`, `entry-table`, `entry-list`, `entry-record`, `entry-record-delete`), never camelCase (`resetPassword`) or snake_case. Sections reference styles by `id_styles` (FK), not by the name string, so renaming a style name is a metadata change, not a content migration — but the dispatcher key must keep matching the backend `style_name`. New styles must be registered kebab-case from the start. (This is *only* the style-name string; TypeScript identifiers built from it — the `ResetPasswordStyle` component, the `AuthApi.resetPassword()` method — stay valid camelCase JS.)
   - **Field names → `snake_case`.** A `fields.name` / style field key (e.g. `own_entries_only`, `data_table`, `color`, `web_variant`, `mobile_keyboard_type`) must be lowercase snake_case, matching the JSON content keys the renderer reads. Unprefixed property fields apply to both platforms; only `web_` / `mobile_` mark platform-specific fields. The reserved collision exceptions are `shared_height`, `shared_width`, and `shared_icon`. Do not introduce camelCase or library-prefixed names such as `mantine_*`.
   - **Field types → `kebab-case`** (`fieldType.name`, e.g. `markdown-inline`, `select-group`, `color-picker`, `html-tag`). Keep new field types renderer-neutral and kebab-case.
 - Be careful with dynamic Tailwind class generation, mobile class prefixing, and HTML sanitization.
-- **CMS Tailwind CSS (`css` / `css_mobile`).** Section `global_fields.css` and `global_fields.css_mobile` are applied at render time — Tailwind cannot see DB content during build, so classes must be registered explicitly.
+- **CMS Tailwind CSS (`css` / `css_mobile`).** The `css` and `css_mobile` properties of a section (flat on the section node) are applied at render time — Tailwind cannot see DB content during build, so classes must be registered explicitly.
   - **Web (`css`):** `src/globals.css` registers two Tailwind v4 sources: `src/config/cms-tailwind-classes.json`, an exact class-only snapshot of the backend dropdown catalogue, and `@source "../examples/**/*.json"` for importable bundles/section examples (`examples/cms-in-cms/*.bundle.json`, `examples/sections/*.json`, `examples/pages/*.bundle.json`, etc.). Do not add broad `@source inline(...)` Cartesian products: they can generate hundreds of thousands of candidates and exhaust production builds. When the backend catalogue changes, run `npm run sync:cms-css` here, then `npm run audit:cms-css`. Free-typed classes are supported only when present in the catalogue, an importable example, or statically visible frontend source.
-  - **Mobile (`css_mobile`):** uses the Uniwind allow-list from `@selfhelp/shared` (`classifyClass`). Only `px-md`, `py-lg`, `gap-sm`, etc. — not raw Tailwind. Validate with `node scripts/validate-ai-examples.mjs` / `classifyClassString`.
-  - **Dropdown catalogue:** `useCssClasses` loads `GET /frontend/css-classes` from the backend asset `public/assets/tailwind-classes.json` (generated by `sh-selfhelp_backend/scripts/generate-css-classes.js`). After changing it, run the backend generator, run `npm run sync:cms-css` in this repo to refresh `src/config/cms-tailwind-classes.json`, restart Symfony if needed, then hard-refresh the admin CMS (React Query caches `css-classes` with a long stale time).
+  - **Mobile (`css_mobile`):** uses the Uniwind allow-list from `@tpfwb/shared` (`classifyClass`). Only `px-md`, `py-lg`, `gap-sm`, etc. — not raw Tailwind. Validate with `node scripts/validate-ai-examples.mjs` / `classifyClassString`.
+  - **Dropdown catalogue:** `useCssClasses` loads `GET /frontend/css-classes` from the backend asset `public/assets/tailwind-classes.json` (generated by `tpfwb-backend/scripts/generate-css-classes.js`). After changing it, run the backend generator, run `npm run sync:cms-css` in this repo to refresh `src/config/cms-tailwind-classes.json`, restart Symfony if needed, then hard-refresh the admin CMS (React Query caches `css-classes` with a long stale time).
   - **Do not** reintroduce `src/utils/css-safelist.ts` or `tailwind.config.ts` `safelist` — Tailwind v4 moved safelisting into CSS (`@source` / `@source inline`).
 - Unknown or unsupported CMS styles should continue to render through the existing `UnknownStyle` path.
 
 ## Navigation System Rules
 
-Navigation is a cross-repo contract: the backend `GET /navigation` payload (menus `web_header` / `web_footer` / `mobile_drawer` / `mobile_bottom_tabs` + `settings` + `branding`) is typed in `@selfhelp/shared` and rendered here. Backend reference: `sh-selfhelp_backend/docs/developer/29-navigation-menu-builder.md`.
+Navigation is a cross-repo contract: the backend `GET /navigation` payload (menus `web_header` / `web_footer` / `mobile_drawer` / `mobile_bottom_tabs` + `settings` + `branding`) is typed in `@tpfwb/shared` and rendered here. Backend reference: `tpfwb-backend/docs/developer/29-navigation-menu-builder.md`.
 
 - **Loading:** `useAppNavigation` is the single navigation source (React Query; SSR-seeded, Mercure/refresh aware). Never fetch or reshape the payload ad hoc; consume `navigation.menus[key]`, `navigation.branding`, `navigation.settings`.
 - **Header rendering:** `WebsiteHeaderLayout` + `WebsiteHeaderRenderer` render `web_header` by `preset` (`simple` | `dropdown` | `mega-menu` | `tabs` | `double-dropdown` | `double-mega-menu`). Double presets split root items by `layer` (`'top'` utility row vs main row) via the shared `headerLayers` helpers; single presets merge them. Items support three levels — grandchildren render as indented sub-links inside dropdown/mega panels (`SubLinkList`); `item.description` renders in dropdown rows and mega cells. Respect `max_depth` via the shared `clampMenuItemsAtDepth`; never hand-roll depth logic.
@@ -253,7 +253,7 @@ Navigation is a cross-repo contract: the backend `GET /navigation` payload (menu
 ## Linting Rules (mandatory)
 Linting is mandatory whenever code is changed. ESLint uses the flat config in `eslint.config.mjs` (type-aware: `projectService` + `tseslint.parser`) layered on top of `eslint-config-next`.
 
-- Layer rules (`selfhelp/layers/*` in `eslint.config.mjs`, workspace rule 1.4c): no `fetch` / default `axios` outside `src/api/` (the BFF doors `src/app/api/**`, `src/app/_lib/**`, `src/config/server.config.ts` excepted); `src/api/`, `src/utils/` and `src/types/` import no `app/components`. Named `AxiosError` / `isAxiosError` and type imports from axios stay allowed. Today's The exception list is empty (F576 done); never add one, fix the break instead. Details: `docs/developer/architecture-layers.md`.
+- Layer rules (`tpfwb/layers/*` in `eslint.config.mjs`, workspace rule 1.4c): no `fetch` / default `axios` outside `src/api/` (the BFF doors `src/app/api/**`, `src/app/_lib/**`, `src/config/server.config.ts` excepted); `src/api/`, `src/utils/` and `src/types/` import no `app/components`. Named `AxiosError` / `isAxiosError` and type imports from axios stay allowed. Today's The exception list is empty (F576 done); never add one, fix the break instead. Details: `docs/developer/architecture-layers.md`.
 - After changing any TypeScript / JavaScript / React / Next.js code, run `npm run lint` (and `npm run lint:fix` for the safe autofixes). Type-aware rules also require `npm run tsc` to pass.
 - If lint fails on code you touched, fix it before finishing. Do not hand back work with new lint errors you introduced.
 - All lint fixes must be behavior-preserving. Never change functionality, control flow, return values, async ordering, side effects, or public/runtime contracts only to satisfy a lint rule. If "fix the lint" and "don't change behavior" conflict, preserving behavior wins.
@@ -267,6 +267,19 @@ Linting is mandatory whenever code is changed. ESLint uses the flat config in `e
 - CI enforces this gate as blocking: `npm run lint -- --max-warnings=0`, the TypeScript check, and `npm test` must pass on every PR/push to `main` (`plugin-runtime-check.yml` runs headers/tsc/lint/build; `frontend-tests.yml` runs the Vitest suite) and again before any tagged Docker publish/GitHub release (`frontend-release.yml`, `publish-verify.yml`). Generated output (`coverage/**`, `.next/**`, `dist/**`, `test-results/**`, `playwright-report/**`) is ignored by the flat config so `--max-warnings=0` is deterministic. Never merge or release on a red gate, and do not weaken these workflows to go green.
 
 ## Admin UI Consistency Rules
+- **Use the `impeccable` skill for every admin screen.** Before building,
+  redesigning, critiquing or polishing an admin or plugin admin screen,
+  read `.agents/skills/impeccable/SKILL.md` and follow it, whatever agent
+  you are (it is a plain Agent Skills folder; `.claude/skills/impeccable/`
+  only points Claude Code to it). It follows `PRODUCT.md` (who uses the
+  admin) and `DESIGN.md` (the admin look: Mantine tokens, the shared
+  parts, layout rules, mistakes to avoid) in the repository root; keep
+  those two files true. Its launcher is installed (live mode, context,
+  detector); its hooks are left off on purpose (see
+  `.agents/skills/impeccable/NOTICE.md`); do not turn them on without
+  reading them and asking. Where the skill and the
+  rules in this file disagree, this file wins. How it fits together:
+  `docs/developer/admin-ui-design-context.md`.
 - **The admin has one look** (workspace `concepts/rules.md`, rule 12.2).
   Build every admin screen from the shared parts and add no second
   style of something that exists: `ModalWrapper` for modals;
@@ -304,7 +317,7 @@ Linting is mandatory whenever code is changed. ESLint uses the flat config in `e
   loader during submission.
 
 ## Plugin Registry Rules
-- The host ships with `humdek-public` (https://humdek-unibe-ch.github.io/sh2-plugin-registry/)
+- The host ships with `humdek-public` (https://humdek-unibe-ch.github.io/tpfwb-registry/)
   as the seeded default plugin source. The UI marks it with a lock
   icon, hides destructive actions, and only allows toggling the
   `Enabled` switch.
@@ -319,7 +332,7 @@ Linting is mandatory whenever code is changed. ESLint uses the flat config in `e
 ## Type Safety Rules
 - Prefer narrowing and explicit typing over assertions.
 - Avoid introducing `any`, double-casts, or unsafe non-null assertions.
-- Reuse shared types from `@selfhelp/shared` where possible.
+- Reuse shared types from `@tpfwb/shared` where possible.
 - Keep API response and request types aligned with backend schemas.
 - Do not create nearly identical interfaces until existing types have been checked.
 
@@ -360,9 +373,9 @@ Before creating new hooks, API clients, providers, Zustand stores, utilities, qu
 Plugin-related work may affect:
 
 - This repository.
-- Symfony backend repository: `sh-selfhelp_backend`.
-- Shared package repository: `sh-selfhelp_shared`.
-- Expo mobile app repository: `sh-selfhelp_mobile`.
+- Symfony backend repository: `tpfwb-backend`.
+- Shared package repository: `tpfwb-shared`.
+- Expo mobile app repository: `tpfwb-mobile`.
 - Affected plugin repositories, usually under a local `plugins/` workspace directory.
 
 Repository locations are environment-specific.
@@ -402,20 +415,20 @@ If it is not available, continue with the rules in this `AGENTS.md` and clearly 
 
 ## Plugin Ecosystem Rules (frontend side)
 
-This repo hosts the runtime + admin UI for the SelfHelp plugin ecosystem. Plugins ship signed ESM runtime bundles plus optional stylesheets; `PluginRuntime` loads their manifest-provided URLs at boot. The host does not install plugin npm packages or rebuild when a plugin is published.
+This repo hosts the runtime + admin UI for the TPF Workbench plugin ecosystem. Plugins ship signed ESM runtime bundles plus optional stylesheets; `PluginRuntime` loads their manifest-provided URLs at boot. The host does not install plugin npm packages or rebuild when a plugin is published.
 
 ### Extension points only
 
 The frontend dispatcher must remain extensible without being patched per plugin:
 
-- The style registry of `@selfhelp/shared/registry` (`BASE_STYLE_REGISTRY` for core styles plus `extendStyleRegistry`) is the runtime-extensible style catalog. Adding a plugin style means the plugin calls `extendStyleRegistry(...)` from `@selfhelp/shared/plugin-sdk` at registration time, not by editing this repo.
+- The style registry of `@tpfwb/shared/registry` (`BASE_STYLE_REGISTRY` for core styles plus `extendStyleRegistry`) is the runtime-extensible style catalog. Adding a plugin style means the plugin calls `extendStyleRegistry(...)` from `@tpfwb/shared/plugin-sdk` at registration time, not by editing this repo.
 - `src/app/components/frontend/styles/BasicStyle.tsx` is a dispatcher seeded with core styles and a `styleImpls` map populated by `PluginRuntime`. Do not hardcode plugin styles in the switch.
 - Plugin admin pages mount under `/admin/plugins-host/{pluginId}/...` through a dynamic admin route shell. Do not introduce static admin pages for plugin features.
 - The host's Plugins admin lives under `/admin/plugins` and `/admin/plugins/{pluginId}` and is part of this repo (not contributed by any plugin).
 
 ### No polling in plugin-related UI
 
-Plugin operation progress, dashboards, chat, notifications, collaborative editing, file uploads, and job progress must subscribe to Mercure topics via the new `usePluginRealtime(pluginId, topic, topicParams)` hook exposed by `@selfhelp/shared/plugin-sdk`. Polling for these signals is forbidden. Polling is allowed only for:
+Plugin operation progress, dashboards, chat, notifications, collaborative editing, file uploads, and job progress must subscribe to Mercure topics via the new `usePluginRealtime(pluginId, topic, topicParams)` hook exposed by `@tpfwb/shared/plugin-sdk`. Polling for these signals is forbidden. Polling is allowed only for:
 
 - Initial bootstrap (one-shot manifest fetch + lookup fetch).
 - Emergency compatibility mode when Mercure is explicitly disabled per-instance.
@@ -430,7 +443,7 @@ The `plugin-runtime-check.yml` GitHub Actions workflow flags new polling code pa
 - `src/app/admin/plugins/page.tsx` and `src/app/admin/plugins/[pluginId]/page.tsx` — host Plugins admin (overview + detail tabs).
 - `src/app/admin/plugins-host/[pluginId]/[slug]/page.tsx` — dynamic shell that mounts plugin-supplied admin React subtrees.
 - `src/app/api/plugins/events/route.ts` — BFF SSE proxy that multiplexes the user's plugin Mercure topics over one same-origin connection.
-- `scripts/plugins-sync.mjs` — fetches `GET /cms-api/v1/plugins/manifest` and writes a deterministic `selfhelp.plugins.lock.json`. It intentionally does not modify `package.json`; runtime URLs remain decoupled from host dependencies.
+- `scripts/plugins-sync.mjs` — fetches `GET /cms-api/v1/plugins/manifest` and writes a deterministic `tpfwb.plugins.lock.json`. It intentionally does not modify `package.json`; runtime URLs remain decoupled from host dependencies.
 
 ### Host singleton peerDependencies
 
@@ -442,7 +455,7 @@ Plugin frontend source packages must keep host singletons external/peer dependen
 - `@mantine/core`
 - `@mantine/hooks`
 - `@tanstack/react-query`
-- `@selfhelp/shared`
+- `@tpfwb/shared`
 
 CI runs `npm ls react`, `npm ls react-dom`, `npm ls @tanstack/react-query`, `npm ls @mantine/core` and fails if any returns more than one version. This prevents the "two React copies" plugin failure mode.
 
@@ -460,7 +473,7 @@ The "Update available" badge and the "Update warnings" tooltip in `/admin/plugin
 
 ### Plugin SDK boundary
 
-The only file plugins should import from the SelfHelp side is `@selfhelp/shared/plugin-sdk`. Do not export new frontend APIs to plugins through ad-hoc paths — extend the SDK in `sh-selfhelp_shared` and depend on it from this repo.
+The only file plugins should import from the TPF Workbench side is `@tpfwb/shared/plugin-sdk`. Do not export new frontend APIs to plugins through ad-hoc paths — extend the SDK in `tpfwb-shared` and depend on it from this repo.
 
 ## AI Change Response Expectations
 When making changes, mention the relevant impact on:
@@ -475,9 +488,9 @@ When making changes, mention the relevant impact on:
 
 ## Security Rules
 - Browser code must never read or store JWTs.
-- Auth cookies: `sh_auth`, `sh_refresh`, and `sh_impersonate` are httpOnly.
-- Browser-readable cookies are limited to non-secret UI/support values such as `sh_csrf`, `sh_lang`, `sh_accept_locale`, color scheme, preview, and impersonation target email.
-- Unsafe browser requests rely on CSRF double-submit: `sh_csrf` cookie plus `X-CSRF-Token` header from Axios.
+- Auth cookies: `tpfwb_auth`, `tpfwb_refresh`, and `tpfwb_impersonate` are httpOnly.
+- Browser-readable cookies are limited to non-secret UI/support values such as `tpfwb_csrf`, `tpfwb_lang`, `tpfwb_accept_locale`, color scheme, preview, and impersonation target email.
+- Unsafe browser requests rely on CSRF double-submit: `tpfwb_csrf` cookie plus `X-CSRF-Token` header from Axios.
 - Do not import `src/config/server.config.ts` into client code.
 - Do not add raw `Authorization` headers in browser API clients.
 - Sanitize rendered HTML with `isomorphic-dompurify` utilities; do not import `dompurify` directly in components.
@@ -485,10 +498,10 @@ When making changes, mention the relevant impact on:
 
 ## API Rules
 - Add endpoints to `src/config/api.config.ts` as `{ route, permissions }`.
-- `src/config/__tests__/api-route-contract.test.ts` compares every entry with the backend's generated `docs/reference/access/api-routes.json` (read through `SELFHELP_BACKEND_DIR`, default the sibling `../sh-selfhelp_backend`): path, method from the call sites, permissions as a set. A new or changed entry must pass it; known mismatches are listed in the test with their finding and must keep failing until fixed.
+- `src/config/__tests__/api-route-contract.test.ts` compares every entry with the backend's generated `docs/reference/access/api-routes.json` (read through `TPFWB_BACKEND_DIR`, default the sibling `../tpfwb-backend`): path, method from the call sites, permissions as a set. A new or changed entry must pass it; known mismatches are listed in the test with their finding and must keep failing until fixed.
 - Static admin screens live in `src/config/admin-screens.ts` (one `read_permission` each); the menu and its search read that list. After adding or changing one, run `npm run access:screens` and commit `docs/reference/admin-screens.json`.
 - Every mutating endpoint (`post`/`put`/`patch`/`delete`) must declare the `permissions` it requires. A write endpoint with `permissions: []` silently passes the client-side permission gate, so an empty array is only acceptable for genuinely public/self-service routes and must carry a comment saying so.
-- For shared public endpoints, align with `@selfhelp/shared` first.
+- For shared public endpoints, align with `@tpfwb/shared` first.
 - Use `permissionAwareApiClient` in domain API clients.
 - Avoid runtime argument-shape guessing in API helpers (e.g. probing an `unknown[]` rest param to decide whether the last arg is an `AxiosRequestConfig`). Prefer explicit typed parameters; if a variadic heuristic is genuinely unavoidable, centralize it in one documented helper rather than copy-pasting it per verb.
 - `apiClient` is the raw Axios instance and should only be used for special internal cases.
@@ -502,8 +515,8 @@ When making changes, mention the relevant impact on:
 ## Database Rules
 - This frontend repo has no database migrations.
 - Backend owns schema, migrations, style/field catalogs, permissions, and API contracts.
-- Frontend changes must stay aligned with backend JSON schemas and `@selfhelp/shared`.
-- Content fields are translatable; property/config fields are not and usually save with language id 1.
+- Frontend changes must stay aligned with backend JSON schemas and `@tpfwb/shared`.
+- Translatable fields hold texts, one value per language; property and config fields are not translatable and are saved once, with no language (`propertyFields` of a section save).
 - For new CMS style components, update types, exports, and `BasicStyle.tsx` registration; coordinate backend field/style definitions separately.
 
 ## Testing Rules
@@ -514,9 +527,9 @@ When making changes, mention the relevant impact on:
 - Do not claim tests passed unless you ran the relevant command.
 - Add focused tests only if the project adds or already has a matching test setup.
 
-### Canonical Testing Rules (all SelfHelp repos)
+### Canonical Testing Rules (all TPF Workbench repos)
 
-These are the canonical SelfHelp testing policy, shared verbatim across the backend, frontend, shared package, mobile app, and every plugin repo. They describe the target conventions. The frontend Vitest toolchain (Vitest + Testing Library + MSW, Slice 6) and Playwright E2E (Slice 7, `npm run test:e2e` / `npm run test:golden`, specs under `e2e/`) are configured. A rule applies as soon as the tooling it references exists in this repo.
+These are the canonical TPF Workbench testing policy, shared verbatim across the backend, frontend, shared package, mobile app, and every plugin repo. They describe the target conventions. The frontend Vitest toolchain (Vitest + Testing Library + MSW, Slice 6) and Playwright E2E (Slice 7, `npm run test:e2e` / `npm run test:golden`, specs under `e2e/`) are configured. A rule applies as soon as the tooling it references exists in this repo.
 
 1. Every new feature ships with at least one automated test at the appropriate layer (unit / integration / contract / E2E).
 2. Every bug fix ships with a regression test that fails before the fix and passes after.
@@ -524,7 +537,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 4. Every new CMS style, action type, scheduled-job type, plugin event subscriber, or plugin realtime topic ships with an integration test for registration → use → cleanup.
 5. Every new business workflow extends a golden-workflow test in `tests/Golden/` (backend) and, where a UI is involved, `e2e/golden/` (frontend / mobile).
 6. Before writing or changing a test, perform a short **test impact analysis**: which workflow can break, which services/controllers/screens/plugin contracts are touched, which existing tests should fail, which new regression test is needed. Tests existing only to inflate coverage are rejected.
-7. Tests do not depend on developer credentials. Use the seeded `qa.admin/editor/user/guest@selfhelp.test` personas.
+7. Tests do not depend on developer credentials. Use the seeded `qa.admin/editor/user/guest@tpfwb.test` personas.
 8. QA fixtures use the production permission model. Seed test users through the same `Lookup userStatus/userTypes`, `Group`, `Role`, and `rel_groups_users` entities that production `src/Command/CreateAdminUserCommand.php` uses. Special permissions go through normal admin/domain services, never raw SQL.
 9. All test data writes use the `qa.` / `qa-` / `qa_` prefix. Tests never create/update/delete non-QA business records. Read-only access to system baselines (languages, permissions, styles, lookups, plugin metadata, role/group/page-type) is allowed.
 10. Tests self-clean (DAMA transaction rollback or an explicit `afterEach`). Integration/golden tests pass the `QaCleanupVerifier` (or the per-repo equivalent).
@@ -542,7 +555,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 22. Tests assert **meaningful behaviour**, not just status codes. At minimum: status + envelope shape + key returned fields + one public side effect.
 23. **Do not change production logic to make tests pass.** If a test reveals a production issue, fix the production code and explain in the PR. If the test expectation is wrong, fix the test.
 24. **Smallest runnable proof**: after every 1–3 file changes, run `test:changed` (or the single new test file). Do not extend a slice while its current state is red for an unknown reason.
-25. **Contract tests for FE/mobile/plugin-consumed responses**: every API response field consumed by frontend, mobile, or plugin code must exist in a JSON Schema under `config/schemas/api/v1/` plus a TypeScript type in `@selfhelp/shared`. Schema drift fails CI. Consumers must not depend on undocumented response fields.
+25. **Contract tests for FE/mobile/plugin-consumed responses**: every API response field consumed by frontend, mobile, or plugin code must exist in a JSON Schema under `config/schemas/api/v1/` plus a TypeScript type in `@tpfwb/shared`. Schema drift fails CI. Consumers must not depend on undocumented response fields.
 26. **Negative-permission tests are mandatory** for every permission-sensitive endpoint: allowed user → success; lower-privileged user → 403; unauthenticated user → 401; cross-scope/group user → 403 or 404 per the established access rule.
 27. **Security regression tests** are required for any change to authentication, authorization, CSRF, JWT issuance/refresh/revocation, logout/session invalidation, plugin trust level or capabilities, or ACL cache invalidation. Security tests assert failure behaviour, not only success.
 28. **API backward compatibility**: do not remove or rename a response field without (a) a schema version bump, (b) a shared TS type update, (c) frontend/mobile/plugin adaptation in the same PR, and (d) a changelog entry.
@@ -561,10 +574,10 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 - Test utilities live under `src/test-utils/` (`renderWithProviders`, `msw/createHandlers`, `msw/server`, `setup`). MSW handlers are **inline by design**: `createHandlers.ts` builds responses programmatically with `apiEnvelope<T>()`, which mirrors the backend `ApiResponseFormatter` shape (`status`/`message`/`error`/`logged_in`/`meta`/`data`). There is intentionally **no** `src/test-utils/snapshots/` directory of committed backend JSON — keeping the envelope in one typed builder avoids snapshot drift and a second source of truth. If a test needs a specific payload it passes a custom handler via `server.use(...)`; response **shape** is guarded by the schema-parity check (rule 25), not by stored fixtures.
 - Accessibility (rule 34): `e2e/a11y/a11y.spec.ts` runs axe-core (`e2e/utils/a11y.ts`, fails on `serious`/`critical` WCAG A/AA) on the login page, the QA form page, the admin page editor, and the plugin manager admin page (`/admin/plugins`). Each check audits the page's `main` content landmark — shared layout chrome (admin sidebar/header, site header/footer, debug menu) is out of scope, and `color-contrast` is tracked, non-blocking theme debt. The harness exports the seeded QA + admin personas, so all four run with **no skips**; the env guards only skip a hand-run without those credentials.
 - Visual regression (Slice 11): `e2e/visual/visual.spec.ts` screenshots the public home + login pages, the authenticated QA form, and 3 admin pages via `toHaveScreenshot` (targets in `e2e/utils/targets.ts`, env-overridable). The harness seeds only **missing** baselines (create-only `--update-snapshots=missing`) so `npm run test:visual` is green out of the box on any machine. The authoritative baselines are **Linux** (CI) and are refreshed ONLY through the labelled `visual-snapshots` workflow (PR label `update-snapshots`) or `workflow_dispatch mode=update` — never by committing `--update-snapshots` output from a Windows/macOS machine (rule 18).
-- **Coverage gate state (rule 20):** frontend coverage is **advisory / non-blocking** today. `vitest.config.ts` declares an istanbul `coverage` block (reporters `text-summary`/`html`/`lcov`) with **no `thresholds`**, so `npm run test:coverage` never fails on a coverage number. Only `@selfhelp/shared` ships a **blocking** coverage gate; the frontend "≥ 60% on new files / no > 1% regression" target in rule 20 is intentionally **staged** — promote it to a blocking job (add `coverage.thresholds`) only in a dedicated reviewed PR once the baseline clears the target, so it ratchets up rather than blocking every merge. Until then, generate reports on demand and do not let changed-file coverage regress. (Mirrors the backend's staged stance — see the host `docs/developer/15-testing-guidelines.md` "Coverage gates".)
+- **Coverage gate state (rule 20):** frontend coverage is **advisory / non-blocking** today. `vitest.config.ts` declares an istanbul `coverage` block (reporters `text-summary`/`html`/`lcov`) with **no `thresholds`**, so `npm run test:coverage` never fails on a coverage number. Only `@tpfwb/shared` ships a **blocking** coverage gate; the frontend "≥ 60% on new files / no > 1% regression" target in rule 20 is intentionally **staged** — promote it to a blocking job (add `coverage.thresholds`) only in a dedicated reviewed PR once the baseline clears the target, so it ratchets up rather than blocking every merge. Until then, generate reports on demand and do not let changed-file coverage regress. (Mirrors the backend's staged stance — see the host `docs/developer/15-testing-guidelines.md` "Coverage gates".)
 - Lighthouse (`lighthouserc.json` + `.github/workflows/lighthouse.yml`) is **warning-only**: every assertion is level `warn` and the step is `continue-on-error`. Promote a metric to a hard gate only in a dedicated reviewed PR once the baseline clears target.
 - Standard frontend test commands: `npm test`, `npm run test:watch`, `npm run test:changed` (fast loop), `npm run test:e2e`, `npm run test:golden`, `npm run test:a11y`, `npm run test:visual`, `npm run test:visual:update` (regenerate visual baselines — CI/Linux only), `npm run test:access` (least-privilege walk), `npm run access:screens` (regenerates `docs/reference/admin-screens.json`), `npm run e2e:up` / `npm run test:dev` / `npm run e2e:down` (kept-alive QA stack). Do not invent new names.
-- **Screen proof in a task** (workspace `concepts/commands/testing.md` 10a): a journey spec that shows a screen imports `test`/`expect` from `e2e/utils/shots.ts`, calls `pageShots(page)` and `shots.take(checkId, 'desktop' | 'phone', state)`; pictures are saved only when `SELFHELP_E2E_SHOTS` names a folder. A console or page error fails the test unless `CONSOLE_ALLOWLIST` lists it with a reason. Records a spec creates get their names from `runId()` (`e2e/utils/runId.ts`) and are removed by the spec. Run it with `npm run test:dev -- <spec>` against `npm run e2e:up`; never reset that stack.
+- **Screen proof in a task** (workspace `concepts/commands/testing.md` 10a): a journey spec that shows a screen imports `test`/`expect` from `e2e/utils/shots.ts`, calls `pageShots(page)` and `shots.take(checkId, 'desktop' | 'phone', state)`; pictures are saved only when `TPFWB_E2E_SHOTS` names a folder. A console or page error fails the test unless `CONSOLE_ALLOWLIST` lists it with a reason. Records a spec creates get their names from `runId()` (`e2e/utils/runId.ts`) and are removed by the spec. Run it with `npm run test:dev -- <spec>` against `npm run e2e:up`; never reset that stack.
 
 ## Build / Dev Commands
 - `npm install`: install dependencies.
@@ -595,7 +608,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 ## Common Tasks
 - Add an API feature: update `api.config.ts`, add/extend a domain API file under `src/api`, add request/response types, add a React Query hook, and invalidate precise keys after mutations.
 - Add an admin screen: create route under `src/app/admin`, wrap with `AdminShell`, place UI under `src/app/components/cms/<feature>`, use existing hooks and permission helpers. Register it in `src/config/admin-screens.ts` and give it its search entry in `NavigationSearch` (`SEARCH_SCREENS`; `tsc` fails without one). Everything the admin offers is searchable (workspace `concepts/rules.md` 12.3): a new function inside a screen (export, import, history) goes into that screen's search words.
-- Add a public CMS style: create the style component under `src/app/components/frontend/styles`, export it from `SelfHelpStyles.ts`, add its case to `BasicStyle.tsx`, update style types, and keep backend field definitions aligned.
+- Add a public CMS style: create the style component under `src/app/components/frontend/styles`, export it from `TpfwbStyles.ts`, add its case to `BasicStyle.tsx`, update style types, and keep backend field definitions aligned.
 - Add shared UI: place cross-context pieces under `src/app/components/shared`; place CMS-only shared pieces under `src/app/components/cms/shared`.
 - Update docs: update the current architecture docs when changing SSR/BFF/cache/auth behavior.
 

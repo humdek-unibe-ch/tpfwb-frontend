@@ -6,14 +6,14 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Frontend developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-23.
 Source of truth: `src/app/admin/system/page.tsx`, `src/app/components/cms/system/system-maintenance-page/SystemMaintenancePage.tsx`, `src/app/components/cms/system/system-maintenance-page/PlatformInventoryCards.tsx`, `scripts/generate-web-libraries.mjs`, `src/hooks/useSystem.ts`, `src/hooks/useAclEventStream.ts`, `src/hooks/auth-sse-status.ts`, `src/app/api/auth/events/route.ts`, `src/types/responses/admin/system.types.ts`, `src/app/components/cms/system/system-maintenance-page/__tests__/SystemMaintenancePage.test.tsx`.
 
 The **System Maintenance** screen (`/admin/system`) is the admin UI over the
 backend's instance-scoped system layer. It shows this instance's version and
 health, runs an update **compatibility preflight**, and lets an authorised admin
-**request** a connected, signed update. The SelfHelp Manager (`sh-manager`), not
+**request** a connected, signed update. The TPF Workbench Manager (`tpfwb-manager`), not
 the CMS, performs the Docker work; the CMS only records the request for **this**
 instance.
 
@@ -34,15 +34,15 @@ instance.
 
 ## What the screen shows
 
-- **Current instance** — SelfHelp / backend / frontend / **mobile-preview** /
+- **Current instance** — TPF Workbench / backend / frontend / **mobile-preview** /
   plugin-API / DB-migration versions and the server-derived `instance_id`, plus
   Maintenance / Safe-mode badges, and a **Deployment** row showing whether the
   backend runs as a managed **Docker image** or a **source checkout** (dev). When
-  the backend reports `frontend_version: unknown` (no `SELFHELP_FRONTEND_VERSION`
+  the backend reports `frontend_version: unknown` (no `TPFWB_FRONTEND_VERSION`
   set — typical for dev), the screen shows the frontend's own build-time package
   version labelled "self-reported" (`NEXT_PUBLIC_FRONTEND_VERSION`, inlined from
   `package.json` by `next.config.mjs`). The **mobile-preview** row shows the
-  installed preview image version (from `SELFHELP_MOBILE_PREVIEW_VERSION`, set by
+  installed preview image version (from `TPFWB_MOBILE_PREVIEW_VERSION`, set by
   the manager) or a **"Not installed"** badge — the preview is an optional image
   that ships independently of the core (see [Mobile preview](#mobile-preview)).
 - **Installed plugins** — each plugin's version and whether it is compatible with
@@ -62,9 +62,9 @@ instance.
   only while the stream is disconnected).
 - **Maintenance mode** — current state, with enable/disable (requires
   `admin.system.maintenance`). An env-forced state
-  (`SELFHELP_MAINTENANCE_MODE`) is shown read-only. Safe mode is shown read-only
+  (`TPFWB_MAINTENANCE_MODE`) is shown read-only. Safe mode is shown read-only
   too (toggled by the operator via env / CLI, never the CMS).
-- **Backups & support** — guidance with the exact `sh-manager` commands to run on
+- **Backups & support** — guidance with the exact `tpfwb-manager` commands to run on
   the server (`instance backup`, `instance support-bundle`); the CMS never runs
   these itself.
 - **Update operation** — when an operation is active, its status, progress bar,
@@ -84,7 +84,7 @@ instance.
 ## Independent components: frontend & mobile preview
 
 The **frontend** and the **mobile preview** are Docker images that ship
-**independently** of the SelfHelp core, so each has its own update lane below the
+**independently** of the TPF Workbench core, so each has its own update lane below the
 core "Request an update" flow. Both are **stateless swaps** — there is no DB
 migration and no backup, and the manager rolls the container back automatically
 if the new one fails its health check. Each lane mirrors the core flow: a
@@ -95,7 +95,7 @@ sends an `instance_id`.
 
 ### Mobile preview
 
-The **mobile preview** is the optional `selfhelp-mobile-preview` web image
+The **mobile preview** is the optional `tpfwb-mobile-preview` web image
 embedded in the page editor's [Mobile preview panel](./mobile-preview-panel.md).
 The System Maintenance screen is where you **see**, **install/enable**, and
 **update** it:
@@ -149,11 +149,11 @@ These mirror the backend guarantees (see the backend doc
    `ok` (safe), `warning` (proceed carefully), or `blocked` (fix the listed
    errors first). Blocking security advisories appear as `error` checks.
 4. If the preflight reports a destructive migration, take a backup on the server
-   first (`sh-manager instance backup <instance-id>`), then accept the risk and
+   first (`tpfwb-manager instance backup <instance-id>`), then accept the risk and
    type the target version to confirm.
 5. Click **Request update for this instance** (needs `admin.system.update`). Watch
    the **Update operation** card advance through its steps **live** as the
-   SelfHelp Manager runs — it tracks over SSE, so the card updates on its own
+   TPF Workbench Manager runs — it tracks over SSE, so the card updates on its own
    (no manual refresh) and you stay signed in even across the backend restart
    the update performs.
 
@@ -165,7 +165,7 @@ release channel:
 
 1. On the server, build the test images and serve a dev-signed test registry, then
    install a disposable instance — the copy-paste steps are in the manager runbook
-   `sh-manager/docs/operator/rehearsal-publish-install-update.md` (steps 1–6).
+   `tpfwb-manager/docs/operator/rehearsal-publish-install-update.md` (steps 1–6).
 2. In this admin screen, open **Admin → System**, enter the next test version
    (e.g. `8.0.1`), click **Check compatibility**, then **Request update for this
    instance**. This records an **instance-scoped** request; nothing touches Docker
@@ -173,8 +173,8 @@ release channel:
 3. On the server, let the manager claim and execute it:
 
    ```bash
-   sh-manager instance process-operations <instance-id> \
-     --backend-url http://127.0.0.1:<port> --token "$SELFHELP_MANAGER_TOKEN"
+   tpfwb-manager instance process-operations <instance-id> \
+     --backend-url http://127.0.0.1:<port> --token "$TPFWB_MANAGER_TOKEN"
    ```
 
 4. Watch the **Update operation** card advance live to `succeeded` (driven by the
@@ -182,7 +182,7 @@ release channel:
    a browser-supplied id is ignored/rejected.
 
 The same journey is automated as the manager Docker e2e
-(`SHM_E2E=1 npm run e2e`). The UI behaviour above (advisory card, preflight gating,
+(`TPFWB_MANAGER_E2E=1 npm run e2e`). The UI behaviour above (advisory card, preflight gating,
 the no-`instance_id` request payload, the permission gate) is regression-tested in
 `SystemMaintenancePage.test.tsx` — including the **frontend-only** and
 **mobile-preview** lanes (target picker, preflight gating, the install/enable

@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
-import { type INavigationMenuItem, type INavigationPayload } from '@selfhelp/shared';
+import { type INavigationMenuItem, type INavigationPayload } from '@tpfwb/shared';
 import { renderWithProviders } from '../../../test-utils/renderWithProviders';
 import DynamicPageClient from '../DynamicPageClient';
 

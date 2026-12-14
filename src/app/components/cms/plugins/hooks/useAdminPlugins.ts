@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * React Query hooks for the admin plugin manager.
  *
  * Reactivity is supplied primarily by Mercure: the admin shell
- * subscribes to `selfhelp/plugins/state` and calls
+ * subscribes to `tpfwb/plugins/state` and calls
  * `queryClient.invalidateQueries(['admin-plugins'])` whenever an
  * operation event arrives. Because SSE can stall silently and the
  * caches use `staleTime: Infinity`, the lifecycle queries ALSO poll
@@ -63,7 +63,7 @@ export function useAdminPlugins() {
  * admin can install registry-listed plugins with one click.
  *
  * Staleness is controlled by Mercure invalidations on the
- * `selfhelp/plugins/state` topic plus an explicit "Refresh" button in
+ * `tpfwb/plugins/state` topic plus an explicit "Refresh" button in
  * the Available tab; no background polling.
  */
 export function useAdminPluginsAvailable(enabled: boolean = true) {
@@ -289,7 +289,7 @@ export function useAdminPluginInstall() {
 }
 
 /**
- * Pre-install inspection for `.shplugin` uploads. Returns the parsed
+ * Pre-install inspection for `.tpfwbplugin` uploads. Returns the parsed
  * manifest + compatibility + capabilities + signature descriptor
  * without triggering an install.
  *

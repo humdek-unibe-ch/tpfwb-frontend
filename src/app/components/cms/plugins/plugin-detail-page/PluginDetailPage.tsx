@@ -35,11 +35,9 @@ SPDX-License-Identifier: MPL-2.0
  * there (vs. data missing from the server).
  */
 
-import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import {
     Alert,
-    Anchor,
     Badge,
     Box,
     Button,
@@ -65,7 +63,6 @@ import { notifications } from '@mantine/notifications';
 import {
     IconAlertTriangle,
     IconApi,
-    IconArrowLeft,
     IconCheck,
     IconClock,
     IconDatabase,
@@ -109,6 +106,7 @@ import { useAuthUser } from '../../../../../hooks/useUserData';
 import { pluginAdminRights } from '../hooks/pluginAdminRights';
 import { formatPluginLifecycleError } from '../hooks/pluginLifecycleError';
 import { PluginSettingsForm } from '../plugin-settings-form/PluginSettingsForm';
+import { BackButton } from '../../../shared/common/BackButton';
 
 interface IPluginDetailPageProps {
     pluginId: string;
@@ -446,15 +444,8 @@ export function PluginDetailPage({ pluginId }: IPluginDetailPageProps) {
         <Stack gap="lg">
             <Group justify="space-between" wrap="nowrap" align="flex-start">
                 <Stack gap={2}>
-                    <Group gap="xs">
-                        <Anchor component={Link} href="/admin/plugins" size="sm">
-                            <Group gap={4} align="center">
-                                <IconArrowLeft size={14} />
-                                Back to plugins
-                            </Group>
-                        </Anchor>
-                    </Group>
                     <Group gap="sm">
+                        <BackButton label="All plugins" href="/admin/plugins" />
                         <Title order={2}>{p.name}</Title>
                         <Code>{p.pluginId}</Code>
                         <Badge color={p.enabled ? 'green' : 'gray'} variant="filled">
@@ -1109,7 +1100,7 @@ export function PluginDetailPage({ pluginId }: IPluginDetailPageProps) {
                         Paste the target version&apos;s <Code>plugin.json</Code>. The host validates compatibility, capabilities,
                         and signature, then dispatches an <Code>UpdatePluginMessage</Code> on the <Code>plugin_ops</Code> Messenger
                         transport. The worker runs <Code>composer require</Code>, runs Doctrine migrations, and rewrites the
-                        lock file. Progress streams over Mercure on <Code>selfhelp/plugins/state</Code>; see the
+                        lock file. Progress streams over Mercure on <Code>tpfwb/plugins/state</Code>; see the
                         <strong> Operation history</strong> tab.
                     </Alert>
                     <JsonInput

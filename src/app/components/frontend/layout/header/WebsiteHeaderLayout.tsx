@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import { Container, Flex, Group, Box } from '@mantine/core';
-import { resolveWebHeaderPreset, type INavigationMenu } from '@selfhelp/shared';
+import { resolveWebHeaderPreset, type INavigationMenu } from '@tpfwb/shared';
 import { useAppNavigation } from '../../../../../hooks/useAppNavigation';
 import { AuthButton } from '../../../shared/auth/AuthButton';
 import { LanguageSelector } from '../../../shared/common/LanguageSelector';

@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * The browser must reach it through the BFF (`/api/assets/...`), NOT the
  * backend path directly. Symfony authorizes from the `Authorization: Bearer`
  * header, and the ONLY thing that attaches it is the `/api/*` catch-all proxy
- * (which reads the httpOnly `sh_auth`/`sh_impersonate` cookie server-side). The
+ * (which reads the httpOnly `tpfwb_auth`/`tpfwb_impersonate` cookie server-side). The
  * proxy drops the header cleanly when there is no session, so anonymous reads
  * of public assets keep working.
  */

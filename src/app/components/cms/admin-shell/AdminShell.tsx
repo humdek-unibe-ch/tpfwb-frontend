@@ -4,18 +4,19 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import { AppShell, Burger, Group, useMantineTheme } from "@mantine/core";
+import { AppShell, Burger, Group, MantineThemeProvider, useMantineTheme } from "@mantine/core";
 import { AdminNavbar } from "./admin-navbar/AdminNavbar";
 import { useHotkeys, useMediaQuery } from '@mantine/hooks';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ROUTES } from "../../../../config/routes.config";
 import { DebugMenu } from "../../shared/common/debug";
-import { SelfHelpLogo } from "../../shared/common/SelfHelpLogo";
+import { BrandLogo } from "../../shared/common/BrandLogo";
 import { useIsSidebarCollapsed, useToggleSidebarCollapsed } from "../../../store/ui.store";
 import { useAuthStatus } from "../../../../hooks/useUserData";
 import { useIsClient } from "../../../../hooks/useIsClient";
 import classes from './AdminShell.module.css';
+import { ADMIN_THEME } from './admin-theme';
 
 const NAVBAR_WIDTH = 340;
 const NAVBAR_RAIL_WIDTH = 72;
@@ -58,7 +59,7 @@ export function AdminShell({ children, aside, asideWidth = 400, fullHeightMain =
     const router = useRouter();
 
     // The server layout (`src/app/admin/layout.tsx`) already verifies
-    // `sh_auth` exists and calls `/auth/user-data`. This effect only handles
+    // `tpfwb_auth` exists and calls `/auth/user-data`. This effect only handles
     // the *mid-session expiry* case: the BFF returns a genuine 401 and
     // `useAuthStatus` resolves to `isAuthenticated === false`, so we bounce
     // the user to login.
@@ -80,7 +81,7 @@ export function AdminShell({ children, aside, asideWidth = 400, fullHeightMain =
     }
 
     return (
-        <>
+        <MantineThemeProvider theme={ADMIN_THEME}>
             <AppShell
                 navbar={{
                     width: collapsed ? NAVBAR_RAIL_WIDTH : NAVBAR_WIDTH,
@@ -98,7 +99,7 @@ export function AdminShell({ children, aside, asideWidth = 400, fullHeightMain =
             >
                 <AppShell.Header hiddenFrom="sm" px="md">
                     <Group h="100%" justify="space-between" wrap="nowrap">
-                        <SelfHelpLogo variant="compact" />
+                        <BrandLogo variant="compact" />
                         <Burger
                             opened={opened}
                             onClick={() => {
@@ -135,6 +136,6 @@ export function AdminShell({ children, aside, asideWidth = 400, fullHeightMain =
             </AppShell>
             {/* The collapsed rail has no header row; keep the debug menu reachable. */}
             {collapsed ? <DebugMenu /> : null}
-        </>
+        </MantineThemeProvider>
     );
 }

@@ -17,7 +17,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { normalizePagesResolvePath } from '@selfhelp/shared';
+import { normalizePagesResolvePath } from '@tpfwb/shared';
 import { PageApi } from '../api/page.api';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
 import { useLanguageContext } from '../app/components/contexts/LanguageContext';

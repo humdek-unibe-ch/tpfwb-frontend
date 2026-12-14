@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { setWebHostServices } from '@selfhelp/shared/plugin-sdk';
+import { setWebHostServices } from '@tpfwb/shared/plugin-sdk';
 import { ManagedUsersApi } from '../../../../api/frontend/managed-users.api';
 
 /**

@@ -15,7 +15,7 @@ import type { IPluginResourceType } from '../../../../../../types/responses/admi
  * lists the plugin's resources with the same matrix as pages and data tables,
  * and saving keeps the role's grants of every other type.
  */
-const SURVEYS: IPluginResourceType = { id: 90, code: 'surveyjs_survey', label: 'Surveys', plugin_id: 'sh2-shp-survey-js' };
+const SURVEYS: IPluginResourceType = { id: 90, code: 'surveyjs_survey', label: 'Surveys', plugin_id: 'tpfwb-pl-survey_js' };
 
 describe('PluginResourcePermissionsModal', () => {
     beforeEach(() => {

@@ -64,7 +64,7 @@ function describeKind(kind: IPluginVersionWarning['kind']): { title: string; hin
         case 'missingRegister':
             return {
                 title: 'Plugin missing register() export',
-                hint: 'The runtime bundle does not look like a SelfHelp plugin. Rebuild and reinstall the plugin archive.',
+                hint: 'The runtime bundle does not look like a TPF Workbench plugin. Rebuild and reinstall the plugin archive.',
             };
         default:
             return { title: 'Plugin runtime warning', hint: 'See the browser console for details.' };

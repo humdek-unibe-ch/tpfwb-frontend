@@ -18,7 +18,7 @@ SPDX-License-Identifier: MPL-2.0
  * This module must stay free of React: `base.api.ts` imports it, and server components import
  * `base.api.ts`.
  */
-import type { IPageLockStatus } from '@selfhelp/shared';
+import type { IPageLockStatus } from '@tpfwb/shared';
 
 export type TPageEditConflict =
     | { kind: 'stale'; pageId: number; currentVersion: number | null }

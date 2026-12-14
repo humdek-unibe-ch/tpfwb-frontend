@@ -3,13 +3,13 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Pure builder for the `selfhelp-mobile-preview` iframe `src`.
+ * Pure builder for the `tpfwb-mobile-preview` iframe `src`.
  *
  * The CMS page-editor preview panel embeds the mobile-preview web image (or, in
  * live-reload dev, a running Expo `expo start --web` server) in an iframe and
  * passes the preview intent through the URL query string. The param names +
  * values MUST stay byte-identical to the mobile parser in
- * `sh-selfhelp_mobile/config/webPreviewContract.ts` (`parseWebPreviewParams`):
+ * `tpfwb-mobile/config/webPreviewContract.ts` (`parseWebPreviewParams`):
  *
  *   <origin>/?embed=1&keyword=<kw>&device=phone|tablet
  *     &orientation=portrait|landscape&frame=0|1&preview=true|false
@@ -19,11 +19,11 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Kept free of React / Next imports so it is unit-testable under vitest in
  * isolation (mirrors the mobile contract's own pure-parser split). The bridge
- * activation param NAMES come from `@selfhelp/shared` (the single source of
+ * activation param NAMES come from `@tpfwb/shared` (the single source of
  * truth for the Live Preview bridge contract).
  */
 
-import { PREVIEW_PARENT_ORIGIN_PARAM, PREVIEW_SHELL_PARAM } from '@selfhelp/shared';
+import { PREVIEW_PARENT_ORIGIN_PARAM, PREVIEW_SHELL_PARAM } from '@tpfwb/shared';
 
 export type TPreviewDevice = 'phone' | 'tablet';
 export type TPreviewOrientation = 'portrait' | 'landscape';
@@ -37,8 +37,8 @@ export type TPreviewOrientation = 'portrait' | 'landscape';
 export type TPreviewModalMode = 'auto' | 'on' | 'off';
 
 /**
- * Same-origin path the SelfHelp Manager routes to the installed
- * `selfhelp-mobile-preview` image. Probed (`<path>/version.json` → 200) to
+ * Same-origin path the TPF Workbench Manager routes to the installed
+ * `tpfwb-mobile-preview` image. Probed (`<path>/version.json` → 200) to
  * detect a provisioned preview during auto-resolution.
  */
 export const DEFAULT_MOBILE_PREVIEW_ORIGIN = '/mobile-preview';

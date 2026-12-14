@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Transient-error classification for the BFF/API layer.
  *
- * A SelfHelp instance is briefly unavailable whenever the manager restarts its
+ * A TPF Workbench instance is briefly unavailable whenever the manager restarts its
  * Symfony services — exactly what happens while a plugin install / uninstall /
  * update or a system update is applied. During that window requests come back
  * as network errors or 5xx (Traefik 502/503/504, or a 500 from a backend that

@@ -48,7 +48,7 @@ export function filterAboutItems(items: readonly IAboutItem[], query: string): I
 /**
  * "About this platform": one designed card with tabs per non-empty group and a
  * filter. Facts come from `style.about` (server) plus the website's generated
- * list. Exact versions (except the SelfHelp product version) only when
+ * list. Exact versions (except the TPF Workbench product version) only when
  * `about.detail` is true. Every label is a translatable style field.
  */
 const VersionStyle: React.FC<IVersionStyleProps> = ({ style, cssClass }) => {

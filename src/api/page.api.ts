@@ -16,7 +16,7 @@ SPDX-License-Identifier: MPL-2.0
  * @module api/page.api
  */
 
-import { buildPagesResolvePath, pageFromPayload, type IPagePayload } from '@selfhelp/shared';
+import { buildPagesResolvePath, pageFromPayload, type IPagePayload } from '@tpfwb/shared';
 import { permissionAwareApiClient } from './base.api';
 import { API_CONFIG } from '../config/api.config';
 import { type IBaseApiResponse, type IPageContent } from '../shared';

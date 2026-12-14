@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Maintainers (historical reference only).
 Status: archived.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-03.
 Source of truth: Superseded by current code and the active docs; kept for history.
 
@@ -23,7 +23,7 @@ Source of truth: Superseded by current code and the active docs; kept for histor
 
 ## 1. Introduction
 
-This document outlines the frontend architecture for the SH-Self-help project. The frontend is built using Next.js (App Router), React, Refine.dev, Mantine UI v8, Tailwind CSS 4, and TanStack React Query v5. The goal is to create a scalable, maintainable, and performant application by adhering to modern best practices.
+This document outlines the frontend architecture for the TPF Workbench project. The frontend is built using Next.js (App Router), React, Refine.dev, Mantine UI v8, Tailwind CSS 4, and TanStack React Query v5. The goal is to create a scalable, maintainable, and performant application by adhering to modern best practices.
 
 ## 2. Core Principles
 
@@ -42,13 +42,13 @@ This document outlines the frontend architecture for the SH-Self-help project. T
 > `usePageContent(keyword, language)` hook described in this section have
 > been replaced by the cookie-driven SSR pipeline:
 >
-> - Language is now persisted in `sh_lang` and resolved server-side by
+> - Language is now persisted in `tpfwb_lang` and resolved server-side by
 >   `resolveLanguageSSR()` (see [`docs/architecture/ssr-bff-architecture.md`](../developer/ssr-bff-architecture.md) §15).
 > - Page content is fetched by the keyword-only hook
 >   `usePageContentByKeyword` (see `src/hooks/usePageContentByKeyword.ts`)
 >   which is SSR-seeded by `getPageByKeywordSSRCached()`.
 > - Anonymous users no longer get a `?language=...` redirect; the cookie
->   plus the `Accept-Language` fallback (`sh_accept_locale`) cover the
+>   plus the `Accept-Language` fallback (`tpfwb_accept_locale`) cover the
 >   same ground without polluting the URL.
 >
 > The text below is preserved for historical reference only — do **not**
@@ -760,7 +760,7 @@ POST /cms-api/v1/auth/set-language
 ```
 
 #### User Experience Flow
-1. **Non-Authenticated Users**: Language ID stored in `sh_lang`, uses default language from API
+1. **Non-Authenticated Users**: Language ID stored in `tpfwb_lang`, uses default language from API
 2. **Authenticated Users**: Language preference stored in database, included in JWT token
 3. **Language Changes**: 
    - Non-authenticated: Immediate local update with language ID
@@ -1705,7 +1705,7 @@ This section documents the post-refactor page-load and auth flow. See
 ```mermaid
 flowchart TD
     Browser([Browser request]) --> MW[src/proxy.ts<br/>&#40;Next 16 replaces middleware.ts&#41;]
-    MW -->|sets sh_accept_locale<br/>+ sh_csrf if missing| RootL[src/app/layout.tsx<br/>Server Component]
+    MW -->|sets tpfwb_accept_locale<br/>+ tpfwb_csrf if missing| RootL[src/app/layout.tsx<br/>Server Component]
     RootL -->|resolveLanguageSSR()| Sym1[Symfony<br/>/languages]
     RootL --> SlugL[src/app/<br/>&#91;&#91;...slug&#93;&#93;/layout.tsx<br/>Server Component]
     SlugL -->|getFrontendPagesSSR| Sym2[Symfony<br/>/pages/language/#123;id#125;]
@@ -1751,10 +1751,10 @@ sequenceDiagram
     participant S as Symfony
     participant RSC as Server Component
 
-    B->>MW: GET /some/slug<br/>cookies: sh_auth (expired), sh_refresh
-    MW->>MW: decode sh_auth payload,<br/>check exp + 10s window
+    B->>MW: GET /some/slug<br/>cookies: tpfwb_auth (expired), tpfwb_refresh
+    MW->>MW: decode tpfwb_auth payload,<br/>check exp + 10s window
     alt access token expired
-        MW->>S: POST /auth/refresh-token<br/>{ refresh_token: sh_refresh }
+        MW->>S: POST /auth/refresh-token<br/>{ refresh_token: tpfwb_refresh }
         alt refresh OK
             S-->>MW: new {access_token, refresh_token}
             MW->>MW: req.cookies.set(...)<br/>response.cookies.set(...)
@@ -1763,7 +1763,7 @@ sequenceDiagram
             S-->>RSC: 200 + page payload
             RSC-->>B: HTML + Set-Cookie (rotated)
         else refresh failed
-            MW->>MW: clear sh_auth + sh_refresh
+            MW->>MW: clear tpfwb_auth + tpfwb_refresh
             alt path is /admin/*
                 MW-->>B: 302 /auth/login
             else
@@ -1790,10 +1790,10 @@ Key details:
   mutates the incoming `Cookie` header in place; returning
   `NextResponse.next({ request: { headers: req.headers } })` re-exposes
   that updated header to the Server Component render, so
-  `cookies().get('sh_auth')` inside `server-fetch.ts::authHeaders()`
+  `cookies().get('tpfwb_auth')` inside `server-fetch.ts::authHeaders()`
   returns the **fresh** token — not the expired one the browser sent.
 - **Rotation stays correct.** The proxy is the only place on the SSR
-  path that can write cookies, so the rotated `sh_refresh` issued by
+  path that can write cookies, so the rotated `tpfwb_refresh` issued by
   `JWTService::processRefreshToken()` reaches the browser exactly once,
   matching the single copy now stored in the `refreshTokens` table.
 - **Client-side loop still applies.** The existing `/api/*` catch-all
@@ -1811,10 +1811,10 @@ sequenceDiagram
     participant S as Symfony + Redis
 
     B->>A: PUT /admin/pages/home
-    A->>A: attach X-CSRF-Token<br/>(from sh_csrf cookie)
-    A->>P: PUT /api/admin/pages/home<br/>cookies: sh_auth, sh_csrf
+    A->>A: attach X-CSRF-Token<br/>(from tpfwb_csrf cookie)
+    A->>P: PUT /api/admin/pages/home<br/>cookies: tpfwb_auth, tpfwb_csrf
     P->>P: validateCsrf()
-    P->>P: read sh_auth, attach<br/>Authorization: Bearer
+    P->>P: read tpfwb_auth, attach<br/>Authorization: Bearer
     P->>S: PUT /cms-api/v1/admin/pages/home
     alt 200 OK
         S-->>P: 200 + body
@@ -1822,7 +1822,7 @@ sequenceDiagram
     else 401 Unauthorized
         S-->>P: 401
         P->>P: bufferRequest() captured<br/>body before forwarding
-        P->>S: POST /auth/refresh-token<br/>(sh_refresh)
+        P->>S: POST /auth/refresh-token<br/>(tpfwb_refresh)
         alt refresh OK
             S-->>P: new tokens
             P->>S: replay buffered request<br/>(any HTTP method, new Bearer)
@@ -1838,7 +1838,7 @@ sequenceDiagram
 
 Key properties:
 
-- **Tokens never leave the server.** `sh_auth` and `sh_refresh` are httpOnly
+- **Tokens never leave the server.** `tpfwb_auth` and `tpfwb_refresh` are httpOnly
   so XSS cannot steal them.
 - **Silent refresh covers every method.** The catch-all buffers the
   incoming request body via `bufferRequest()` *before* forwarding. On
@@ -1853,12 +1853,12 @@ Key properties:
   (race on cookie rotation): it sets `_retry` and retries exactly once.
   On `401 logged_in: false` from any `/admin/*` path it redirects to
   `/auth/login?redirect=<current>`.
-- **CSRF double-submit** is enforced for every unsafe method; `sh_csrf`
+- **CSRF double-submit** is enforced for every unsafe method; `tpfwb_csrf`
   is a random 256-bit token rotated whenever the cookie is missing. The
   proxy logs mismatches in development (never in production) so bad
   integrations are easy to diagnose.
   - **Browser flow** acquires the token implicitly: `src/proxy.ts` sets
-    `sh_csrf` on the first page visit, Axios reads it via
+    `tpfwb_csrf` on the first page visit, Axios reads it via
     `document.cookie` and attaches `X-CSRF-Token` to every
     `POST/PUT/PATCH/DELETE`. No app code needs to call anything.
   - **API-only clients** (curl, Postman, integration tests) that never
@@ -1915,7 +1915,7 @@ sequenceDiagram
 flowchart LR
     User[User picks language] --> LS[LanguageSelector]
     LS --> LC[LanguageContext.<br/>setCurrentLanguageId]
-    LC -->|writeBrowserCookie| Cookie[sh_lang cookie<br/>max-age 1y]
+    LC -->|writeBrowserCookie| Cookie[tpfwb_lang cookie<br/>max-age 1y]
     LC -->|invalidate scoped| RQ[(React Query)]
     RQ --> K1["['frontend-pages']"]
     RQ --> K2["['page-content']"]
@@ -1929,7 +1929,7 @@ flowchart LR
 
 - The invalidation is strictly scoped: lookups, admin-pages, user-data and
   the languages list itself are untouched, so a language switch is cheap.
-- The next hard-reload uses `sh_lang` in the `resolveLanguageSSR` priority
+- The next hard-reload uses `tpfwb_lang` in the `resolveLanguageSSR` priority
   chain, so SSR comes back rendering in the new language with no client
   hop.
 
@@ -1939,7 +1939,7 @@ flowchart LR
 graph TB
     subgraph Server
         direction TB
-        MW[src/proxy.ts<br/>admin gate + sh_csrf + sh_accept_locale<br/>&#40;Next 16 file convention; replaces middleware.ts&#41;]
+        MW[src/proxy.ts<br/>admin gate + tpfwb_csrf + tpfwb_accept_locale<br/>&#40;Next 16 file convention; replaces middleware.ts&#41;]
         RL[src/app/layout.tsx]
         SL[src/app/&#91;&#91;...slug&#93;&#93;/layout.tsx]
         SP[src/app/&#91;&#91;...slug&#93;&#93;/page.tsx]
@@ -1955,7 +1955,7 @@ graph TB
         CP[src/providers/providers.tsx<br/>ClientProviders]
         Axios[src/api/base.api.ts<br/>baseURL = /api]
         LCtx[LanguageContext]
-        PCtx[PreviewModeContext<br/>sh_preview cookie]
+        PCtx[PreviewModeContext<br/>tpfwb_preview cookie]
         Zu[src/app/store/ui.store.ts<br/>Zustand: isSidebarCollapsed]
         Watch[useAclVersionWatcher + useAclEventStream]
         Hooks[hooks/*<br/>useUserData, usePageContentByKeyword,<br/>useAdminPages, useSelectedAdminPage]
@@ -1993,7 +1993,7 @@ Centralised in `src/config/react-query.config.ts` → `CACHE_TIERS`:
   Currently tracks `isSidebarCollapsed` only.
 - **Preview mode** (admin draft-vs-published toggle) → `PreviewModeContext`
   (`src/app/components/contexts/PreviewModeContext.tsx`), backed by the
-  `sh_preview` cookie. Deliberately **not** in Zustand because it must be
+  `tpfwb_preview` cookie. Deliberately **not** in Zustand because it must be
   resolved server-side (`resolvePreviewSSR`) to avoid an SSR/CSR flash of
   the wrong content tree on every navigation.
 - Admin selection → `src/app/store/admin.store.ts` stores only
@@ -2029,19 +2029,19 @@ Component that runs during SSR.
 
 | Cookie               | HttpOnly | Written by                                                            | Read by                                                          | Purpose                                          |
 |----------------------|----------|-----------------------------------------------------------------------|------------------------------------------------------------------|--------------------------------------------------|
-| `sh_auth`            | yes      | `/api/auth/login`, `/api/auth/refresh`, proxy                         | `cookies()` in RSC + `/api/*` proxy                              | Access token (short-lived)                       |
-| `sh_refresh`         | yes      | `/api/auth/login`, `/api/auth/refresh`                                | `/api/*` proxy only                                              | Refresh token (30d)                              |
-| `sh_csrf`            | no       | `src/proxy.ts`                                                        | Axios (client), `validateCsrf()` in proxy                        | CSRF double-submit                               |
-| `sh_lang`            | no       | `LanguageContext.setCurrentLanguageId` via `writeBrowserCookie`       | `resolveLanguageSSR()` in RSC                                    | Persisted numeric language id                    |
-| `sh_accept_locale`   | no       | `src/proxy.ts` (from `Accept-Language`)                               | `resolveLanguageSSR()` in RSC                                    | Raw locale hint, mapped to id via live DB        |
-| `sh_preview`         | no       | `PreviewModeContext.togglePreview` via `writeBrowserCookie`           | `resolvePreviewSSR()` in RSC + `usePageContentByKeyword`         | Persists admin preview-draft toggle across SSR   |
-| `sh_color_scheme`    | no       | `cookieColorSchemeManager` (Mantine adapter) via `writeBrowserCookie` | `resolveColorSchemeSSR()` in RSC + `mantine-color-scheme.js`     | Persists `light` / `dark` / `auto` across SSR    |
+| `tpfwb_auth`            | yes      | `/api/auth/login`, `/api/auth/refresh`, proxy                         | `cookies()` in RSC + `/api/*` proxy                              | Access token (short-lived)                       |
+| `tpfwb_refresh`         | yes      | `/api/auth/login`, `/api/auth/refresh`                                | `/api/*` proxy only                                              | Refresh token (30d)                              |
+| `tpfwb_csrf`            | no       | `src/proxy.ts`                                                        | Axios (client), `validateCsrf()` in proxy                        | CSRF double-submit                               |
+| `tpfwb_lang`            | no       | `LanguageContext.setCurrentLanguageId` via `writeBrowserCookie`       | `resolveLanguageSSR()` in RSC                                    | Persisted numeric language id                    |
+| `tpfwb_accept_locale`   | no       | `src/proxy.ts` (from `Accept-Language`)                               | `resolveLanguageSSR()` in RSC                                    | Raw locale hint, mapped to id via live DB        |
+| `tpfwb_preview`         | no       | `PreviewModeContext.togglePreview` via `writeBrowserCookie`           | `resolvePreviewSSR()` in RSC + `usePageContentByKeyword`         | Persists admin preview-draft toggle across SSR   |
+| `tpfwb_color_scheme`    | no       | `cookieColorSchemeManager` (Mantine adapter) via `writeBrowserCookie` | `resolveColorSchemeSSR()` in RSC + `mantine-color-scheme.js`     | Persists `light` / `dark` / `auto` across SSR    |
 
 All seven are strictly necessary → no consent banner required. A static
 `/privacy` page documents them for transparency.
 
-The three cookies written from the browser (`sh_lang`, `sh_preview`,
-`sh_color_scheme`) all go through the single `writeBrowserCookie` helper
+The three cookies written from the browser (`tpfwb_lang`, `tpfwb_preview`,
+`tpfwb_color_scheme`) all go through the single `writeBrowserCookie` helper
 in `src/utils/auth.utils.ts` so attributes (`SameSite`, `Secure`, path,
 `max-age`) stay consistent — there is no second writer for any of them.
 
@@ -2049,7 +2049,7 @@ in `src/utils/auth.utils.ts` so attributes (`SameSite`, `Secure`, path,
 
 | Plan item                                                            | Implementation                                                                 | Reason                                                                                                                             |
 |----------------------------------------------------------------------|--------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
-| Middleware bootstraps `sh_lang` from `NEXT_PUBLIC_DEFAULT_LANGUAGE_ID` | Middleware stores `sh_accept_locale` hint only; `resolveLanguageSSR` maps it at RSC time | The `languages` table is admin-editable; any hardcoded id would drift the moment an admin renames/deletes a language. RSC sees the live DB. |
+| Middleware bootstraps `tpfwb_lang` from `NEXT_PUBLIC_DEFAULT_LANGUAGE_ID` | Middleware stores `tpfwb_accept_locale` hint only; `resolveLanguageSSR` maps it at RSC time | The `languages` table is admin-editable; any hardcoded id would drift the moment an admin renames/deletes a language. RSC sees the live DB. |
 | `src/utils/server-fetch.ts`                                          | `src/app/_lib/server-fetch.ts`                                                 | Next.js convention: server-only helpers live under `app/_lib/` so they're never bundled for the browser.                          |
 | `<PageShell>` rendered by the page component                         | `SlugShell` rendered by the slug layout, `isHeadless` prop passed in           | The layout already has the prefetched page (shared via `cache()`), so this avoids re-reading the data twice. Equivalent effect.    |
 | `src/store/uiStore.ts`                                               | `src/app/store/ui.store.ts`                                                    | Follows the existing `app/store/admin.store.ts` naming convention.                                                                 |

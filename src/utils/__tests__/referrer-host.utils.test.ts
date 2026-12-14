@@ -126,7 +126,7 @@ describe('consumeLandingReferrerHost', () => {
     });
 
     it('treats the home page as a landing page too', () => {
-        landOn('/', 'https://search.example.org/?q=selfhelp');
+        landOn('/', 'https://search.example.org/?q=tpfwb');
 
         expect(consumeLandingReferrerHost('/')).toBe('search.example.org');
     });

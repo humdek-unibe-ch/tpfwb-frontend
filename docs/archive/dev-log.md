@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Maintainers (historical reference only).
 Status: archived.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-03.
 Source of truth: Superseded by current code and the active docs; kept for history.
 
@@ -154,7 +154,7 @@ been baked into the showcase + the prompt:
   hard 422.
 
 **Root cause #2 — picker ignores native constraints.** The
-`@selfhelp/shared/cms-classes` package already publishes `classifyClass`
+`@tpfwb/shared/cms-classes` package already publishes `classifyClass`
 + `CLASS_PATTERNS` + `LITERAL_CLASSES` — the curated subset the native
 renderer can compile. The CMS editor's `GlobalCreatableSelectField` was
 not using it; both `css` and `css_mobile` showed the same full Tailwind
@@ -236,7 +236,7 @@ it cannot be deleted, and keep `is_open_access = 1` so unauthenticated
 visitors can still read it (regulators expect the privacy notice to be
 reachable *before* you sign up).
 
-**What changed on the backend (`sh-selfhelp_backend`):**
+**What changed on the backend (`tpfwb-backend`):**
 
 - New Doctrine migration `migrations/Version20260425090000.php`. The
   migration is data-only (no schema changes) and idempotent at the
@@ -259,8 +259,8 @@ reachable *before* you sign up).
     We Process" (paragraph + 4-item list), "Legal Basis", "Data
     Retention", "Recipients", "International Transfers", "Your Rights"
     (paragraph + 6-item list), "Strictly Necessary Cookies" (paragraph
-    + 7-item list documenting `sh_auth`, `sh_refresh`, `sh_csrf`,
-    `sh_lang`, `sh_accept_locale`, `sh_color_scheme`, `sh_preview`),
+    + 7-item list documenting `tpfwb_auth`, `tpfwb_refresh`, `tpfwb_csrf`,
+    `tpfwb_lang`, `tpfwb_accept_locale`, `tpfwb_color_scheme`, `tpfwb_preview`),
     and "Contact". Top-level sections wire into `pages_sections` with
     `position` increments of 10 so admins can insert custom blocks
     between the seeded ones without renumbering. List children wire
@@ -607,7 +607,7 @@ issue that production builds do not exhibit.
 
 - New BFF route `src/app/api/auth/events/route.ts` proxies Symfony's
   `GET /cms-api/v1/auth/events` to the browser. It pulls the JWT out of
-  the httpOnly `sh_auth` cookie, attaches it as
+  the httpOnly `tpfwb_auth` cookie, attaches it as
   `Authorization: Bearer <token>`, and pipes the upstream
   `text/event-stream` response straight through. The response is
   flagged `Cache-Control: no-cache, no-store, no-transform` and
@@ -720,7 +720,7 @@ The new architecture, end to end:
   publishes one Mercure update per buffered user once the SQL has
   actually committed (so a rolled-back transaction does not leak a
   stale notification). Update is `type=acl-changed`,
-  `topic=https://selfhelp.app/users/{id}/acl`, `data={"aclVersion":"..."}`.
+  `topic=https://tpfwb.app/users/{id}/acl`, `data={"aclVersion":"..."}`.
   Topic format is centralised in `App\Service\Mercure\MercureTopicResolver`.
 - **Backend bootstrap endpoint.** `AuthEventsController::events` no
   longer streams — it returns a discovery payload
@@ -778,7 +778,7 @@ user clicking anything. Same UX, no PHP-FPM blocking, no polling.
 ### SEO title + description returned by the backend (2026-04-23)
 
 **Problem.** `http://localhost:3000/test3` rendered the fallback
-`<title>SelfHelp</title>` even though the nav endpoint
+`<title>TPF Workbench</title>` even though the nav endpoint
 (`/api/pages/language/2`) carried per-language titles for other pages.
 Two separate gaps were responsible:
 
@@ -793,7 +793,7 @@ Two separate gaps were responsible:
    `generateMetadata` was falling back to the nav list, which returns `title: null`
    for any page that isn't translated in the requested language (e.g. `test3`).
 
-**Backend fix (`sh-selfhelp_backend`).**
+**Backend fix (`tpfwb-backend`).**
 - `PageService::getAllAccessiblePagesForUser` now copies both `title` *and*
   `description` onto each nav node (from the same
   `fetchTitleTranslationsWithFallback` result — no extra query).
@@ -808,7 +808,7 @@ Two separate gaps were responsible:
   nullable sibling of `title`) and `responses/frontend/get_page.json` (adds
   `title` + `description` as required, nullable siblings of `sections`).
 
-**Frontend fix (`sh-selfhelp_frontend`).**
+**Frontend fix (`tpfwb-frontend`).**
 - `IPageContent` and `IPageItem` now declare `title?: string | null` /
   `description?: string | null` so TypeScript mirrors the backend contract.
 - The old title-only SSR helper has been replaced by `getFrontendPageSeoSSR`,
@@ -841,8 +841,8 @@ SSR render.
   them. `permission-aware-client` example comment already references
   `ADMIN_PAGES_GET_ONE`, so no client-side update was needed.
 - **Cookie-name duplication removed.** `src/app/admin/layout.tsx` no
-  longer redeclares `const AUTH_COOKIE = 'sh_auth'`, and
-  `src/app/not-found.tsx` no longer uses the bare `'sh_auth'` literal —
+  longer redeclares `const AUTH_COOKIE = 'tpfwb_auth'`, and
+  `src/app/not-found.tsx` no longer uses the bare `'tpfwb_auth'` literal —
   both import `AUTH_COOKIE` from `src/config/server.config.ts`, which
   was already the single source of truth for every other server-side
   cookie read.
@@ -861,7 +861,7 @@ SSR render.
   `LanguageSelector.handleLanguageChange` no longer re-invalidates the
   page caches for anonymous users. Net effect: one invalidation per key
   per language switch instead of two.
-- **`sh_accept_locale` documented.** Added the locale-hint cookie the
+- **`tpfwb_accept_locale` documented.** Added the locale-hint cookie the
   proxy sets on first visit to the cookies list on `/privacy` for GDPR
   completeness.
 - **Clarified slug-layout prefetch comment.** The misleading "match the
@@ -876,7 +876,7 @@ SSR render.
 - **Shared cookie-name module.** `src/config/cookie-names.ts` exposes
   just the cookie-name constants, letting both the server runtime
   (`server.config.ts`) and browser utilities (`auth.utils.ts`) stop
-  hardcoding `'sh_lang'` / `'sh_csrf'` string literals.
+  hardcoding `'tpfwb_lang'` / `'tpfwb_csrf'` string literals.
 - **`useSelectedAdminPage` delegates to `useAdminPages`.** Both hooks
   previously registered independent `useQuery` calls against the
   `['admin-pages']` key, which React Query dedupes at fetch time but
@@ -1035,14 +1035,14 @@ cache keys with the SSR prefetch story documented above.
   the refresh cookie in the browser was already invalidated in the DB.
 - **Fix.** `src/proxy.ts` now performs a **preemptive silent refresh**
   before the admin gate runs:
-    1. Read the `sh_auth` cookie, base64-decode the JWT payload (no
+    1. Read the `tpfwb_auth` cookie, base64-decode the JWT payload (no
        signature verification — we wrote the cookie ourselves, we only
        need the `exp` claim).
     2. If `exp` is past or within a 10 s safety window, POST to Symfony
-       `/cms-api/v1/auth/refresh-token` with the `sh_refresh` value.
+       `/cms-api/v1/auth/refresh-token` with the `tpfwb_refresh` value.
     3. On success: mutate `req.cookies` (so Server Components reading
        `cookies()` for this request see the *fresh* access token) **and**
-       set rotated `sh_auth` / `sh_refresh` cookies on the outgoing
+       set rotated `tpfwb_auth` / `tpfwb_refresh` cookies on the outgoing
        response via `NextResponse.next({ request: { headers } })`.
     4. On failure: wipe both cookies. The admin gate below redirects to
        `/auth/login`; public paths just proceed anonymously.
@@ -1057,19 +1057,19 @@ cache keys with the SSR prefetch story documented above.
 ### Architecture
 - **Full BFF proxy**: All Symfony calls now go through a Next.js `/api/*`
   catch-all route (`src/app/api/[...path]/route.ts`). The browser never sees
-  the JWT; access/refresh tokens live in httpOnly `sh_auth` / `sh_refresh`
+  the JWT; access/refresh tokens live in httpOnly `tpfwb_auth` / `tpfwb_refresh`
   cookies managed by the proxy. Silent refresh on 401 is retried server-side.
-- **CSRF double-submit**: New `sh_csrf` cookie bootstrapped by
+- **CSRF double-submit**: New `tpfwb_csrf` cookie bootstrapped by
   `src/proxy.ts` (Next 16's new name for `middleware.ts`); unsafe requests
   attach `X-CSRF-Token` automatically in `src/api/base.api.ts`.
 - **Axios**: `baseURL` switched to `/api`, all `localStorage` token handling
   removed.
 - **Server Components everywhere sensible**:
-  - `src/app/layout.tsx` reads `sh_lang` cookie and sets `<html lang>`.
+  - `src/app/layout.tsx` reads `tpfwb_lang` cookie and sets `<html lang>`.
   - `src/app/[[...slug]]/layout.tsx` and `page.tsx` prefetch navigation +
     page content (new `/pages/by-keyword/{keyword}` endpoint) and export
     `generateMetadata` so titles are correct on the very first paint — no
-    more "SelfHelp V2 → real title" flicker.
+    more "TPF Workbench V2 → real title" flicker.
   - `src/app/admin/layout.tsx` gates admin by cookie and prefetches the
     admin tree + authenticated user profile.
   - New `src/app/privacy/page.tsx` static server component linked from the
@@ -1088,7 +1088,7 @@ cache keys with the SSR prefetch story documented above.
   triggering large unnecessary re-renders on each route change.
 
 ### State management
-- Preview mode now lives in `PreviewModeProvider`, backed by the `sh_preview`
+- Preview mode now lives in `PreviewModeProvider`, backed by the `tpfwb_preview`
   cookie so server and client render from the same request-scoped value.
 - `src/app/store/admin.store.ts` now stores only `selectedKeyword` instead
   of the whole page object; leaf components use the new
@@ -1100,7 +1100,7 @@ cache keys with the SSR prefetch story documented above.
 - **No more hardcoded locale → id map.** The `languages` table is
   user-editable (admins can rename, add, delete locales), so a hardcoded
   map drifted the moment any language changed. The proxy (`src/proxy.ts`)
-  now records only a `sh_accept_locale` *hint* cookie (the raw `Accept-Language`
+  now records only a `tpfwb_accept_locale` *hint* cookie (the raw `Accept-Language`
   tag). The authoritative resolution happens server-side in
   `resolveLanguageSSR()` which consults the live `/languages` list and
   matches against `language.locale` (exact, then prefix), falling back to
@@ -1213,7 +1213,7 @@ cache keys with the SSR prefetch story documented above.
 
 ### CSRF bootstrap for API-only clients
 - New `GET /api/csrf` endpoint (`src/app/api/csrf/route.ts`). Returns the
-  `sh_csrf` token and sets the cookie when missing. The browser flow
+  `tpfwb_csrf` token and sets the cookie when missing. The browser flow
   gets the cookie via `src/proxy.ts` on any page visit, so the UI
   never needs this endpoint. It exists so API-only callers (curl,
   Postman, integration tests) can acquire the double-submit token in
@@ -1222,7 +1222,7 @@ cache keys with the SSR prefetch story documented above.
 
 ### Auth-aware 404 page
 - `src/app/not-found.tsx` is a thin Server Component that reads the
-  httpOnly `sh_auth` cookie and passes a plain `isAuthenticated: boolean`
+  httpOnly `tpfwb_auth` cookie and passes a plain `isAuthenticated: boolean`
   to a new `src/app/NotFoundClient.tsx` which owns the Mantine UI. The
   "Sign in" button only renders for unauthenticated users; signed-in
   visitors see "Back to home" (filled variant) — a second "sign in"
@@ -1241,10 +1241,10 @@ cache keys with the SSR prefetch story documented above.
 - Our project had `middleware.ts` at the repo root. In Next 16 dev this
   silently does nothing — no error, no warning, just zero executions.
   Consequences we hit:
-  - `sh_csrf` was **never** bootstrapped, so every browser-initiated
+  - `tpfwb_csrf` was **never** bootstrapped, so every browser-initiated
     `POST /api/auth/login` returned `403 CSRF validation failed` on a
     fresh session (proxy log showed `hasCookie: false, hasHeader: false`).
-  - `sh_accept_locale` hint was never recorded, so the language
+  - `tpfwb_accept_locale` hint was never recorded, so the language
     resolver always fell back to the first `languages` row.
   - `/admin/*` cookie-gate redirect never fired, leaking the admin
     shell on unauthenticated direct visits (Symfony still refused the
@@ -1299,7 +1299,7 @@ cache keys with the SSR prefetch story documented above.
   looped to another 404. Rewritten to offer "Back to home" (`/`) and
   "Sign in" (`/auth/login`) side by side. Also split into a thin
   `async` server-component wrapper (`not-found.tsx`) that reads
-  `sh_auth` and a `NotFoundClient` client component that renders the
+  `tpfwb_auth` and a `NotFoundClient` client component that renders the
   Mantine UI — React 19 disallows function-valued props (like
   `component={Link}`) from crossing the RSC → CC boundary.
 - **`DOMPurify.sanitize is not a function` on SSR.**
@@ -1406,7 +1406,7 @@ cache keys with the SSR prefetch story documented above.
   the lazy-loaded `App\Entity\Group` (and by extension most auth /
   user endpoints) can trip it once after a code change.
 
-  **Fix on the backend side (run in `sh-selfhelp_backend`):**
+  **Fix on the backend side (run in `tpfwb-backend`):**
   ```bash
   php bin/console cache:clear --env=dev
   # or, if PHP still has handles open, delete manually after stopping PHP-FPM / Apache:

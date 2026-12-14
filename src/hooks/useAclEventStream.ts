@@ -64,7 +64,7 @@ import { useImpersonationStore } from '../app/store/impersonation.store';
 import { ROUTES } from '../config/routes.config';
 import { setAuthSseConnected } from './auth-sse-status';
 import { reconnectSharedSse, subscribeSharedSse } from '../utils/shared-sse';
-import { parseSyncMessageJson, SYNC_EVENT_NAME } from '@selfhelp/shared';
+import { parseSyncMessageJson, SYNC_EVENT_NAME } from '@tpfwb/shared';
 import {
     handleSyncMessage,
     reconcileAfterReopen,

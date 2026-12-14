@@ -24,7 +24,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { searchMenuPagesInPayload, type TNavigationSearchMode } from '@selfhelp/shared';
+import { searchMenuPagesInPayload, type TNavigationSearchMode } from '@tpfwb/shared';
 import { permissionAwareApiClient } from '../../../../../api/base.api';
 import { API_CONFIG } from '../../../../../config/api.config';
 import { useLanguageContext } from '../../../contexts/LanguageContext';

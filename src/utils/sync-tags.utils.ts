@@ -17,6 +17,7 @@ SPDX-License-Identifier: MPL-2.0
  * | `section:<id>` | the section details (F56) |
  * | `asset:<id>` | the asset lists; the asset selection is told through {@link subscribeSyncTags} (F121) |
  * | `attention` | the Needs attention list and its count (the dashboard badge, the menu) |
+ * | `texts` | the system texts of every language (`useSystemText`) |
  * | `page_lock:<id>` | nothing here; the page editor listens through {@link subscribeSyncTags} |
  *
  * The roots come from the query-key registry. A hidden tab only marks queries stale
@@ -27,8 +28,8 @@ SPDX-License-Identifier: MPL-2.0
  * (rule 6.3).
  */
 import type { QueryClient, Query } from '@tanstack/react-query';
-import { pageDependsOn, syncRefetchDelayMs } from '@selfhelp/shared';
-import { matchPluginSyncEntries } from '@selfhelp/shared/plugin-sdk';
+import { pageDependsOn, syncRefetchDelayMs } from '@tpfwb/shared';
+import { matchPluginSyncEntries } from '@tpfwb/shared/plugin-sdk';
 import type { IPageContent } from '../types/common/pages.type';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
 import { getPluginSyncEntries } from './plugin-sync-entries';
@@ -168,6 +169,10 @@ export function applySyncTags(queryClient: QueryClient, rawTags: readonly string
 
     if (tags.some((tag) => tag.startsWith('asset:'))) {
         void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ASSETS_ALL, refetchType });
+    }
+
+    if (tagSet.has('texts')) {
+        void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SYSTEM_TEXTS_ALL, refetchType });
     }
 
     if (tagSet.has('attention')) {

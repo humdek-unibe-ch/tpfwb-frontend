@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Page type shim.
  *
- * User-facing page contracts are sourced from `sh-selfhelp_shared` and consumed
+ * User-facing page contracts are sourced from `tpfwb-shared` and consumed
  * by both the web frontend and the mobile app. This file keeps legacy frontend
  * imports stable and only defines CMS-admin-only additions locally.
  */
@@ -106,7 +106,10 @@ export interface IPageField {
     type: string;
     default_value: string | null;
     help: string;
-    display: boolean;
+    /** true: a text per language (`translations`); false: a property, one value for everybody (`value`). */
+    translatable: boolean;
+    /** The stored value of a property field (null: not set); absent for a translatable field. */
+    value?: string | null;
     translations: IPageFieldTranslation[];
     config?: IFieldConfig;
 }

@@ -13,7 +13,7 @@ import { AUTH_COOKIE } from '../config/server.config';
  * for a given keyword — e.g. a fresh install without a `home` page, or a
  * broken internal link.
  *
- * We peek at the httpOnly `sh_auth` cookie here (only possible on the
+ * We peek at the httpOnly `tpfwb_auth` cookie here (only possible on the
  * server) to decide whether to render the "Sign in" CTA. The actual UI is
  * delegated to `NotFoundClient` because Mantine `Button component={Link}`
  * passes a function prop, which would fail the RSC → Client Component

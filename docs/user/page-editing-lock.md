@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: CMS administrators and content editors who edit pages.
 Status: active.
-Applies to: SelfHelp2 admin page editor (frontend 0.1.77 with core 0.1.50 and later).
+Applies to: TPF Workbench admin page editor (frontend 0.1.77 with core 0.1.50 and later).
 Last verified: 2026-11-23.
 
 Only one person edits a page at a time. This keeps two people from overwriting each other's work in the same draft.

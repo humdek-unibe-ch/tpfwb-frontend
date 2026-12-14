@@ -10,7 +10,7 @@ export { LanguageSelector } from './LanguageSelector';
 export { LoadingScreen } from './LoadingScreen';
 export { PreviewModeIndicator } from './PreviewModeIndicator';
 export { PreviewModeToggle } from './PreviewModeToggle';
-export { SelfHelpLogo } from './SelfHelpLogo';
+export { BrandLogo } from './BrandLogo';
 export { SelectIconField } from './SelectIconField';
 export { ThemeToggle } from './ThemeToggle';
 export { LinksGroup } from './navbar-links-group/NavbarLinksGroup';

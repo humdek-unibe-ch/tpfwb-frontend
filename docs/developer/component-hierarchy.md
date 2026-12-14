@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
-Last verified: 2026-06-03.
+Applies to: TPF Workbench Next.js frontend.
+Last verified: 2026-12-12.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Three-Tier Component Architecture
@@ -99,7 +99,7 @@ src/app/components/
 │   │   └── WebsiteFooterOptimized.tsx
 │   └── styles/            # Dynamic style components (82+ types)
 │       ├── BasicStyle.tsx
-│       ├── SelfHelpStyles.ts
+│       ├── TpfwbStyles.ts
 │       └── [Component]Style.tsx (75+ components)
 ├── shared/                # Cross-Context Components
 │   ├── auth/              # Authentication
@@ -109,7 +109,7 @@ src/app/components/
 │   │   ├── CustomModal.tsx
 │   │   ├── LanguageSelector.tsx
 │   │   ├── ThemeToggle.tsx
-│   │   ├── SelfHelpLogo.tsx
+│   │   ├── BrandLogo.tsx          # product mark; paths from src/config/brand.config.ts → public/brand/
 │   │   ├── BurgerMenuClient.tsx
 │   │   ├── navbar-links-group/
 │   │   └── debug/

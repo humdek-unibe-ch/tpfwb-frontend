@@ -13,7 +13,7 @@ const pages = [
     { id_pages: 10, keyword: 'home', url: '/home', id_page_types: 50, is_system: false, is_settings: false },
     { id_pages: 20, keyword: 'contact', url: '/contact', id_page_types: 50, is_system: false, is_settings: false },
     // Settings page with a low type id — Configuration only.
-    { id_pages: 30, keyword: 'sh-mail-config', url: '/sh-mail-config', id_page_types: 1, is_system: false, is_settings: true },
+    { id_pages: 30, keyword: 'tpfwb-mail-config', url: '/tpfwb-mail-config', id_page_types: 1, is_system: false, is_settings: true },
     // System page.
     { id_pages: 40, keyword: 'login', url: '/login', id_page_types: 2, is_system: true, is_settings: false },
 ];
@@ -52,20 +52,20 @@ describe('AclManagement (one-right page access)', () => {
         const content = within(screen.getByTestId('acl-page-group-content'));
 
         expect(system.getByLabelText('Can see login')).toBeInTheDocument();
-        expect(system.queryByLabelText('Can see sh-mail-config')).not.toBeInTheDocument();
+        expect(system.queryByLabelText('Can see tpfwb-mail-config')).not.toBeInTheDocument();
         expect(system.queryByLabelText('Can see home')).not.toBeInTheDocument();
 
-        expect(configuration.getByLabelText('Can see sh-mail-config')).toBeInTheDocument();
+        expect(configuration.getByLabelText('Can see tpfwb-mail-config')).toBeInTheDocument();
         expect(configuration.queryByLabelText('Can see login')).not.toBeInTheDocument();
         expect(configuration.queryByLabelText('Can see home')).not.toBeInTheDocument();
 
         expect(content.getByLabelText('Can see home')).toBeInTheDocument();
         expect(content.getByLabelText('Can see contact')).toBeInTheDocument();
         expect(content.queryByLabelText('Can see login')).not.toBeInTheDocument();
-        expect(content.queryByLabelText('Can see sh-mail-config')).not.toBeInTheDocument();
+        expect(content.queryByLabelText('Can see tpfwb-mail-config')).not.toBeInTheDocument();
 
         expect(screen.getAllByLabelText('Can see login')).toHaveLength(1);
-        expect(screen.getAllByLabelText('Can see sh-mail-config')).toHaveLength(1);
+        expect(screen.getAllByLabelText('Can see tpfwb-mail-config')).toHaveLength(1);
         expect(screen.getAllByLabelText('Can see home')).toHaveLength(1);
         expect(screen.getAllByLabelText('Can see contact')).toHaveLength(1);
     });

@@ -64,8 +64,8 @@ vi.mock('../../../../../utils/export-import.utils', () => ({
 import { NavigationExportImportPanel } from '../NavigationExportImportPanel';
 
 const bundle: INavigationBundle = {
-    format: 'selfhelp/navigation-bundle',
-    version: '2.0',
+    format: 'tpfwb/navigation-bundle',
+    version: '3.0',
     menus: {
         web_header: {
             items: [{ ref: 'home', parent_ref: null, item_type: 'page', position: 10, page_keyword: 'demo-home' }],
@@ -154,6 +154,21 @@ describe('NavigationExportImportPanel', () => {
         expect(screen.getByRole('button', { name: /Import navigation/i })).toBeEnabled();
     });
 
+    it('refuses a 2.0 menu bundle and names the version it takes', async () => {
+        const user = userEvent.setup();
+        setup();
+
+        await user.click(screen.getByRole('tab', { name: /Import/i }));
+        await user.click(screen.getByLabelText('Or paste JSON'));
+        await user.paste(JSON.stringify({ ...bundle, version: '2.0' }));
+
+        expect(await screen.findByText(/tpfwb\/navigation-bundle v3\.0/)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Validate import/i })).toBeDisabled();
+        expect(validateNavigationImport).not.toHaveBeenCalled();
+        expect(importNavigation).not.toHaveBeenCalled();
+        expect(mutateAsync).not.toHaveBeenCalled();
+    });
+
     it('disables import when validation returns errors', async () => {
         const user = userEvent.setup();
         validateNavigationImport.mockResolvedValue({
@@ -193,6 +208,6 @@ describe('NavigationExportImportPanel', () => {
         expect(mutateAsync).toHaveBeenCalledWith({ bundle, options: expect.objectContaining({
             keywordPrefix: '',
             menuPolicies: expect.objectContaining({ web_header: 'replace' }),
-        }) });
+        }) }, expect.objectContaining({ onError: expect.any(Function) }));
     });
 });

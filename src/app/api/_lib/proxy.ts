@@ -16,14 +16,14 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Impersonation rules (single source of truth):
  *
- *   1. `sh_impersonate` is httpOnly. JS cannot read it — preventing XSS
+ *   1. `tpfwb_impersonate` is httpOnly. JS cannot read it — preventing XSS
  *      from stealing the token.
  *   2. The catch-all proxy uses it as the Authorization header for every
  *      request that goes upstream EXCEPT the auth flow (`/auth/*`).
  *      Auth/refresh/logout always run as the *original admin* so the
  *      admin can stop impersonating cleanly even if the impersonation
  *      JWT is already expired or blacklisted.
- *   3. The matching `sh_impersonate_target_email` cookie is non-httpOnly
+ *   3. The matching `tpfwb_impersonate_target_email` cookie is non-httpOnly
  *      and contains nothing but the target user's email. The browser
  *      reads it to draw the "You are impersonating ..." banner.
  */
@@ -109,7 +109,7 @@ const UPSTREAM_HEADERS_TO_DROP = new Set([
 
 /**
  * Validates the CSRF double-submit pattern: the `X-CSRF-Token` header must
- * match the `sh_csrf` cookie. GET/HEAD requests skip validation.
+ * match the `tpfwb_csrf` cookie. GET/HEAD requests skip validation.
  *
  * Returns `null` on success, or a pre-built 403 response on failure.
  */
@@ -165,9 +165,9 @@ export function setAuthCookies(res: NextResponse, tokens: { access_token?: strin
 /**
  * Persist a freshly minted impersonation session.
  *
- *   - The JWT lands in `sh_impersonate` as **httpOnly**. JavaScript cannot
+ *   - The JWT lands in `tpfwb_impersonate` as **httpOnly**. JavaScript cannot
  *     read it; only this BFF or Symfony ever sees the value.
- *   - `target_email` lands in `sh_impersonate_target_email` (NOT httpOnly)
+ *   - `target_email` lands in `tpfwb_impersonate_target_email` (NOT httpOnly)
  *     so the React banner can show who is being impersonated. This cookie
  *     intentionally contains no secret material.
  *
@@ -205,7 +205,7 @@ export function clearAuthCookies(res: NextResponse): void {
     // Preview mode is meaningless without a session: the backend (core >= 0.1.18)
     // rejects an anonymous `preview=true` with 401. Both logout and a genuine
     // session expiry funnel through this helper, so clearing the long-lived,
-    // admin-set `sh_preview` cookie here stops a stale flag from leaving an
+    // admin-set `tpfwb_preview` cookie here stops a stale flag from leaving an
     // anonymous visitor stuck requesting drafts. It is a non-httpOnly UI cookie.
     res.cookies.set(PREVIEW_COOKIE, '', { ...COOKIE_COMMON, httpOnly: false, maxAge: 0 });
     clearImpersonationCookies(res);
@@ -273,7 +273,7 @@ export async function bufferRequest(req: NextRequest): Promise<BufferedRequest> 
 
 /**
  * Routes that operate on the admin's *session itself* — minting,
- * refreshing or invalidating the original `sh_auth` cookie. These
+ * refreshing or invalidating the original `tpfwb_auth` cookie. These
  * ALWAYS run with the admin token even during an impersonation session,
  * so the admin can:
  *   - keep their own session alive while impersonating (refresh),
@@ -309,7 +309,7 @@ function isAdminSessionRoute(upstreamPath: string): boolean {
  *     See {@link ADMIN_SESSION_ROUTE_PREFIXES} for the rationale.
  *   - For everything else (including `/auth/user-data`, `/auth/events`
  *     and the entire `/admin/*` + `/pages/*` surfaces) we prefer
- *     `sh_impersonate` and fall back to `sh_auth`.
+ *     `tpfwb_impersonate` and fall back to `tpfwb_auth`.
  *
  * Returns `null` when no token is available — the caller decides
  * whether to drop the Authorization header or proxy the request as
@@ -335,10 +335,10 @@ function pickUpstreamToken(
 /**
  * Replay a buffered request to Symfony with the given (optional) access
  * token overriding whatever is in the cookie jar. Pass no token to use
- * the current `sh_auth` cookie; pass the new token after a silent
+ * the current `tpfwb_auth` cookie; pass the new token after a silent
  * refresh so the retry uses the fresh credentials immediately.
  *
- * Impersonation: when an `sh_impersonate` cookie is present and we are
+ * Impersonation: when an `tpfwb_impersonate` cookie is present and we are
  * NOT proxying to `/auth/*`, the impersonation token wins over the admin
  * cookie. See `pickUpstreamToken`.
  */
@@ -374,7 +374,7 @@ export async function forwardBufferedToSymfony(
 }
 
 /**
- * Attempt an internal refresh using the sh_refresh cookie. Returns a
+ * Attempt an internal refresh using the tpfwb_refresh cookie. Returns a
  * {@link RefreshOutcome} so the caller can tell a genuinely dead session
  * (`invalid` → clear cookies, surface 401) apart from a transient backend
  * outage (`unreachable` → keep cookies, surface 503 so the client retries).

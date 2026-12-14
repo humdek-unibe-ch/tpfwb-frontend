@@ -9,7 +9,7 @@ import {
     _resetPluginStyleRegistry,
     type IStyleRegistryEntry,
     type TStylePlatform,
-} from '@selfhelp/shared/registry';
+} from '@tpfwb/shared/registry';
 import { filterStyleGroupsForAdd } from '../addSectionModal.utils';
 
 /** Build a minimal catalog style. Render target is resolved from the registry
@@ -22,8 +22,6 @@ function makeStyle(name: string, renderTarget?: TStylePlatform): IStyle {
         id: name.length,
         name,
         description: `${name} description`,
-        typeId: 1,
-        type: 'component',
         renderTarget,
         relationships: { allowedChildren: [], allowedParents: [] },
     };
@@ -106,7 +104,7 @@ describe('filterStyleGroupsForAdd', () => {
             canHaveChildren: false,
             placement: 'rootOnly',
         };
-        extendStyleRegistry({ 'qa-overlay': rootOnly }, { pluginId: 'qa-shp-addsection' });
+        extendStyleRegistry({ 'qa-overlay': rootOnly }, { pluginId: 'qa-tpfwb-pl-addsection' });
 
         const result = filterStyleGroupsForAdd({
             styleGroups: [group([makeStyle('qa-overlay', 'both'), makeStyle('container')])],

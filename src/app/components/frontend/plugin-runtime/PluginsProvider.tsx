@@ -35,6 +35,7 @@ import {
     type IPluginVersionWarning,
 } from './PluginRuntime';
 import { populatePluginRuntimeGlobals } from './runtime-globals.client';
+import { useSystemTexts } from '../../../../hooks/useSystemText';
 
 interface IPluginsContextValue {
     snapshot: IPluginRuntimeSnapshot;
@@ -115,7 +116,7 @@ function PluginsProvider({ apiBaseUrl = '/api', initialManifest, children }: IPl
         setIsBooting(true);
         // Stash the host's singleton modules on `globalThis` BEFORE we
         // dynamically import any plugin bundle. The plugin bundle's
-        // bare imports (react, @mantine/core, @selfhelp/shared/plugin-sdk,
+        // bare imports (react, @mantine/core, @tpfwb/shared/plugin-sdk,
         // …) hit the import map declared in `layout.tsx` and resolve
         // to `/api/plugins/runtime-shim/*`, which re-exports from
         // exactly this stash. Skipping this step makes the very first
@@ -141,6 +142,11 @@ function PluginsProvider({ apiBaseUrl = '/api', initialManifest, children }: IPl
             unsubscribe();
         };
     }, [data, runtime]);
+
+    const systemTexts = useSystemTexts();
+    useEffect(() => {
+        runtime.setSystemTexts(systemTexts);
+    }, [runtime, systemTexts]);
 
     const value: IPluginsContextValue = useMemo(
         () => ({

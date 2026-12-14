@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+import type { IAdminPagesListParams } from '../types/requests/admin/admin-pages-list.types';
 /**
  * React Query global configuration with tiered caching.
  *
@@ -152,6 +153,14 @@ export const REACT_QUERY_CONFIG = {
         NAVIGATION: (languageId: number) => ['navigation', languageId],
         NAVIGATION_ALL: ['navigation'],
 
+        // ── System texts (built-in visitor labels, `GET /texts/web`) ──────
+        SYSTEM_TEXTS: (languageId: number) => ['system-texts', 'web', languageId] as const,
+        SYSTEM_TEXTS_ALL: ['system-texts'],
+        // Every system text with its value and override per language (`GET /admin/texts/system`)
+        ADMIN_SYSTEM_TEXTS: ['admin-system-texts'],
+        // The global values with their texts per language (`GET /admin/texts/global`)
+        ADMIN_GLOBAL_TEXTS: ['admin-global-texts'],
+
         // ── Public page content (keyword-driven) ──────────────────────────
         PAGE_BY_KEYWORD: (keyword: string, languageId: number, preview = false) =>
             ['page-by-keyword', keyword, languageId, preview ? 'preview' : 'published'] as const,
@@ -174,7 +183,7 @@ export const REACT_QUERY_CONFIG = {
         PAGE_BY_PATH_ALL: ['page-by-keyword', '__path__'],
 
         // ── Form lists (`entry-form-list` / `data-view`) ───────────────────
-        // A list's state is keyed by `formListCacheKey` from `@selfhelp/shared`:
+        // A list's state is keyed by `formListCacheKey` from `@tpfwb/shared`:
         // ['form-list', apiBase, account|'guest', languageId, platform, pageId,
         //  sectionId, normalizedOwnParams]. Never share an entry across accounts:
         // the same URL shows different records to different people. Login,
@@ -195,6 +204,8 @@ export const REACT_QUERY_CONFIG = {
 
         // ── Admin page list ───────────────────────────────────────────────
         ADMIN_PAGES: ['admin-pages'],
+        /** One admin page list (`{}` = without marked-deleted pages); the admin layout prefetches it, `useAdminPages` reads it. */
+        ADMIN_PAGES_LIST: (params: IAdminPagesListParams) => ['admin-pages', params] as const,
 
         // ── First-class CMS apps ──────────────────────────────────────────
         ADMIN_CMS_APPS: ['admin-cms-apps'],
@@ -306,6 +317,7 @@ export const REACT_QUERY_CONFIG = {
         // ── Static / misc ─────────────────────────────────────────────────
         LANGUAGES: ['languages'],
         PUBLIC_LANGUAGES: ['public-languages'],
+        CMS_PREFERENCES: ['admin', 'cms-preferences'],
         LOOKUPS: ['lookups'],
         STYLE_GROUPS: ['style-groups'],
         // Data-access resource types plugins add (read by the roles screen,

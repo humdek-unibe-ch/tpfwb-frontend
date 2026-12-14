@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  * `PreviewModeContext` — SSR-safe preview-mode state.
  *
  * Mirrors the `LanguageContext` pattern: the server resolves the flag from
- * the `sh_preview` cookie (via `resolvePreviewSSR`), threads it down as
+ * the `tpfwb_preview` cookie (via `resolvePreviewSSR`), threads it down as
  * `initialPreviewMode`, and this provider hands the same value to both the
  * SSR render and the first client render. That removes the Zustand-persist
  * rehydration race that previously:
@@ -40,7 +40,7 @@ const PreviewModeContext = createContext<IPreviewModeContextValue | null>(null);
 interface IPreviewModeProviderProps {
     children: ReactNode;
     /**
-     * Preview flag resolved from the `sh_preview` cookie during SSR. Server
+     * Preview flag resolved from the `tpfwb_preview` cookie during SSR. Server
      * and client both start from this value so React hydration matches
      * exactly and the page-content query never re-keys on boot.
      */

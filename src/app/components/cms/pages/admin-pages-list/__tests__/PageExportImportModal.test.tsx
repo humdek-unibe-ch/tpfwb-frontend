@@ -61,8 +61,8 @@ vi.mock('next/navigation', () => ({
 import { PageExportImportModal } from '../PageExportImportModal';
 
 const navigationBundle: INavigationBundle = {
-    format: 'selfhelp/navigation-bundle',
-    version: '2.0',
+    format: 'tpfwb/navigation-bundle',
+    version: '3.0',
     import_hints: {
         default_keyword_prefix: 'demo-',
         default_route_prefix: '',
@@ -126,7 +126,7 @@ describe('PageExportImportModal — navigation bundle routing', () => {
         await waitFor(() => expect(validateNavigationImport).toHaveBeenCalledTimes(1));
         expect(validateImportPages).not.toHaveBeenCalled();
         const [sentBundle, sentOptions] = validateNavigationImport.mock.calls[0];
-        expect(sentBundle.format).toBe('selfhelp/navigation-bundle');
+        expect(sentBundle.format).toBe('tpfwb/navigation-bundle');
         expect(sentOptions).toMatchObject({
             keywordPrefix: 'demo-',
             routePrefix: '',
@@ -153,7 +153,7 @@ describe('PageExportImportModal — navigation bundle routing', () => {
                 description: null,
                 page_count: 1,
                 bundle: {
-                    format: 'selfhelp/page-bundle',
+                    format: 'tpfwb/page-bundle',
                     version: '1.0',
                     pages: [{ keyword: 'demo', url: '/demo' }],
                 },

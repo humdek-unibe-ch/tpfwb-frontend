@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import type { INavigationMenu } from '@selfhelp/shared';
+import type { INavigationMenu } from '@tpfwb/shared';
 import { WebsiteFooterLinks } from '../WebsiteFooterLinks';
 
 /**

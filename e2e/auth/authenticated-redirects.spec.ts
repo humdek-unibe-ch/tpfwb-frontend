@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  * already-authenticated guard, so a typed URL or stale bookmark did the same.
  *
  * These run against a real stack, so they exercise what the Vitest specs mock:
- * the actual httpOnly `sh_auth` cookie, the real `useUserData` round-trip, and
+ * the actual httpOnly `tpfwb_auth` cookie, the real `useUserData` round-trip, and
  * the real Next.js client-side navigation.
  *
  * Anonymous cases use a fresh `browser.newContext()` rather than a logout, so a
@@ -37,7 +37,7 @@ async function isLoginFormVisible(page: Page): Promise<boolean> {
 
 /**
  * Sign in through the login form once the login page has finished reading itself. The page asks for the
- * user first; that answer (401 for a visitor) makes the BFF delete the `sh_auth` cookie. A sign-in sent
+ * user first; that answer (401 for a visitor) makes the BFF delete the `tpfwb_auth` cookie. A sign-in sent
  * while that request is still on its way can have its fresh cookie deleted by the late answer, and the
  * visitor then looks signed out. Waiting until the page is settled keeps the test about the guard.
  */
@@ -47,7 +47,7 @@ async function signIn(page: Page, email: string, password: string, loginKeyword:
     await submitLogin(page, email, password, loginKeyword);
 }
 
-/** The picture of one state at both sizes (`SELFHELP_E2E_SHOTS` decides whether it is saved). */
+/** The picture of one state at both sizes (`TPFWB_E2E_SHOTS` decides whether it is saved). */
 async function takeBoth(shots: IPageShots, state: string): Promise<void> {
     await shots.take('auth-redirect', 'desktop', state);
     await shots.take('auth-redirect', 'phone', state);

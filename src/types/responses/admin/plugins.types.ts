@@ -184,7 +184,7 @@ export interface IAdminPluginListResponse {
 
 /**
  * Standardized compatibility-error payload. Snake_case to match the backend
- * `CompatibilityError::toArray()` and the shared `@selfhelp/shared`
+ * `CompatibilityError::toArray()` and the shared `@tpfwb/shared`
  * `IUpdatePreflightCheck` compatibility fields, so core preflight and plugin
  * install/update render the SAME shape (blocking component + required range).
  */

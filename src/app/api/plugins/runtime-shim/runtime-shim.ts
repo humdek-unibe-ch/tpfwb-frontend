@@ -9,12 +9,22 @@ import { NextResponse } from 'next/server';
 import {
     PLUGIN_RUNTIME_GLOBAL_KEY,
     isPluginRuntimeShimSpecifier,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
-const dynamicImport = new Function(
+const defaultDynamicImport = new Function(
     'specifier',
     'return import(specifier)',
 ) as (specifier: string) => Promise<Record<string, unknown>>;
+
+/** Live importer; tests may replace it to force the resolve-failure path. */
+let dynamicImport = defaultDynamicImport;
+
+/** Test-only: force the live-import fallback to succeed or fail. Pass `null` to restore. */
+export function setRuntimeShimImporterForTests(
+    fn: ((specifier: string) => Promise<Record<string, unknown>>) | null,
+): void {
+    dynamicImport = fn ?? defaultDynamicImport;
+}
 
 const VALID_IDENTIFIER = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
 

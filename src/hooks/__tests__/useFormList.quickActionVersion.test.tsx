@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { type ReactNode } from 'react';
 import { renderHook, act } from '@testing-library/react';
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
-import { formListCacheKey, type IFormListState } from '@selfhelp/shared';
+import { formListCacheKey, type IFormListState } from '@tpfwb/shared';
 import { PreviewModeProvider } from '../../app/components/contexts/PreviewModeContext';
 
 /**

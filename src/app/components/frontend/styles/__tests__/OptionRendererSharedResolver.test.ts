@@ -17,7 +17,7 @@ describe('option renderers shared resolver adoption', () => {
     it.each(OPTION_RENDERERS)('%s imports the shared resolver without a local copy', (relativePath) => {
         const source = readFileSync(new URL(relativePath, import.meta.url), 'utf8');
 
-        expect(source).toContain("from '@selfhelp/shared'");
+        expect(source).toContain("from '@tpfwb/shared'");
         expect(source).toContain('resolveOptions(');
         expect(source).not.toContain('function resolveOptions');
     });

@@ -3,6 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { openFilterCards } from '../../../../../../test-utils/openFilterCards';
 import { screen, within, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
@@ -45,7 +46,7 @@ const asset = (id: number, name: string, folderId: number | null, overrides: Rec
     extension: 'pdf',
     file_name: `${name}-00000000-0000-4000-8000-${String(id).padStart(12, '0')}.pdf`,
     size: 1,
-    alt: null,
+    translations: [],
     folder_id: folderId,
     roles: [],
     groups: [],
@@ -115,9 +116,12 @@ const openMenu = async (name: string) => {
 const menuItem = (name: string) => screen.findByRole('menuitem', { name, hidden: true });
 const menuItemNames = () => screen.queryAllByRole('menuitem', { hidden: true }).map((item) => item.textContent);
 /** A server refusal, shaped like the one axios rejects with. */
-const refusal = (status: number, error: string) => ({ response: { status, data: { error } } });
+/** A refusal in the error contract: a code in `error`, the sentence for a person in `message`. */
+const refusal = (status: number, message: string) => ({ response: { status, data: { error: 'refused', message } } });
 
 describe('AssetsList folder tree', () => {
+    beforeEach(() => openFilterCards('assets'));
+
     beforeEach(() => {
         requests.length = 0;
         hasPermission.mockReset().mockReturnValue(true);

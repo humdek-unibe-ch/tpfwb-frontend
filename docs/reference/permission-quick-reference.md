@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-11-19.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
@@ -95,7 +95,7 @@ try {
 - an unknown method where the routes on that path need different rights;
 - a list entry that is no longer needed.
 
-Run it with `npx vitest run src/config/__tests__/api-route-contract.test.ts`. The backend file comes from `SELFHELP_BACKEND_DIR` (default: the sibling `../sh-selfhelp_backend`); a missing file fails the test, it never skips. CI (`frontend-tests`) checks out the same-named backend branch, else `main`. When you add or change an endpoint, regenerate the backend file first if its route rows changed.
+Run it with `npx vitest run src/config/__tests__/api-route-contract.test.ts`. The backend file comes from `TPFWB_BACKEND_DIR` (default: the sibling `../tpfwb-backend`); a missing file fails the test, it never skips. CI (`frontend-tests`) checks out the same-named backend branch, else `main`. When you add or change an endpoint, regenerate the backend file first if its route rows changed.
 
 The lists in the test are explicit and each entry carries a reason: `bffOnly` (an entry the Next.js BFF answers or forwards; `backendPath` names the backend route whose rights it must have), `knownFailures` (a known mismatch that waits for a later fix, with its finding; it must keep failing, so the entry is removed when the cause is fixed), `unbuildable` and `methodOverrides`. Plugin host routes whose web right differs from the backend are known failures under F238.
 

@@ -7,8 +7,8 @@ SPDX-License-Identifier: MPL-2.0
  *
  * - Personas come from the screen registry by the persona contract of the
  *   backend fixture (`QaBaselineFixture`): one read-only user per distinct
- *   `admin.<area>.read`, `qa.read.<area-with-dashes>@selfhelp.test`, plus
- *   `qa.readupdate@selfhelp.test` and `qa.roleupdate@selfhelp.test`. No list of
+ *   `admin.<area>.read`, `qa.read.<area-with-dashes>@tpfwb.test`, plus
+ *   `qa.readupdate@tpfwb.test` and `qa.roleupdate@tpfwb.test`. No list of
  *   screens is copied here.
  * - One write-control matcher (verbs below) used for every screen.
  * - A recorder for every `/api/` response of a walk (400 and 403 fail it).
@@ -16,6 +16,7 @@ SPDX-License-Identifier: MPL-2.0
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
     ADMIN_SCREENS,
+    canOpenAdminScreen,
     type IAdminScreen,
     type TAdminScreenGroup,
 } from '../../src/config/admin-screens';
@@ -27,14 +28,14 @@ import { qaEnv } from './env';
 // ---------------------------------------------------------------------------
 
 /** The user of the read/update persona (view bit only on the QA items). */
-export const READ_UPDATE_EMAIL = 'qa.readupdate@selfhelp.test';
+export const READ_UPDATE_EMAIL = 'qa.readupdate@tpfwb.test';
 
 /**
  * The user of the role-editor persona: `admin.access`, `admin.role.read` and
  * `admin.role.update` and nothing else, so no `admin.permission.read`. It
  * proves the role form works for a role editor (fixture `qa_role_update`).
  */
-export const ROLE_UPDATE_EMAIL = 'qa.roleupdate@selfhelp.test';
+export const ROLE_UPDATE_EMAIL = 'qa.roleupdate@tpfwb.test';
 
 /** Permissions the role-editor persona holds (contract of `QaBaselineFixture`). */
 export const ROLE_UPDATE_PERMISSIONS: ReadonlySet<string> = new Set([
@@ -44,13 +45,13 @@ export const ROLE_UPDATE_PERMISSIONS: ReadonlySet<string> = new Set([
 ]);
 
 /** Interviewer: `form.on_behalf`; update on `qa_access_group` (December P10). */
-export const INTERVIEWER_EMAIL = 'qa.interviewer@selfhelp.test';
+export const INTERVIEWER_EMAIL = 'qa.interviewer@tpfwb.test';
 
 /**
  * Action editor without item grants: `admin.access`, `admin.action.read`,
  * `admin.action.update` (no create, no arms).
  */
-export const ACTION_EDITOR_EMAIL = 'qa.actioneditor@selfhelp.test';
+export const ACTION_EDITOR_EMAIL = 'qa.actioneditor@tpfwb.test';
 
 /** Permissions the action-editor persona holds (contract of `QaBaselineFixture`). */
 export const ACTION_EDITOR_PERMISSIONS: ReadonlySet<string> = new Set([
@@ -63,7 +64,7 @@ export const ACTION_EDITOR_PERMISSIONS: ReadonlySet<string> = new Set([
  * Blinded coordinator: users and jobs without `admin.action.arms.read`
  * (December P10). Read on `qa_access_group` from the access fixture.
  */
-export const BLINDED_EMAIL = 'qa.blinded@selfhelp.test';
+export const BLINDED_EMAIL = 'qa.blinded@tpfwb.test';
 
 /** Permissions the blinded persona holds (route rights only). */
 export const BLINDED_PERMISSIONS: ReadonlySet<string> = new Set([
@@ -73,7 +74,7 @@ export const BLINDED_PERMISSIONS: ReadonlySet<string> = new Set([
 ]);
 
 /** Participant the interviewer manages (`qa_access_group`). */
-export const PARTICIPANT_EMAIL = 'qa.participant@selfhelp.test';
+export const PARTICIPANT_EMAIL = 'qa.participant@tpfwb.test';
 
 /** Seeded randomized action the action-read persona may view (arms stay hidden). */
 export const BLIND_WALK_ACTION = 'qa_blind_walk';
@@ -104,27 +105,33 @@ export interface IReadPersona {
     /** The one read permission it holds besides `admin.access`, e.g. `admin.page_version.read`. */
     permission: string;
     email: string;
-    /** Every registry screen that this permission opens. */
+    /** Every registry screen that this permission opens, a screen of several read rights (Translations) included. */
     screens: IAdminScreen[];
 }
 
-/** `admin.page_version.read` -> `qa.read.page-version@selfhelp.test` (persona contract). */
+/** True when a caller holding `held` may open `screen` (its one read right, or any one of `read_permissions`). */
+export function screenOpensWith(screen: IAdminScreen, held: ReadonlySet<string>): boolean {
+    return canOpenAdminScreen(screen, (permission) => held.has(permission));
+}
+
+/** `admin.page_version.read` -> `qa.read.page-version@tpfwb.test` (persona contract). */
 export function readPersonaEmail(permission: string): string {
     const match = /^admin\.([a-z0-9_]+)\.read$/.exec(permission);
     if (!match) throw new Error(`"${permission}" is not an admin.<area>.read permission`);
-    return `qa.read.${match[1].replace(/_/g, '-')}@selfhelp.test`;
+    return `qa.read.${match[1].replace(/_/g, '-')}@tpfwb.test`;
 }
 
 /** One persona per distinct `admin.<area>.read` of the registry (the dashboard's `admin.access` has none). */
 export function readPersonas(): IReadPersona[] {
-    const byPermission = new Map<string, IAdminScreen[]>();
-    for (const screen of ADMIN_SCREENS as readonly IAdminScreen[]) {
-        if (!/^admin\.[a-z0-9_]+\.read$/.test(screen.read_permission)) continue;
-        byPermission.set(screen.read_permission, [...(byPermission.get(screen.read_permission) ?? []), screen]);
-    }
-    return [...byPermission.entries()]
-        .sort(([a], [b]) => (a < b ? -1 : 1))
-        .map(([permission, screens]) => ({ permission, email: readPersonaEmail(permission), screens }));
+    const screens = ADMIN_SCREENS as readonly IAdminScreen[];
+    const permissions = new Set(screens.map((screen) => screen.read_permission).filter((p) => /^admin\.[a-z0-9_]+\.read$/.test(p)));
+    return [...permissions]
+        .sort((a, b) => (a < b ? -1 : 1))
+        .map((permission) => ({
+            permission,
+            email: readPersonaEmail(permission),
+            screens: screens.filter((screen) => screenOpensWith(screen, new Set([permission]))),
+        }));
 }
 
 /** Permissions the read/update persona holds (contract): access, every read and update right the web knows. */
@@ -314,6 +321,11 @@ export const WRITE_CONTROL_EXCEPTIONS: readonly IWriteControlException[] = [
         pattern: /^run dry run$/,
         reason: 'a dry run writes nothing (C5): it only shows what the planner would do',
     },
+    {
+        screen: '*',
+        pattern: /^edit .+ \([a-z]{2,3}(-[a-z0-9]+)?\)(, translated)?$/,
+        reason: 'the language switch of a text editor (`LocaleTabBadges`) chooses the editing language, writes nothing',
+    },
 ];
 
 export interface IWriteControlRight {
@@ -333,7 +345,8 @@ export interface IWriteControlRight {
 export const WRITE_CONTROL_RIGHTS: readonly IWriteControlRight[] = [
     {
         screen: 'languages',
-        pattern: /^(add language|delete language)/,
+        // Row delete is "Delete <language name>" (admin UI wave); create stays "Add Language".
+        pattern: /^(add language|delete )/,
         permission: 'admin.language.update',
         reason: 'POST and DELETE /admin/languages need admin.language.update',
     },
@@ -349,7 +362,7 @@ export const WRITE_CONTROL_RIGHTS: readonly IWriteControlRight[] = [
         permission: 'admin.navigation.update',
         reason: 'menu item create and delete need admin.navigation.update',
     },
-    // Import apply (C12) is "any one of" the four item write rights; Export stays read-only.
+    // Import apply (C12) is "any one of" the item write rights (`TRANSLATIONS_WRITE_PERMISSIONS`); Export stays read-only.
     {
         screen: 'translations',
         pattern: /^import$/,
@@ -373,6 +386,18 @@ export const WRITE_CONTROL_RIGHTS: readonly IWriteControlRight[] = [
         pattern: /^import$/,
         permission: 'admin.data.read',
         reason: 'POST /admin/translations/import/apply accepts admin.data.read among the four apply rights',
+    },
+    {
+        screen: 'translations',
+        pattern: /^import$/,
+        permission: 'admin.asset.update',
+        reason: 'POST /admin/translations/import/apply accepts admin.asset.update (asset texts)',
+    },
+    {
+        screen: 'translations',
+        pattern: /^import$/,
+        permission: 'admin.text.update',
+        reason: 'POST /admin/translations/import/apply accepts admin.text.update (system texts and global values)',
     },
     {
         screen: 'translations',

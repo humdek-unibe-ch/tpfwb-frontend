@@ -61,17 +61,17 @@ jobs:
 
       - name: Plugins sync dry-run
         env:
-          SELFHELP_BACKEND_URL: ${{ vars.SELFHELP_BACKEND_URL }}
-          SELFHELP_API_TOKEN: ${{ secrets.SELFHELP_API_TOKEN }}
+          TPFWB_BACKEND_URL: ${{ vars.TPFWB_BACKEND_URL }}
+          TPFWB_API_TOKEN: ${{ secrets.TPFWB_API_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${SELFHELP_BACKEND_URL:-}" ]; then
-            echo "SELFHELP_BACKEND_URL not set; skipping plugins:sync dry-run."
-            echo "Set the repository variable SELFHELP_BACKEND_URL to enable this check."
+          if [ -z "${TPFWB_BACKEND_URL:-}" ]; then
+            echo "TPFWB_BACKEND_URL not set; skipping plugins:sync dry-run."
+            echo "Set the repository variable TPFWB_BACKEND_URL to enable this check."
             exit 0
           fi
-          npm run plugins:sync -- --backend "$SELFHELP_BACKEND_URL" --dry-run
-          if [ -n "$(git status --porcelain selfhelp.plugins.lock.json package.json 2>/dev/null)" ]; then
+          npm run plugins:sync -- --backend "$TPFWB_BACKEND_URL" --dry-run
+          if [ -n "$(git status --porcelain tpfwb.plugins.lock.json package.json 2>/dev/null)" ]; then
             echo "::error::plugins:sync produced uncommitted changes - the lock file or package.json is out of date."
             git status --porcelain
             exit 1

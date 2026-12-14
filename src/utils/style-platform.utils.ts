@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  * A style's render target is taken from the backend catalog (`IStyle.renderTarget`,
  * the `styleRenderTargets` lookup) when present — the installed catalog is
  * authoritative and may differ from the app build. When the backend value is
- * absent the shared registry (`@selfhelp/shared`) default applies, so existing
+ * absent the shared registry (`@tpfwb/shared`) default applies, so existing
  * styles keep showing everywhere.
  */
 import {
@@ -18,7 +18,7 @@ import {
     setToStylePlatform,
     type TConcretePlatform,
     type TStylePlatform,
-} from '@selfhelp/shared/registry';
+} from '@tpfwb/shared/registry';
 import { type IStyle } from '../types/responses/admin/styles.types';
 
 /** Resolve the render target (`web` | `mobile` | `both`) of a style. */

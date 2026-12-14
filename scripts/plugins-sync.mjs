@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * plugins-sync.mjs
  *
- * Reads the live plugin manifest from a SelfHelp backend and writes
- * a deterministic `selfhelp.plugins.lock.json` next to the project so
+ * Reads the live plugin manifest from a TPF Workbench backend and writes
+ * a deterministic `tpfwb.plugins.lock.json` next to the project so
  * deployments are reproducible. Frontend plugins ship as ESM bundles
  * loaded at runtime from `/plugin-artifacts/<id>-<ver>/...`, so this
  * script intentionally does NOT touch `package.json` — the host's
@@ -15,11 +15,11 @@ SPDX-License-Identifier: MPL-2.0
  * installed on a given CMS instance.
  *
  * Usage:
- *   node scripts/plugins-sync.mjs --backend https://cms.example.org [--lock selfhelp.plugins.lock.json] [--dry-run]
+ *   node scripts/plugins-sync.mjs --backend https://cms.example.org [--lock tpfwb.plugins.lock.json] [--dry-run]
  *
  * Environment variables:
- *   SELFHELP_BACKEND_URL  — alternative to --backend.
- *   SELFHELP_API_TOKEN    — optional bearer token (sent as Authorization header).
+ *   TPFWB_BACKEND_URL  — alternative to --backend.
+ *   TPFWB_API_TOKEN    — optional bearer token (sent as Authorization header).
  *
  * Exit codes:
  *   0 — sync complete (or dry-run reported no changes).
@@ -37,16 +37,16 @@ function argFlag(name) {
     return idx === -1 ? null : process.argv[idx + 1] ?? true;
 }
 
-const backendUrl = argFlag('backend') ?? process.env.SELFHELP_BACKEND_URL;
-const lockPath = path.resolve(process.cwd(), String(argFlag('lock') ?? 'selfhelp.plugins.lock.json'));
+const backendUrl = argFlag('backend') ?? process.env.TPFWB_BACKEND_URL;
+const lockPath = path.resolve(process.cwd(), String(argFlag('lock') ?? 'tpfwb.plugins.lock.json'));
 const dryRun = Boolean(argFlag('dry-run'));
 
 if (!backendUrl || typeof backendUrl !== 'string') {
-    console.error('plugins-sync: pass --backend https://... or set SELFHELP_BACKEND_URL.');
+    console.error('plugins-sync: pass --backend https://... or set TPFWB_BACKEND_URL.');
     process.exit(1);
 }
 
-const apiToken = process.env.SELFHELP_API_TOKEN;
+const apiToken = process.env.TPFWB_API_TOKEN;
 
 async function fetchManifest(base) {
     const url = `${base.replace(/\/$/, '')}/cms-api/v1/plugins/manifest`;

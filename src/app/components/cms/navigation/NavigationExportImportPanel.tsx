@@ -28,6 +28,7 @@ import {
 } from '@mantine/core';
 import { IconClipboard, IconDownload, IconEye, IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
+import { NAVIGATION_BUNDLE_FORMAT, NAVIGATION_BUNDLE_VERSION } from '@tpfwb/shared';
 import { AdminNavigationApi } from '../../../../api/admin/navigation.api';
 import { useAdminPages } from '../../../../hooks/useAdminPages';
 import {
@@ -36,7 +37,8 @@ import {
 } from '../../../../hooks/usePermissionChecks';
 import { useImportNavigationMutation } from '../../../../hooks/mutations/useImportNavigationMutation';
 import { useAllGroups } from '../../../../hooks/useGroups';
-import { downloadJsonFile } from '../../../../utils/export-import.utils';
+import { bundleProblemsOf, downloadJsonFile, type IBundleProblems } from '../../../../utils/export-import.utils';
+import { BundleProblemList } from '../shared/bundle-problems/BundleProblemList';
 import { parseApiError } from '../../../../utils/mutation-error-handler';
 import type {
     INavigationBundle,
@@ -62,7 +64,6 @@ interface INavigationExportImportPanelProps {
 
 const MISSING_PAGES_OPTIONS = [
     { value: 'strict', label: 'Strict — fail if pages are missing' },
-    { value: 'skip_missing', label: 'Skip missing — import what can be matched' },
     { value: 'create_stubs', label: 'Create stubs — create empty pages for missing keywords' },
 ] as const;
 
@@ -104,6 +105,7 @@ export function NavigationExportImportPanel({
     const [importOptions, setImportOptions] = useState<INavigationImportOptions>(DEFAULT_IMPORT_OPTIONS);
     const [validation, setValidation] = useState<INavigationImportValidationResult | null>(null);
     const [validateError, setValidateError] = useState<string | null>(null);
+    const [importProblems, setImportProblems] = useState<IBundleProblems | null>(null);
     const [isValidating, setIsValidating] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [demoLoadError, setDemoLoadError] = useState<string | null>(null);
@@ -171,7 +173,7 @@ export function NavigationExportImportPanel({
         try {
             const parsed = JSON.parse(text) as unknown;
             if (!isNavigationBundle(parsed)) {
-                setParseError('The JSON is not a valid selfhelp/navigation-bundle v2.0 (check "format", "version", and "menus").');
+                setParseError(`The JSON is not a valid ${NAVIGATION_BUNDLE_FORMAT} v${NAVIGATION_BUNDLE_VERSION} (check "format", "version", and "menus").`);
                 return;
             }
             setBundle(parsed);
@@ -315,11 +317,14 @@ export function NavigationExportImportPanel({
         }
         setIsValidating(true);
         setValidateError(null);
+        setImportProblems(null);
         try {
             const result = await AdminNavigationApi.validateNavigationImport(bundle, importOptions);
             setValidation(result);
         } catch (error) {
-            setValidateError(parseApiError(error).errorMessage);
+            const problems = bundleProblemsOf(error);
+            setImportProblems(problems);
+            setValidateError(problems ? null : parseApiError(error).errorMessage);
             setValidation(null);
         } finally {
             setIsValidating(false);
@@ -337,7 +342,13 @@ export function NavigationExportImportPanel({
         if (!bundle) {
             return;
         }
-        importMutation.mutate({ bundle, options: importOptions });
+        setImportProblems(null);
+        importMutation.mutate({ bundle, options: importOptions }, {
+            onError: (error) => {
+                setConfirmOpen(false);
+                setImportProblems(bundleProblemsOf(error));
+            },
+        });
     }
 
     if (!canExport && !canImport) {
@@ -527,7 +538,7 @@ export function NavigationExportImportPanel({
 
                             <Textarea
                                 label="Or paste JSON"
-                                placeholder='{ "format": "selfhelp/navigation-bundle", "menus": { ... } }'
+                                placeholder='{ "format": "tpfwb/navigation-bundle", "menus": { ... } }'
                                 minRows={6}
                                 value={importPaste}
                                 onChange={(event) => void handleImportPasteChange(event.currentTarget.value)}
@@ -540,10 +551,9 @@ export function NavigationExportImportPanel({
                                 description="Prepended to embedded page keywords to avoid collisions (leave empty when the bundle already namespaces them)."
                                 value={importOptions.keywordPrefix ?? ''}
                                 onChange={(event) => {
-                                    setImportOptions((current) => ({
-                                        ...current,
-                                        keywordPrefix: event.currentTarget.value,
-                                    }));
+                                    // Read the value now: React clears currentTarget before the updater runs.
+                                    const keywordPrefix = event.currentTarget.value;
+                                    setImportOptions((current) => ({ ...current, keywordPrefix }));
                                     setValidation(null);
                                 }}
                             />
@@ -553,10 +563,8 @@ export function NavigationExportImportPanel({
                                 description="Prepended to every embedded page route (e.g. /demo avoids clashing with /)."
                                 value={importOptions.routePrefix ?? ''}
                                 onChange={(event) => {
-                                    setImportOptions((current) => ({
-                                        ...current,
-                                        routePrefix: event.currentTarget.value,
-                                    }));
+                                    const routePrefix = event.currentTarget.value;
+                                    setImportOptions((current) => ({ ...current, routePrefix }));
                                     setValidation(null);
                                 }}
                             />
@@ -655,6 +663,7 @@ export function NavigationExportImportPanel({
                             </Group>
 
                             {validateError ? <Alert color="red">{validateError}</Alert> : null}
+                            {importProblems ? <BundleProblemList errors={importProblems.errors} warnings={importProblems.warnings} /> : null}
 
                             {validation && previewSummary ? (
                                 <Paper withBorder p="md">

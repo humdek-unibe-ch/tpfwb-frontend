@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-12-04.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
@@ -21,12 +21,12 @@ Source of truth: Controllers, JSON schemas, route definitions, and exported type
 
 | Method | Endpoint (Symfony)        | BFF route (browser-facing)              | Description                                            |
 |--------|---------------------------|-----------------------------------------|--------------------------------------------------------|
-| POST   | `/auth/login`             | `/api/auth/login`                       | User login with credentials. BFF sets `sh_auth` + `sh_refresh` httpOnly cookies; tokens are scrubbed from the response body. |
+| POST   | `/auth/login`             | `/api/auth/login`                       | User login with credentials. BFF sets `tpfwb_auth` + `tpfwb_refresh` httpOnly cookies; tokens are scrubbed from the response body. |
 | POST   | `/auth/verify-2fa`        | `/api/auth/verify-2fa`                  | Verify 2FA code (uses `localStorage` `pending2FA` key only) |
 | POST   | `/auth/refresh-token`     | `/api/auth/refresh` (proxy-only)        | Silent refresh — invoked by `src/proxy.ts` and the BFF retry loop, never by the browser directly. |
 | POST   | `/auth/set-language`      | `/api/auth/set-language`                | Update language preference. New tokens (if returned in body) are converted to cookies by `rotateCookiesFromBodyIfPresent()`. |
-| POST   | `/auth/logout`            | `/api/auth/logout`                      | User logout (clears `sh_auth` + `sh_refresh`).         |
-| GET    | _(Mercure hub, dynamic)_  | `/api/auth/events` _(SSE)_              | Browser opens an `EventSource` to this BFF route. It reads `sh_auth` (none: a visitor, served the public topic only), asks Symfony for the Mercure discovery payload (`hubUrl`, `impersonationTopic`, `systemUpdateTopic`, `syncTopics`, `token`), and pipes the upstream `text/event-stream` straight to the client. `useAclEventStream` invalidates `['user-data']` when `changed` carries the `acl` tag, which cascades into the navigation / page-content caches, and maps other `changed` tags to query invalidations ([live-sync.md](../developer/live-sync.md)). |
+| POST   | `/auth/logout`            | `/api/auth/logout`                      | User logout (clears `tpfwb_auth` + `tpfwb_refresh`).         |
+| GET    | _(Mercure hub, dynamic)_  | `/api/auth/events` _(SSE)_              | Browser opens an `EventSource` to this BFF route. It reads `tpfwb_auth` (none: a visitor, served the public topic only), asks Symfony for the Mercure discovery payload (`hubUrl`, `impersonationTopic`, `systemUpdateTopic`, `syncTopics`, `token`), and pipes the upstream `text/event-stream` straight to the client. `useAclEventStream` invalidates `['user-data']` when `changed` carries the `acl` tag, which cascades into the navigation / page-content caches, and maps other `changed` tags to query invalidations ([live-sync.md](../developer/live-sync.md)). |
 
 ## Page Management
 
@@ -102,7 +102,7 @@ Permissions: `admin.data.read`, `admin.data.delete`, `admin.data.delete_columns`
 
 ## Entry Lists and Data Views
 
-Core 0.1.44 and later. Used by the `entry-form-list` and `data-view` styles; the server decides access per request (page, section, ownership, table grant), so the BFF routes need no route permission. Writes go through the ordinary form endpoints (`POST /forms/submit`, `PUT /forms/update` with `update_based_on.record_id` and `expected_version`, `DELETE /forms/delete`). Contract: backend `docs/reference/api/22-form-lists.md`; helpers and types: `@selfhelp/shared` `API_ENDPOINTS.LISTS`, `formListState`, `formListErrors`.
+Core 0.1.44 and later. Used by the `entry-form-list` and `data-view` styles; the server decides access per request (page, section, ownership, table grant), so the BFF routes need no route permission. Writes go through the ordinary form endpoints (`POST /forms/submit`, `PUT /forms/update` with `update_based_on.record_id` and `expected_version`, `DELETE /forms/delete`). Contract: backend `docs/reference/api/22-form-lists.md`; helpers and types: `@tpfwb/shared` `API_ENDPOINTS.LISTS`, `formListState`, `formListErrors`.
 
 | Method | Endpoint (Symfony) | Description |
 | --- | --- | --- |

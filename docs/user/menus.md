@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: CMS administrators who edit site navigation.
 Status: active.
-Applies to: SelfHelp2 admin Menus builder.
+Applies to: TPF Workbench admin Menus builder.
 Last verified: 2026-11-16.
 
 The Menus builder configures the four system menus. It is not the page tree —

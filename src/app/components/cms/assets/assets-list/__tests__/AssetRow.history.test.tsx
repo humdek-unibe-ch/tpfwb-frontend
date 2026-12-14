@@ -23,7 +23,7 @@ const asset: IAsset = {
   url: '/cms-api/v1/assets/banner',
   mime_type: 'image/png',
   size: 1,
-  alt: null,
+  translations: [],
   folder_id: null,
   roles: [],
   groups: [],
@@ -89,7 +89,7 @@ describe('AssetRow history', () => {
       </AssetTreeProvider>,
     );
 
-    await user.click(screen.getByRole('button', { name: 'History' }));
+    await user.click(screen.getByRole('button', { name: /^History of / }));
 
     await waitFor(() => {
       expect(listMock).toHaveBeenCalledWith('asset', 9, 1, 20);

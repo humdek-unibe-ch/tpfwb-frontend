@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * ## Impersonation rule (must match `proxy.ts::pickUpstreamToken`)
  *
- * When `sh_impersonate` is present we use it for ANY upstream call that
+ * When `tpfwb_impersonate` is present we use it for ANY upstream call that
  * is NOT a session-lifecycle endpoint. That covers:
  *
  *   - `/pages/*`              → render the public site as the target,
@@ -54,7 +54,7 @@ import {
 import { IMPERSONATE_COOKIE } from '../../config/cookie-names';
 import { REFERRER_HOST_HEADER, externalReferrerHost } from '../../utils/referrer-host.utils';
 import { PAGE_VIEW_HEADER, PAGE_VIEW_HEADER_VALUE } from '../../utils/page-view.utils';
-import { buildPagesResolvePath, pageFromPayload } from '@selfhelp/shared';
+import { buildPagesResolvePath, pageFromPayload, type ISystemTextsResponse } from '@tpfwb/shared';
 import type { IGetPageResponse, IPageContent, ILanguage, INavigationPayload } from '../../shared';
 
 /** SSR cache lifetime for `/languages` in seconds. */
@@ -234,6 +234,15 @@ export const getFrontendPagesSSR = cache(async (languageId: number): Promise<unk
  */
 export const getNavigationSSR = cache(async (languageId: number): Promise<INavigationPayload | null> => {
     const envelope = await fetchJson<{ data?: INavigationPayload }>(`/navigation?language_id=${languageId}`);
+    return envelope?.data ?? null;
+});
+
+/**
+ * The system texts of the web audience in one language (`GET /texts/web`), for the
+ * `SYSTEM_TEXTS(languageId)` prefetch of the slug layout.
+ */
+export const getSystemTextsSSR = cache(async (languageId: number): Promise<ISystemTextsResponse | null> => {
+    const envelope = await fetchJson<{ data?: ISystemTextsResponse }>(`/texts/web?language_id=${languageId}`);
     return envelope?.data ?? null;
 });
 
@@ -446,9 +455,9 @@ export const getPublicLanguagesSSR = cache(async (): Promise<ILanguage[] | null>
  * Resolve the active language for an SSR request.
  *
  * Priority:
- *   1. Numeric `sh_lang` cookie, *if* it refers to a language still present
+ *   1. Numeric `tpfwb_lang` cookie, *if* it refers to a language still present
  *      in the languages list (defends against renames/removals).
- *   2. Locale string hint cookie `sh_accept_locale` (written by the proxy
+ *   2. Locale string hint cookie `tpfwb_accept_locale` (written by the proxy
  *      from `Accept-Language`) matched against `language.locale` — exact
  *      match first, then language-prefix match (e.g. `en` matches `en-GB`).
  *   3. First language in the list (treated as the system default).
@@ -574,7 +583,7 @@ export const resolvePageByPathSSRStatus = cache(
 /**
  * Resolve whether the current request should be rendered in preview mode.
  *
- * Authoritative source: the `sh_preview` cookie written by
+ * Authoritative source: the `tpfwb_preview` cookie written by
  * `PreviewModeProvider`. Any truthy value ("1", "true") counts; absent or
  * "0" means the published view. Keeping
  * the resolver in the same file as `resolveLanguageSSR` makes it obvious that
@@ -587,7 +596,7 @@ export const resolvePageByPathSSRStatus = cache(
  *
  * Preview serves the unpublished draft only to a caller who may edit the page
  * (`admin.page.update` plus the update grant; admin passes). Guests get 401;
- * signed-in callers without those rights get 403. The `sh_preview` cookie is
+ * signed-in callers without those rights get 403. The `tpfwb_preview` cookie is
  * long-lived and admin-set (CMS / live preview), so it can outlive the session.
  * Left ungated, that stale cookie would make every anonymous SSR render request
  * the draft and 401. We therefore gate preview on a live session cookie here:
@@ -616,7 +625,7 @@ export const resolvePreviewSSR = cache(async (): Promise<boolean> => {
 
 /**
  * Resolve the Mantine color-scheme choice for the current SSR request from
- * the `sh_color_scheme` cookie.
+ * the `tpfwb_color_scheme` cookie.
  *
  * - `'light'` / `'dark'`: explicit user choice → root layout sets
  *   `<html data-mantine-color-scheme="...">` directly so CSS picks the right

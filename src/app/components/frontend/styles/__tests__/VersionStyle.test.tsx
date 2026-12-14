@@ -35,14 +35,14 @@ const HEADINGS = {
     label_no_match: { content: 'Nothing matches the filter.' },
 };
 
-const PRODUCT_LINE = 'SelfHelp 0.1.43';
+const PRODUCT_LINE = 'TPF Workbench 0.1.43';
 
 function about(detail: boolean, overrides: Partial<IPlatformAbout> = {}): IPlatformAbout {
     const v = (version: string): string | null => (detail ? version : null);
 
     return {
         detail,
-        product: { name: 'SelfHelp', version: '0.1.43' },
+        product: { name: 'TPF Workbench', version: '0.1.43' },
         frameworks: [
             { name: 'PHP', version: v('8.4.2'), license: 'PHP-3.01' },
             { name: 'Symfony', version: v('7.4.1'), license: 'MIT' },

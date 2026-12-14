@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { normalizePreviewPath, pathForMobilePreviewSync } from '../previewPath';
-import { buildPagesResolvePath } from '@selfhelp/shared';
+import { buildPagesResolvePath } from '@tpfwb/shared';
 
 describe('Live Preview path resolve parity', () => {
     it('normalizes parameterized paths the same way as shared resolve', () => {
