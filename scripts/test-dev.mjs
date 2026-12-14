@@ -6,11 +6,11 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * `npm run test:dev -- <spec files or --grep ...>`: run those Playwright specs against the kept-alive QA
  * stack (`npm run e2e:up`), Chromium only. It starts nothing, resets nothing and stops nothing: the base
- * URL comes from the stack's state file. Run-unique `qa_` data and the pictures helper (`SELFHELP_E2E_SHOTS`)
+ * URL comes from the stack's state file. Run-unique `qa_` data and the pictures helper (`TPFWB_E2E_SHOTS`)
  * are described in `docs/developer/e2e-profiles.md`.
  *
  *   npm run test:dev -- e2e/auth/authenticated-redirects.spec.ts
- *   SELFHELP_E2E_SHOTS=<folder> npm run test:dev -- e2e/auth/authenticated-redirects.spec.ts
+ *   TPFWB_E2E_SHOTS=<folder> npm run test:dev -- e2e/auth/authenticated-redirects.spec.ts
  */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';

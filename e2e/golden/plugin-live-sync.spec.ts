@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Plugin live sync golden spec (task `2026-11-25-plugin-resource-hooks`, P10).
  *
- * Proves `sh2-qa-live` resource notices → Mercure → BFF → plugin sync maps, within 3 s
+ * Proves `tpfwb-qa-live` resource notices → Mercure → BFF → plugin sync maps, within 3 s
  * and without a reload. The QA plugin is installed by `scripts/e2e-stack.mjs` on golden runs.
  *
  * Run: `node scripts/e2e-stack.mjs golden --grep "plugin live sync"`
@@ -46,7 +46,7 @@ import {
 } from '../utils/qaLivePlugin';
 
 const LIVE_MS = 3_000;
-const HARD_MULTIPLIER = Math.max(1, Number(process.env.SELFHELP_E2E_PERF_HARD_MULTIPLIER ?? 1));
+const HARD_MULTIPLIER = Math.max(1, Number(process.env.TPFWB_E2E_PERF_HARD_MULTIPLIER ?? 1));
 const HARD_LIVE_MS = LIVE_MS * HARD_MULTIPLIER;
 
 async function expectLive(locator: Locator, what: string, since: number): Promise<void> {
@@ -73,7 +73,7 @@ async function expectLive(locator: Locator, what: string, since: number): Promis
     }
 }
 
-const ADMIN_EMAIL = process.env.QA_ADMIN_EMAIL ?? 'qa.admin@selfhelp.test';
+const ADMIN_EMAIL = process.env.QA_ADMIN_EMAIL ?? 'qa.admin@tpfwb.test';
 const FEEDBACK_FORM_ID = Number(process.env.QA_FEEDBACK_FORM_ID ?? 237);
 
 test.describe.serial('plugin live sync', () => {
@@ -93,7 +93,7 @@ test.describe.serial('plugin live sync', () => {
     const sessions: BrowserContext[] = [];
     const itemIds: number[] = [];
 
-    const emailOf = (who: string): string => `${tag}-${who}@selfhelp.test`;
+    const emailOf = (who: string): string => `${tag}-${who}@tpfwb.test`;
 
     async function makePage(suffix: string, options: Omit<Parameters<typeof createPage>[1], 'keyword'>): Promise<IMadePage> {
         const made = await createPage(admin, { keyword: `${tag}-${suffix}`, ...options });
@@ -397,7 +397,7 @@ test.describe.serial('plugin live sync', () => {
 
         const observer = await openAs(browser, participant.email, `/${jobPage.keyword}`);
 
-        const wrote = await therapistApi.call('POST', '/admin/plugins/sh2-qa-live/write-for', {
+        const wrote = await therapistApi.call('POST', '/admin/plugins/tpfwb-qa-live/write-for', {
             owner_user_id: participant.id,
             message: `${tag} trigger save`,
         });
@@ -409,7 +409,7 @@ test.describe.serial('plugin live sync', () => {
 
         const plugin = await admin.ok<{ manifest?: { listens?: string[] }; listens?: string[] }>(
             'GET',
-            '/admin/plugins/sh2-qa-live',
+            '/admin/plugins/tpfwb-qa-live',
         );
         const listed =
             plugin.manifest?.listens ??
@@ -419,7 +419,7 @@ test.describe.serial('plugin live sync', () => {
         expect(listed, `plugin detail listens: ${JSON.stringify(plugin).slice(0, 400)}`).toContain('record.saved');
 
         await observer.close();
-        const detail = await openAs(browser, ADMIN_EMAIL, '/admin/plugins/sh2-qa-live');
+        const detail = await openAs(browser, ADMIN_EMAIL, '/admin/plugins/tpfwb-qa-live');
         await expect(detail.getByRole('heading', { name: /QA Live/i })).toBeVisible({ timeout: 20_000 });
         await expect(detail.getByRole('tab', { name: 'Events' })).toBeVisible({ timeout: 15_000 });
         await detail.getByRole('tab', { name: 'Events' }).click();

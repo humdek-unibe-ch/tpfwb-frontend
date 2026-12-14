@@ -6,7 +6,7 @@ Applies to: frontend 0.2.1 and later.
 Last verified: 2026-12-11.
 Source of truth: `.agents/skills/impeccable/`, `PRODUCT.md`, `DESIGN.md` and the "Admin UI Consistency Rules" in `AGENTS.md`.
 
-Admin screens are built and reviewed with one design skill and two short context files in the repository root. The skill brings the design method; the two files bring what is specific to SelfHelp, so any agent produces screens that look and behave like the rest of the admin.
+Admin screens are built and reviewed with one design skill and two short context files in the repository root. The skill brings the design method; the two files bring what is specific to TPF Workbench, so any agent produces screens that look and behave like the rest of the admin.
 
 ## The three parts
 

@@ -58,7 +58,7 @@ describe('useAdminPages configuration pages', () => {
         useAdminStore.setState({ showDeletedPages: false });
     });
 
-    it('lists sh-mobile-config next to sh-mail-config when both are settings pages', async () => {
+    it('lists tpfwb-mobile-config next to tpfwb-mail-config when both are settings pages', async () => {
         // Same path AdminNavbar and NavigationSearch use: every page with
         // is_settings becomes a configurationPageLink (no keyword allow-list).
         hoisted.getAdminPages.mockResolvedValue([
@@ -79,8 +79,8 @@ describe('useAdminPages configuration pages', () => {
             },
             {
                 id_pages: 94,
-                keyword: 'sh-mail-config',
-                url: '/sh-mail-config',
+                keyword: 'tpfwb-mail-config',
+                url: '/tpfwb-mail-config',
                 id_parent_page: null,
                 is_headless: true,
                 is_open_access: false,
@@ -94,8 +94,8 @@ describe('useAdminPages configuration pages', () => {
             },
             {
                 id_pages: 95,
-                keyword: 'sh-mobile-config',
-                url: '/sh-mobile-config',
+                keyword: 'tpfwb-mobile-config',
+                url: '/tpfwb-mobile-config',
                 id_parent_page: null,
                 is_headless: true,
                 is_open_access: false,
@@ -114,12 +114,12 @@ describe('useAdminPages configuration pages', () => {
         await waitFor(() => expect(result.current.configurationPageLinks).toHaveLength(2));
 
         expect(result.current.configurationPageLinks.map((p) => p.keyword)).toEqual([
-            'sh-mail-config',
-            'sh-mobile-config',
+            'tpfwb-mail-config',
+            'tpfwb-mobile-config',
         ]);
-        expect(result.current.configurationPageLinks.find((p) => p.keyword === 'sh-mobile-config')).toMatchObject({
-            label: 'sh-mobile-config',
-            link: '/admin/pages/sh-mobile-config',
+        expect(result.current.configurationPageLinks.find((p) => p.keyword === 'tpfwb-mobile-config')).toMatchObject({
+            label: 'tpfwb-mobile-config',
+            link: '/admin/pages/tpfwb-mobile-config',
         });
     });
 });

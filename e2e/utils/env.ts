@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * The defaults below are the CANONICAL QA values owned by the backend
  * fixture {@link
- * https://github.com/humdek-unibe-ch/sh-selfhelp_backend `QaFrontendGoldenFixture`}
+ * https://github.com/humdek-unibe-ch/tpfwb-backend `QaFrontendGoldenFixture`}
  * (seeded by `composer test:reset-db`). The one-command harness
  * (`scripts/e2e-stack.mjs`, invoked by `npm run test:golden`) exports the
  * same values so a developer never has to set QA_* by hand. Keep them in
@@ -36,7 +36,7 @@ export function qaEnv(): IQaE2eEnv {
     return {
         baseUrl: process.env.BASE_URL ?? 'http://localhost:3000',
         loginKeyword: process.env.QA_LOGIN_KEYWORD ?? 'login',
-        email: process.env.QA_USER_EMAIL ?? 'qa.user@selfhelp.test',
+        email: process.env.QA_USER_EMAIL ?? 'qa.user@tpfwb.test',
         password: process.env.QA_USER_PASSWORD ?? 'QaPassw0rd!2026',
         formPageKeyword: process.env.QA_FORM_PAGE_KEYWORD ?? 'qa-feedback',
         submitLabel: process.env.QA_FORM_SUBMIT_LABEL ?? 'Save',

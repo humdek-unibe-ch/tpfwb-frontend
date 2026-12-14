@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
-import type { IPluginSettingViewItem } from '@selfhelp/shared/plugin-sdk';
+import type { IPluginSettingViewItem } from '@tpfwb/shared/plugin-sdk';
 
 const state = vi.hoisted(() => ({
     items: [] as IPluginSettingViewItem[],
@@ -52,7 +52,7 @@ describe('PluginSettingsForm (P8-A2)', () => {
     });
 
     it('shows the secret hint, omits untouched secrets, clears with null, and disables env overrides', async () => {
-        renderWithProviders(<PluginSettingsForm pluginId="sh2-shp-llm" />);
+        renderWithProviders(<PluginSettingsForm pluginId="tpfwb-pl-llm" />);
 
         expect(await screen.findByText(/Key: …9xyz/)).toBeInTheDocument();
         expect(screen.getByLabelText('Base URL')).toBeDisabled();

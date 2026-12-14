@@ -37,7 +37,7 @@ const listResponse: IRegistrationCodesListResponse = {
             consumed_at: '2026-06-02 12:30:00',
             is_consumed: true,
             id_users: 77,
-            user_email: 'qa.user@selfhelp.test',
+            user_email: 'qa.user@tpfwb.test',
         },
     ],
     pagination: { page: 2, pageSize: 50, totalCount: 1, totalPages: 1, hasNext: false, hasPrevious: true },
@@ -62,7 +62,7 @@ describe('AdminRegistrationCodesApi', () => {
         expect(result.codes[0]).toMatchObject({
             id: '1',
             id_users: 77,
-            user_email: 'qa.user@selfhelp.test',
+            user_email: 'qa.user@tpfwb.test',
             is_consumed: true,
         });
     });

@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { describe, it, expect } from 'vitest';
 import React from 'react';
-import { BASE_STYLE_REGISTRY, isStyleSupportedOnPlatform } from '@selfhelp/shared/registry';
+import { BASE_STYLE_REGISTRY, isStyleSupportedOnPlatform } from '@tpfwb/shared/registry';
 import { STYLE_IMPLS, getCssClass, getSpacingProps } from '../BasicStyle';
 
 /**
@@ -27,7 +27,7 @@ describe('BasicStyle dispatcher map', () => {
         expect(STYLE_IMPLS['definitely-not-a-real-style']).toBeUndefined();
     });
 
-    it('dispatches the kebab-cased style names renamed from camelCase in @selfhelp/shared 1.8.0', () => {
+    it('dispatches the kebab-cased style names renamed from camelCase in @tpfwb/shared 1.8.0', () => {
         // The dispatcher key must match the backend style_name; these were
         // renamed to kebab-case in lockstep (shared + backend + frontend).
         for (const name of ['reset-password', 'two-factor-auth', 'no-access', 'not-found', 'ref-container', 'entry-table']) {

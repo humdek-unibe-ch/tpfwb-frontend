@@ -4,13 +4,13 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * API Configuration
- * Backend is running at http://localhost/selfhelp
+ * Backend is running at http://localhost/tpfwb
  * Frontend is running at http://localhost:3000/Teilnahme
  *
  * Shared-package alignment
  * ------------------------
  * The `route` strings below mirror the public REST routes that the
- * mobile app consumes via `@selfhelp/shared`. The shared `ENDPOINTS`
+ * mobile app consumes via `@tpfwb/shared`. The shared `ENDPOINTS`
  * map carries the full `/cms-api/v1/...` prefix; this file uses the
  * BFF-relative form (without the prefix) because Next.js prepends
  * `/api/cms-api/v1` server-side.
@@ -20,11 +20,12 @@ SPDX-License-Identifier: MPL-2.0
  * permission metadata, which is web-only.
  *
  * NOTE: when adding a NEW public endpoint, add it to
- * `sh-selfhelp_shared/src/api/endpoints.ts` first so the mobile app
+ * `tpfwb-shared/src/api/endpoints.ts` first so the mobile app
  * gets it for free.
  */
 
 import { PERMISSIONS } from "../types/auth/jwt-payload.types";
+import { TRANSLATIONS_READ_PERMISSIONS, TRANSLATIONS_WRITE_PERMISSIONS } from "./admin-screens";
 import { ENDPOINTS as SHARED_ENDPOINTS, API_VERSION_PREFIX } from "../shared";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost/symfony';
@@ -46,6 +47,9 @@ export const SHARED_ROUTE_ALIGNMENT = {
     PAGES_RESOLVE_ROUTE: strip(SHARED_ENDPOINTS.PAGES.RESOLVE_ROUTE),
     LANGUAGES: strip(SHARED_ENDPOINTS.LANGUAGES),
 } as const;
+
+const TRANSLATIONS_READ_LIST = [...TRANSLATIONS_READ_PERMISSIONS];
+const TRANSLATIONS_WRITE_LIST = [...TRANSLATIONS_WRITE_PERMISSIONS];
 
 /**
  * Full BFF routing:
@@ -157,6 +161,12 @@ export const API_CONFIG = {
         // Public languages endpoint
         LANGUAGES: {
             route: '/languages',
+            permissions: []
+        },
+
+        // Public system texts of one audience in the request language (`language_id` query)
+        TEXTS_GET: {
+            route: (audience: 'web') => `/texts/${audience}`,
             permissions: []
         },
 
@@ -311,6 +321,14 @@ export const API_CONFIG = {
             route: '/admin/navigation/settings',
             permissions: [PERMISSIONS.ADMIN_NAVIGATION_UPDATE],
         },
+        ADMIN_NAVIGATION_MENU_HISTORY: {
+            route: (menuKey: string) => `/admin/navigation/menus/${menuKey}/history`,
+            permissions: [PERMISSIONS.ADMIN_NAVIGATION_READ],
+        },
+        ADMIN_NAVIGATION_SETTINGS_HISTORY: {
+            route: '/admin/navigation/settings/history',
+            permissions: [PERMISSIONS.ADMIN_NAVIGATION_READ],
+        },
         ADMIN_NAVIGATION_MENU_ITEM_CREATE: {
             route: (menuKey: string) => `/admin/navigation/menus/${menuKey}/items`,
             permissions: [PERMISSIONS.ADMIN_NAVIGATION_UPDATE],
@@ -373,45 +391,66 @@ export const API_CONFIG = {
             route: (id: number) => `/admin/languages/${id}`,
             permissions: [PERMISSIONS.ADMIN_LANGUAGE_UPDATE]
         },
+        ADMIN_LANGUAGES_RESTORE: {
+            route: (id: number) => `/admin/languages/${id}/restore`,
+            permissions: [PERMISSIONS.ADMIN_LANGUAGE_UPDATE]
+        },
 
-        // Translation workbench (C3–C7, C11–C12).
+        // System texts and global values (the text store).
+        ADMIN_TEXTS_SYSTEM_GET: {
+            route: '/admin/texts/system',
+            permissions: [PERMISSIONS.ADMIN_TEXT_READ],
+        },
+        ADMIN_TEXTS_SYSTEM_SAVE: {
+            route: '/admin/texts/system',
+            permissions: [PERMISSIONS.ADMIN_TEXT_UPDATE],
+        },
+        ADMIN_TEXTS_GLOBAL_GET: {
+            route: '/admin/texts/global',
+            permissions: [PERMISSIONS.ADMIN_TEXT_READ],
+        },
+        ADMIN_TEXTS_GLOBAL_SAVE: {
+            route: '/admin/texts/global',
+            permissions: [PERMISSIONS.ADMIN_TEXT_UPDATE],
+        },
+        ADMIN_TEXTS_GLOBAL_HISTORY: {
+            route: '/admin/texts/global/history',
+            permissions: [PERMISSIONS.ADMIN_TEXT_READ],
+        },
+        ADMIN_TEXTS_SYSTEM_HISTORY: {
+            route: '/admin/texts/system/history',
+            permissions: [PERMISSIONS.ADMIN_TEXT_READ],
+        },
+
+        // Translation workbench (C3–C7, C11–C12): any one read right of a translatable kind reads, any one update right
+        // writes; the server lists and writes only the kinds the caller may read or update.
         ADMIN_TRANSLATIONS_ENTRIES_GET: {
             route: '/admin/translations/entries',
-            permissions: [PERMISSIONS.ADMIN_LANGUAGE_READ],
+            permissions: TRANSLATIONS_READ_LIST,
         },
         ADMIN_TRANSLATIONS_ENTRIES_SAVE: {
             route: '/admin/translations/entries',
-            permissions: [
-                PERMISSIONS.ADMIN_PAGE_UPDATE,
-                PERMISSIONS.ADMIN_ACTION_UPDATE,
-                PERMISSIONS.ADMIN_NAVIGATION_UPDATE,
-                PERMISSIONS.ADMIN_DATA_READ,
-            ],
+            permissions: TRANSLATIONS_WRITE_LIST,
         },
         ADMIN_TRANSLATIONS_SUMMARY: {
             route: '/admin/translations/summary',
-            permissions: [PERMISSIONS.ADMIN_LANGUAGE_READ],
+            permissions: TRANSLATIONS_READ_LIST,
         },
         ADMIN_TRANSLATIONS_UNPUBLISHED: {
             route: '/admin/translations/unpublished',
-            permissions: [PERMISSIONS.ADMIN_LANGUAGE_READ],
+            permissions: TRANSLATIONS_READ_LIST,
         },
         ADMIN_TRANSLATIONS_EXPORT: {
             route: '/admin/translations/export',
-            permissions: [PERMISSIONS.ADMIN_LANGUAGE_READ],
+            permissions: TRANSLATIONS_READ_LIST,
         },
         ADMIN_TRANSLATIONS_IMPORT_PREVIEW: {
             route: '/admin/translations/import/preview',
-            permissions: [PERMISSIONS.ADMIN_LANGUAGE_READ],
+            permissions: TRANSLATIONS_READ_LIST,
         },
         ADMIN_TRANSLATIONS_IMPORT_APPLY: {
             route: '/admin/translations/import/apply',
-            permissions: [
-                PERMISSIONS.ADMIN_PAGE_UPDATE,
-                PERMISSIONS.ADMIN_ACTION_UPDATE,
-                PERMISSIONS.ADMIN_NAVIGATION_UPDATE,
-                PERMISSIONS.ADMIN_DATA_READ,
-            ],
+            permissions: TRANSLATIONS_WRITE_LIST,
         },
         ADMIN_NAVIGATION_MENU_ITEM_HISTORY: {
             route: (itemId: number) => `/admin/navigation/items/${itemId}/history`,
@@ -688,6 +727,14 @@ export const API_CONFIG = {
             route: '/admin/actions',
             permissions: [PERMISSIONS.ADMIN_ACTION_CREATE]
         },
+        ADMIN_ACTIONS_EXPORT: {
+            route: '/admin/actions/export',
+            permissions: [PERMISSIONS.ADMIN_ACTION_READ]
+        },
+        ADMIN_ACTIONS_IMPORT: {
+            route: '/admin/actions/import',
+            permissions: [PERMISSIONS.ADMIN_ACTION_CREATE]
+        },
         ADMIN_ACTIONS_GET_ONE: {
             route: (actionId: number) => `/admin/actions/${actionId}`,
             permissions: [PERMISSIONS.ADMIN_ACTION_READ]
@@ -809,7 +856,7 @@ export const API_CONFIG = {
         },
 
         // Admin system maintenance / update endpoints (instance-scoped).
-        // Routes mirror `@selfhelp/shared` SYSTEM_ENDPOINTS (BFF-relative form).
+        // Routes mirror `@tpfwb/shared` SYSTEM_ENDPOINTS (BFF-relative form).
         ADMIN_SYSTEM_VERSION: {
             route: '/admin/system/version',
             permissions: [PERMISSIONS.ADMIN_SYSTEM_READ]
@@ -861,7 +908,7 @@ export const API_CONFIG = {
             route: '/admin/system/update/frontend/request',
             permissions: [PERMISSIONS.ADMIN_SYSTEM_UPDATE]
         },
-        // Mobile-preview update flow: the optional selfhelp-mobile-preview web
+        // Mobile-preview update flow: the optional tpfwb-mobile-preview web
         // image ships independently of the core, so it can be enabled/updated
         // on its own. Reads guarded by read, the request by update (reused).
         ADMIN_SYSTEM_UPDATE_MOBILE_PREVIEW_RELEASES: {

@@ -6,12 +6,12 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend (cross-platform with the react-expo native renderer).
-Last verified: 2026-06-22.
+Applies to: TPF Workbench Next.js frontend (cross-platform with the react-expo native renderer).
+Last verified: 2026-12-09.
 Source of truth: Runtime renderers in this repo, the live backend style schema, and the committed `style-schema.snapshot.json` in this folder.
 
 This folder is the **frontend-side companion** to the LLM workflow that
-produces importable section JSON for SelfHelp pages. The prompt itself is
+produces importable section JSON for TPF Workbench pages. The prompt itself is
 generated on the backend from the live style/field schema; this guide
 explains how the pieces fit together, the **current** field-naming and
 field-scope contract, and how the curated examples here are kept valid.
@@ -26,11 +26,11 @@ field-scope contract, and how the curated examples here are kept valid.
 
 | Artefact | Path | Editable? |
 | --- | --- | --- |
-| Hand-maintained prompt base (stable rules) | `sh-selfhelp_backend/docs/ai/prompt_template_base.md` | **Yes** |
+| Hand-maintained prompt base (stable rules) | `tpfwb-backend/docs/ai/prompt_template_base.md` | **Yes** |
 | Live API endpoint (base + dynamic catalog) | `GET /cms-api/v1/admin/ai/section-prompt-template` | n/a (runtime) |
 | Machine-readable catalog | same endpoint with `?format=json` | n/a |
 | Task-filtered catalog | same endpoint with `?styles=card,simple-grid,…` | n/a |
-| Offline snapshot of the rendered prompt | `sh-selfhelp_backend/docs/ai/ai_section_generation_prompt.md` | No (regenerated, **not** the runtime source) |
+| Offline snapshot of the rendered prompt | `tpfwb-backend/docs/ai/ai_section_generation_prompt.md` | No (regenerated, **not** the runtime source) |
 | Curated example JSON | `../../../examples/sections/*.json` | Yes (manual curation, validated) |
 | DB-free schema snapshot used by validation | `style-schema.snapshot.json` (this folder) | No (regenerated from the live schema) |
 
@@ -38,13 +38,15 @@ The endpoint composes `prompt_template_base.md` with a **dynamically
 generated catalog** built from the backend `StyleSchemaService`. Each style
 in the catalog now exposes its `renderTarget` (`web` / `mobile` / `both`),
 and each field exposes its backend **scope** (`content` / `common` / `web`
-/ `mobile`), type, default, options, and help/placeholder. Editing the base
+/ `mobile`), type, default, options, and help/placeholder. The scope decides
+where the field goes in the bundle (see below). Editing the base
 file and re-hitting the endpoint is enough — no rebuild, no migrations.
 
 ## What the LLM produces
 
-A single JSON **array of sections** that the admin UI's **Import Sections**
-flow accepts at:
+A single JSON **section bundle** — an object
+`{ "format": "tpfwb/section-bundle", "version": "3.0", "sections": [ … ] }` —
+that the admin UI's **Import Sections** flow accepts at:
 
 ```text
 POST /cms-api/v1/admin/pages/{page_id}/sections/import
@@ -53,23 +55,47 @@ POST /cms-api/v1/admin/pages/{page_id}/sections/import
 The importer pre-validates the entire tree before writing anything and
 returns an error list (`{path, type, detail}`) on failures — unknown
 styles, unknown fields, invalid field-for-style combos, unknown locales,
-missing required keys.
+a text under `properties` (`text_in_properties`) or a property under
+`texts` (`property_in_texts`), a text for an item a structured property
+does not list (`unknown_text_key`), missing required keys. A bare array, another
+`format` or another `version` is refused first, with `400 bundle_format` or
+`400 bundle_version`.
 
-## The field-scope ⇄ locale contract
+## The field-scope ⇄ place contract
 
-Every field carries a backend-assigned **scope**. The scope decides both
-what the field means *and* which locale key it must use. Never re-derive
-scope on the consumer side — read it from the catalog.
+A section of a bundle holds its values in two objects, `properties` and
+`texts`, and nothing else besides `section_name`, `style_name` and
+`children` (any other key is refused with `unknown_key`). Every field carries
+a backend-assigned **scope**, and the scope decides which of the two it goes
+into. Never re-derive scope on the consumer side — read it from the catalog.
 
-| Scope | Meaning | Locale key | Example |
+| Scope | Meaning | Goes into | Example |
 | --- | --- | --- | --- |
-| `content` | Translatable, user-visible text | a **real** locale (`en-GB`, `de-CH`) | `"text": { "en-GB": { "content": "Hello" } }` |
-| `common` | Cross-platform behaviour/presentation | `"all"` | `"cols": { "all": { "content": "2" } }` |
-| `web` | Web-only enhancement | `"all"` | `"web_cols_lg": { "all": { "content": "3" } }` |
-| `mobile` | Native-only override | `"all"` | `"mobile_size": { "all": { "content": "lg" } }` |
+| `content` | Translatable, user-visible text | `texts`: key → a **real** locale (`en-GB`, `de-CH`) → text | `"texts": { "text": { "en-GB": "Hello", "de-CH": "Hallo" } }` |
+| `common` | Cross-platform behaviour/presentation | `properties`: name → one plain value | `"properties": { "cols": "2" }` |
+| `web` | Web-only enhancement | `properties` | `"properties": { "web_cols_lg": "3" }` |
+| `mobile` | Native-only override | `properties` | `"properties": { "mobile_size": "lg" }` |
 
-`global_fields` (`condition`, `data_config`, `css`, `css_mobile`, `debug`)
-are not locale-keyed — they are a flat object on the node.
+The five settings of every section (`condition`, `data_config`, `css`,
+`css_mobile`, `debug`) are ordinary properties: they go into `properties`
+like any other. There is no language-independent locale (`all`) any more and
+no `content` wrapper around a value. A text is written for **every content
+language** of the install and always for the default language.
+
+The words of an item of a structured property (the `options` of a `select`)
+are texts under the key `<field>.<item id>` — for an option, its `value`:
+
+```json
+{
+  "style_name": "select",
+  "properties": { "name": "mood", "options": [{ "value": "good" }, { "value": "bad" }] },
+  "texts": {
+    "label": { "en-GB": "Mood", "de-CH": "Stimmung" },
+    "options.good": { "en-GB": "Good", "de-CH": "Gut" },
+    "options.bad": { "en-GB": "Bad", "de-CH": "Schlecht" }
+  }
+}
+```
 
 Omit any field whose value equals the database default — the catalog lists
 the default for every field, and compact JSON is the goal.
@@ -115,7 +141,7 @@ Practical rules the prompt enforces:
 - Stacked variants (`dark:`, `hover:`) are preserved.
 
 The native renderer reads the raw `css_mobile` field and classifies each
-token via `@selfhelp/shared` (`classifyClassString`): **allow** (kept),
+token via `@tpfwb/shared` (`classifyClassString`): **allow** (kept),
 **remap** (rewritten to a native-safe equivalent), or **drop** (removed).
 The validator in this folder fails any example whose `css_mobile` contains
 a dropped token, so non-portable tokens cannot land in a curated example.
@@ -171,16 +197,20 @@ npm run validate:ai-examples        # → node scripts/validate-ai-examples.mjs
 npx vitest run src/app/components/frontend/styles/__tests__/aiExamples.validation.test.ts
 ```
 
-`scripts/validate-ai-examples.mjs` checks, per example: JSON shape, known
-style, valid-field-for-style, no obsolete naming (`mantine_*` / non-reserved
-`shared_*`), scope→locale correctness, slot parent/child constraints,
+`scripts/validate-ai-examples.mjs` checks, per example: JSON shape and the bundle
+envelope (`bundle_format`, `bundle_version`), known style, no other key on a
+section, valid-field-for-style, no obsolete naming (`mantine_*` / non-reserved
+`shared_*`), where a field goes (`text_in_properties` / `property_in_texts`),
+real locales and the default language in every text, the text keys of the items
+of a structured property (`unknown_text_key`), slot parent/child constraints,
 `renderTarget` warnings, default-omission warnings, and `css_mobile`
-classification (errors on dropped tokens) using `@selfhelp/shared`.
+classification (errors on dropped tokens) using `@tpfwb/shared`.
 
-When the backend schema changes, refresh the snapshot from the live schema
-(`GET /cms-api/v1/admin/ai/section-prompt-template?format=json`, or the
-backend `docs/reference/styles/style-field-audit.generated.json`) and re-run
-the validator.
+When the backend schema changes, refresh the snapshot from the backend's style
+audit: `php scripts/build-style-audit.php` in `tpfwb-backend` (reads the
+database) writes `docs/reference/styles/style-field-audit.generated.json`, then
+`node scripts/refresh-style-schema-snapshot.mjs` here copies what the validator
+needs from it. Re-run the validator.
 
 ## Frontend code that backs the prompt's promises
 
@@ -200,7 +230,7 @@ When a generation goes wrong:
 1. Reproduce with a focused snippet of the produced JSON.
 2. Identify the structural root cause (wrong scope/locale, missing rule,
    ambiguous wording).
-3. Edit `sh-selfhelp_backend/docs/ai/prompt_template_base.md` (stable rules
+3. Edit `tpfwb-backend/docs/ai/prompt_template_base.md` (stable rules
    only — never hardcode per-style field names there).
 4. Hit `GET /cms-api/v1/admin/ai/section-prompt-template` to confirm the
    catalog still resolves; optionally regenerate the offline snapshot.

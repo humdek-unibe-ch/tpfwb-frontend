@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 
-import { resolveBrandingPresentation, type INavigationBranding } from '@selfhelp/shared';
+import { resolveBrandingPresentation, type INavigationBranding } from '@tpfwb/shared';
 
 /** Vertical padding inside the single-row header (top + bottom). */
 export const WEB_HEADER_VERTICAL_PADDING = 16;

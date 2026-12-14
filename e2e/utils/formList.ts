@@ -47,9 +47,9 @@ export function formListEnv(): IFormListQaEnv {
         entriesKeyword: process.env.QA_LIST_PAGE_KEYWORD ?? 'qa-entries',
         eventsKeyword: process.env.QA_EVENTS_PAGE_KEYWORD ?? 'qa-events',
         wideKeyword: process.env.QA_WIDE_PAGE_KEYWORD ?? 'qa-wide',
-        user: { email: process.env.QA_USER_EMAIL ?? 'qa.user@selfhelp.test', password },
-        editor: { email: process.env.QA_LIST_EDITOR_EMAIL ?? 'qa.editor@selfhelp.test', password: process.env.QA_LIST_EDITOR_PASSWORD ?? password },
-        guest: { email: process.env.QA_LIST_GUEST_EMAIL ?? 'qa.guest@selfhelp.test', password: process.env.QA_LIST_GUEST_PASSWORD ?? password },
+        user: { email: process.env.QA_USER_EMAIL ?? 'qa.user@tpfwb.test', password },
+        editor: { email: process.env.QA_LIST_EDITOR_EMAIL ?? 'qa.editor@tpfwb.test', password: process.env.QA_LIST_EDITOR_PASSWORD ?? password },
+        guest: { email: process.env.QA_LIST_GUEST_EMAIL ?? 'qa.guest@tpfwb.test', password: process.env.QA_LIST_GUEST_PASSWORD ?? password },
     };
 }
 
@@ -111,7 +111,7 @@ async function browserFetch(page: Page, method: THttpVerb, path: string, data?: 
     return page.evaluate(
         async ({ method: verb, path: url, data: body, draftVersion: version }) => {
             const headers: Record<string, string> = {};
-            const readToken = () => document.cookie.split('; ').find((cookie) => cookie.startsWith('sh_csrf='))?.slice('sh_csrf='.length);
+            const readToken = () => document.cookie.split('; ').find((cookie) => cookie.startsWith('tpfwb_csrf='))?.slice('tpfwb_csrf='.length);
             if (verb !== 'GET') {
                 let token = readToken();
                 if (!token) {

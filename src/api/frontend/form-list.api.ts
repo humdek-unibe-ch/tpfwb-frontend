@@ -4,7 +4,6 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { permissionAwareApiClient } from '../base.api';
 import { API_CONFIG } from '../../config/api.config';
-import { LANGUAGE_INDEPENDENT_ID } from '@selfhelp/shared';
 import {
     formListRouteQuery,
     type IFormListCompareData,
@@ -51,7 +50,7 @@ export interface IFormListStateRequest {
  *
  * Every method unwraps the response envelope: the caller works with the
  * documented DTO. Errors keep their axios shape so `getFormStaleVersion` and
- * `getFormListRestoreBlocked` from `@selfhelp/shared` can read `data.reason`.
+ * `getFormListRestoreBlocked` from `@tpfwb/shared` can read `data.reason`.
  */
 export class FormListApi {
     /** The server-rendered state of one list for the current visitor and URL state. */
@@ -176,9 +175,12 @@ export class FormListApi {
     ): string {
         const params = new URLSearchParams({
             page_id: String(pageId),
-            file_language: String(options.fileLanguage ?? LANGUAGE_INDEPENDENT_ID),
             index: String(options.index ?? 0),
         });
+        // A file stored without a language is the answer when no file language is named
+        if (options.fileLanguage !== undefined) {
+            params.set('file_language', String(options.fileLanguage));
+        }
         if (options.preview) {
             // A download acts on the same page version the history shows.
             params.set('preview', '1');

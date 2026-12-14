@@ -2,9 +2,9 @@
 
 Audience: Frontend developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend `>=0.1.41` (core `>=0.1.21`, `@selfhelp/shared >=1.15.3`, mobile image `>=0.1.20`).
+Applies to: TPF Workbench Next.js frontend `>=0.1.41` (core `>=0.1.21`, `@tpfwb/shared >=1.15.3`, mobile image `>=0.1.20`).
 Last verified: 2026-06-24.
-Source of truth: `src/app/admin/preview/[[...slug]]/page.tsx`, `src/app/components/cms/live-preview/LivePreview.tsx`, `src/app/components/cms/live-preview/LivePreviewWebPane.tsx`, `src/app/components/cms/live-preview/PreviewNavigationContext.tsx`, `src/app/components/cms/live-preview/livePreviewLayout.ts`, `src/app/store/livePreview.store.ts`, `src/app/[[...slug]]/DynamicPageClient.tsx`, `src/app/components/cms/pages/mobile-preview/mobilePreviewUrl.ts`, `src/app/components/cms/pages/page-inspector/PageInspector.tsx`, and the shared bridge contract `@selfhelp/shared` `types/preview-bridge.ts`.
+Source of truth: `src/app/admin/preview/[[...slug]]/page.tsx`, `src/app/components/cms/live-preview/LivePreview.tsx`, `src/app/components/cms/live-preview/LivePreviewWebPane.tsx`, `src/app/components/cms/live-preview/PreviewNavigationContext.tsx`, `src/app/components/cms/live-preview/livePreviewLayout.ts`, `src/app/store/livePreview.store.ts`, `src/app/[[...slug]]/DynamicPageClient.tsx`, `src/app/components/cms/pages/mobile-preview/mobilePreviewUrl.ts`, `src/app/components/cms/pages/page-inspector/PageInspector.tsx`, and the shared bridge contract `@tpfwb/shared` `types/preview-bridge.ts`.
 
 The **Live Preview** is a dedicated, full-screen surface for **testing the real
 flow** of a CMS page on **web and mobile side-by-side** — as opposed to the page
@@ -12,7 +12,7 @@ editor's inline [Mobile preview panel](./mobile-preview-panel.md), which is a
 quick-snippet view of a single page. It opens in a **new tab** from the editor,
 renders the **real public website inline** on the left (header menu, page
 content, footer) and a chosen mobile **device frame** on the right (phone /
-tablet × portrait / landscape, using the real `selfhelp-mobile-preview` image),
+tablet × portrait / landscape, using the real `tpfwb-mobile-preview` image),
 and lets the admin **navigate freely** through the app like a real user — with
 the two panes kept **synchronized** on the same page (see
 [Synchronized navigation](#synchronized-navigation)).
@@ -34,9 +34,9 @@ preview-language control: it keeps the web pane live and cleanly remounts the
 mobile frame with a fresh language-scoped session. Theme changes remain live in
 both directions.
 
-> Embed contract + the off-menu modal: [`sh-selfhelp_mobile` → developer/mobile-preview.md](../../../sh-selfhelp_mobile/docs/developer/mobile-preview.md).
-> Mint/exchange + the `admin.mobile_preview.read` permission: [`sh-selfhelp_backend` → reference/api/20-admin-system-maintenance.md](../../../sh-selfhelp_backend/docs/reference/api/20-admin-system-maintenance.md) and the migration `Version20260623193630`.
-> Version contract: [`sh-selfhelp_backend` → developer/cross-repo-compatibility-matrix.md](../../../sh-selfhelp_backend/docs/developer/cross-repo-compatibility-matrix.md).
+> Embed contract + the off-menu modal: [`tpfwb-mobile` → developer/mobile-preview.md](../../../tpfwb-mobile/docs/developer/mobile-preview.md).
+> Mint/exchange + the `admin.mobile_preview.read` permission: [`tpfwb-backend` → reference/api/20-admin-system-maintenance.md](../../../tpfwb-backend/docs/reference/api/20-admin-system-maintenance.md) and the migration `Version20260623193630`.
+> Version contract: [`tpfwb-backend` → developer/cross-repo-compatibility-matrix.md](../../../tpfwb-backend/docs/developer/cross-repo-compatibility-matrix.md).
 
 ## Design goals
 
@@ -72,7 +72,7 @@ both directions.
 | Web pane | `LivePreviewWebPane.tsx` | **Inline** (no iframe). Renders the real public renderer (`DynamicPageClient`) + client-composed website chrome (header menu, in-app theme/language/profile controls, footer) wrapped in `PreviewNavigationProvider`. |
 | Nav interception | `PreviewNavigationContext.tsx` | Lets the navigating styles drive the preview instead of the admin app (see below). |
 | Layout math | `livePreviewLayout.ts` | Pure, unit-tested device-frame sizing for the mobile pane. |
-| Mobile bridge contract | `@selfhelp/shared` `types/preview-bridge.ts` | Single source of truth for the `postMessage` types, the `previewShell`/`parentOrigin` param names, and the `isPreviewBridgeMessage` guard. |
+| Mobile bridge contract | `@tpfwb/shared` `types/preview-bridge.ts` | Single source of truth for the `postMessage` types, the `previewShell`/`parentOrigin` param names, and the `isPreviewBridgeMessage` guard. |
 
 ## How it works
 
@@ -103,10 +103,10 @@ both directions.
    re-mints when **draft** or **language** changes or on a mobile reload — but
    **not** on device/orientation change.
 5. **Draft.** Owned by the shared `PreviewModeContext`. The toolbar **Draft**
-   switch toggles it (which also writes the `sh_preview` cookie), the inline web
+   switch toggles it (which also writes the `tpfwb_preview` cookie), the inline web
    reads it live, and the mobile pane re-mints with it. It is defaulted **on** the
    **first** time the surface is ever opened in a browser (a one-time
-   localStorage flag); after that the saved `sh_preview` choice wins, so a
+   localStorage flag); after that the saved `tpfwb_preview` choice wins, so a
    deliberate "Published" preview is **not reset to draft on every reload**.
 6. **Mobile idle unloading.** The mobile iframe is its own dev client; to keep the
    Expo dev server responsive it is **unloaded while the tab is hidden** and
@@ -141,13 +141,13 @@ re-renders the web pane, drives the mobile frame, and mirrors the master URL.
   routes, external links, new-tab links and modifier-clicks are left to behave
   normally. Outside the preview the context is `null`, so these components keep
   their exact existing behaviour — the change is purely additive.
-- **Mobile → shell (bridge).** The mobile frame runs the `@selfhelp/shared`
+- **Mobile → shell (bridge).** The mobile frame runs the `@tpfwb/shared`
   preview bridge (`previewShell=1` + `parentOrigin`). On each in-app navigation it
-  posts `selfhelp-preview:navigated { keyword }`; the shell sets `currentKeyword`
+  posts `tpfwb-preview:navigated { keyword }`; the shell sets `currentKeyword`
   (which re-renders the inline web pane). On (re)load the mobile frame posts
-  `selfhelp-preview:ready` and the shell pushes the canonical keyword back, so a
+  `tpfwb-preview:ready` and the shell pushes the canonical keyword back, so a
   re-mint / HMR reload re-syncs.
-- **Command down (mobile).** The shell posts `selfhelp-preview:navigate { keyword }`;
+- **Command down (mobile).** The shell posts `tpfwb-preview:navigate { keyword }`;
   the mobile frame performs a **soft** `router.replace` — no reload, so app state
   and the scoped preview session survive. A keyword missing on mobile shows the
   mobile "page not found" state.
@@ -166,8 +166,8 @@ re-renders the web pane, drives the mobile frame, and mirrors the master URL.
 Theme and language deliberately use different synchronization paths:
 
 - **Theme is live and two-way.** The shell and mobile frame exchange
-  `selfhelp-preview:set-preferences` /
-  `selfhelp-preview:preferences-changed`, but the live payload is normalized to
+  `tpfwb-preview:set-preferences` /
+  `tpfwb-preview:preferences-changed`, but the live payload is normalized to
   `{ colorScheme, locale: null }`. Switching light/dark/auto in either pane
   updates the other without a reload.
 - **Language is URL-bound and web-driven.** The web pane's
@@ -183,7 +183,7 @@ Theme and language deliberately use different synchronization paths:
   live bridge again.
 
 The mobile half (bridge + the in-frame draft banner) lives in the mobile repo —
-see [§3b/§3c](../../../sh-selfhelp_mobile/docs/developer/mobile-preview.md). The
+see [§3b/§3c](../../../tpfwb-mobile/docs/developer/mobile-preview.md). The
 web pane has **no** postMessage bridge: it renders inline and its navigation is
 intercepted in-process via `PreviewNavigationContext`. (The legacy web
 `PreviewShellBridge` + `buildWebPreviewUrl` were removed once the web pane went
@@ -243,7 +243,7 @@ nav logic: on preview boot the app opens an **off-menu** keyword as a modal over
 home (`modal=auto`, the default). The builder also accepts an explicit override
 (`modal=on`/`off`), surfaced through the route query
 (`/admin/preview/<keyword>?modal=on`) and forwarded to the iframe URL. See the
-[mobile doc §3a](../../../sh-selfhelp_mobile/docs/developer/mobile-preview.md).
+[mobile doc §3a](../../../tpfwb-mobile/docs/developer/mobile-preview.md).
 
 ## Permission
 
@@ -271,5 +271,5 @@ version contract tracks this (`release-manifest.json#supports.core >=0.1.48`).
 - `mobile-preview/__tests__/mobilePreviewUrl.test.ts` — the builder, the `modal`
   override (emitted for `on`/`off`, omitted for `auto`), and the
   `previewShell`/`parentOrigin` bridge params (gated on `previewShell`).
-- `@selfhelp/shared` `types/__tests__/preview-bridge.test.ts` — the shared
+- `@tpfwb/shared` `types/__tests__/preview-bridge.test.ts` — the shared
   contract: the `isPreviewBridgeMessage` guard and `previewKeywordFromPath`.

@@ -26,7 +26,7 @@ SPDX-License-Identifier: MPL-2.0
  * Each change must show in the observer within 3 s, without a reload (the brief's bound).
  *
  * The stack must publish for real: the QA backend swaps the Mercure hub for a recorder in
- * `APP_ENV=test`, and `SELFHELP_E2E_REAL_HUB=1` (set by `scripts/e2e-stack.mjs`) makes the recorder
+ * `APP_ENV=test`, and `TPFWB_E2E_REAL_HUB=1` (set by `scripts/e2e-stack.mjs`) makes the recorder
  * forward every update to the test hub.
  *
  * Run: `node scripts/e2e-stack.mjs golden --grep live.sync`. On Windows the harness starts Playwright
@@ -67,10 +67,10 @@ import {
 const LIVE_MS = 3_000;
 /**
  * A single-threaded backend (`php -S` on Windows) answers the several requests of one refetch one after
- * the other. The e2e harness relaxes its hard limits by this factor there (`SELFHELP_E2E_PERF_HARD_MULTIPLIER`,
+ * the other. The e2e harness relaxes its hard limits by this factor there (`TPFWB_E2E_PERF_HARD_MULTIPLIER`,
  * 3 on Windows, 1 on CI); a change that shows later than 3 s is still recorded as a warning.
  */
-const HARD_MULTIPLIER = Math.max(1, Number(process.env.SELFHELP_E2E_PERF_HARD_MULTIPLIER ?? 1));
+const HARD_MULTIPLIER = Math.max(1, Number(process.env.TPFWB_E2E_PERF_HARD_MULTIPLIER ?? 1));
 const HARD_LIVE_MS = LIVE_MS * HARD_MULTIPLIER;
 
 /**
@@ -100,7 +100,7 @@ async function expectLive(locator: Locator, what: string, since: number): Promis
     }
 }
 
-const ADMIN_EMAIL = process.env.QA_ADMIN_EMAIL ?? 'qa.admin@selfhelp.test';
+const ADMIN_EMAIL = process.env.QA_ADMIN_EMAIL ?? 'qa.admin@tpfwb.test';
 
 /** The QA feedback form (fixture `QaFrontendGoldenFixture`): the data store table the delayed-result page reads. */
 const FEEDBACK_FORM_ID = Number(process.env.QA_FEEDBACK_FORM_ID ?? 237);
@@ -129,7 +129,7 @@ test.describe.serial('live sync', () => {
     const sessions: BrowserContext[] = [];
     const extraRoleIds: number[] = [];
 
-    const emailOf = (who: string): string => `${tag}-${who}@selfhelp.test`;
+    const emailOf = (who: string): string => `${tag}-${who}@tpfwb.test`;
 
     async function makePage(suffix: string, options: Omit<Parameters<typeof createPage>[1], 'keyword'>): Promise<IMadePage> {
         const made = await createPage(admin, { keyword: `${tag}-${suffix}`, ...options });

@@ -24,8 +24,8 @@ export function fixtureInstallDatabaseUrl(databaseUrl, testToken = process.env.T
     if (!dbName) {
         return databaseUrl;
     }
-    // Always append: a base that already ends in `_test` (CI `selfhelp_test`)
-    // still gets another `_test` under APP_ENV=test (`selfhelp_test_test`).
+    // Always append: a base that already ends in `_test` (CI `tpfwb_test`)
+    // still gets another `_test` under APP_ENV=test (`tpfwb_test_test`).
     parsed.pathname = `/${dbName}${suffix}`;
     return parsed.href;
 }

@@ -4,7 +4,7 @@ Audience: frontend developers.
 Status: active.
 Applies to: frontend 0.1.70 with core 0.1.43 and later.
 Last verified: 2026-12-11.
-Source of truth: `src/api/admin/asset.api.ts`, `src/hooks/useAssets.ts`, `src/app/components/cms/assets/`, and the backend contract in `sh-selfhelp_backend/docs/reference/api/06-admin-assets.md`.
+Source of truth: `src/api/admin/asset.api.ts`, `src/hooks/useAssets.ts`, `src/app/components/cms/assets/`, and the backend contract in `tpfwb-backend/docs/reference/api/06-admin-assets.md`.
 
 ## Model
 

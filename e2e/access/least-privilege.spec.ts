@@ -59,6 +59,7 @@ import {
     readPersonaEmail,
     readPersonas,
     readUpdatePermissions,
+    screenOpensWith,
     visibleMenuGroupLabels,
     visibleSecret,
     waitForAdminMenu,
@@ -66,7 +67,6 @@ import {
     type IControl,
     type TWriteVerb,
 } from '../utils/access';
-import { openFilterCard, showColumn } from '../utils/adminTable';
 import { loginAs } from '../utils/loginAs';
 import { qaEnv } from '../utils/env';
 import { ARMS_HIDDEN_EXPLANATION, ARMS_HIDDEN_TEXT } from '../../src/utils/api-error-texts';
@@ -78,14 +78,51 @@ const MENU_SCREENS = SCREENS.filter((s) => s.in_menu);
 // The helpers' own checks (no stack needed)
 // ---------------------------------------------------------------------------
 
+/** The filter card of a list screen starts folded: open it with the Filters button when it is closed. */
+async function openFilters(page: Page): Promise<void> {
+    const toggle = page.getByRole('button', { name: /^Filters/ });
+    if ((await toggle.getAttribute('aria-expanded')) === 'false') {
+        await toggle.click();
+    }
+}
+
+/** Origin (and other optional columns) start hidden: tick them in the Columns menu when needed. */
+async function showTableColumn(page: Page, label: string): Promise<void> {
+    await page.getByRole('button', { name: /^Columns/ }).click();
+    const checkbox = page.getByRole('group', { name: 'Show columns' }).getByRole('checkbox', { name: label });
+    if (!(await checkbox.isChecked())) {
+        await checkbox.click();
+    }
+    await page.keyboard.press('Escape');
+}
+
 test.describe('access walk helpers', () => {
     test('persona emails follow the persona contract', () => {
-        expect(readPersonaEmail('admin.page_version.read')).toBe('qa.read.page-version@selfhelp.test');
-        expect(readPersonaEmail('admin.section.read')).toBe('qa.read.section@selfhelp.test');
+        expect(readPersonaEmail('admin.page_version.read')).toBe('qa.read.page-version@tpfwb.test');
+        expect(readPersonaEmail('admin.section.read')).toBe('qa.read.section@tpfwb.test');
         const emails = readPersonas().map((p) => p.email);
-        expect(emails).toContain('qa.read.section@selfhelp.test');
+        expect(emails).toContain('qa.read.section@tpfwb.test');
         expect(emails).not.toContain(READ_UPDATE_EMAIL);
         expect(new Set(emails).size).toBe(emails.length);
+    });
+
+    test('a persona opens every screen its one read right opens, Translations by any one of its read rights', () => {
+        const screensOf = (permission: string) => readPersonas().find((p) => p.permission === permission)?.screens.map((s) => s.id) ?? [];
+        expect(screensOf('admin.text.read')).toEqual(expect.arrayContaining(['system-texts', 'translations']));
+        expect(screensOf('admin.action.read')).toEqual(expect.arrayContaining(['actions', 'translations']));
+        expect(screensOf('admin.user.read')).not.toContain('translations');
+        const translations = SCREENS.find((s) => s.id === 'translations')!;
+        expect(screenOpensWith(translations, new Set(['admin.asset.read']))).toBe(true);
+        expect(screenOpensWith(translations, new Set(['admin.group.read']))).toBe(false);
+    });
+
+    test('the language switch of a text editor is not a write control', () => {
+        const controls = [
+            { name: 'Edit Deutsch (Schweiz) (de-CH)', kind: 'button' },
+            { name: 'Edit English (GB) (en-GB), translated', kind: 'button' },
+            { name: 'Edit text', kind: 'button' },
+        ];
+        expect(matchWriteControls(controls, 'system-texts').map((c) => c.name)).toEqual(['Edit text']);
     });
 
     test('the matcher names write verbs and spares filter resets', () => {
@@ -108,14 +145,14 @@ test.describe('access walk helpers', () => {
     test('a create or delete control whose route needs a right the persona holds is not a problem; without the right it is', () => {
         const controls = [
             { name: 'Add language', kind: 'button' },
-            { name: 'Delete language', kind: 'menuitem' },
+            { name: 'Delete English (GB)', kind: 'button' },
             { name: 'Create Group', kind: 'button' },
         ];
         const held = new Set(['admin.language.update']);
         expect(matchWriteControls(controls, 'languages', [], held).map((c) => c.name)).toEqual(['Create Group']);
         expect(matchWriteControls(controls, 'languages', [], new Set()).map((c) => c.name)).toEqual([
             'Add language',
-            'Delete language',
+            'Delete English (GB)',
             'Create Group',
         ]);
         // The exception is tied to its screen.
@@ -264,22 +301,24 @@ async function openAllMenuGroups(page: Page): Promise<void> {
 }
 
 /**
- * The menu shows exactly the screens in `held` (a set of read permissions) and
+ * The menu shows exactly the screens that `held` (a set of read permissions) opens
+ * (`canOpenAdminScreen`: Translations opens on any one of its read rights) and
  * their group headings. Pages lists pages, not a link to `/admin/pages`, so for
  * it only the group heading is compared.
  */
 async function assertMenu(page: Page, held: ReadonlySet<string>, problems: string[]): Promise<void> {
     await openAllMenuGroups(page);
     for (const screen of MENU_SCREENS) {
-        const allowed = held.has(screen.read_permission);
+        const allowed = screenOpensWith(screen, held);
         if (screen.id === 'pages') continue;
+        const rights = (screen.read_permissions ?? [screen.read_permission]).join(' or ');
         const present = (await menuEntry(page, screen).count()) > 0;
-        if (allowed && !present) problems.push(`menu: "${screen.label}" is missing (${screen.read_permission} held)`);
-        if (!allowed && present) problems.push(`menu: "${screen.label}" is shown without ${screen.read_permission}`);
+        if (allowed && !present) problems.push(`menu: "${screen.label}" is missing (${rights} held)`);
+        if (!allowed && present) problems.push(`menu: "${screen.label}" is shown without ${rights}`);
     }
     const expectedGroups = new Set<string>();
     for (const screen of MENU_SCREENS) {
-        if (!held.has(screen.read_permission)) continue;
+        if (!screenOpensWith(screen, held)) continue;
         const label = MENU_GROUP_LABEL[screen.group];
         if (label) expectedGroups.add(label);
         if (screen.group === 'cms-apps') expectedGroups.add('App configs');
@@ -520,10 +559,10 @@ test.describe('least privilege: a role editor without the permission catalogue r
         );
         expect(opened, 'the Roles screen opens from the menu').toBe(true);
 
-        await openFilterCard(page);
         const search = page.getByRole('textbox', { name: 'Search roles' });
         const roleRow = async (name: string): Promise<Locator> => {
-            // The list filters when the filter is applied, not while typing.
+            // The list filters when the filter is applied, not while typing; the filter card starts folded.
+            await openFilters(page);
             await search.fill(name);
             await page.getByRole('button', { name: 'Apply Filters' }).click();
             await recorder.settle(page);
@@ -536,7 +575,7 @@ test.describe('least privilege: a role editor without the permission catalogue r
         // A role it holds in full: the edit dialog opens and names every permission.
         recorder.screen = 'Roles (edit qa_read_role)';
         const held = await roleRow('qa_read_role');
-        await held.getByRole('button', { name: 'Edit qa_read_role' }).click();
+        await held.getByRole('button', { name: /^Edit / }).click();
         const dialog = page.getByRole('dialog');
         await dialog.waitFor({ state: 'visible', timeout: 15_000 });
         await recorder.settle(page);
@@ -560,7 +599,7 @@ test.describe('least privilege: a role editor without the permission catalogue r
         // A role it does not hold in full (qa_read_update has every read and update right): no enabled edit (can_update).
         recorder.screen = 'Roles (qa_read_update)';
         const above = await roleRow('qa_read_update');
-        await expect(above.getByRole('button', { name: 'Edit qa_read_update' })).toBeDisabled();
+        await expect(above.getByRole('button', { name: /^Edit / })).toBeDisabled();
         result.walked.push('Roles (qa_read_update, edit disabled)');
 
         summarise(ROLE_UPDATE_EMAIL, recorder, result);
@@ -759,14 +798,14 @@ test.describe('least privilege: December action reader sees a blinded randomized
         const row = page.getByRole('row', { name: new RegExp(BLIND_WALK_ACTION) });
         await expect(row, `the seeded action ${BLIND_WALK_ACTION} is listed for the action-read persona`).toHaveCount(1, { timeout: 20_000 });
         await expect(row.getByText(ARMS_HIDDEN_TEXT), 'the content column says that the arms are hidden').toBeVisible();
-        const edit = row.getByRole('button', { name: /edit action/i });
+        const edit = row.getByRole('button', { name: /^Edit / });
         if ((await edit.count()) > 0) await expect(edit, 'Edit is not usable without admin.action.arms.read').toBeDisabled();
 
         // Versions: the history of a randomized action is refused (403 arms_hidden). The dialog opens, says so, and
         // offers nothing to compare (the compare control lives in the history it cannot load).
         recorder.screen = 'Actions (Versions)';
         await recorder.expectRefusal(HISTORY_REFUSED, async () => {
-            await row.getByRole('button', { name: 'Versions' }).click();
+            await row.getByRole('button', { name: /^Versions of / }).click();
             const dialog = page.getByRole('dialog');
             await expect(dialog.getByText(ARMS_HIDDEN_EXPLANATION), 'the history dialog explains that the arms are hidden').toBeVisible({ timeout: 20_000 });
             await expect(dialog.getByRole('checkbox'), 'no version can be picked for a compare').toHaveCount(0);
@@ -780,7 +819,7 @@ test.describe('least privilege: December action reader sees a blinded randomized
         recorder.screen = 'Actions (Trigger log)';
         let recordRef = '';
         await recorder.expectRefusal(DETAIL_PROBE_REFUSED, async () => {
-            await row.getByRole('button', { name: 'Trigger log' }).click();
+            await row.getByRole('button', { name: /^Trigger log of / }).click();
             const logDialog = page.getByRole('dialog');
             recordRef = await recordRefOfTriggerLog(logDialog);
             await logDialog.getByRole('button', { name: 'Expand outcome' }).first().click();
@@ -790,10 +829,9 @@ test.describe('least privilege: December action reader sees a blinded randomized
             await closeDialog(page, recorder);
         });
 
-        // Dry run: with the record of the trigger log it answers with the neutral outcome (same probe of the detail).
+        // Dry run: behind the row "More actions" menu; with the record of the trigger log it answers with the neutral outcome.
         recorder.screen = 'Actions (Dry run)';
         await recorder.expectRefusal(DETAIL_PROBE_REFUSED, async () => {
-            // Dry run sits in the row's "More actions" menu.
             await row.getByRole('button', { name: /^More actions for / }).click();
             await page.getByRole('menuitem', { name: 'Dry run' }).click();
             const dryRun = page.getByRole('dialog');
@@ -828,8 +866,9 @@ test.describe('least privilege: December blinded coordinator', () => {
         const jobsOpened = await openFromMenuAndScan(page, recorder, screenById('scheduled-jobs'), [], problems, result, BLINDED_PERMISSIONS);
         expect(jobsOpened, 'the Scheduled Jobs screen opens from the menu').toBe(true);
 
-        // The rows are told apart by their place in the action ("Job 0"), in the Origin column hidden by default.
-        await showColumn(page, 'Origin');
+        // Origin holds "Job 0" / "Job 1" and the action name; the Columns menu starts with it hidden.
+        await showTableColumn(page, 'Origin');
+
         const taskRow = page.getByRole('row').filter({ hasText: 'Job 0' });
         await expect(taskRow, 'the done task job (the group change) of the randomized block is listed').toHaveCount(1, { timeout: 20_000 });
         await expect(taskRow.getByText(ARMS_HIDDEN_TEXT).first(), 'the list hides the description of the job').toBeVisible();
@@ -844,9 +883,9 @@ test.describe('least privilege: December blinded coordinator', () => {
         await checkSurface(page, recorder, { label: `Scheduled Jobs (task job detail, ${taskTransactions} transactions opened one by one)`, screenId: 'scheduled-jobs', scope: taskDialog }, problems, result, BLINDED_PERMISSIONS);
         await closeDialog(page, recorder);
 
-        // The queued mail waits a month: widen the date range to find it.
+        // The queued mail waits a month: widen the date range to find it (filters start folded).
         recorder.screen = 'Scheduled Jobs (queued mail job)';
-        await openFilterCard(page);
+        await openFilters(page);
         await page.getByRole('textbox', { name: 'Date From' }).fill('');
         await page.getByRole('textbox', { name: 'Date To' }).fill('');
         await page.getByRole('button', { name: /apply filters/i }).click();
@@ -886,7 +925,7 @@ test.describe('least privilege: December blinded coordinator', () => {
         // ---- Users: the participant, its disabled write controls, the timeline (also with the action filter), the membership history
         const usersOpened = await openFromMenuAndScan(page, recorder, screenById('users'), [], problems, result, BLINDED_PERMISSIONS);
         expect(usersOpened, 'the Users screen opens from the menu').toBe(true);
-        await openFilterCard(page);
+        await openFilters(page);
         await page.getByRole('textbox', { name: /search users/i }).fill('QA Participant');
         await page.getByRole('button', { name: /apply filters/i }).click();
         await recorder.settle(page);
@@ -906,7 +945,7 @@ test.describe('least privilege: December blinded coordinator', () => {
 
         // The action filter is a server filter (`action_id`): only the jobs of the action stay.
         recorder.screen = 'Users (timeline, action filter)';
-        await openFilterCard(page);
+        await openFilters(page);
         await page.getByRole('combobox', { name: 'Action' }).click();
         await page.getByRole('option', { name: BLIND_WALK_ACTION }).click();
         await page.getByRole('button', { name: 'Apply Filters' }).click();
@@ -1022,7 +1061,7 @@ test.describe('least privilege: December user reader opens timeline', () => {
         const opened = await openFromMenuAndScan(page, recorder, usersScreen, [], problems, result, held);
         expect(opened, 'the Users screen opens from the menu').toBe(true);
 
-        await openFilterCard(page);
+        await openFilters(page);
         const search = page.getByRole('textbox', { name: /search users/i });
         if ((await search.count()) > 0) {
             await search.fill('QA Participant');

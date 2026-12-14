@@ -17,7 +17,7 @@ SPDX-License-Identifier: MPL-2.0
  * lands after it must not move the editor back. The one exception is the server saying so
  * (`409`, `current_version`).
  */
-import { HEADER_PAGE_VERSION } from '@selfhelp/shared';
+import { HEADER_PAGE_VERSION } from '@tpfwb/shared';
 
 export { HEADER_PAGE_VERSION };
 

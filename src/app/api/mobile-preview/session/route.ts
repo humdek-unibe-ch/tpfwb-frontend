@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * The admin page-editor preview panel calls this to mint a SHORT-LIVED,
  * single-use preview code. We forward the call to the PRIVATE backend with the
- * admin's server-side JWT (read from the httpOnly `sh_auth` cookie, never the
+ * admin's server-side JWT (read from the httpOnly `tpfwb_auth` cookie, never the
  * browser), exactly like the catch-all proxy — so:
  *
  *   - the admin JWT never reaches the browser / the preview iframe,

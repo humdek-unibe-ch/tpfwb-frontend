@@ -2,7 +2,7 @@
 
 Audience: Frontend developers and integrators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-11-19.
 Source of truth: Frontend source code, API clients, BFF routes, and shared/backend contracts.
 

@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Journey: the site-header account menu (`AuthButton`).
  *
  * States: guest (Login); signed in as `qa.user` with the menu closed; menu open
- * (Profile, Log out). Pictures at desktop and phone when `SELFHELP_E2E_SHOTS` is set.
+ * (Profile, Log out). Pictures at desktop and phone when `TPFWB_E2E_SHOTS` is set.
  */
 import type { Page } from '@playwright/test';
 import { waitUntilSettled } from '../utils/formList';
@@ -46,7 +46,7 @@ async function takeOpenMenu(page: Page, size: TShotSize): Promise<void> {
     await menuTrigger.click();
     await expect(page.getByRole('menuitem', { name: 'Profile' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: /log ?out/i })).toBeVisible();
-    const folder = process.env.SELFHELP_E2E_SHOTS;
+    const folder = process.env.TPFWB_E2E_SHOTS;
     if (folder) {
         const file = path.join(folder, `${shotName('account-menu')}-${size}-${shotName('signed-in-menu-open')}.png`);
         fs.mkdirSync(path.dirname(file), { recursive: true });

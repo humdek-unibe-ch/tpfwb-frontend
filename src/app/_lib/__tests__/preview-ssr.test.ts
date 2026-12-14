@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * Security regression test for the anonymous-preview gate.
  *
  * The backend (core >= 0.1.18) returns 401 for an anonymous `preview=true`.
- * The long-lived, admin-set `sh_preview` cookie can outlive the session (admin
+ * The long-lived, admin-set `tpfwb_preview` cookie can outlive the session (admin
  * enables preview, then logs out or the session expires), so `resolvePreviewSSR`
  * MUST only report preview when a session cookie is also present — otherwise an
  * anonymous SSR render would request the draft and the public page would
@@ -46,7 +46,7 @@ beforeEach(() => {
 });
 
 describe('resolvePreviewSSR', () => {
-    it('does NOT preview for an anonymous caller even with a stale sh_preview cookie', async () => {
+    it('does NOT preview for an anonymous caller even with a stale tpfwb_preview cookie', async () => {
         seedJar({ [PREVIEW_COOKIE]: '1' });
         await expect(resolvePreviewSSR()).resolves.toBe(false);
     });

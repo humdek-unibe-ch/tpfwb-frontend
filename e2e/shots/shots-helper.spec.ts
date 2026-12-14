@@ -115,12 +115,12 @@ test.describe('pictures helper and console-error rule', () => {
         await page.goto('about:blank');
         const original = page.viewportSize();
         const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-shots-'));
-        const configured = process.env.SELFHELP_E2E_SHOTS;
+        const configured = process.env.TPFWB_E2E_SHOTS;
         try {
-            delete process.env.SELFHELP_E2E_SHOTS;
+            delete process.env.TPFWB_E2E_SHOTS;
             expect(await shots.take('Check One', 'desktop', 'Some State'), 'nothing is saved without the folder').toBeNull();
 
-            process.env.SELFHELP_E2E_SHOTS = folder;
+            process.env.TPFWB_E2E_SHOTS = folder;
             const phone = await shots.take('Check One', 'phone', 'Some State');
             const desktop = await shots.take('Check One', 'desktop', 'Some State');
             expect(phone && path.basename(phone)).toBe('check-one-phone-some-state.png');
@@ -131,8 +131,8 @@ test.describe('pictures helper and console-error rule', () => {
             ]);
             expect(page.viewportSize(), 'the window size is put back after a picture').toEqual(original);
         } finally {
-            if (configured === undefined) delete process.env.SELFHELP_E2E_SHOTS;
-            else process.env.SELFHELP_E2E_SHOTS = configured;
+            if (configured === undefined) delete process.env.TPFWB_E2E_SHOTS;
+            else process.env.TPFWB_E2E_SHOTS = configured;
             fs.rmSync(folder, { recursive: true, force: true });
         }
     });

@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { useQuery } from '@tanstack/react-query';
-import type { IPluginManifestJsonLogicOperation } from '@selfhelp/shared/plugin-sdk';
+import type { IPluginManifestJsonLogicOperation } from '@tpfwb/shared/plugin-sdk';
 import { fetchPluginsManifest } from '../../../../../api/plugins-manifest.api';
 import { REACT_QUERY_CONFIG } from '../../../../../config/react-query.config';
 

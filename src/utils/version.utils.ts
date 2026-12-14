@@ -3,12 +3,12 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Tiny version utilities for the SelfHelp `0.x` (dotted-numeric, optional
+ * Tiny version utilities for the TPF Workbench `0.x` (dotted-numeric, optional
  * prerelease) version scheme used by the core + frontend release channels.
  *
  * This is intentionally NOT a full semver implementation (no build metadata, no
  * range satisfaction): the registry already sorts/filters published releases and
- * the SelfHelp Manager performs the authoritative resolve + signature check at
+ * the TPF Workbench Manager performs the authoritative resolve + signature check at
  * execution time. Here we only need a deterministic "is A newer than B"
  * comparison so the System Maintenance page can answer "is an update available,
  * and what is the newest version this instance could move to".

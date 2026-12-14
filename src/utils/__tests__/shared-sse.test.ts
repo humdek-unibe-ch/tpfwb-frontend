@@ -145,7 +145,7 @@ const mockLocks = {
 };
 
 const ACL_ENDPOINT = '/api/auth/events';
-const ACL_CHANNEL = `selfhelp-sse:${ACL_ENDPOINT}`;
+const ACL_CHANNEL = `tpfwb-sse:${ACL_ENDPOINT}`;
 
 let visibility: 'visible' | 'hidden' = 'visible';
 

@@ -15,7 +15,7 @@ const generatedWebLibraries = fileURLToPath(new URL('./src/generated/web-librari
 const emptyWebLibraries = fileURLToPath(new URL('./src/test-utils/web-libraries.empty.json', import.meta.url));
 
 /**
- * Vitest config for the SelfHelp frontend (Slice 6).
+ * Vitest config for the TPF Workbench frontend (Slice 6).
  *
  * - jsdom environment so React Testing Library can render components.
  * - `setupFiles` wires jest-dom matchers, jsdom polyfills Mantine needs,
@@ -43,7 +43,7 @@ export default defineConfig({
         coverage: {
             // istanbul (not v8): the v8 provider double-counts files on Windows
             // when `all` is enabled, skewing the report. Coverage is advisory
-            // for the frontend (only @selfhelp/shared has a blocking gate) —
+            // for the frontend (only @tpfwb/shared has a blocking gate) —
             // see docs testing matrix.
             provider: 'istanbul',
             reporter: ['text-summary', 'html', 'lcov'],

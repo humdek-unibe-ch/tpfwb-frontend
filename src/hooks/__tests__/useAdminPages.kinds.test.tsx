@@ -60,7 +60,7 @@ describe('useAdminPages kinds (is_settings / is_system)', () => {
         hoisted.getAdminPages.mockResolvedValue([
             page({
                 id_pages: 1,
-                keyword: 'sh-mail-config',
+                keyword: 'tpfwb-mail-config',
                 id_page_types: 1,
                 is_settings: true,
                 is_system: false,
@@ -82,7 +82,7 @@ describe('useAdminPages kinds (is_settings / is_system)', () => {
             }),
             page({
                 id_pages: 4,
-                keyword: 'sh-cms-preferences',
+                keyword: 'tpfwb-cms-preferences',
                 id_page_types: 1,
                 is_settings: true,
                 is_system: false,
@@ -102,12 +102,12 @@ describe('useAdminPages kinds (is_settings / is_system)', () => {
         await waitFor(() => expect(result.current.configurationPages).toHaveLength(2));
 
         expect(result.current.configurationPages.map((p) => p.keyword).sort()).toEqual([
-            'sh-cms-preferences',
-            'sh-mail-config',
+            'tpfwb-cms-preferences',
+            'tpfwb-mail-config',
         ]);
         expect(result.current.configurationPageLinks.map((p) => p.keyword)).toEqual([
-            'sh-cms-preferences',
-            'sh-mail-config',
+            'tpfwb-cms-preferences',
+            'tpfwb-mail-config',
         ]);
         expect(result.current.systemPages.map((p) => p.keyword).sort()).toEqual(['login', 'missing']);
         expect(result.current.regularPages.map((p) => p.keyword)).toEqual(['home']);

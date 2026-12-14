@@ -7,13 +7,13 @@ SPDX-License-Identifier: MPL-2.0
 import React, { useMemo } from 'react';
 import { Select, Group, Text, Box, type ComboboxItem, type ComboboxLikeRenderOptionInput } from '@mantine/core';
 import * as LucideIcons from 'lucide-react';
-import { MOBILE_ICON_SET } from '@selfhelp/shared';
+import { MOBILE_ICON_SET } from '@tpfwb/shared';
 import type { IFieldConfig } from '../../../../../types/requests/admin/fields.types';
 import { useFieldLabel } from '../../../shared/common/field-label-context';
 
 /**
  * Mobile menu-icon picker. The option list is the curated lucide set from
- * `@selfhelp/shared` (`MOBILE_ICON_SET`) — the SAME contract the mobile renderer
+ * `@tpfwb/shared` (`MOBILE_ICON_SET`) — the SAME contract the mobile renderer
  * draws with `lucide-react-native`, so the picker preview and the device output
  * never drift. The stored value is the lucide PascalCase name (e.g. `Home`).
  */

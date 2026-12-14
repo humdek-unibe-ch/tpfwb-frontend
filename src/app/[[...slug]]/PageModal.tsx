@@ -24,7 +24,7 @@ SPDX-License-Identifier: MPL-2.0
  * Whatever the value, the box is capped at 90% of the viewport (`90vw` / `90vh`)
  * so it never overflows the screen, and the body scrolls when the content is
  * taller than the (capped) box. Mirrors `IPageContent.modal_width|modal_height`
- * (`@selfhelp/shared`), projected by the backend `PageService`.
+ * (`@tpfwb/shared`), projected by the backend `PageService`.
  *
  * Closing (the X button, the backdrop, or Escape) hides the overlay IMMEDIATELY
  * via local state — so it always closes even if the back-navigation below is a

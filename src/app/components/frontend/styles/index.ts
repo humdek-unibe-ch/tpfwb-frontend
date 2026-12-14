@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 export { default as BasicStyle } from './BasicStyle';
-export * from './SelfHelpStyles';
+export * from './TpfwbStyles';
 
 // Updated style components with Mantine support
 export { default as AlertStyle } from './mantine/AlertStyle';

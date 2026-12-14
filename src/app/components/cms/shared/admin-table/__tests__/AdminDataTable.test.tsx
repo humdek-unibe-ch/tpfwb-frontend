@@ -25,7 +25,7 @@ function Harness({ tableId, defaultHidden = [] as string[], subRow = false }: { 
   const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility(tableId, defaultHidden);
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable returns non-memoizable functions by design
   const table = useReactTable({
-    data: [{ id: 1, name: 'qa_group_a', email: 'qa.user@selfhelp.test' }],
+    data: [{ id: 1, name: 'qa_group_a', email: 'qa.user@tpfwb.test' }],
     columns,
     getCoreRowModel: getCoreRowModel(),
     state: { columnVisibility },
@@ -91,7 +91,7 @@ describe('AdminDataTable', () => {
   it('keeps the identifying column at the left edge when the table scrolls sideways', () => {
     renderWithProviders(<Harness tableId="pinned" />);
     const name = screen.getByRole('cell', { name: 'qa_group_a' });
-    const email = screen.getByRole('cell', { name: 'qa.user@selfhelp.test' });
+    const email = screen.getByRole('cell', { name: 'qa.user@tpfwb.test' });
     expect(name.className).toMatch(/pinnedCell/);
     expect(email.className).not.toMatch(/pinnedCell/);
   });

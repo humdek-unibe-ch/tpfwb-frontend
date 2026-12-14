@@ -5,10 +5,10 @@ SPDX-License-Identifier: MPL-2.0
 
 /**
  * FE request/result DTOs for CMS apps. Contract response shapes live in
- * `@selfhelp/shared` (`ICmsApp`, `ICmsAppPage`, `TCmsAppRole`).
+ * `@tpfwb/shared` (`ICmsApp`, `ICmsAppPage`, `TCmsAppRole`).
  */
 
-import type { ICmsAppSummary, TCmsAppRole } from '@selfhelp/shared';
+import type { ICmsAppSummary, TCmsAppRole } from '@tpfwb/shared';
 import type { IMarkableDeleted, TDeletedFilter } from '../../common/deleted.types';
 
 export {
@@ -19,7 +19,7 @@ export {
     type ICmsAppPage,
     type ICmsAppSummary,
     type TCmsAppRole,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 /** Query params of `GET /admin/cms-apps`. */
 export interface ICmsAppsListParams {

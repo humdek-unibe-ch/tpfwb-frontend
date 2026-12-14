@@ -2,11 +2,11 @@
 
 Audience: Researchers and content editors who publish CMS pages.
 Status: active.
-Applies to: SelfHelp2 frontend 0.2.0 with core 0.2.0 (admin page editor).
+Applies to: TPF Workbench frontend 0.2.0 with core 0.2.0 (admin page editor).
 Last verified: 2026-12-02.
 Source of truth: `src/app/components/cms/page-versions/version-comparison-viewer/` (the comparison dialog).
 
-Every time you publish a page, SelfHelp keeps that state as a version. You can compare two versions, or your current draft with a version, to see what changed before you publish or restore.
+Every time you publish a page, TPF Workbench keeps that state as a version. You can compare two versions, or your current draft with a version, to see what changed before you publish or restore.
 
 ## Open a comparison
 

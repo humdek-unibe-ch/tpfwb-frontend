@@ -18,14 +18,14 @@ vi.mock('../../../../shared/common/debug/DebugMenu', () => ({
 vi.mock('next/image', () => ({
     default: (props: { alt?: string }) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt={props.alt ?? ''} data-testid="selfhelp-logo-mark" />
+        <img alt={props.alt ?? ''} data-testid="tpfwb-logo-mark" />
     ),
 }));
 
 import { AdminNavbarHeader } from '../AdminNavbarHeader';
 
 describe('AdminNavbarHeader', () => {
-    it('renders logo mark + SelfHelp on the left and preview + debug on the right', () => {
+    it('renders logo mark + TPF Workbench on the left and preview + debug on the right', () => {
         renderWithProviders(
             <PreviewModeProvider initialPreviewMode={false}>
                 <AdminNavbarHeader />
@@ -33,8 +33,8 @@ describe('AdminNavbarHeader', () => {
         );
 
         expect(screen.getByTestId('admin-navbar-header')).toBeInTheDocument();
-        expect(screen.getByText('SelfHelp')).toBeInTheDocument();
-        expect(screen.getByTestId('selfhelp-logo-mark')).toHaveAttribute('alt', '');
+        expect(screen.getByText('TPF Workbench')).toBeInTheDocument();
+        expect(screen.getByTestId('tpfwb-logo-mark')).toHaveAttribute('alt', '');
         expect(
             screen.getByRole('button', {
                 name: 'Showing published content, click to show draft',

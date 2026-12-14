@@ -3,7 +3,7 @@
 #
 # Frontend test gate (Slice 6).
 #
-# The Vitest test-tier gate for the SelfHelp frontend (complements
+# The Vitest test-tier gate for the TPF Workbench frontend (complements
 # plugin-runtime-check.yml, which owns tsc + build + host-singleton).
 # On every PR to main it runs:
 #   1. License headers.
@@ -11,7 +11,7 @@
 #      configured with onUnhandledRequest: 'error', so any real outbound
 #      request fails the run (canonical Testing Rule 30). It includes the
 #      route contract test, which reads the backend's generated route table
-#      from a same-branch-or-main checkout (SELFHELP_BACKEND_DIR, F239).
+#      from a same-branch-or-main checkout (TPFWB_BACKEND_DIR, F239).
 #
 # Referenced by branch protection on `main` (Slice 10).
 
@@ -67,17 +67,17 @@ jobs:
           REF="main"
           if [ -n "$BRANCH" ] && [ "$BRANCH" != "main" ] && \
              git ls-remote --exit-code --heads \
-               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/sh-selfhelp_backend.git" \
+               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/tpfwb-backend.git" \
                "refs/heads/${BRANCH}" > /dev/null 2>&1; then
             REF="$BRANCH"
           fi
           echo "ref=${REF}" >> "$GITHUB_OUTPUT"
-          echo "Resolved sh-selfhelp_backend ref: ${REF} (build branch: ${BRANCH})"
+          echo "Resolved tpfwb-backend ref: ${REF} (build branch: ${BRANCH})"
 
       - name: Checkout backend route table (for the route contract test)
         uses: actions/checkout@v4
         with:
-          repository: humdek-unibe-ch/sh-selfhelp_backend
+          repository: humdek-unibe-ch/tpfwb-backend
           ref: ${{ steps.backend-ref.outputs.ref }}
           path: .backend-checkout
           sparse-checkout: |
@@ -86,5 +86,5 @@ jobs:
 
       - name: Vitest
         env:
-          SELFHELP_BACKEND_DIR: ${{ github.workspace }}/.backend-checkout
+          TPFWB_BACKEND_DIR: ${{ github.workspace }}/.backend-checkout
         run: npm test

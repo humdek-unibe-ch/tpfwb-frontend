@@ -11,7 +11,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
-import type * as SharedModule from '@selfhelp/shared';
+import type * as SharedModule from '@tpfwb/shared';
 import { renderWithProviders } from '../../../../../test-utils/renderWithProviders';
 
 const { submitFormMock, updateFormMock } = vi.hoisted(() => ({
@@ -32,12 +32,12 @@ vi.mock('../../../../../api/frontend/form-submission.api', () => ({
     FormSubmissionApi: { submitForm: submitFormMock, updateForm: updateFormMock },
 }));
 // Pass-through spy: the list prefill row the form builds is observable.
-vi.mock('@selfhelp/shared', async (importOriginal) => {
+vi.mock('@tpfwb/shared', async (importOriginal) => {
     const actual = await importOriginal<typeof SharedModule>();
     return { ...actual, parseFormRecordPrefill: vi.fn(actual.parseFormRecordPrefill) };
 });
 
-import { LANGUAGE_INDEPENDENT_ID, parseFormRecordPrefill } from '@selfhelp/shared';
+import { parseFormRecordPrefill } from '@tpfwb/shared';
 import FormStyle from '../FormStyle';
 import { FormListFormProvider, type IFormListFormContext } from '../form-list/FormListFormContext';
 
@@ -60,8 +60,7 @@ const newsLikeForm = {
             style_name: 'select',
             name: { content: 'category' },
             label: { content: 'Category' },
-            options: { content: '[{"value":"Release","sort":1},{"value":"Notice","sort":2}]' },
-            option_labels: { content: '{"Release":"Release","Notice":"Notice"}' },
+            options: { content: '[{"value":"Release","sort":1,"label":"Release"},{"value":"Notice","sort":2,"label":"Notice"}]' },
             value: { content: 'Release' },
         },
         {
@@ -84,8 +83,7 @@ const newsLikeForm = {
             style_name: 'select',
             name: { content: 'status' },
             label: { content: 'Status' },
-            options: { content: '[{"value":"draft","sort":1},{"value":"published","sort":2}]' },
-            option_labels: { content: '{"draft":"Draft","published":"Published"}' },
+            options: { content: '[{"value":"draft","sort":1,"label":"Draft"},{"value":"published","sort":2,"label":"Published"}]' },
             value: { content: 'draft' },
         },
     ],
@@ -176,10 +174,10 @@ describe('FormStyle status with file inputs (F173)', () => {
         );
 
         // The list's single row object becomes one prefill row on the
-        // language-independent row, named by the shared constant (fix-2).
+        // row without a language (id_languages null).
         expect(vi.mocked(parseFormRecordPrefill)).toHaveBeenCalledWith(
             expect.objectContaining({
-                section_data: [{ record_id: 7, id_languages: LANGUAGE_INDEPENDENT_ID, title: 'Hello', status: 'draft' }],
+                section_data: [{ record_id: 7, id_languages: null, title: 'Hello', status: 'draft' }],
             }),
         );
 

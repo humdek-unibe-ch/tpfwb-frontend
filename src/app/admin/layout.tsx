@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Admin route-group Server Component layout.
  *
  * Responsibilities (in order):
- *  1. Hard gate: if the httpOnly `sh_auth` cookie is missing OR
+ *  1. Hard gate: if the httpOnly `tpfwb_auth` cookie is missing OR
  *     `/auth/user-data` returns a definitive "not authenticated" answer
  *     (4xx / empty envelope), redirect to login. A *transient* backend
  *     outage (5xx / network while the manager restarts Symfony for a
@@ -39,20 +39,20 @@ import { getQueryClient } from '../../providers/query-client';
  * Overrides the root `title.template` for any admin child so the browser
  * tab clearly shows both the section name and the product brand, e.g.:
  *
- *   Users page         → "Users · Admin · SelfHelp"
- *   Index (no title)   → "Admin · SelfHelp"
+ *   Users page         → "Users · Admin · TPF Workbench"
+ *   Index (no title)   → "Admin · TPF Workbench"
  *
  * Individual admin pages only need `export const metadata = { title: 'X' }`
  * — the template below composes the suffix automatically. Prevents the
- * previous "every admin tab just says SelfHelp" problem.
+ * previous "every admin tab just says TPF Workbench" problem.
  *
  * `robots` is also hardened here: admin pages should never be indexed even
  * if the middleware is ever bypassed.
  */
 export const metadata: Metadata = {
     title: {
-        default: 'Admin · SelfHelp',
-        template: '%s · Admin · SelfHelp',
+        default: 'Admin · TPF Workbench',
+        template: '%s · Admin · TPF Workbench',
     },
     robots: { index: false, follow: false },
 };

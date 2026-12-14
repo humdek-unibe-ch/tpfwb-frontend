@@ -7,10 +7,9 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Makes its own `qa_` group, pictures: empty access; two pages with one granted;
  * after save and reopen. Removes the group at the end. Pictures at desktop and
- * phone when `SELFHELP_E2E_SHOTS` is set.
+ * phone when `TPFWB_E2E_SHOTS` is set.
  */
 import type { Page } from '@playwright/test';
-import { openFilterCard } from '../utils/adminTable';
 import { waitUntilSettled } from '../utils/formList';
 import { gotoLogin, submitLogin } from '../utils/loginAs';
 import { BackendPersona, createGroup } from '../utils/liveSync';
@@ -30,15 +29,23 @@ async function signInAsAdmin(page: Page): Promise<void> {
     await submitLogin(page, admin.email, admin.password, admin.loginKeyword);
 }
 
+/** The filter card starts folded: open it before Search groups. */
+async function openFilters(page: Page): Promise<void> {
+    const toggle = page.getByRole('button', { name: /^Filters/ });
+    if ((await toggle.getAttribute('aria-expanded')) === 'false') {
+        await toggle.click();
+    }
+}
+
 async function openPageAccess(page: Page, groupName: string): Promise<void> {
     await page.goto('/admin/groups');
     await waitUntilSettled(page);
-    await openFilterCard(page);
+    await openFilters(page);
     await page.getByLabel('Search groups').fill(groupName);
     await waitUntilSettled(page);
     const row = page.getByRole('row', { name: new RegExp(groupName) }).first();
     await expect(row).toBeVisible({ timeout: 15_000 });
-    await row.getByLabel('Page access').click();
+    await row.getByRole('button', { name: /^Page access of / }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
 }
 

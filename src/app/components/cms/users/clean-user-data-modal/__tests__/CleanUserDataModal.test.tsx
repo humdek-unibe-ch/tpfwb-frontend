@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 import { CleanUserDataModal } from '../CleanUserDataModal';
 
-const USER_EMAIL = 'qa.user@selfhelp.test';
+const USER_EMAIL = 'qa.user@tpfwb.test';
 
 function setup() {
     const onConfirm = vi.fn();
@@ -41,7 +41,7 @@ describe('CleanUserDataModal', () => {
         expect(confirmButton).toBeDisabled();
 
         const input = screen.getByLabelText(/Type the user's email to confirm/);
-        await user.type(input, 'qa.user@selfhelp');
+        await user.type(input, 'qa.user@tpfwb');
         expect(screen.getByText('Email does not match')).toBeInTheDocument();
         expect(confirmButton).toBeDisabled();
 

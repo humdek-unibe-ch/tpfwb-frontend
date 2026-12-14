@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
     jobTypes: [
         {
             type: 'r_script',
-            plugin_id: 'sh2-shp-r-serve',
+            plugin_id: 'tpfwb-pl-r-serve',
             label: 'R script',
             config_schema: {
                 type: 'object' as const,

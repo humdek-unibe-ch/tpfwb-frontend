@@ -10,7 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import type {
     IPluginManifestJobConfigProperty,
     IPluginManifestJobConfigSchema,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 import { AdminDataAccessApi } from '../../../../../api/admin/data-access.api';
 import { TextInputWithMentions } from '../field-components/TextInputWithMentions';
 

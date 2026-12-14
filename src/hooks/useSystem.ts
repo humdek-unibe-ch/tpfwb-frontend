@@ -15,7 +15,7 @@ import type {
 } from '../shared';
 
 /**
- * Transient-only retry for the system read queries. While the SelfHelp Manager
+ * Transient-only retry for the system read queries. While the TPF Workbench Manager
  * applies an update it restarts the backend, so reads briefly come back as 5xx
  * / network errors. Those are ridden out with backoff (UI shows a quiet
  * "reconnecting" state) instead of surfacing a dead error or bouncing to login;
@@ -200,7 +200,7 @@ export function useRequestUpdateMutation() {
             notifications.show({
                 title: 'Update Requested',
                 message: data
-                    ? `Operation ${data.operation_id} is now ${data.status}. The SelfHelp Manager will perform it.`
+                    ? `Operation ${data.operation_id} is now ${data.status}. The TPF Workbench Manager will perform it.`
                     : 'Update request recorded',
                 color: 'green',
             });
@@ -269,7 +269,7 @@ export function useRequestFrontendUpdateMutation() {
             notifications.show({
                 title: 'Frontend Update Requested',
                 message: data
-                    ? `Operation ${data.operation_id} is now ${data.status}. The SelfHelp Manager will swap the frontend to ${data.target_frontend_version}.`
+                    ? `Operation ${data.operation_id} is now ${data.status}. The TPF Workbench Manager will swap the frontend to ${data.target_frontend_version}.`
                     : 'Frontend update request recorded',
                 color: 'green',
             });
@@ -339,7 +339,7 @@ export function useRequestMobilePreviewUpdateMutation() {
             notifications.show({
                 title: 'Mobile Preview Update Requested',
                 message: data
-                    ? `Operation ${data.operation_id} is now ${data.status}. The SelfHelp Manager will provision/swap the mobile preview to ${data.target_mobile_preview_version}.`
+                    ? `Operation ${data.operation_id} is now ${data.status}. The TPF Workbench Manager will provision/swap the mobile preview to ${data.target_mobile_preview_version}.`
                     : 'Mobile preview update request recorded',
                 color: 'green',
             });

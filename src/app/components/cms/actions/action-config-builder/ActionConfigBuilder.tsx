@@ -39,6 +39,7 @@ import {
     copyBlockWithoutKeys,
     copyJobWithoutKeys,
     copyReminderWithoutKey,
+    newElementKey,
     notificationTranslationBase,
     plainTextOf,
     textInEveryLanguage,
@@ -86,7 +87,7 @@ const NOTIFICATION_TEMPLATES: Record<string, { subject: string; body: string }> 
         subject: 'Benachrichtigung für {{user_name}}',
         body: `Hallo {{user_name}},
 
-dies ist eine Benachrichtigung der SelfHelp-Plattform.
+dies ist eine Benachrichtigung der TPF Workbench-Plattform.
 Ihr Verifizierungscode: {{user_code}}
 Ihre E-Mail-Adresse: {{user_email}}
 Ihre Benutzer-ID: {{id_users}}
@@ -97,7 +98,7 @@ Bitte antworten Sie nicht auf diese E-Mail.`,
         subject: 'Notification for {{user_name}}',
         body: `Hello {{user_name}},
 
-This is a notification from the SelfHelp platform.
+This is a notification from the TPF Workbench platform.
 Your verification code: {{user_code}}
 Your email address: {{user_email}}
 Your user ID: {{id_users}}
@@ -287,8 +288,10 @@ export function ActionConfigBuilder({ actionId, recordDataTableId, value, onChan
         blocks: [
             ...ensureArray(prev.blocks),
             {
+                key: newElementKey(),
                 block_name: 'Block',
                 jobs: [{
+                    key: newElementKey(),
                     job_name: 'Job',
                     job_type: 'notification',
                     schedule_time: {
@@ -327,9 +330,11 @@ export function ActionConfigBuilder({ actionId, recordDataTableId, value, onChan
     const addJob = (bIndex: number) => {
         const block = config.blocks?.[bIndex];
         const newJobIndex = ensureArray(block?.jobs).length;
-        const tBase = notificationTranslationBase(block ?? {}, { }, bIndex, newJobIndex);
+        const jobKey = newElementKey();
+        const tBase = notificationTranslationBase(block ?? {}, { key: jobKey }, bIndex, newJobIndex);
         setBlock(bIndex, {
             jobs: [...ensureArray(block?.jobs), {
+                key: jobKey,
                 job_name: 'Job',
                 job_type: 'notification',
                 schedule_time: {
@@ -369,17 +374,19 @@ export function ActionConfigBuilder({ actionId, recordDataTableId, value, onChan
         const block = config.blocks?.[bIndex];
         const job = block?.jobs?.[jIndex];
         const newReminderIndex = ensureArray(job?.reminders).length;
+        const reminderKey = newElementKey();
         const reminderPrefix = notificationTranslationBase(
             block ?? {},
             job ?? {},
             bIndex,
             jIndex,
-            {},
+            { key: reminderKey },
             newReminderIndex,
         );
 
         setJob(bIndex, jIndex, {
             reminders: [...ensureArray(config.blocks?.[bIndex]?.jobs?.[jIndex]?.reminders), {
+                key: reminderKey,
                 condition: '',
                 on_job_execute: { condition: '' },
                 schedule_time: {

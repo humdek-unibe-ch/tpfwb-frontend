@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
  *   - a destructive DB migration requires the typed confirmation + the accepted
  *     migration-risk checkbox before the request button enables;
  *   - the request button is hidden unless the admin holds `admin.system.update`.
- * The SelfHelp Manager (not the CMS) performs the actual Docker work.
+ * The TPF Workbench Manager (not the CMS) performs the actual Docker work.
  */
 'use client';
 
@@ -99,7 +99,7 @@ const ADVISORY_SEVERITY_COLOR: Record<TSystemAdvisorySeverity, string> = {
 /**
  * The frontend's own package version, inlined at build time (next.config.mjs).
  * Used as a self-reported fallback when the backend reports `unknown` (i.e.
- * SELFHELP_FRONTEND_VERSION is not set on the backend — typical for dev).
+ * TPFWB_FRONTEND_VERSION is not set on the backend — typical for dev).
  */
 const SELF_REPORTED_FRONTEND_VERSION = process.env.NEXT_PUBLIC_FRONTEND_VERSION ?? 'unknown';
 
@@ -190,7 +190,7 @@ function UpdateStepsTimeline({ steps }: { steps: IUpdateStep[] }) {
 }
 
 /**
- * What a core / frontend update is going to do, mirrored from the SelfHelp
+ * What a core / frontend update is going to do, mirrored from the TPF Workbench
  * Manager's own operation checklist so the operator sees the SAME plan on both
  * sides. Shown in advance and ticked live (below) while the manager works.
  */
@@ -261,7 +261,7 @@ function planStepState(index: number, activeIndex: number, status: TUpdateOperat
 }
 
 /**
- * Planned-steps checklist for an in-flight update, shown BEFORE the SelfHelp
+ * Planned-steps checklist for an in-flight update, shown BEFORE the TPF Workbench
  * Manager writes back its detailed per-step report. It lets the operator know
  * what is about to happen and watch it advance live (driven by the SSE-refreshed
  * lifecycle status) — instead of only seeing the steps appear once it's over.
@@ -376,7 +376,7 @@ export function SystemMaintenancePage() {
     // banner and the picker can never disagree. The backend's reported
     // current_version is authoritative for the comparison; the frontend falls
     // back to its build-time self-report when the backend has none.
-    const coreCurrentVersion = releasesData?.current_version ?? versionData?.selfhelp_version ?? '';
+    const coreCurrentVersion = releasesData?.current_version ?? versionData?.tpfwb_version ?? '';
     const coreUpdate = summarizeUpdateAvailability(coreCurrentVersion, releasesData?.releases ?? []);
     const frontendCurrentVersion = isComparableVersion(frontendReleasesData?.current_version)
         ? (frontendReleasesData?.current_version ?? '')
@@ -519,7 +519,7 @@ export function SystemMaintenancePage() {
             <Stack gap="md">
                 <PageHeader
                     title="System Maintenance"
-                    subtitle="View this instance's version and request connected, signed updates. The SelfHelp Manager performs the Docker work; the CMS only records the request for THIS instance."
+                    subtitle="View this instance's version and request connected, signed updates. The TPF Workbench Manager performs the Docker work; the CMS only records the request for THIS instance."
                 />
 
                 {version.isError && (
@@ -543,8 +543,8 @@ export function SystemMaintenancePage() {
                                 <Table withRowBorders={false} verticalSpacing="xs">
                                     <Table.Tbody>
                                         <Table.Tr>
-                                            <Table.Td><Text size="sm" c="dimmed">SelfHelp version</Text></Table.Td>
-                                            <Table.Td><Code>{versionData.selfhelp_version}</Code></Table.Td>
+                                            <Table.Td><Text size="sm" c="dimmed">TPF Workbench version</Text></Table.Td>
+                                            <Table.Td><Code>{versionData.tpfwb_version}</Code></Table.Td>
                                         </Table.Tr>
                                         <Table.Tr>
                                             <Table.Td><Text size="sm" c="dimmed">Backend</Text></Table.Td>
@@ -557,7 +557,7 @@ export function SystemMaintenancePage() {
                                                     <Group gap="xs">
                                                         <Code>{SELF_REPORTED_FRONTEND_VERSION}</Code>
                                                         <Text size="xs" c="dimmed">
-                                                            self-reported — the backend has no SELFHELP_FRONTEND_VERSION set
+                                                            self-reported — the backend has no TPFWB_FRONTEND_VERSION set
                                                         </Text>
                                                     </Group>
                                                 ) : (
@@ -680,7 +680,7 @@ export function SystemMaintenancePage() {
                         {/* Core */}
                         <Group justify="space-between" wrap="wrap" gap="xs">
                             <div>
-                                <Text size="sm" fw={600}>SelfHelp core</Text>
+                                <Text size="sm" fw={600}>TPF Workbench core</Text>
                                 <Text size="xs" c="dimmed">
                                     current <Code>{isComparableVersion(coreCurrentVersion) ? coreCurrentVersion : '—'}</Code>
                                     {' · '}latest{' '}
@@ -942,12 +942,12 @@ export function SystemMaintenancePage() {
                         <Stack gap="sm">
                             <Text size="sm" c="dimmed">
                                 When enabled, the instance is flagged as under maintenance and the state is surfaced
-                                in health/status. The SelfHelp Manager and admin work can still proceed.
+                                in health/status. The TPF Workbench Manager and admin work can still proceed.
                             </Text>
 
                             {maintenanceData.forced_by_env && (
                                 <Alert icon={<IconAlertTriangle size={16} />} color="yellow" variant="light" title="Enforced by server configuration">
-                                    Maintenance is enforced by <Code>SELFHELP_MAINTENANCE_MODE</Code> and cannot be
+                                    Maintenance is enforced by <Code>TPFWB_MAINTENANCE_MODE</Code> and cannot be
                                     changed from the CMS. Clear it in the instance environment.
                                 </Alert>
                             )}
@@ -965,8 +965,8 @@ export function SystemMaintenancePage() {
                             {maintenanceData.safe_mode && (
                                 <Alert icon={<IconShieldCheck size={16} />} color="red" variant="light" title="Safe mode is active">
                                     Plugins are disabled (safe mode). This is toggled by the operator via the instance
-                                    environment (<Code>SELFHELP_DISABLE_PLUGINS</Code>) or the canonical
-                                    {' '}<Code>selfhelp:safe-mode</Code> CLI — not from the CMS.
+                                    environment (<Code>TPFWB_DISABLE_PLUGINS</Code>) or the canonical
+                                    {' '}<Code>tpfwb:safe-mode</Code> CLI — not from the CMS.
                                 </Alert>
                             )}
 
@@ -1007,14 +1007,14 @@ export function SystemMaintenancePage() {
                     <Title order={4} mb="sm">Backups &amp; support</Title>
                     <Stack gap="sm">
                         <Text size="sm" c="dimmed">
-                            Backups and support bundles are produced by the SelfHelp Manager on the server,
+                            Backups and support bundles are produced by the TPF Workbench Manager on the server,
                             not from the CMS. Run these from the server host (the operator console):
                         </Text>
                         <List size="sm" spacing="xs">
                             <List.Item>
                                 <Text size="sm">
                                     Create a backup before risky changes:{' '}
-                                    <Code>sh-manager instance backup {versionData?.instance_id ?? '<instance-id>'}</Code>.
+                                    <Code>tpfwb-manager instance backup {versionData?.instance_id ?? '<instance-id>'}</Code>.
                                     Backups are stored under the instance&apos;s <Code>backups/</Code> directory and
                                     preserve DB, uploads, plugin artifacts, and secrets.
                                 </Text>
@@ -1022,7 +1022,7 @@ export function SystemMaintenancePage() {
                             <List.Item>
                                 <Text size="sm">
                                     Collect a redacted support bundle (no secrets):{' '}
-                                    <Code>sh-manager instance support-bundle {versionData?.instance_id ?? '<instance-id>'}</Code>.
+                                    <Code>tpfwb-manager instance support-bundle {versionData?.instance_id ?? '<instance-id>'}</Code>.
                                 </Text>
                             </List.Item>
                             <List.Item>
@@ -1035,7 +1035,7 @@ export function SystemMaintenancePage() {
                             </List.Item>
                         </List>
                         <Text size="xs" c="dimmed">
-                            Using the wrapper? Replace <Code>sh-manager</Code> with <Code>./shm.ps1</Code> (Windows) or{' '}
+                            Using the wrapper? Replace <Code>tpfwb-manager</Code> with <Code>./shm.ps1</Code> (Windows) or{' '}
                             <Code>./shm.sh</Code> (Linux/macOS) in the commands above.
                         </Text>
                     </Stack>
@@ -1060,11 +1060,11 @@ export function SystemMaintenancePage() {
                                 color="orange"
                                 variant="light"
                                 mb="sm"
-                                title="The SelfHelp Manager has not picked this up"
+                                title="The TPF Workbench Manager has not picked this up"
                             >
                                 <Stack gap={4}>
                                     <Text size="sm">
-                                        This request has been waiting longer than expected — verify the SelfHelp Manager
+                                        This request has been waiting longer than expected — verify the TPF Workbench Manager
                                         is running on the server host
                                         {currentStatus.manager.configured
                                             ? currentStatus.manager.last_seen_at
@@ -1074,20 +1074,20 @@ export function SystemMaintenancePage() {
                                     </Text>
                                     {!currentStatus.manager.configured && (
                                         <Text size="sm">
-                                            This instance has no manager token (<Code>SELFHELP_MANAGER_TOKEN</Code> is empty), so
+                                            This instance has no manager token (<Code>TPFWB_MANAGER_TOKEN</Code> is empty), so
                                             the manager loop is disabled. Re-run{' '}
-                                            <Code>sh-manager instance update {currentStatus.instance_id}</Code> on the server to
+                                            <Code>tpfwb-manager instance update {currentStatus.instance_id}</Code> on the server to
                                             backfill it.
                                         </Text>
                                     )}
                                     <Text size="sm">
                                         The persistent manager web console drains operations automatically. For headless
                                         setups run{' '}
-                                        <Code>sh-manager instance process-operations {currentStatus.instance_id}</Code> on the
+                                        <Code>tpfwb-manager instance process-operations {currentStatus.instance_id}</Code> on the
                                         server (or schedule it with <Code>--watch</Code>).
                                     </Text>
                                     <Text size="xs" c="dimmed">
-                                        Using the wrapper? Replace <Code>sh-manager</Code> with <Code>./shm.ps1</Code> (Windows)
+                                        Using the wrapper? Replace <Code>tpfwb-manager</Code> with <Code>./shm.ps1</Code> (Windows)
                                         or <Code>./shm.sh</Code> (Linux/macOS).
                                     </Text>
                                 </Stack>
@@ -1099,7 +1099,7 @@ export function SystemMaintenancePage() {
                         ) : (
                             <Stack gap={6}>
                                 <Text size="xs" c="dimmed">
-                                    Planned steps — the SelfHelp Manager performs these on the server and this list
+                                    Planned steps — the TPF Workbench Manager performs these on the server and this list
                                     advances live as each one runs.
                                 </Text>
                                 <PlannedUpdateTimeline kind={currentStatus.kind} status={currentStatus.status} />
@@ -1275,16 +1275,16 @@ export function SystemMaintenancePage() {
                     no destructive migration, no backup, no typed confirmation.
                     The preflight already reports the frontend ⇄ core compatibility
                     verdict (computed by the CMS against the signed registry, so it
-                    matches the manager); the SelfHelp Manager re-resolves the signed
+                    matches the manager); the TPF Workbench Manager re-resolves the signed
                     release, re-verifies signatures + image digests, and remains the
                     final authority at execution time. */}
                 <Paper p="md" radius="md" withBorder pos="relative" data-testid="frontend-update-section">
                     <LoadingOverlay visible={frontendPreflight.isFetching || requestFrontendUpdate.isPending} />
                     <Stack gap="sm">
                         <Text size="sm" c="dimmed">
-                            The frontend ships independently of the SelfHelp core. If this instance is already on the
+                            The frontend ships independently of the TPF Workbench core. If this instance is already on the
                             newest core, you can still move it to a newer compatible frontend here. A frontend swap is
-                            stateless — there is no database migration or backup — and the SelfHelp Manager rolls it back
+                            stateless — there is no database migration or backup — and the TPF Workbench Manager rolls it back
                             automatically if the new container fails its health check.
                         </Text>
 
@@ -1384,27 +1384,27 @@ export function SystemMaintenancePage() {
 
                 <Divider label="Update / enable mobile preview" labelPosition="center" />
 
-                {/* Mobile-preview update / enable request. The selfhelp-mobile-preview
+                {/* Mobile-preview update / enable request. The tpfwb-mobile-preview
                     web image is OPTIONAL and ships independently of the core. If it
                     is not provisioned yet, requesting a version here ENABLES it (the
-                    SelfHelp Manager adds the container from the rewritten compose);
+                    TPF Workbench Manager adds the container from the rewritten compose);
                     if it is already running, this is a stateless image swap — no
                     database migration, no backup, no typed confirmation. The
                     preflight reports the preview ⇄ core compatibility verdict
                     (computed by the CMS against the signed registry, so it matches
-                    the manager); the SelfHelp Manager re-resolves the signed release,
+                    the manager); the TPF Workbench Manager re-resolves the signed release,
                     re-verifies signatures + image digests, and remains the final
                     authority at execution time. */}
                 <Paper p="md" radius="md" withBorder pos="relative" data-testid="mobile-preview-update-section">
                     <LoadingOverlay visible={mobilePreviewPreflight.isFetching || requestMobilePreviewUpdate.isPending} />
                     <Stack gap="sm">
                         <Text size="sm" c="dimmed">
-                            The mobile preview is the optional <Code>selfhelp-mobile-preview</Code> web image embedded in the
-                            page editor&apos;s <strong>Mobile preview</strong> panel. It ships independently of the SelfHelp
+                            The mobile preview is the optional <Code>tpfwb-mobile-preview</Code> web image embedded in the
+                            page editor&apos;s <strong>Mobile preview</strong> panel. It ships independently of the TPF Workbench
                             core. {mobilePreviewInstalled
                                 ? 'You can move it to a newer compatible version here.'
                                 : 'It is not provisioned on this instance yet — request a version to enable it.'}{' '}
-                            A preview swap is stateless — there is no database migration or backup — and the SelfHelp Manager
+                            A preview swap is stateless — there is no database migration or backup — and the TPF Workbench Manager
                             rolls it back automatically if the new container fails its health check.
                         </Text>
 

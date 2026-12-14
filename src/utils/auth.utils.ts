@@ -7,12 +7,12 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Authentication state lives in httpOnly cookies managed by the Next.js
  * `/api/auth/*` BFF routes — the browser never sees the access or refresh
- * token. The same is true of the impersonation token (`sh_impersonate`),
+ * token. The same is true of the impersonation token (`tpfwb_impersonate`),
  * which is set by `/api/admin/users/{id}/impersonate` and is also httpOnly.
  *
  * This module exposes the small set of cookie helpers the browser still
- * needs: read `sh_csrf` for the double-submit header, read the
- * non-secret `sh_impersonate_target_email` hint to render the impersonation
+ * needs: read `tpfwb_csrf` for the double-submit header, read the
+ * non-secret `tpfwb_impersonate_target_email` hint to render the impersonation
  * banner, and write the long-lived preference cookies (lang, preview,
  * color scheme).
  *

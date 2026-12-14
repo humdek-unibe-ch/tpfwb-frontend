@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Playwright config for the SelfHelp frontend E2E suite (Slice 7).
+ * Playwright config for the TPF Workbench frontend E2E suite (Slice 7).
  *
  * Specs live under `e2e/`:
  *   - `e2e/golden/`  — golden business-workflow specs (the form→action→job

@@ -15,7 +15,7 @@ import {
     getNavigationItemLabel,
     isMenuItemActiveOnWeb,
     splitHeaderLayers,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import { useAppNavigation } from '../../../../hooks/useAppNavigation';
 import {
     isPreviewInternalPath,

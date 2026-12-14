@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getWebHostServices, setWebHostServices } from '@selfhelp/shared/plugin-sdk';
+import { getWebHostServices, setWebHostServices } from '@tpfwb/shared/plugin-sdk';
 
 const listMock = vi.hoisted(() => vi.fn());
 

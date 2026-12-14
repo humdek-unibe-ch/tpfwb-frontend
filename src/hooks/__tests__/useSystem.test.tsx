@@ -71,7 +71,7 @@ describe('useSystemVersion', () => {
         getVersion.mockResolvedValue({
             data: {
                 instance_id: 'inst-1',
-                selfhelp_version: '1.5.0',
+                tpfwb_version: '1.5.0',
                 backend_version: '1.5.0',
                 frontend_version: '1.5.0',
                 plugin_api_version: '1.0.0',
@@ -100,7 +100,7 @@ describe('useSystemHealth', () => {
                 safe_mode: false,
                 maintenance_mode: false,
                 version: {
-                    selfhelp: '0.1.0',
+                    tpfwb: '0.1.0',
                     backend: '0.1.0',
                     frontend: '0.1.0',
                     plugin_api: '0.1.0',

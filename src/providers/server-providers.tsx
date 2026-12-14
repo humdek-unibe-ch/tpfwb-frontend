@@ -35,7 +35,7 @@ export async function ServerProviders({ children }: { children: React.ReactNode 
 
     // Resolve every SSR-scoped concern in parallel:
     //   - language (cookie or accept-language hint)
-    //   - user envelope (only when sh_auth is present — anonymous visitors
+    //   - user envelope (only when tpfwb_auth is present — anonymous visitors
     //     would otherwise pay for a guaranteed 401 on every page)
     //   - preview flag (admin draft view)
     //   - color scheme (light / dark / auto)

@@ -5,14 +5,14 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * `GET /api/csrf` — CSRF token bootstrap endpoint.
  *
- * The browser flow acquires `sh_csrf` automatically through the Next.js
+ * The browser flow acquires `tpfwb_csrf` automatically through the Next.js
  * proxy on the first page visit, so the UI never needs to call this. It
  * exists for two scenarios:
  *
  *   1. **API-only clients** (curl, Postman, integration tests) that never
  *      touch a rendered page and therefore never pass through the proxy.
  *      They can `GET /api/csrf`, read the returned token, then include it
- *      as both the `sh_csrf` cookie (auto-stored by their HTTP client) and
+ *      as both the `tpfwb_csrf` cookie (auto-stored by their HTTP client) and
  *      the `X-CSRF-Token` header on subsequent mutations.
  *
  *   2. **Recovery**: a browser whose cookie jar was cleared mid-session

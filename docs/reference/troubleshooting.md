@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-03.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
@@ -50,11 +50,11 @@ const expensiveValue = useMemo(() => {
 
 **Problem**: Token refresh fails
 - Check network connectivity
-- Verify the `sh_auth` and `sh_refresh` cookies are present (DevTools →
+- Verify the `tpfwb_auth` and `tpfwb_refresh` cookies are present (DevTools →
   Application → Cookies). Both are `httpOnly` so they will not appear in
   `document.cookie`; **never** look for tokens in `localStorage` — they
   are not stored there in this app.
-- Confirm `sh_csrf` is set; mutating requests that fail CSRF validation
+- Confirm `tpfwb_csrf` is set; mutating requests that fail CSRF validation
   return 401 even if the access token is valid
 - Check the BFF proxy logs (`/api/[...path]`) for `401 logged_in: false`
   — that means refresh was attempted and Symfony rejected the refresh

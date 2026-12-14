@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import React, { useState, useCallback, useRef, useEffect, useImperativeHandle, forwardRef, useMemo } from 'react';
 import { FileInput, Text, Alert, Box, rem, Paper, Group, Button, Stack, Badge, Image, Anchor } from '@mantine/core';
-import { asFilesCell, type IFormFileFieldOp, type IFormListFileValue } from '@selfhelp/shared';
+import { asFilesCell, type IFormFileFieldOp, type IFormListFileValue } from '@tpfwb/shared';
 import { IconComponent } from '../../../../shared';
 import { type IFileInputStyle } from '../../../../../../types/common/styles.types';
 import { notifications } from '@mantine/notifications';

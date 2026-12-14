@@ -2,14 +2,14 @@
 
 Audience: Frontend developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend `>=0.1.31`.
+Applies to: TPF Workbench Next.js frontend `>=0.1.31`.
 Last verified: 2026-06-25.
 Source of truth: `src/app/components/cms/pages/mobile-preview/MobilePreviewPanel.tsx`, `src/app/components/cms/pages/mobile-preview/mobilePreviewUrl.ts`, `src/app/api/mobile-preview/session/route.ts`, `src/api/admin/mobile-preview.api.ts`, `next.config.mjs`.
 
 The **Mobile preview** panel lets a CMS admin see the current page rendered by
-the real mobile renderer (the `selfhelp-mobile-preview` web image) directly in
+the real mobile renderer (the `tpfwb-mobile-preview` web image) directly in
 the page editor. It is the frontend half of the cross-repo **Mobile Preview
-Service** (core `>=0.1.19`, `@selfhelp/shared >=1.14.25`, manager `>=1.6.5`,
+Service** (core `>=0.1.19`, `@tpfwb/shared >=1.14.25`, manager `>=1.6.5`,
 mobile image `>=0.1.11`).
 
 > **Quick snippet vs. real flow.** This panel is the *quick-snippet* view of the
@@ -20,9 +20,9 @@ mobile image `>=0.1.11`).
 > sit in a clean bordered toolbar; behaviour is otherwise as described below.
 
 > Embed contract + image internals:
-> [`sh-selfhelp_mobile` → developer/mobile-preview.md](../../../sh-selfhelp_mobile/docs/developer/mobile-preview.md).
-> Routing/update: [`sh-manager` → operator/update.md](../../../sh-manager/docs/operator/update.md).
-> Version contract: [`sh-selfhelp_backend` → developer/cross-repo-compatibility-matrix.md](../../../sh-selfhelp_backend/docs/developer/cross-repo-compatibility-matrix.md).
+> [`tpfwb-mobile` → developer/mobile-preview.md](../../../tpfwb-mobile/docs/developer/mobile-preview.md).
+> Routing/update: [`tpfwb-manager` → operator/update.md](../../../tpfwb-manager/docs/operator/update.md).
+> Version contract: [`tpfwb-backend` → developer/cross-repo-compatibility-matrix.md](../../../tpfwb-backend/docs/developer/cross-repo-compatibility-matrix.md).
 
 ## Where it lives
 
@@ -80,7 +80,7 @@ POST /api/mobile-preview/session  ->  Symfony POST /cms-api/v1/admin/mobile-prev
 
 - validates the **CSRF** double-submit (state-changing POST),
 - forwards to the **private** backend with the admin's server-side JWT (read from
-  the httpOnly `sh_auth` cookie, never the browser),
+  the httpOnly `tpfwb_auth` cookie, never the browser),
 - on a `401`, silently **refreshes** the access token and **retries once**
   (persisting the rotated token), distinguishing a genuine logout from a
   transient backend outage (`503`, never destroys the session),

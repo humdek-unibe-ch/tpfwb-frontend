@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Maintainers (historical reference only).
 Status: archived.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-06-03.
 Source of truth: Superseded by current code and the active docs; kept for history.
 
@@ -316,7 +316,7 @@ const { data: comparison } = useVersionComparison(
 ### Using Preview Mode
 
 Preview mode is a **per-user toggle**, not a per-call argument. Admins
-flip it via `<PreviewModeToggle />`, which writes the `sh_preview` cookie
+flip it via `<PreviewModeToggle />`, which writes the `tpfwb_preview` cookie
 through `PreviewModeContext`. The cookie is read on the server by
 `resolvePreviewSSR()` and on the client by `usePreviewMode()`, so the
 SSR payload and the client cache stay in sync without prop-drilling.

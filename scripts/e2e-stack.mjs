@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * Owns the WHOLE stack lifecycle so a developer (and CI) runs a single
  * command with zero manual `export`s:
  *
- *   1. Locate the backend (SELFHELP_BACKEND_DIR or sibling ../sh-selfhelp_backend).
+ *   1. Locate the backend (TPFWB_BACKEND_DIR or sibling ../tpfwb-backend).
  *   2. `docker compose -f docker-compose.test.yml up -d --wait`   (MySQL+Redis+Mercure).
  *   3. Generate JWT test keys if missing (`lexik:jwt:generate-keypair --skip-if-exists`).
  *   4. `composer test:reset-db`  → seeds the canonical QA fixtures, incl. the
@@ -18,7 +18,7 @@ SPDX-License-Identifier: MPL-2.0
  *   6. `next build` + `next start` the frontend on 127.0.0.1:3000.
  *   7. Run Playwright for the chosen SUITE PROFILE.
  *   8. Tear down ONLY the processes this script started (Docker stays up for
- *      fast reruns unless SELFHELP_E2E_STOP_DOCKER=1), and take the fixture
+ *      fast reruns unless TPFWB_E2E_STOP_DOCKER=1), and take the fixture
  *      plugins it installed (golden, plugin) out of the backend tree again, so
  *      a backend suite that runs afterwards sees a core-only tree.
  *
@@ -49,25 +49,25 @@ SPDX-License-Identifier: MPL-2.0
  *   npm run test:dev -- <spec files>  → scripts/test-dev.mjs → Playwright on those specs against it.
  *
  * Override knobs (no script edits needed):
- *   SELFHELP_BACKEND_DIR          — backend repo path (default ../sh-selfhelp_backend).
- *   SELFHELP_E2E_EXTERNAL_STACK=1 — stack is already running; just run Playwright.
- *   SELFHELP_E2E_SKIP_DOCKER=1    — don't manage Docker (services already up).
+ *   TPFWB_BACKEND_DIR          — backend repo path (default ../tpfwb-backend).
+ *   TPFWB_E2E_EXTERNAL_STACK=1 — stack is already running; just run Playwright.
+ *   TPFWB_E2E_SKIP_DOCKER=1    — don't manage Docker (services already up).
  *   DATABASE_URL                  — the test database. Unset (a developer machine), the
  *                                   harness uses `ci_mysql` of the backend's
  *                                   docker-compose.migration.yml: MySQL 8.0 with a strict
  *                                   sql_mode, like CI's service container. A local server
  *                                   with an empty sql_mode accepts what CI refuses (F432).
- *   SELFHELP_E2E_SKIP_RESET=1     — don't reset the DB (keep current data).
- *   SELFHELP_E2E_SKIP_BUILD=1     — reuse the existing Next build (.next).
- *   SELFHELP_E2E_SKIP_PW_INSTALL=1— don't run `playwright install chromium`.
- *   SELFHELP_E2E_STOP_DOCKER=1    — `docker compose ... down` on exit.
- *   SELFHELP_E2E_SKIP_FIXTURE_PLUGINS=1 — don't install the test fixture plugins
+ *   TPFWB_E2E_SKIP_RESET=1     — don't reset the DB (keep current data).
+ *   TPFWB_E2E_SKIP_BUILD=1     — reuse the existing Next build (.next).
+ *   TPFWB_E2E_SKIP_PW_INSTALL=1— don't run `playwright install chromium`.
+ *   TPFWB_E2E_STOP_DOCKER=1    — `docker compose ... down` on exit.
+ *   TPFWB_E2E_SKIP_FIXTURE_PLUGINS=1 — don't install the test fixture plugins
  *                                   (backend tests/fixtures/plugins/*; golden, plugin).
- *   SELFHELP_E2E_KEEP_FIXTURE_PLUGINS=1 — leave the installed fixture plugins in the
+ *   TPFWB_E2E_KEEP_FIXTURE_PLUGINS=1 — leave the installed fixture plugins in the
  *                                   backend tree at exit (default: uninstall them).
- *   SELFHELP_E2E_BACKEND_HOST/PORT, SELFHELP_E2E_FRONTEND_HOST/PORT — ports (profiles:
+ *   TPFWB_E2E_BACKEND_HOST/PORT, TPFWB_E2E_FRONTEND_HOST/PORT — ports (profiles:
  *                                   8000/3000; `e2e:up`: 8100/3100).
- *   SELFHELP_E2E_STATE_FILE       — where `e2e:up` writes its state file (default `.e2e-stack/state.json`).
+ *   TPFWB_E2E_STATE_FILE       — where `e2e:up` writes its state file (default `.e2e-stack/state.json`).
  *   QA_USER_EMAIL / QA_USER_PASSWORD / QA_FORM_PAGE_KEYWORD / QA_FORM_FIELDS /
  *   QA_FORM_SUBMIT_LABEL / QA_LOGIN_KEYWORD — override individual QA values
  *   (defaults below mirror the backend QaFrontendGoldenFixture).
@@ -117,9 +117,9 @@ const requireFromHere = createRequire(import.meta.url);
  * The local test database when DATABASE_URL is not set: `ci_mysql` of the backend's
  * docker-compose.migration.yml (MySQL 8.0, strict sql_mode, port 3320, in memory), the
  * same server `concepts/tools/ci-env.py` uses. Symfony appends `_test` (doctrine
- * `dbname_suffix`), so the walk runs in `selfhelp_e2e_test`.
+ * `dbname_suffix`), so the walk runs in `tpfwb_e2e_test`.
  */
-const CI_LIKE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/selfhelp_e2e?serverVersion=8.0&charset=utf8mb4';
+const CI_LIKE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e?serverVersion=8.0&charset=utf8mb4';
 
 /**
  * Every stack owns its own mutable resources, so a profile run and the kept-alive stack run side by side and
@@ -128,19 +128,19 @@ const CI_LIKE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/selfhelp_e2e?serv
  * kept-alive stack keeps the schema it always had and gets its own backend copy, Redis database and Mercure
  * topic prefix. With `DATABASE_URL` set (CI) the profile uses that URL, as before.
  */
-const PROFILE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/selfhelp_e2e_gate?serverVersion=8.0&charset=utf8mb4';
+const PROFILE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e_gate?serverVersion=8.0&charset=utf8mb4';
 const QUICK_DATABASE_URL = CI_LIKE_DATABASE_URL;
 /** Database index on the test Redis (docker-compose.test.yml, host port 6380); the integration shards use 1 to 4. */
-const QUICK_REDIS_URL = envOr('SELFHELP_E2E_QUICK_REDIS_URL', 'redis://127.0.0.1:6380/5');
-const QUICK_TOPIC_PREFIX = envOr('SELFHELP_E2E_QUICK_TOPIC_PREFIX', 'https://selfhelp.app/e2e-quick');
+const QUICK_REDIS_URL = envOr('TPFWB_E2E_QUICK_REDIS_URL', 'redis://127.0.0.1:6380/5');
+const QUICK_TOPIC_PREFIX = envOr('TPFWB_E2E_QUICK_TOPIC_PREFIX', 'https://tpfwb.app/e2e-quick');
 /** The folder of the kept-alive stack's own backend copy (outside every repository). */
 const QUICK_BACKEND_DIR = envOr(
-    'SELFHELP_E2E_QUICK_BACKEND_DIR',
+    'TPFWB_E2E_QUICK_BACKEND_DIR',
     path.join(path.dirname(FRONTEND_ROOT), '.e2e-quick', 'backend'),
 );
 /** Loopback ports used as mutexes: one runner of the kept-alive stack at a time; one Docker bring-up at a time. */
-const RUNNER_LOCK_PORT = envOr('SELFHELP_E2E_LOCK_PORT', '3199');
-const DOCKER_LOCK_PORT = envOr('SELFHELP_E2E_DOCKER_LOCK_PORT', '3198');
+const RUNNER_LOCK_PORT = envOr('TPFWB_E2E_LOCK_PORT', '3199');
+const DOCKER_LOCK_PORT = envOr('TPFWB_E2E_DOCKER_LOCK_PORT', '3198');
 const LOCK_HOST = '127.0.0.1';
 /** Records of the stacks that are running (kind and process), so one stack knows whether another needs Docker. */
 const REGISTRY_DIR = path.join(STATE_DIR, 'stacks');
@@ -271,7 +271,7 @@ function removeNextDevTypes() {
  * checkout) is writing to `.next/dev/types`. Next 16 filters that folder out of the build's type check, but on
  * Windows the filter compares a backslash path with TypeScript's forward-slash file names and never matches, so
  * a half-written `routes.d.ts` fails the build. Build with a copy of `tsconfig.json` that excludes `.next/dev`
- * (`next.config.mjs` reads `SELFHELP_E2E_TSCONFIG`). The copy sits next to `tsconfig.json` so its relative paths
+ * (`next.config.mjs` reads `TPFWB_E2E_TSCONFIG`). The copy sits next to `tsconfig.json` so its relative paths
  * stay the same; it is ignored by git. Returns the file name, or undefined when the copy cannot be made.
  */
 const E2E_BUILD_TSCONFIG = 'tsconfig.e2e-build.json';
@@ -341,12 +341,12 @@ function spawnServer(label, cmd, args, opts = {}) {
  * does not touch those generated files, so a plugin left behind makes the next backend run
  * (PHPUnit, the migration round trips: `doctrine:schema:validate`) see a mapping whose table the
  * fresh database lacks. Take every fixture this run installed out again (the fixture script also
- * rebuilds the `test` container and pools). Keep them with SELFHELP_E2E_KEEP_FIXTURE_PLUGINS=1.
+ * rebuilds the `test` container and pools). Keep them with TPFWB_E2E_KEEP_FIXTURE_PLUGINS=1.
  */
 async function removeFixturePlugins() {
     if (installedFixtures.length === 0) return [];
-    if (boolEnv('SELFHELP_E2E_KEEP_FIXTURE_PLUGINS')) {
-        warn('SELFHELP_E2E_KEEP_FIXTURE_PLUGINS=1 — fixture plugins stay installed in the backend tree.');
+    if (boolEnv('TPFWB_E2E_KEEP_FIXTURE_PLUGINS')) {
+        warn('TPFWB_E2E_KEEP_FIXTURE_PLUGINS=1 — fixture plugins stay installed in the backend tree.');
         installedFixtures.length = 0;
         return [];
     }
@@ -370,7 +370,7 @@ async function removeFixturePlugins() {
     await clearBackendTestCache(backendDir, backendEnv);
     // The uninstall exits 1 after it has succeeded (N2), so its exit code proves nothing: read the lock file.
     const remaining = fixtureRemainders(backendDir, ids);
-    if (remaining.length) warn(`Fixture plugin(s) still listed in selfhelp.plugins.lock.json: ${remaining.join(', ')}.`);
+    if (remaining.length) warn(`Fixture plugin(s) still listed in tpfwb.plugins.lock.json: ${remaining.join(', ')}.`);
     return remaining;
 }
 
@@ -452,7 +452,7 @@ async function assertPortFree(host, port, label) {
         const holder = describePid(listenerPid(port));
         throw new Error(
             `${label} port ${host}:${port} is already in use${holder ? ` by ${holder}` : ''}. Stop the process listening there `
-            + `or choose another port (SELFHELP_E2E_${label.toUpperCase()}_PORT).`,
+            + `or choose another port (TPFWB_E2E_${label.toUpperCase()}_PORT).`,
         );
     }
 }
@@ -475,13 +475,13 @@ async function waitForHttp(url, { label, timeoutMs = 120_000, intervalMs = 1500,
 }
 
 function resolveBackendDir() {
-    const fromEnv = process.env.SELFHELP_BACKEND_DIR;
+    const fromEnv = process.env.TPFWB_BACKEND_DIR;
     const candidate = fromEnv
         ? path.resolve(fromEnv)
-        : path.resolve(FRONTEND_ROOT, '..', 'sh-selfhelp_backend');
+        : path.resolve(FRONTEND_ROOT, '..', 'tpfwb-backend');
     if (!fs.existsSync(path.join(candidate, 'composer.json'))) {
         throw new Error(
-            `Backend not found at ${candidate}. Set SELFHELP_BACKEND_DIR to the sh-selfhelp_backend repo path.`,
+            `Backend not found at ${candidate}. Set TPFWB_BACKEND_DIR to the tpfwb-backend repo path.`,
         );
     }
     return candidate;
@@ -616,10 +616,10 @@ function buildBackendEnv(backendDir, kind = 'profile') {
     const quick = kind === 'quick';
     return {
         APP_ENV: 'test',
-        SELFHELP_PUBLIC_DIR: path.join(backendDir, 'public'),
+        TPFWB_PUBLIC_DIR: path.join(backendDir, 'public'),
         // The backend's test container records Mercure updates in memory; this makes it
         // also send them to the test hub, so open pages receive live-sync notices.
-        SELFHELP_E2E_REAL_HUB: '1',
+        TPFWB_E2E_REAL_HUB: '1',
         // Let the built-in server handle the login/home page's parallel
         // API calls concurrently (POSIX fork only — ignored on Windows).
         ...(IS_WIN ? {} : { PHP_CLI_SERVER_WORKERS: '4' }),
@@ -634,14 +634,14 @@ function buildBackendEnv(backendDir, kind = 'profile') {
 function buildFixtureEnv(backendEnv) {
     // Final test schema name (APP_ENV=dev install has no dbname_suffix).
     const suiteDatabaseUrl = backendEnv.DATABASE_URL ?? process.env.DATABASE_URL ?? PROFILE_DATABASE_URL;
-    return { ...backendEnv, SELFHELP_QA_LIVE_DATABASE_URL: fixtureInstallDatabaseUrl(suiteDatabaseUrl) };
+    return { ...backendEnv, TPFWB_QA_LIVE_DATABASE_URL: fixtureInstallDatabaseUrl(suiteDatabaseUrl) };
 }
 
 /** Empty the kept-alive stack's Redis database (index 5 of the test Redis); best-effort, only that database. */
 async function flushQuickRedis() {
     const match = /\/(\d+)\s*$/.exec(QUICK_REDIS_URL.split('?')[0]);
-    if (!match || boolEnv('SELFHELP_E2E_SKIP_DOCKER')) return;
-    await runSoft('docker', ['exec', 'selfhelp_test_redis', 'redis-cli', '-n', match[1], 'FLUSHDB'], {});
+    if (!match || boolEnv('TPFWB_E2E_SKIP_DOCKER')) return;
+    await runSoft('docker', ['exec', 'tpfwb_test_redis', 'redis-cli', '-n', match[1], 'FLUSHDB'], {});
 }
 
 /**
@@ -658,10 +658,10 @@ async function withDockerLock(fn) {
     }
 }
 
-/** The schema the stack uses, e.g. `selfhelp_e2e_test` (Symfony appends `_test`, doctrine `dbname_suffix`). */
+/** The schema the stack uses, e.g. `tpfwb_e2e_test` (Symfony appends `_test`, doctrine `dbname_suffix`). */
 function databaseName(backendEnv) {
     try {
-        return decodeURIComponent(new URL(buildFixtureEnv(backendEnv).SELFHELP_QA_LIVE_DATABASE_URL).pathname.slice(1));
+        return decodeURIComponent(new URL(buildFixtureEnv(backendEnv).TPFWB_QA_LIVE_DATABASE_URL).pathname.slice(1));
     } catch {
         return '';
     }
@@ -713,14 +713,14 @@ async function bringUpStack(o) {
     const backendEnv = buildBackendEnv(backendDir, o.kind);
 
     await withDockerLock(async () => {
-        if (!boolEnv('SELFHELP_E2E_SKIP_DOCKER')) {
+        if (!boolEnv('TPFWB_E2E_SKIP_DOCKER')) {
             log('Starting test services (docker compose -f docker-compose.test.yml up -d --wait)…');
             await run('docker', ['compose', '-f', 'docker-compose.test.yml', 'up', '-d', '--wait'], {
                 cwd: checkoutDir,
             });
         }
 
-        if (!process.env.DATABASE_URL && !boolEnv('SELFHELP_E2E_SKIP_DOCKER')) {
+        if (!process.env.DATABASE_URL && !boolEnv('TPFWB_E2E_SKIP_DOCKER')) {
             log('Starting the CI-like MySQL 8.0 (docker compose -f docker-compose.migration.yml up -d --wait ci_mysql)…');
             await run('docker', ['compose', '-f', 'docker-compose.migration.yml', 'up', '-d', '--wait', 'ci_mysql'], {
                 cwd: checkoutDir,
@@ -740,25 +740,25 @@ async function bringUpStack(o) {
         { cwd: backendDir, env: backendEnv },
     );
 
-    if (o.resetDb && !boolEnv('SELFHELP_E2E_SKIP_RESET')) {
+    if (o.resetDb && !boolEnv('TPFWB_E2E_SKIP_RESET')) {
         log('Resetting + seeding the QA test database (composer test:reset-db)…');
         await run('composer', ['test:reset-db'], { cwd: backendDir, env: backendEnv });
     }
 
     // Optional: install test-only fixture plugins from
     // tests/fixtures/plugins/*/scripts/install-qa-fixture.mjs before
-    // php -S boots (so selfhelp_plugin_bundles.php is loaded). Skip with
-    // SELFHELP_E2E_SKIP_FIXTURE_PLUGINS=1. Path case must match git
+    // php -S boots (so tpfwb_plugin_bundles.php is loaded). Skip with
+    // TPFWB_E2E_SKIP_FIXTURE_PLUGINS=1. Path case must match git
     // (`fixtures`, not `Fixtures`) so Linux CI finds the scripts.
     const fixturePluginsRoot = path.join(backendDir, 'tests', 'fixtures', 'plugins');
     if (
         o.installFixtures
-        && !boolEnv('SELFHELP_E2E_SKIP_FIXTURE_PLUGINS')
+        && !boolEnv('TPFWB_E2E_SKIP_FIXTURE_PLUGINS')
         && fs.existsSync(fixturePluginsRoot)
     ) {
         const fixtureEnv = buildFixtureEnv(backendEnv);
         log(
-            `Fixture plugin database: ${redactUrl(fixtureEnv.SELFHELP_QA_LIVE_DATABASE_URL)} ` +
+            `Fixture plugin database: ${redactUrl(fixtureEnv.TPFWB_QA_LIVE_DATABASE_URL)} ` +
                 `(suite DATABASE_URL ${redactUrl(backendEnv.DATABASE_URL ?? process.env.DATABASE_URL ?? CI_LIKE_DATABASE_URL)} + doctrine test suffix)`,
         );
         for (const entry of fs.readdirSync(fixturePluginsRoot, { withFileTypes: true })) {
@@ -800,7 +800,7 @@ async function bringUpStack(o) {
     log('Warming the Symfony test container (cache:warmup)…');
     await runSoft('php', ['bin/console', 'cache:warmup'], { cwd: backendDir, env: backendEnv });
 
-    // Windows `php -S` often drops SELFHELP_E2E_REAL_HUB from the request
+    // Windows `php -S` often drops TPFWB_E2E_REAL_HUB from the request
     // environment; MercureTestRecorder also watches this flag file.
     const realHubFlag = path.join(backendDir, 'var', 'e2e-real-hub.flag');
     fs.mkdirSync(path.dirname(realHubFlag), { recursive: true });
@@ -846,7 +846,7 @@ async function bringUpStack(o) {
         await run('npm', ['ci'], { cwd: FRONTEND_ROOT });
     }
 
-    if (!boolEnv('SELFHELP_E2E_SKIP_PW_INSTALL')) {
+    if (!boolEnv('TPFWB_E2E_SKIP_PW_INSTALL')) {
         log('Ensuring the Playwright Chromium browser is installed…');
         await runSoft('npx', ['playwright', 'install', 'chromium'], { cwd: FRONTEND_ROOT });
     }
@@ -867,7 +867,7 @@ async function bringUpStack(o) {
             logFile: logFile('frontend'),
         });
     } else {
-        if (!boolEnv('SELFHELP_E2E_SKIP_BUILD')) {
+        if (!boolEnv('TPFWB_E2E_SKIP_BUILD')) {
             // Route types a stopped dev server left half-written fail the build's type check (N5). With the
             // kept-alive stack's dev server running they are valid and in use: leave them alone.
             if (otherStacksAlive(REGISTRY_DIR, stackKind).length === 0) removeNextDevTypes();
@@ -877,7 +877,7 @@ async function bringUpStack(o) {
                 cwd: FRONTEND_ROOT,
                 env: {
                     NEXT_PUBLIC_API_URL: backendUrl,
-                    ...(buildTsconfig ? { SELFHELP_E2E_TSCONFIG: buildTsconfig } : {}),
+                    ...(buildTsconfig ? { TPFWB_E2E_TSCONFIG: buildTsconfig } : {}),
                 },
             });
             restoreNextEnvDts();
@@ -903,13 +903,13 @@ async function bringUpStack(o) {
 /** One suite profile from start to end: the PR gate (`npm run test:golden`, …). */
 async function runProfile(profileName, extraPlaywrightArgs) {
     const profile = PROFILES[profileName];
-    const externalStack = boolEnv('SELFHELP_E2E_EXTERNAL_STACK');
-    const stopDocker = boolEnv('SELFHELP_E2E_STOP_DOCKER');
+    const externalStack = boolEnv('TPFWB_E2E_EXTERNAL_STACK');
+    const stopDocker = boolEnv('TPFWB_E2E_STOP_DOCKER');
 
-    const backendHost = envOr('SELFHELP_E2E_BACKEND_HOST', '127.0.0.1');
-    const backendPort = envOr('SELFHELP_E2E_BACKEND_PORT', '8000');
-    const frontendHost = envOr('SELFHELP_E2E_FRONTEND_HOST', '127.0.0.1');
-    const frontendPort = envOr('SELFHELP_E2E_FRONTEND_PORT', '3000');
+    const backendHost = envOr('TPFWB_E2E_BACKEND_HOST', '127.0.0.1');
+    const backendPort = envOr('TPFWB_E2E_BACKEND_PORT', '8000');
+    const frontendHost = envOr('TPFWB_E2E_FRONTEND_HOST', '127.0.0.1');
+    const frontendPort = envOr('TPFWB_E2E_FRONTEND_PORT', '3000');
     const backendUrl = `http://${backendHost}:${backendPort}`;
     const baseUrl = `http://${frontendHost}:${frontendPort}`;
 
@@ -933,7 +933,7 @@ async function runProfile(profileName, extraPlaywrightArgs) {
     let playwrightCode = 1;
     try {
         if (externalStack) {
-            log(`SELFHELP_E2E_EXTERNAL_STACK=1 — using the already-running stack at ${baseUrl}.`);
+            log(`TPFWB_E2E_EXTERNAL_STACK=1 — using the already-running stack at ${baseUrl}.`);
         } else {
             await bringUpStack({
                 kind: 'profile',
@@ -1101,7 +1101,7 @@ async function adoptOwner(deadline) {
             if (Date.now() - unknownSince > 20_000) {
                 fail(
                     `Port ${LOCK_HOST}:${RUNNER_LOCK_PORT} is held by a process that is not a QA stack runner. `
-                    + 'Stop it or choose another port (SELFHELP_E2E_LOCK_PORT).',
+                    + 'Stop it or choose another port (TPFWB_E2E_LOCK_PORT).',
                 );
                 return 1;
             }
@@ -1241,7 +1241,7 @@ async function cleanupRecordedFiles(info) {
  * backend copy, delete the state file. Works from another terminal and when the processes are already gone.
  * It reports success only when the processes are gone, their ports are free and the plugins are out; otherwise
  * it keeps the recorded state, says what is left and exits 1, so `npm run e2e:down` can be run again. The
- * Docker test services stay up (`SELFHELP_E2E_STOP_DOCKER=1` stops them, unless a profile run still uses them).
+ * Docker test services stay up (`TPFWB_E2E_STOP_DOCKER=1` stops them, unless a profile run still uses them).
  */
 async function cmdDown() {
     const info = readState() ?? readJson(RUNNER_FILE);
@@ -1285,7 +1285,7 @@ async function cmdDown() {
     fs.rmSync(RUNNER_FILE, { force: true });
     fs.rmSync(RUNNER_OWNER_FILE, { force: true });
     fs.rmSync(FAILURE_FILE, { force: true });
-    if (boolEnv('SELFHELP_E2E_STOP_DOCKER')) {
+    if (boolEnv('TPFWB_E2E_STOP_DOCKER')) {
         const others = otherStacksAlive(REGISTRY_DIR, 'quick');
         if (others.length) {
             warn(`Docker test services stay up: the ${others.map((o) => o.kind).join(', ')} stack still uses them.`);
@@ -1305,7 +1305,7 @@ async function cmdUpRunner(args) {
         log('Another runner owns the kept-alive stack; this start changes nothing.');
         process.exit(EXIT_NOT_OWNER);
     }
-    const stopDocker = boolEnv('SELFHELP_E2E_STOP_DOCKER');
+    const stopDocker = boolEnv('TPFWB_E2E_STOP_DOCKER');
     const startedAtRunner = new Date().toISOString();
     let supervising = false;
     let finished = false;
@@ -1315,8 +1315,8 @@ async function cmdUpRunner(args) {
     unregisterStack = registerStack(REGISTRY_DIR, stackKind);
 
     // Written from the first moment, so `e2e:down` can check these ports even after a start that crashed early.
-    const plannedBackendUrl = `http://${envOr('SELFHELP_E2E_BACKEND_HOST', '127.0.0.1')}:${envOr('SELFHELP_E2E_BACKEND_PORT', UP_DEFAULT_BACKEND_PORT)}`;
-    const plannedFrontendUrl = `http://${envOr('SELFHELP_E2E_FRONTEND_HOST', '127.0.0.1')}:${envOr('SELFHELP_E2E_FRONTEND_PORT', UP_DEFAULT_FRONTEND_PORT)}`;
+    const plannedBackendUrl = `http://${envOr('TPFWB_E2E_BACKEND_HOST', '127.0.0.1')}:${envOr('TPFWB_E2E_BACKEND_PORT', UP_DEFAULT_BACKEND_PORT)}`;
+    const plannedFrontendUrl = `http://${envOr('TPFWB_E2E_FRONTEND_HOST', '127.0.0.1')}:${envOr('TPFWB_E2E_FRONTEND_PORT', UP_DEFAULT_FRONTEND_PORT)}`;
     const writeRunner = (info) => {
         latest = info;
         writeJsonAtomic(RUNNER_FILE, {
@@ -1383,10 +1383,10 @@ async function cmdUpRunner(args) {
         // 3. The stack.
         const stack = await bringUpStack({
             kind: 'quick',
-            backendHost: envOr('SELFHELP_E2E_BACKEND_HOST', '127.0.0.1'),
-            backendPort: envOr('SELFHELP_E2E_BACKEND_PORT', UP_DEFAULT_BACKEND_PORT),
-            frontendHost: envOr('SELFHELP_E2E_FRONTEND_HOST', '127.0.0.1'),
-            frontendPort: envOr('SELFHELP_E2E_FRONTEND_PORT', UP_DEFAULT_FRONTEND_PORT),
+            backendHost: envOr('TPFWB_E2E_BACKEND_HOST', '127.0.0.1'),
+            backendPort: envOr('TPFWB_E2E_BACKEND_PORT', UP_DEFAULT_BACKEND_PORT),
+            frontendHost: envOr('TPFWB_E2E_FRONTEND_HOST', '127.0.0.1'),
+            frontendPort: envOr('TPFWB_E2E_FRONTEND_PORT', UP_DEFAULT_FRONTEND_PORT),
             resetDb: true,
             installFixtures: args.includes('--with-fixture-plugins'),
             frontendMode: 'dev',
@@ -1397,7 +1397,7 @@ async function cmdUpRunner(args) {
         const state = {
             backendUrl: stack.backendUrl,
             frontendUrl: stack.baseUrl,
-            mercureUrl: envOr('SELFHELP_E2E_MERCURE_URL', TEST_MERCURE_URL),
+            mercureUrl: envOr('TPFWB_E2E_MERCURE_URL', TEST_MERCURE_URL),
             database: databaseName(stack.backendEnv),
             startedAt: new Date().toISOString(),
             fixturePlugins: stack.info.fixturePlugins,
@@ -1444,5 +1444,5 @@ async function main() {
 
 main().catch((err) => {
     fail(err.message);
-    cleanup(boolEnv('SELFHELP_E2E_STOP_DOCKER'), activeBackendDir).finally(() => process.exit(1));
+    cleanup(boolEnv('TPFWB_E2E_STOP_DOCKER'), activeBackendDir).finally(() => process.exit(1));
 });

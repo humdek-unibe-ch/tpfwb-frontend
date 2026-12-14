@@ -22,10 +22,10 @@ export const STATE_DIR = path.join(FRONTEND_ROOT, '.e2e-stack');
 /**
  * The state file `e2e:up` writes once the stack is healthy and `e2e:down` deletes
  * (`{ backendUrl, frontendUrl, mercureUrl, database, startedAt, fixturePlugins, pids }`).
- * `SELFHELP_E2E_STATE_FILE` moves it; the mobile app's `test:dev` reads the same file.
+ * `TPFWB_E2E_STATE_FILE` moves it; the mobile app's `test:dev` reads the same file.
  */
-export const STATE_FILE = process.env.SELFHELP_E2E_STATE_FILE
-    ? path.resolve(process.env.SELFHELP_E2E_STATE_FILE)
+export const STATE_FILE = process.env.TPFWB_E2E_STATE_FILE
+    ? path.resolve(process.env.TPFWB_E2E_STATE_FILE)
     : path.join(STATE_DIR, 'state.json');
 
 export function envOr(key, def) {
@@ -44,7 +44,7 @@ export function boolEnv(key) {
  */
 export const QA_DEFAULTS = {
     QA_LOGIN_KEYWORD: 'login',
-    QA_USER_EMAIL: 'qa.user@selfhelp.test',
+    QA_USER_EMAIL: 'qa.user@tpfwb.test',
     QA_USER_PASSWORD: 'QaPassw0rd!2026',
     QA_FORM_PAGE_KEYWORD: 'qa-feedback',
     QA_FORM_FIELDS: '{"qa_message":"qa automated golden entry"}',
@@ -52,7 +52,7 @@ export const QA_DEFAULTS = {
     // The seeded admin persona (QaBaselineFixture). Exporting it means the
     // admin-scoped a11y + visual checks actually RUN against the real admin UI
     // instead of skipping.
-    QA_ADMIN_EMAIL: 'qa.admin@selfhelp.test',
+    QA_ADMIN_EMAIL: 'qa.admin@tpfwb.test',
     QA_ADMIN_PASSWORD: 'QaPassw0rd!2026',
 };
 
@@ -64,7 +64,7 @@ export function suiteEnv(baseUrl, backendUrl) {
     // serialises the browser's concurrent requests, inflating E2E timings even
     // though the backend API is fast. Relax the perf BLOCK limit there (warns
     // still fire); CI's multi-worker server keeps the strict default.
-    env.SELFHELP_E2E_PERF_HARD_MULTIPLIER = envOr('SELFHELP_E2E_PERF_HARD_MULTIPLIER', IS_WIN ? '3' : '1');
+    env.TPFWB_E2E_PERF_HARD_MULTIPLIER = envOr('TPFWB_E2E_PERF_HARD_MULTIPLIER', IS_WIN ? '3' : '1');
     return env;
 }
 

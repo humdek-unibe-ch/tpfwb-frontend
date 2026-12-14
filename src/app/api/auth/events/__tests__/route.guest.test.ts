@@ -20,7 +20,7 @@ vi.mock('next/headers', () => ({
 import { GET } from '../route';
 import { AUTH_COOKIE } from '../../../../../config/server.config';
 
-const PUBLIC_TOPIC = 'urn:selfhelp:sync:public';
+const PUBLIC_TOPIC = 'urn:tpfwb:sync:public';
 
 function hubStream(): Response {
     return new Response(new ReadableStream({ start: (controller) => controller.enqueue(new TextEncoder().encode(': hi\n\n')) }), {

@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { useQuery } from '@tanstack/react-query';
-import { classifyClass } from '@selfhelp/shared';
+import { classifyClass } from '@tpfwb/shared';
 import { FrontendApi } from '../api/frontend.api';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
 import type { ICssClassOption } from '../types/requests/admin/fields.types';
@@ -31,9 +31,9 @@ export function useCssClasses() {
 /**
  * Mobile-safe subset of the CSS class catalogue.
  *
- * The native renderer (`sh-selfhelp_native_app`, react-expo + Uniwind)
+ * The native renderer (`tpfwb-tpfwb_native_app`, react-expo + Uniwind)
  * only understands the curated allow-list defined in
- * `@selfhelp/shared/cms-classes`. Anything outside that list is dropped
+ * `@tpfwb/shared/cms-classes`. Anything outside that list is dropped
  * by the native renderer with a dev warning. To stop authors picking
  * unsupported classes in the first place, the `css_mobile` field's
  * dropdown is filtered to the mobile-supported subset.

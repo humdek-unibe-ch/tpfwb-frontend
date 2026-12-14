@@ -11,7 +11,7 @@ import { AuthApi } from '../api/auth.api';
 import { ROUTES } from '../config/routes.config';
 import { broadcastAuthChange } from '../utils/auth-broadcast';
 import { LOGIN_REDIRECT_PARAM, safeRedirectTarget } from '../utils/login-redirect.utils';
-import { formatRateLimitMessage, getRateLimitRetryAfter } from '@selfhelp/shared';
+import { formatRateLimitMessage, getRateLimitRetryAfter } from '@tpfwb/shared';
 import { type ITwoFactorVerifyRequest } from '../types/requests/auth/auth.types';
 
 export const TWO_FACTOR_CONSTANTS = {

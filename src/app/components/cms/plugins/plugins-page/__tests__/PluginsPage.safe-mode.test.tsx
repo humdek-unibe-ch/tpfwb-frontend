@@ -58,12 +58,12 @@ vi.mock('../../plugin-sources-panel/PluginSourcesPanel', () => ({
 import { PluginsPage } from '../PluginsPage';
 
 describe('PluginsPage safe-mode alert (fix-1 F1-P3-A1)', () => {
-    it('names selfhelp:safe-mode --disable and not the removed plugin command', async () => {
+    it('names tpfwb:safe-mode --disable and not the removed plugin command', async () => {
         renderWithProviders(<PluginsPage />);
 
         expect(await screen.findByText('Safe mode active')).toBeInTheDocument();
         const alert = screen.getByText(/Disable safe mode/);
-        expect(alert.textContent).toContain('selfhelp:safe-mode --disable');
+        expect(alert.textContent).toContain('tpfwb:safe-mode --disable');
         // Removed CLI name must not appear (split so source search stays clean).
         expect(alert.textContent).not.toContain(['plugin', 'safe-mode'].join(':'));
     });

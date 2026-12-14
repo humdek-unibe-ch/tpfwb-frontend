@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import { Group, Box } from '@mantine/core';
-import { isDoubleWebHeaderPreset, resolveWebHeaderPreset, type INavigationMenu } from '@selfhelp/shared';
+import { isDoubleWebHeaderPreset, resolveWebHeaderPreset, type INavigationMenu } from '@tpfwb/shared';
 import { useAppNavigation } from '../../../../../hooks/useAppNavigation';
 import { HeaderSearch } from './HeaderSearch';
 import { HeaderUtilityCluster } from './HeaderUtilityCluster';

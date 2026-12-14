@@ -39,7 +39,7 @@ vi.mock('../../../../../../hooks/useRoles', () => ({
 function baseUser(over: Partial<IUserBasic> = {}): IUserBasic {
     return {
         id: 42,
-        email: 'tester@selfhelp.test',
+        email: 'tester@tpfwb.test',
         name: 'Test User',
         user_name: 'tester',
         last_login: null,
@@ -103,7 +103,7 @@ describe('UsersList (test participants and entry points)', () => {
 
     it('shows neither badge nor clock for a normal user', async () => {
         setup([baseUser()]);
-        await screen.findByText('tester@selfhelp.test');
+        await screen.findByText('tester@tpfwb.test');
         expect(screen.queryByText('Test')).not.toBeInTheDocument();
         expect(screen.queryByText(/Clock \+/)).not.toBeInTheDocument();
     });

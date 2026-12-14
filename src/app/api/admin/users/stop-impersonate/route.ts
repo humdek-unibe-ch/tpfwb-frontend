@@ -7,9 +7,9 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Ends an impersonation session. The Symfony backend blacklists the
  * impersonation JWT so it cannot be replayed; this BFF route additionally
- * deletes the two impersonation cookies (`sh_impersonate` and
- * `sh_impersonate_target_email`) so the very next call from the browser
- * goes back to the original admin's `sh_auth`.
+ * deletes the two impersonation cookies (`tpfwb_impersonate` and
+ * `tpfwb_impersonate_target_email`) so the very next call from the browser
+ * goes back to the original admin's `tpfwb_auth`.
  *
  * Idempotent: if the user is no longer impersonating, the upstream call
  * returns `{stopped: false}` and we still clear the cookies so any stale

@@ -30,7 +30,7 @@ import type {
  *
  * Hard rule (mirrors the backend): the browser NEVER sends an `instance_id`.
  * The CMS derives + verifies the current instance server-side, and the
- * SelfHelp Manager (not the CMS) performs the actual Docker work. These calls
+ * TPF Workbench Manager (not the CMS) performs the actual Docker work. These calls
  * only read version facts, compute a compatibility preflight, and record /
  * monitor an update request for THIS instance.
  */
@@ -128,7 +128,7 @@ export class AdminSystemApi {
      * GET /admin/system/update/frontend/preflight?target=… — lightweight
      * compatibility verdict for a frontend-only target. The frontend is
      * stateless, so the preflight never reports a destructive migration; the
-     * SelfHelp Manager performs the authoritative frontend ⇄ core + signature
+     * TPF Workbench Manager performs the authoritative frontend ⇄ core + signature
      * checks at execution time.
      */
     static async getFrontendUpdatePreflight(target: string): Promise<IFrontendUpdatePreflightResponse> {
@@ -169,7 +169,7 @@ export class AdminSystemApi {
      * GET /admin/system/update/mobile-preview/preflight?target=… — lightweight
      * compatibility verdict for a mobile-preview target. The preview is
      * stateless, so the preflight never reports a destructive migration; the
-     * SelfHelp Manager performs the authoritative preview ⇄ core + per-plugin
+     * TPF Workbench Manager performs the authoritative preview ⇄ core + per-plugin
      * RN/Expo + signature checks at execution time.
      */
     static async getMobilePreviewUpdatePreflight(target: string): Promise<IMobilePreviewUpdatePreflightResponse> {

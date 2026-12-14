@@ -3,12 +3,12 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Helpers for the `sh2-qa-live` fixture plugin (P10 golden `plugin-live-sync`).
+ * Helpers for the `tpfwb-qa-live` fixture plugin (P10 golden `plugin-live-sync`).
  */
 import { expect } from '@playwright/test';
 import { setSectionText, type BackendPersona, type IMadePage } from './liveSync';
 
-export const QA_LIVE_PLUGIN_ID = 'sh2-qa-live';
+export const QA_LIVE_PLUGIN_ID = 'tpfwb-qa-live';
 export const QA_LIVE_ADMIN_ITEMS_PATH = `/admin/plugins-host/${QA_LIVE_PLUGIN_ID}/items`;
 
 const CRUD_READ = 2;

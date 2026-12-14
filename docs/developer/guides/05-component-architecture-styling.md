@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
-Last verified: 2026-07-10.
+Applies to: TPF Workbench Next.js frontend.
+Last verified: 2026-12-12.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Component Hierarchy
@@ -199,7 +199,7 @@ src/app/components/
 │   │   └── WebsiteFooterOptimized.tsx # Optimized footer
 │   └── styles/         # Dynamic style components (82+ types)
 │       ├── BasicStyle.tsx             # Main style component factory
-│       ├── SelfHelpStyles.ts          # Style exports
+│       ├── TpfwbStyles.ts          # Style exports
 │       ├── ContainerStyle.tsx         # Layout styles
 │       ├── HeadingStyle.tsx           # Typography styles
 │       ├── ImageStyle.tsx             # Media styles
@@ -216,7 +216,7 @@ src/app/components/
 │   │   ├── CustomModal.tsx            # Modal wrapper
 │   │   ├── LanguageSelector.tsx       # Language switcher
 │   │   ├── ThemeToggle.tsx            # Dark/light mode toggle
-│   │   ├── SelfHelpLogo.tsx           # Brand logo
+│   │   ├── BrandLogo.tsx           # Brand logo (`public/brand/` via `src/config/brand.config.ts`)
 │   │   ├── BurgerMenuClient.tsx       # Mobile menu
 │   │   ├── navbar-links-group/        # Navigation components
 │   │   └── debug/                     # Debug system components

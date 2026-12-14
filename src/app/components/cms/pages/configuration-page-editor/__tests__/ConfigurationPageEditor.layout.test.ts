@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * The admin page route gives its editors a fixed-height main with
  * `overflow: hidden` (`AdminShell fullHeightMain`), so the configuration editor
- * must scroll itself, or a long page (sh-mail-config, sh-mobile-config) cannot
+ * must scroll itself, or a long page (tpfwb-mail-config, tpfwb-mobile-config) cannot
  * be scrolled past the window. jsdom has no layout, so the rule is checked in
  * the styles the root element uses.
  */

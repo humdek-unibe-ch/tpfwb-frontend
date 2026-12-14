@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { NAVIGATION_BUNDLE_FORMAT, isNavigationBundleVersionSupported } from '@selfhelp/shared';
+import { NAVIGATION_BUNDLE_FORMAT, isNavigationBundleVersionSupported } from '@tpfwb/shared';
 import type {
     INavigationBundle,
     INavigationImportIssue,

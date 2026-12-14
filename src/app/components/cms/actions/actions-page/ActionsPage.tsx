@@ -11,6 +11,7 @@ import {
     Badge,
     Box,
     Button,
+    Checkbox,
     Group,
     Menu,
     Select,
@@ -18,10 +19,13 @@ import {
     Text,
     TextInput,
     Tooltip,
+    VisuallyHidden,
 } from '@mantine/core';
 import {
     IconDots,
     IconEdit,
+    IconFileExport,
+    IconFileImport,
     IconFlask,
     IconHistory,
     IconListDetails,
@@ -33,9 +37,11 @@ import {
 } from '@tabler/icons-react';
 import {
     useActions,
+    useExportActions,
     usePauseAction,
     useRestoreAction,
 } from '../../../../../hooks/useActions';
+import { ActionBundleImportModal } from '../action-bundles/ActionBundleImportModal';
 import type { IActionsListParams, IActionDetails } from '../../../../../types/responses/admin/actions.types';
 import { DeleteActionModal } from '../delete-action-modal/DeleteActionModal';
 import { ActionFormModal } from '../action-form-modal/ActionFormModal';
@@ -102,6 +108,13 @@ export function ActionsPage() {
     const [dryRunTarget, setDryRunTarget] = useState<IActionDetails | null>(null);
     const [versionsTarget, setVersionsTarget] = useState<IActionDetails | null>(null);
     const [triggerLogTarget, setTriggerLogTarget] = useState<IActionDetails | null>(null);
+    const [selectedIds, setSelectedIds] = useState<number[]>([]);
+    const [importOpen, setImportOpen] = useState(false);
+    const exportMutation = useExportActions();
+
+    const toggleSelected = useCallback((actionId: number) => {
+        setSelectedIds((current) => (current.includes(actionId) ? current.filter((id) => id !== actionId) : [...current, actionId]));
+    }, []);
 
     const handleShowDeletedChange = useCallback((checked: boolean) => {
         setShowDeleted(checked);
@@ -193,6 +206,22 @@ export function ActionsPage() {
 
     const columns = useMemo<ColumnDef<IActionDetails>[]>(
         () => [
+            {
+                id: 'select',
+                meta: { label: 'Select for export', width: 36 },
+                enableHiding: false,
+                enableSorting: false,
+                header: () => <VisuallyHidden>Select for export</VisuallyHidden>,
+                cell: ({ row }) =>
+                    isMarkedDeleted(row.original) ? null : (
+                        <Checkbox
+                            size="xs"
+                            aria-label={`Select ${row.original.name}`}
+                            checked={selectedIds.includes(row.original.id)}
+                            onChange={() => toggleSelected(row.original.id)}
+                        />
+                    ),
+            },
             {
                 accessorKey: 'name',
                 meta: { label: 'Name', pinned: true },
@@ -417,6 +446,8 @@ export function ActionsPage() {
             rowMayRestore,
             rowMayUpdate,
             handleRestore,
+            selectedIds,
+            toggleSelected,
         ],
     );
 
@@ -464,6 +495,20 @@ export function ActionsPage() {
                     badgeAriaLabel="actions"
                 >
                     <FilterToggleButton screenId="actions" appliedCount={appliedFilterCount(params, {})} />
+                    <Button
+                        variant="default"
+                        leftSection={<IconFileExport size={16} />}
+                        onClick={() => exportMutation.mutate(selectedIds)}
+                        disabled={selectedIds.length === 0}
+                        loading={exportMutation.isPending}
+                    >
+                        {selectedIds.length > 0 ? `Export ${selectedIds.length} selected` : 'Export selected'}
+                    </Button>
+                    {canCreate && (
+                        <Button variant="default" leftSection={<IconFileImport size={16} />} onClick={() => setImportOpen(true)}>
+                            Import
+                        </Button>
+                    )}
                     {canCreate && (
                         <Button leftSection={<IconPlus size={16} />} onClick={() => setCreateOpen(true)}>
                             New action
@@ -583,6 +628,7 @@ export function ActionsPage() {
                 />
 
                 <ActionFormModal opened={createOpen} onClose={() => setCreateOpen(false)} mode="create" />
+                {canCreate && <ActionBundleImportModal opened={importOpen} onClose={() => setImportOpen(false)} />}
                 {editAction && (
                     <ActionFormModal
                         opened={!!editAction}

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  * React Query key matches SSR / browser resolve / Live Preview / mobile.
  */
 import { describe, expect, it } from 'vitest';
-import { normalizePagesResolvePath } from '@selfhelp/shared';
+import { normalizePagesResolvePath } from '@tpfwb/shared';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

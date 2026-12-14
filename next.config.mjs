@@ -27,7 +27,7 @@ const MOBILE_PREVIEW_INTERNAL_URL = (
 
 // The frontend's own package version, inlined at build time. The admin
 // system page uses it as a self-reported fallback when the backend reports
-// `frontend_version: unknown` (i.e. SELFHELP_FRONTEND_VERSION is not set on
+// `frontend_version: unknown` (i.e. TPFWB_FRONTEND_VERSION is not set on
 // the backend — typical for source/dev setups).
 const FRONTEND_VERSION = require('./package.json').version;
 
@@ -71,12 +71,12 @@ const createNextConfig = (phase) => {
       NEXT_PUBLIC_FRONTEND_VERSION: FRONTEND_VERSION,
     },
 
-    transpilePackages: ['@selfhelp/shared'],
+    transpilePackages: ['@tpfwb/shared'],
 
     // The e2e harness builds with a copy of tsconfig.json that excludes `.next/dev`, so a profile build never
     // type-checks the route types a running `next dev` is writing (scripts/e2e-stack.mjs, writeBuildTsconfig).
     typescript: {
-      tsconfigPath: process.env.SELFHELP_E2E_TSCONFIG || 'tsconfig.json',
+      tsconfigPath: process.env.TPFWB_E2E_TSCONFIG || 'tsconfig.json',
     },
 
     /**
@@ -132,7 +132,7 @@ const createNextConfig = (phase) => {
       /**
        * Dev: scope the Turbopack root (the module-resolution AND file-watch
        * boundary) to THIS app. Pointing it at the repo parent made the dev
-       * watcher crawl every sibling repo under `d:/TPF/SelfHelp` — including the
+       * watcher crawl every sibling repo under `d:/TPF/TPF Workbench` — including the
        * backend's `var/cache/dev` + `var/log` (rewritten on every request, of
        * which there are thousands) and ~10 repos' `node_modules`. On Windows
        * that watcher pegged memory (multi-GB dev process) and fired constant

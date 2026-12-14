@@ -20,7 +20,7 @@ SPDX-License-Identifier: MPL-2.0
  * language switch, a focus refetch or in preview. `X-Referrer-Host` travels on the same request
  * (F126, `referrer-host.utils.ts`).
  */
-import { normalizePagesResolvePath } from '@selfhelp/shared';
+import { normalizePagesResolvePath } from '@tpfwb/shared';
 
 /** Request header the backend reads. */
 export const PAGE_VIEW_HEADER = 'X-Page-View';

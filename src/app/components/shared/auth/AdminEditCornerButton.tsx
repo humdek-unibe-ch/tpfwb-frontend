@@ -9,7 +9,7 @@ import { IconEdit } from '@tabler/icons-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useMemo } from 'react';
-import { flattenMenuItems } from '@selfhelp/shared';
+import { flattenMenuItems } from '@tpfwb/shared';
 import { useAuth } from '../../../../hooks/useAuth';
 import { useAppNavigation } from '../../../../hooks/useAppNavigation';
 import { usePreviewNavigation } from '../../cms/live-preview/PreviewNavigationContext';

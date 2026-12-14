@@ -87,7 +87,7 @@ function consumedCode(overrides: Partial<IRegistrationCode> = {}): IRegistration
         consumed_at: '2026-06-02 12:30:00',
         is_consumed: true,
         id_users: 77,
-        user_email: 'qa.user@selfhelp.test',
+        user_email: 'qa.user@tpfwb.test',
         ...overrides,
     };
 }
@@ -103,7 +103,7 @@ describe('RegistrationCodesPage', () => {
         renderWithProviders(<RegistrationCodesPage />);
 
         expect(screen.getByText('QAQA1234ABCD')).toBeInTheDocument();
-        expect(screen.getByText('qa.user@selfhelp.test')).toBeInTheDocument();
+        expect(screen.getByText('qa.user@tpfwb.test')).toBeInTheDocument();
         expect(screen.getByText('Registered User')).toBeInTheDocument();
     });
 

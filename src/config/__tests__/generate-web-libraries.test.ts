@@ -42,7 +42,7 @@ function collect() {
 }
 
 beforeEach(() => {
-    workDir = mkdtempSync(join(tmpdir(), 'sh-web-libraries-'));
+    workDir = mkdtempSync(join(tmpdir(), 'tpfwb-web-libraries-'));
 });
 
 afterEach(() => {

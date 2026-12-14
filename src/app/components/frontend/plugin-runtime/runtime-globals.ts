@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Plugin runtime — server-safe constants.
  *
  * Plugins ship as native ESM bundles whose imports — `react`,
- * `@mantine/core`, `@selfhelp/shared/plugin-sdk`, etc. — are
+ * `@mantine/core`, `@tpfwb/shared/plugin-sdk`, etc. — are
  * declared as `peerDependencies` and therefore left as bare module
  * specifiers in the published bundle. The browser cannot resolve
  * those without help.
@@ -18,7 +18,7 @@ SPDX-License-Identifier: MPL-2.0
  *      shim under `/api/plugins/runtime-shim/<name>` (see
  *      `src/app/api/plugins/runtime-shim/[...moduleName]/route.ts`).
  *   2. Each shim re-exports from
- *      `globalThis.__SELFHELP_RUNTIME__[<name>]`.
+ *      `globalThis.__TPFWB_RUNTIME__[<name>]`.
  *   3. The host populates that global with the EXACT module
  *      instances Webpack already loaded (see
  *      `runtime-globals.client.ts`). Plugins consume the host's
@@ -26,7 +26,7 @@ SPDX-License-Identifier: MPL-2.0
  *      `STYLE_REGISTRY`, no two copies of `MantineProvider`.
  *
  * The canonical list of supported bare specifiers lives in
- * `@selfhelp/shared/plugin-sdk` so plugin builds and this host
+ * `@tpfwb/shared/plugin-sdk` so plugin builds and this host
  * cannot drift. Adding or removing a singleton is a single edit to
  * `PLUGIN_RUNTIME_SHIM_SPECIFIERS` over there — the host then needs
  * a matching `import * as` + stash assignment in
@@ -44,7 +44,7 @@ import {
     PLUGIN_RUNTIME_IMPORT_MAP as SHARED_PLUGIN_RUNTIME_IMPORT_MAP,
     PLUGIN_RUNTIME_SHIM_SPECIFIERS,
     type TPluginRuntimeShimSpecifier,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
 export const PLUGIN_RUNTIME_GLOBAL_KEY = SHARED_PLUGIN_RUNTIME_GLOBAL_KEY;
 
@@ -52,7 +52,7 @@ export const PLUGIN_RUNTIME_GLOBAL_KEY = SHARED_PLUGIN_RUNTIME_GLOBAL_KEY;
  * Bare-specifier → shim URL map rendered into the SSR `<script
  * type="importmap">` tag (see `PluginRuntimeImportMapInjector`).
  * Sourced from the shared SDK so the import map, the
- * `globalThis.__SELFHELP_RUNTIME__` stash, and the
+ * `globalThis.__TPFWB_RUNTIME__` stash, and the
  * `/api/plugins/runtime-shim/*` allowlist all describe the same set
  * of singletons.
  */

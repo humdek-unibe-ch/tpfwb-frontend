@@ -37,7 +37,7 @@ import {
     PAGE_LOCKED_ERROR,
     type IPageLockHolder,
     type IPageLockStatus,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import { AdminPageApi } from '../api/admin/page.api';
 import { registerSyncTagIgnore, subscribeSyncTags } from '../utils/sync-tags.utils';
 import { clearStaleConflict, subscribePageEditConflict } from '../utils/page-edit-conflict.utils';

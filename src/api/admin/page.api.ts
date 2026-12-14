@@ -18,7 +18,7 @@ import { type IUpdatePageRequest } from '../../types/requests/admin/update-page.
 import { type IPageFieldsResponse, type IPageFieldsData, type TPageFieldsResponse, type IPageSectionWithFields } from '../../types/common/pages.type';
 import { type IRestoreFromVersionResponse } from '../../types/responses/admin/page-version.types';
 import { registerPageDraftVersionLoader, rememberPageDraftVersion } from '../../utils/page-draft-version.utils';
-import type { IPageLockStatus } from '@selfhelp/shared';
+import type { IPageLockStatus } from '@tpfwb/shared';
 import {
     type IPageBundle,
     type IPageImportOptions,

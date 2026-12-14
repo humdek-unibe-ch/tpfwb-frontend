@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# Builds + publishes the production SelfHelp frontend image (Next.js
+# Builds + publishes the production TPF Workbench frontend image (Next.js
 # standalone) on a version tag, with an SBOM, a Trivy vulnerability scan, an
 # advisory dependency license report, and an UNSIGNED unified-registry release
 # descriptor (frontend-release.json) carrying the real image ref + digest.
 #
 # The registry maintainer signs that descriptor with the official key
-# (sh2-plugin-registry/scripts/sign-release.mjs) and commits it under
+# (tpfwb-registry/scripts/sign-release.mjs) and commits it under
 # releases/frontend/ — production never trusts an unsigned/dev-signed release.
 #
 # Image signing (cosign) is wired but only runs when COSIGN_PRIVATE_KEY is set.
@@ -28,9 +28,9 @@ permissions:
   security-events: write
 
 env:
-  # The unified registry references the image as `selfhelp-frontend` (not the
+  # The unified registry references the image as `tpfwb-frontend` (not the
   # repo slug), so publish under that canonical name.
-  IMAGE: ghcr.io/${{ github.repository_owner }}/selfhelp-frontend
+  IMAGE: ghcr.io/${{ github.repository_owner }}/tpfwb-frontend
   # Baked into the standalone build (the `/plugin-artifacts` rewrite target is
   # frozen at build time) and identical for every generated instance.
   SYMFONY_INTERNAL_URL: http://backend:8080
@@ -80,17 +80,17 @@ jobs:
           REF="main"
           if [ -n "$BRANCH" ] && [ "$BRANCH" != "main" ] && \
              git ls-remote --exit-code --heads \
-               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/sh-selfhelp_backend.git" \
+               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/tpfwb-backend.git" \
                "refs/heads/${BRANCH}" > /dev/null 2>&1; then
             REF="$BRANCH"
           fi
           echo "ref=${REF}" >> "$GITHUB_OUTPUT"
-          echo "Resolved sh-selfhelp_backend ref: ${REF} (build ref: ${BRANCH})"
+          echo "Resolved tpfwb-backend ref: ${REF} (build ref: ${BRANCH})"
 
       - name: Checkout backend route table (for the route contract test)
         uses: actions/checkout@v4
         with:
-          repository: humdek-unibe-ch/sh-selfhelp_backend
+          repository: humdek-unibe-ch/tpfwb-backend
           ref: ${{ steps.backend-ref.outputs.ref }}
           path: .backend-checkout
           sparse-checkout: |
@@ -99,7 +99,7 @@ jobs:
 
       - name: Vitest (unit + component)
         env:
-          SELFHELP_BACKEND_DIR: ${{ github.workspace }}/.backend-checkout
+          TPFWB_BACKEND_DIR: ${{ github.workspace }}/.backend-checkout
         run: npm test
 
       # --- ADVISORY: production dependency license summary -----------------
@@ -191,7 +191,7 @@ jobs:
       # Merges the in-repo channel/build template with the canonical
       # compatibility declaration (release-manifest.json — the same file the
       # registry's auto-core-release resolver reads at this tag), the real
-      # version, image ref + digest, and the resolved @selfhelp/shared version.
+      # version, image ref + digest, and the resolved @tpfwb/shared version.
       - name: Generate registry release descriptor
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -205,10 +205,10 @@ jobs:
           const version = process.env.VERSION;
           const image = `${process.env.IMAGE}:${version}`;
           const digest = process.env.DIGEST || '';
-          const shared = pkg.dependencies?.['@selfhelp/shared'];
+          const shared = pkg.dependencies?.['@tpfwb/shared'];
           const out = {
-            kind: 'selfhelp-frontend-release',
-            id: `selfhelp-frontend-${version}`,
+            kind: 'tpfwb-frontend-release',
+            id: `tpfwb-frontend-${version}`,
             version,
             channel: tmpl.channel ?? 'stable',
             image,
@@ -253,6 +253,6 @@ jobs:
           curl -sf -X POST \
             -H "Authorization: Bearer $REGISTRY_DISPATCH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository_owner }}/sh2-plugin-registry/dispatches" \
+            "https://api.github.com/repos/${{ github.repository_owner }}/tpfwb-registry/dispatches" \
             -d "$PAYLOAD"
-          echo "::notice::auto-core-release dispatched for frontend $VERSION — review the staged PR in sh2-plugin-registry."
+          echo "::notice::auto-core-release dispatched for frontend $VERSION — review the staged PR in tpfwb-registry."

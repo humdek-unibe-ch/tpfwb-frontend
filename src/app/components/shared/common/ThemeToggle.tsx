@@ -32,7 +32,7 @@ const LABELS: Record<ColorSchemeType, string> = {
  *
  * We now use a cookie-backed `MantineColorSchemeManager` (see
  * `src/utils/cookie-color-scheme-manager.ts`) that reads the **same**
- * `sh_color_scheme` cookie on both server and client. The server resolves it
+ * `tpfwb_color_scheme` cookie on both server and client. The server resolves it
  * via `resolveColorSchemeSSR` and threads it into `MantineProvider` as
  * `defaultColorScheme`; the client manager returns the cookie value, which
  * matches. No mismatch, no `mounted` dance, no flicker.

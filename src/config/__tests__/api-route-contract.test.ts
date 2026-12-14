@@ -14,8 +14,8 @@ SPDX-License-Identifier: MPL-2.0
  * method that makes the match ambiguous, and on a list entry that is no longer
  * needed (a known failure that passes, a key that is gone).
  *
- * The backend file comes from `SELFHELP_BACKEND_DIR` (default: the sibling
- * `../sh-selfhelp_backend`). A missing file fails the test; it never skips.
+ * The backend file comes from `TPFWB_BACKEND_DIR` (default: the sibling
+ * `../tpfwb-backend`). A missing file fails the test; it never skips.
  */
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';

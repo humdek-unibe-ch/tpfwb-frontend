@@ -189,11 +189,11 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
 
     // Communication preferences fields (issue #29)
     const communicationTitle = style.profile_communication_preferences_title?.content || 'Communication Preferences';
-    const communicationDescription = style.profile_communication_preferences_description?.content || '<p>Choose which messages SelfHelp may send you. Account and security messages are always delivered.</p>';
+    const communicationDescription = style.profile_communication_preferences_description?.content || '<p>Choose which messages TPF Workbench may send you. Account and security messages are always delivered.</p>';
     const receiveNotificationsLabel = style.profile_receive_notifications_label?.content || 'Receive notifications';
-    const receiveNotificationsDescription = style.profile_receive_notifications_description?.content || 'Allow scheduled push notifications from SelfHelp.';
+    const receiveNotificationsDescription = style.profile_receive_notifications_description?.content || 'Allow scheduled push notifications from TPF Workbench.';
     const receiveEmailsLabel = style.profile_receive_emails_label?.content || 'Receive emails';
-    const receiveEmailsDescription = style.profile_receive_emails_description?.content || 'Allow scheduled (non-essential) emails from SelfHelp.';
+    const receiveEmailsDescription = style.profile_receive_emails_description?.content || 'Allow scheduled (non-essential) emails from TPF Workbench.';
     const communicationButton = style.profile_communication_preferences_button?.content || 'Update Preferences';
     const communicationSuccess = style.profile_communication_preferences_success?.content || 'Communication preferences updated successfully!';
     const communicationErrorGeneral = style.profile_communication_preferences_error_general?.content || 'Failed to update communication preferences. Please try again.';

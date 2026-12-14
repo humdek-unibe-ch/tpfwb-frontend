@@ -64,7 +64,7 @@ describe('authProvider.check (transient backend outage)', () => {
     });
 
     it('stays authenticated when the backend returns the user', async () => {
-        getUserData.mockResolvedValue({ data: { id: 1, email: 'admin@selfhelp.test' } });
+        getUserData.mockResolvedValue({ data: { id: 1, email: 'admin@tpfwb.test' } });
         await expect(authProvider.check!({})).resolves.toMatchObject({ authenticated: true });
     });
 

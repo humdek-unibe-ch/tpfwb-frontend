@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  * map) and `applySyncTags` / the ACL watcher. The runtime installs the
  * provider on boot; tests install their own map without booting plugins.
  */
-import type { IPluginSyncEntry } from '@selfhelp/shared/plugin-sdk';
+import type { IPluginSyncEntry } from '@tpfwb/shared/plugin-sdk';
 
 type TProvider = () => readonly IPluginSyncEntry[];
 

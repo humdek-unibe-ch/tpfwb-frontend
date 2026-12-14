@@ -6,13 +6,13 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Next.js frontend.
+Applies to: TPF Workbench Next.js frontend.
 Last verified: 2026-12-11.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Overview
 
-This guide covers the CMS preferences system and timezone management functionality in the SelfHelp frontend application. The system allows administrators to configure global CMS settings and users to manage their timezone preferences.
+This guide covers the CMS preferences system and timezone management functionality in the TPF Workbench frontend application. The system allows administrators to configure global CMS settings and users to manage their timezone preferences.
 
 ## CMS Preferences
 
@@ -84,12 +84,12 @@ updateMutation.mutate({
 - `src/types/responses/admin/preferences.types.ts` - TypeScript types (if separate from API file)
 
 #### Frontend Components
-- Preferences are edited on the configuration page `sh-cms-preferences` in the page editor (there is no separate preferences screen).
+- Preferences are edited on the configuration page `tpfwb-cms-preferences` in the page editor (there is no separate preferences screen).
 - `src/hooks/usePreferences.ts` - `useCmsPreferences`, the read hook
 
 #### Permissions
 - `admin.cms_preferences.read` - read preferences (`GET /admin/cms-preferences`)
-- Changing them is a page edit: `admin.page.update` and the update grant on `sh-cms-preferences`. `admin.cms_preferences.update` guarded nothing and was removed on 2026-11-19.
+- Changing them is a page edit: `admin.page.update` and the update grant on `tpfwb-cms-preferences`. `admin.cms_preferences.update` guarded nothing and was removed on 2026-11-19.
 
 ## Timezone Management
 
@@ -186,7 +186,7 @@ When implementing timezone-aware features:
 
 2. **Times without an offset:** `parseBackendDateTime` reads `"Y-m-d H:i:s"` as local time by default
    (the scheduled-job endpoints send the CMS time zone); pass `zoneless="utc"` for endpoints that send
-   UTC (registration codes). The backend is not consistent here (finding F600 in sh2-concepts); prefer
+   UTC (registration codes). The backend is not consistent here (finding F600 in tpfwb-concepts); prefer
    ISO 8601 with an offset in new endpoints.
 
 3. **The user's profile time zone** decides when jobs for that user run (backend `ActionScheduleCalculatorService`),

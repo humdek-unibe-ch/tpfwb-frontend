@@ -28,7 +28,7 @@ const config = [
 
   // Stricter, mostly type-aware rules for the application TypeScript sources.
   {
-    name: "selfhelp/strict-typescript",
+    name: "tpfwb/strict-typescript",
     files: ["**/*.{ts,tsx}"],
     plugins: {
       // Same plugin object eslint-config-next already registers, so this is a
@@ -115,7 +115,7 @@ const config = [
   // flat-config objects so later no-restricted-imports options do not wipe
   // earlier ones for the same files.
   {
-    name: "selfhelp/layers/no-fetch-outside-api",
+    name: "tpfwb/layers/no-fetch-outside-api",
     files: ["src/**/*.{ts,tsx}"],
     ignores: [
       "src/api/**",
@@ -149,7 +149,7 @@ const config = [
     },
   },
   {
-    name: "selfhelp/layers/no-axios-outside-api",
+    name: "tpfwb/layers/no-axios-outside-api",
     files: ["src/**/*.{ts,tsx}"],
     ignores: [
       "src/api/**",
@@ -180,7 +180,7 @@ const config = [
     },
   },
   {
-    name: "selfhelp/layers/api-no-component",
+    name: "tpfwb/layers/api-no-component",
     files: ["src/api/**/*.{ts,tsx}"],
     ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}"],
     rules: {
@@ -204,7 +204,7 @@ const config = [
     },
   },
   {
-    name: "selfhelp/layers/utils-types-no-component",
+    name: "tpfwb/layers/utils-types-no-component",
     files: ["src/utils/**/*.{ts,tsx}", "src/types/**/*.{ts,tsx}"],
     ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}"],
     rules: {

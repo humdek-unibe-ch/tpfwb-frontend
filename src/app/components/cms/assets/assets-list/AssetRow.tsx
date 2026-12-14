@@ -13,7 +13,8 @@ import { isMarkedDeleted } from '../../../../../utils/deleted.utils';
 import { adminTableClasses as tableStyles } from '../../shared/admin-table';
 import { DeletedBadge, DELETED_ROW_STYLE, RestoreActionIcon } from '../../shared/deleted-items';
 import { RevisionHistoryModal } from '../../../shared/history';
-import { assetLabel, getAssetTypeInfo, isImageAsset } from '../assets.utils';
+import { usePublicLanguages } from '../../../../../hooks/useLanguages';
+import { assetAlt, assetLabel, getAssetTypeInfo, isImageAsset } from '../assets.utils';
 import { AssetThumbnail } from './AssetThumbnail';
 import { assetDragData, useAssetDraggable, useAssetDropTarget } from './assets-dnd';
 import { contentIsInside, dropRowClass, isBeingDragged, useAssetTree } from './assets-tree.context';
@@ -57,6 +58,7 @@ export function AssetRow({ asset, depth, folderLink }: IAssetRowProps) {
   const rowRef = useRef<HTMLTableRowElement | null>(null);
   const handleRef = useRef<HTMLDivElement | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const { defaultLanguage } = usePublicLanguages();
 
   const marked = isMarkedDeleted(asset);
 
@@ -78,6 +80,7 @@ export function AssetRow({ asset, depth, folderLink }: IAssetRowProps) {
   const deliveryUrl = getAssetUrl(asset.url);
   const typeInfo = getAssetTypeInfo(asset);
   const label = assetLabel(asset);
+  const alt = assetAlt(asset, defaultLanguage?.id);
 
   return (
     <>
@@ -106,7 +109,7 @@ export function AssetRow({ asset, depth, folderLink }: IAssetRowProps) {
             </span>
           ) : null}
           {isImageAsset(asset) ? (
-            <AssetThumbnail src={deliveryUrl} alt={asset.alt || label} canView={asset.can_view} />
+            <AssetThumbnail src={deliveryUrl} alt={alt || label} canView={asset.can_view} />
           ) : (
             <Center w={ICON_SLOT} style={{ flexShrink: 0, color: `var(--mantine-color-${typeInfo.color}-6)` }} aria-hidden>
               {typeInfo.icon}
@@ -120,8 +123,8 @@ export function AssetRow({ asset, depth, folderLink }: IAssetRowProps) {
             {label !== asset.uuid && (
               <Text size="xs" c="dimmed" ff="monospace" truncate>{asset.uuid}</Text>
             )}
-            {asset.alt && (
-              <Text size="xs" c="dimmed" truncate>Alt: {asset.alt}</Text>
+            {alt && (
+              <Text size="xs" c="dimmed" truncate>Alt: {alt}</Text>
             )}
             {folderLink && (
               <Anchor

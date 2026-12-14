@@ -51,6 +51,7 @@ import { NavigationSearch } from './components';
 import { AdminNavbarHeader } from './AdminNavbarHeader';
 import {
     allowedMenuScreens,
+    canOpenAdminScreen,
     getAdminScreen,
     type TAdminScreenGroup,
     type TAdminScreenId,
@@ -190,8 +191,8 @@ export function AdminNavbar({ collapsed = false, onToggleCollapsed }: IAdminNavb
         ) || [];
 
         const groups: TNavbarGroup[] = [];
-        // Gate of a registry screen: its one read permission (rule 4.13).
-        const canOpen = (id: TAdminScreenId): boolean => hasPermission(getAdminScreen(id).read_permission);
+        // Gate of a registry screen: its read permission (rule 4.13), or any one of its read permissions.
+        const canOpen = (id: TAdminScreenId): boolean => canOpenAdminScreen(getAdminScreen(id), hasPermission);
         const canReadPages = canOpen('pages');
 
         // --- CMS Apps: content lists (editors) + App configs (structure) ------
@@ -557,7 +558,7 @@ export function AdminNavbar({ collapsed = false, onToggleCollapsed }: IAdminNavb
 
     return (
         <nav className={classes.navbar} aria-label="Admin navigation" aria-busy={menuBusy}>
-            {/* Header: one row [spider + SelfHelp | preview + debug | collapse], then search. */}
+            {/* Header: one row [spider + TPF Workbench | preview + debug | collapse], then search. */}
             <Box className={classes.header}>
                 <Group justify="space-between" wrap="nowrap" gap="xs">
                     <Box style={{ flex: 1, minWidth: 0 }}>
