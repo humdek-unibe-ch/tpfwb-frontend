@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, '..');
-const DEFAULT_BACKEND_CATALOG = join(REPO_ROOT, '..', 'sh-selfhelp_backend', 'public', 'assets', 'tailwind-classes.json');
+const DEFAULT_BACKEND_CATALOG = join(REPO_ROOT, '..', 'tpfwb-backend', 'public', 'assets', 'tailwind-classes.json');
 const OUTPUT = join(REPO_ROOT, 'src', 'config', 'cms-tailwind-classes.json');
 
 const args = process.argv.slice(2);

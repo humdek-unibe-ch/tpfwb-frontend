@@ -240,7 +240,7 @@ export function fixtureRemainders(backendDir, ids) {
     if (!ids?.length) return [];
     let lock = '';
     try {
-        lock = fs.readFileSync(path.join(backendDir, 'selfhelp.plugins.lock.json'), 'utf8');
+        lock = fs.readFileSync(path.join(backendDir, 'tpfwb.plugins.lock.json'), 'utf8');
     } catch {
         return [];
     }
@@ -254,7 +254,7 @@ export function fixtureRemainders(backendDir, ids) {
 /** Folders the snapshot never takes: history, caches and logs, build output, uploads, plugin artifacts. */
 const SNAPSHOT_EXCLUDED_DIRS = ['var', '.git', 'node_modules', 'build', '.phpunit.cache', '.idea', '.vscode', '.cursor', '.github', 'plugin-artifacts', 'uploads'];
 /** Files a plugin install writes into the checkout: the snapshot starts without them. */
-const SNAPSHOT_PLUGIN_FILES = ['config/selfhelp_plugin_bundles.php', 'selfhelp.plugins.lock.json', 'selfhelp.plugins.lock.json.bak', 'selfhelp.plugins.lock.json.tmp'];
+const SNAPSHOT_PLUGIN_FILES = ['config/tpfwb_plugin_bundles.php', 'tpfwb.plugins.lock.json', 'tpfwb.plugins.lock.json.bak', 'tpfwb.plugins.lock.json.tmp'];
 
 /**
  * Delete a folder, retrying while something still holds a file in it (`EBUSY`, `EPERM`, `ENOTEMPTY`): a

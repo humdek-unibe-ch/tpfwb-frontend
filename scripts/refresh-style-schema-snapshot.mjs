@@ -8,9 +8,9 @@ SPDX-License-Identifier: MPL-2.0
  *
  * The audit is written from the live database catalog by the backend:
  *
- *   php scripts/build-style-audit.php        # in sh-selfhelp_backend, DATABASE_URL = the install's database
+ *   php scripts/build-style-audit.php        # in tpfwb-backend, DATABASE_URL = the install's database
  *
- * and lands in `sh-selfhelp_backend/docs/reference/styles/style-field-audit.generated.json`. This script copies the
+ * and lands in `tpfwb-backend/docs/reference/styles/style-field-audit.generated.json`. This script copies the
  * parts the validator needs from it: per style its render target and whether it takes children, per field its scope
  * (`content` fields are texts, `common` / `web` / `mobile` fields are properties), its type and its default. The
  * languages block of the existing snapshot is kept.
@@ -25,12 +25,12 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT_PATH = join(HERE, '..', 'docs', 'reference', 'ai-prompts', 'style-schema.snapshot.json');
 const DEFAULT_AUDIT_PATH = join(
-    HERE, '..', '..', 'sh-selfhelp_backend', 'docs', 'reference', 'styles', 'style-field-audit.generated.json',
+    HERE, '..', '..', 'tpfwb-backend', 'docs', 'reference', 'styles', 'style-field-audit.generated.json',
 );
 
 const auditPath = resolve(process.argv[2] ?? DEFAULT_AUDIT_PATH);
 if (!existsSync(auditPath)) {
-    console.error(`Style audit not found: ${auditPath}\nRun "php scripts/build-style-audit.php" in sh-selfhelp_backend first.`);
+    console.error(`Style audit not found: ${auditPath}\nRun "php scripts/build-style-audit.php" in tpfwb-backend first.`);
     process.exit(1);
 }
 

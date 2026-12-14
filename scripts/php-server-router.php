@@ -35,7 +35,7 @@ foreach ([
     // Hand walks / ParaTest isolation: when@test appends `_test` + this token.
     'TEST_TOKEN',
     // Browser e2e: MercureTestRecorder forwards when this is "1".
-    'SELFHELP_E2E_REAL_HUB',
+    'TPFWB_E2E_REAL_HUB',
 ] as $key) {
     // On Windows, php -S often leaves process env out of getenv() while
     // still exposing it on $_SERVER (from the Node spawn env). Prefer
@@ -59,7 +59,7 @@ foreach ([
     putenv($key . '=' . $value);
 }
 
-$docRoot = getenv('SELFHELP_PUBLIC_DIR') ?: ($_SERVER['DOCUMENT_ROOT'] ?? '');
+$docRoot = getenv('TPFWB_PUBLIC_DIR') ?: ($_SERVER['DOCUMENT_ROOT'] ?? '');
 if ($docRoot === '' || !is_dir($docRoot)) {
     $docRoot = getcwd() . DIRECTORY_SEPARATOR . 'public';
 }

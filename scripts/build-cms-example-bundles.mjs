@@ -42,7 +42,7 @@ process.exit(1);
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(HERE, '..', 'examples', 'cms-in-cms');
-const BACKEND_DIR = join(HERE, '..', '..', 'sh-selfhelp_backend', 'tests', 'fixtures', 'examples');
+const BACKEND_DIR = join(HERE, '..', '..', 'tpfwb-backend', 'tests', 'fixtures', 'examples');
 const args = new Set(process.argv.slice(2));
 
 const DE = 'de-CH';

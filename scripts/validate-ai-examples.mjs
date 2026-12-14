@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  * of the backend live style catalog (the same schema the runtime prompt is
  * built from, so CI needs no database).
  *
- * An example is a section bundle (`selfhelp/section-bundle`, version `3.0`):
+ * An example is a section bundle (`tpfwb/section-bundle`, version `3.0`):
  * every section holds its `properties` (field name -> one value for everybody)
  * and its `texts` (text key -> locale -> text), and nothing else.
  *
@@ -33,7 +33,7 @@ SPDX-License-Identifier: MPL-2.0
  *     (`unknown_text_key`);
  *   - structural slot constraints (slot child under required parent, required
  *     slot children under parent);
- *   - css_mobile classified through `@selfhelp/shared` without unexpected drops
+ *   - css_mobile classified through `@tpfwb/shared` without unexpected drops
  *     (a dropped token would silently vanish on native);
  *   - render-target compatibility (warn when a style is not `both`);
  *   - defaults omitted (warning — keeps examples compact).
@@ -51,7 +51,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { classifyClassString, encodeTextKeySegment } from '@selfhelp/shared';
+import { classifyClassString, encodeTextKeySegment } from '@tpfwb/shared';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, '..');
@@ -61,7 +61,7 @@ const REPO_ROOT = join(HERE, '..');
 const DEFAULT_EXAMPLES_DIR = join(REPO_ROOT, 'examples', 'sections');
 const DEFAULT_SNAPSHOT_PATH = join(REPO_ROOT, 'docs', 'reference', 'ai-prompts', 'style-schema.snapshot.json');
 
-const BUNDLE_FORMAT = 'selfhelp/section-bundle';
+const BUNDLE_FORMAT = 'tpfwb/section-bundle';
 const BUNDLE_VERSION = '3.0';
 // languages table — the real human locales of the install.
 const REAL_LOCALES = new Set(['en-GB', 'de-CH']);
