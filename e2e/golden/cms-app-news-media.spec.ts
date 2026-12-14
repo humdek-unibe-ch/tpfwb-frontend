@@ -146,12 +146,10 @@ test.describe('golden: CMS Apps News media + publish', () => {
         await expect(page.getByText(/pages imported/i)).toBeVisible({ timeout: 20_000 });
         await expect(dialog).toBeHidden({ timeout: 20_000 });
 
-        const appRow = page.getByRole('row').filter({ hasText: env.keywordPrefix.replace(/_+$/, '') }).filter({ hasText: /news/i }).first();
-        if (await appRow.count()) {
-            await appRow.getByRole('link', { name: /manage content/i }).click();
-        } else {
-            await page.getByRole('row').filter({ hasText: env.suffix }).getByRole('link', { name: /manage content/i }).first().click();
-        }
+        // A CMS-in-CMS template import lands on the new app's content list by itself
+        // (`PageExportImportModal`). Wait for that page instead of clicking "Manage content" on the
+        // apps list: in CI the redirect wins and the list row is gone before the click (F682).
+        await expect(page).toHaveURL(new RegExp(`/admin/cms-apps/${APP_SLUG}/content$`), { timeout: 20_000 });
         await waitUntilSettled(page);
         contentPath = page.url().replace(BASE_URL, '');
         publicListPath = `${env.routePrefix}/news`;
