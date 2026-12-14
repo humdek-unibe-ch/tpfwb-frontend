@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  *   - backend `App\Plugin\Registry\Unified\CompatibilityError::toArray()`
  *     (the single object used by BOTH core update preflight AND plugin
  *     install/update),
- *   - shared `@selfhelp/shared` `IUpdatePreflightCheck` compatibility fields
+ *   - shared `@tpfwb/shared` `IUpdatePreflightCheck` compatibility fields
  *     (the canonical TS contract — source of truth),
  *   - the frontend's LOCAL `IPluginCompatibilityError` + `IUpdatePreflightCheck`
  *     (this repo) that the admin UI renders.
@@ -19,7 +19,7 @@ SPDX-License-Identifier: MPL-2.0
  * range it requires). This test pins the canonical field set and fails fast if
  * the frontend types drift from it.
  *
- * `IUpdatePreflightCheck` is imported from the installed `@selfhelp/shared`
+ * `IUpdatePreflightCheck` is imported from the installed `@tpfwb/shared`
  * (>= 1.4.0 ships the compat fields; the in-tree mirror was deleted once the
  * published shared package caught up), so `tsc` checks the frontend directly
  * against the canonical contract. The runtime key-set assertion stays to pin
@@ -64,12 +64,12 @@ describe('compatibility-error contract (frontend mirrors shared / backend)', () 
         // so this object can only compile while the local type matches the contract.
         const error: IPluginCompatibilityError = {
             component: 'plugin',
-            component_id: 'sh2-shp-survey-js',
+            component_id: 'tpfwb-pl-survey_js',
             current_version: '0.1.0',
             target_version: '0.2.0',
             required_range: '>=0.1.0 <0.2.0',
             blocking: true,
-            message: 'Plugin sh2-shp-survey-js is not compatible with SelfHelp 0.2.0.',
+            message: 'Plugin tpfwb-pl-survey_js is not compatible with TPF Workbench 0.2.0.',
         };
 
         expect(Object.keys(error).sort()).toEqual([...CANONICAL_COMPAT_ERROR_KEYS]);
@@ -79,9 +79,9 @@ describe('compatibility-error contract (frontend mirrors shared / backend)', () 
         const check: IUpdatePreflightCheck = {
             code: 'plugin_compatibility',
             severity: 'error',
-            message: 'Plugin sh2-shp-survey-js requires SelfHelp >=0.1.0 <0.2.0.',
+            message: 'Plugin tpfwb-pl-survey_js requires TPF Workbench >=0.1.0 <0.2.0.',
             component: 'plugin',
-            component_id: 'sh2-shp-survey-js',
+            component_id: 'tpfwb-pl-survey_js',
             current_version: '0.1.0',
             target_version: '0.2.0',
             required_range: '>=0.1.0 <0.2.0',
@@ -102,7 +102,7 @@ describe('compatibility-error contract (frontend mirrors shared / backend)', () 
         // the SAME compat info. This only compiles while both types agree.
         const error: IPluginCompatibilityError = {
             component: 'plugin',
-            component_id: 'sh2-shp-survey-js',
+            component_id: 'tpfwb-pl-survey_js',
             current_version: '0.1.0',
             target_version: '0.2.0',
             required_range: '>=0.1.0 <0.2.0',
@@ -124,7 +124,7 @@ describe('compatibility-error contract (frontend mirrors shared / backend)', () 
             blocking: error.blocking,
             message: error.message,
         };
-        expect(asCheck.component_id).toBe('sh2-shp-survey-js');
+        expect(asCheck.component_id).toBe('tpfwb-pl-survey_js');
         expect(asCheck.required_range).toBe('>=0.1.0 <0.2.0');
     });
 });

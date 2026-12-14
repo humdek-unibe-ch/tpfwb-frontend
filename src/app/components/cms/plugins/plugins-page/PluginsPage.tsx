@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * install modal that exposes all four install sources:
  *   1. From registry — handled inline by the AvailablePluginsPanel tab.
  *   2. From URL — paste a direct `plugin.json` URL.
- *   3. Upload .shplugin — drag-and-drop / file picker, the main manual
+ *   3. Upload .tpfwbplugin — drag-and-drop / file picker, the main manual
  *      install path. Pre-validated via `/admin/plugins/inspect-archive`.
  *   4. Paste JSON / Developer mode — Monaco editor, explicitly labelled
  *      developer / debugging only.
@@ -206,7 +206,7 @@ export function PluginsPage() {
                 archive: result.data.archive,
             });
             if (result.data.ok) {
-                notifications.show({ color: 'green', title: '.shplugin verified', message: file.name });
+                notifications.show({ color: 'green', title: '.tpfwbplugin verified', message: file.name });
             } else {
                 notifications.show({
                     color: 'red',
@@ -253,8 +253,8 @@ export function PluginsPage() {
         if (!keyId) return;
         const pasted = trustHelperBase64.trim();
         const snippet = pasted === ''
-            ? `SELFHELP_PLUGIN_TRUSTED_KEYS=${keyId}=<paste-base64-here>`
-            : `SELFHELP_PLUGIN_TRUSTED_KEYS=${keyId}=${pasted}`;
+            ? `TPFWB_PLUGIN_TRUSTED_KEYS=${keyId}=<paste-base64-here>`
+            : `TPFWB_PLUGIN_TRUSTED_KEYS=${keyId}=${pasted}`;
         try {
             if (typeof navigator !== 'undefined' && navigator.clipboard) {
                 await navigator.clipboard.writeText(snippet);
@@ -415,7 +415,7 @@ export function PluginsPage() {
             let op;
             if (installSourceTab === 'archive') {
                 if (!installArchive) {
-                    notifications.show({ color: 'red', title: 'No .shplugin selected', message: 'Drop or pick a .shplugin file to install.' });
+                    notifications.show({ color: 'red', title: 'No .tpfwbplugin selected', message: 'Drop or pick a .tpfwbplugin file to install.' });
                     return;
                 }
                 op = await installMutation.mutateAsync({ source: 'archive', archive: installArchive });
@@ -490,7 +490,7 @@ export function PluginsPage() {
 
             {safeMode && (
                 <Alert color="orange" title="Safe mode active">
-                    All plugins are disabled at boot. Disable safe mode (CLI: <Text component="span" ff="monospace">php bin/console selfhelp:safe-mode --disable</Text>) to resume normal operation.
+                    All plugins are disabled at boot. Disable safe mode (CLI: <Text component="span" ff="monospace">php bin/console tpfwb:safe-mode --disable</Text>) to resume normal operation.
                 </Alert>
             )}
 
@@ -797,7 +797,7 @@ export function PluginsPage() {
                             <Tabs.Tab value="registry">From registry</Tabs.Tab>
                             <Tabs.Tab value="url">From URL</Tabs.Tab>
                             {canManage && (
-                                <Tabs.Tab value="archive" data-testid="plugins-inspect-archive-tab">Upload .shplugin</Tabs.Tab>
+                                <Tabs.Tab value="archive" data-testid="plugins-inspect-archive-tab">Upload .tpfwbplugin</Tabs.Tab>
                             )}
                             <Tabs.Tab value="paste" color="gray">Paste JSON (developer)</Tabs.Tab>
                         </Tabs.List>
@@ -823,14 +823,14 @@ export function PluginsPage() {
                         <Tabs.Panel value="archive" pt="md">
                             <Stack gap="sm">
                                 <Alert color="blue" title="Recommended for manual install">
-                                    Drop the publisher&apos;s <strong>.shplugin</strong> archive. The host extracts it, verifies the
+                                    Drop the publisher&apos;s <strong>.tpfwbplugin</strong> archive. The host extracts it, verifies the
                                     Ed25519 signature + SHA-256 checksums, and dispatches the install operation. Drop the
                                     file or click to browse.
                                 </Alert>
                                 <Dropzone
                                     onDrop={(files: FileWithPath[]) => onArchiveFile(files[0] ?? null)}
-                                    onReject={() => notifications.show({ color: 'red', title: 'Rejected', message: 'Only .shplugin files are accepted.' })}
-                                    accept={['.shplugin']}
+                                    onReject={() => notifications.show({ color: 'red', title: 'Rejected', message: 'Only .tpfwbplugin files are accepted.' })}
+                                    accept={['.tpfwbplugin']}
                                     maxFiles={1}
                                     multiple={false}
                                     maxSize={20 * 1024 * 1024}
@@ -847,15 +847,15 @@ export function PluginsPage() {
                                         </Dropzone.Idle>
                                         <Stack gap={2} align="flex-start">
                                             <Text size="sm" fw={600}>
-                                                {installArchive?.name ?? 'Drop .shplugin here or click to browse'}
+                                                {installArchive?.name ?? 'Drop .tpfwbplugin here or click to browse'}
                                             </Text>
                                             <Text size="xs" c="dimmed">
-                                                Accepts a single .shplugin archive up to 20 MB.
+                                                Accepts a single .tpfwbplugin archive up to 20 MB.
                                             </Text>
                                         </Stack>
                                     </Group>
                                 </Dropzone>
-                                <FileButton onChange={onArchiveFile} accept=".shplugin">
+                                <FileButton onChange={onArchiveFile} accept=".tpfwbplugin">
                                     {(props) => (
                                         <Button {...props} size="xs" variant="light" leftSection={<IconFileUpload size={14} />}>
                                             Choose file…
@@ -893,7 +893,7 @@ export function PluginsPage() {
                                                 <Tooltip
                                                     label={
                                                         installArchivePreview.archive.mode === 'standalone'
-                                                            ? 'Standalone archive: the .shplugin bundles the backend Composer package under backend/package/ and the host installs it via a path repository. Third-party PHP dependencies (symfony/*, doctrine/*, …) are still resolved by Composer.'
+                                                            ? 'Standalone archive: the .tpfwbplugin bundles the backend Composer package under backend/package/ and the host installs it via a path repository. Third-party PHP dependencies (symfony/*, doctrine/*, …) are still resolved by Composer.'
                                                             : 'Connected archive: the host resolves the backend Composer package from Packagist / the configured Composer repository.'
                                                     }
                                                 >
@@ -981,7 +981,7 @@ export function PluginsPage() {
                                                             >
                                                                 Re-test with this key
                                                             </Button>
-                                                            <Tooltip label="Copies SELFHELP_PLUGIN_TRUSTED_KEYS=<keyId>=<base64>. Paste into .env.local and restart the host to make this trust persist across requests.">
+                                                            <Tooltip label="Copies TPFWB_PLUGIN_TRUSTED_KEYS=<keyId>=<base64>. Paste into .env.local and restart the host to make this trust persist across requests.">
                                                                 <Button
                                                                     size="xs"
                                                                     variant="default"

@@ -12,7 +12,7 @@ import { TextInputField } from '../shared/field-components/TextInputField';
 import { MonacoEditorField } from '../shared/field-components/MonacoEditorField';
 import classes from './TranslationEntriesTable.module.css';
 
-const MAIL_CONFIG_KEYWORD = 'sh-mail-config';
+const MAIL_CONFIG_KEYWORD = 'tpfwb-mail-config';
 
 interface ITranslationUnitEditorProps {
     entry: ITranslationEntry;

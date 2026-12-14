@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
  * five settings flat on the section) and one value for everybody.
  */
 
-import { parseTextItemKey } from '@selfhelp/shared';
+import { parseTextItemKey } from '@tpfwb/shared';
 import { type TPageFieldInfo } from '../../../../../types/responses/admin/page-version.types';
 
 /** A value ready to show; `code` is shown in a monospace font. */

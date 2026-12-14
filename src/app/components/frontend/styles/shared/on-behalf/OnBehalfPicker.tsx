@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { Button, Combobox, Group, Input, Loader, Text, useCombobox } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import type { IManagedUserItem } from '@selfhelp/shared';
+import type { IManagedUserItem } from '@tpfwb/shared';
 import { useManagedUsers } from '../../../../../../hooks/useManagedUsers';
 import { useSystemText } from '../../../../../../hooks/useSystemText';
 import { ON_BEHALF_MYSELF_VALUE } from './on-behalf.constants';

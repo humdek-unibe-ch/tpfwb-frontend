@@ -18,6 +18,7 @@ import '@mantine/charts/styles.css';
 import '../globals.css';
 
 import { ServerProviders } from '../providers/server-providers';
+import { BRAND_ASSETS } from '../config/brand.config';
 import { resolveColorSchemeSSR, resolveLanguageSSR } from './_lib/server-fetch';
 import { ColorSchemeInjector } from './components/shared/common/ColorSchemeInjector';
 import { PluginRuntimeImportMapInjector } from './components/frontend/plugin-runtime/PluginRuntimeImportMapInjector';
@@ -70,17 +71,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // container started from the same image), so it cannot be inlined into the
     // client bundle — the DOM is the transport. Empty/undefined in a plain dev
     // checkout, which keeps the historical single-instance cookie names.
-    const instanceId = process.env.SELFHELP_INSTANCE_ID || undefined;
+    const instanceId = process.env.TPFWB_INSTANCE_ID || undefined;
 
     return (
         <html
             lang={htmlLang}
             data-mantine-color-scheme={htmlColorSchemeAttr}
-            data-sh-instance={instanceId}
+            data-tpfwb-instance={instanceId}
             suppressHydrationWarning
         >
             <head>
-                <link rel="shortcut icon" href="/favicon.svg" />
+                <link rel="shortcut icon" href={BRAND_ASSETS.favicon} />
                 <meta
                     name="viewport"
                     content="minimum-scale=1, initial-scale=1, width=device-width, user-scalable=no"
@@ -88,12 +89,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {/*
                   Plugin runtime import map.
                   Plugins ship as native ESM bundles with bare imports
-                  for `react`, `@mantine/core`, `@selfhelp/shared/plugin-sdk`,
+                  for `react`, `@mantine/core`, `@tpfwb/shared/plugin-sdk`,
                   etc. The browser cannot resolve those without help.
                   This map points each supported bare specifier at a
                   host-served shim under `/api/plugins/runtime-shim/*`
                   which re-exports the host's singleton from
-                  `globalThis.__SELFHELP_RUNTIME__` (see
+                  `globalThis.__TPFWB_RUNTIME__` (see
                   `runtime-globals.ts`).
 
                   `PluginRuntimeImportMapInjector` streams the import
@@ -116,7 +117,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 /**
  * Default metadata applied to every route unless a route segment overrides
  * it via its own `generateMetadata`. Keeping it here avoids the old
- * `<title>SelfHelp V2</title>` → real title flicker on slug pages.
+ * `<title>TPF Workbench V2</title>` → real title flicker on slug pages.
  *
  * ## Division of responsibility
  * - **Root layout (this file)**: fallbacks used when a route does not
@@ -142,9 +143,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
  */
 export const metadata = {
     title: {
-        default: 'SelfHelp',
+        default: 'TPF Workbench',
         template: '%s',
     },
-    description: 'SelfHelp — research support platform.',
+    description: 'TPF Workbench — research support platform.',
     robots: { index: true, follow: true },
 };

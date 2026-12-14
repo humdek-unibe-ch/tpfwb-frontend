@@ -19,7 +19,7 @@ SPDX-License-Identifier: MPL-2.0
  *   2. Same fields from the `frontend-pages` nav list entry for this
  *      keyword — secondary safety net if the content payload is briefly
  *      unavailable or a translation row is missing.
- *   3. Next.js default metadata template (`'SelfHelp'` from
+ *   3. Next.js default metadata template (`'TPF Workbench'` from
  *      `src/app/layout.tsx`) for title, `undefined` for description.
  *
  * The actual DOM output is produced by a small client component

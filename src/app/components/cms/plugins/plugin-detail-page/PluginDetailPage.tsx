@@ -1100,7 +1100,7 @@ export function PluginDetailPage({ pluginId }: IPluginDetailPageProps) {
                         Paste the target version&apos;s <Code>plugin.json</Code>. The host validates compatibility, capabilities,
                         and signature, then dispatches an <Code>UpdatePluginMessage</Code> on the <Code>plugin_ops</Code> Messenger
                         transport. The worker runs <Code>composer require</Code>, runs Doctrine migrations, and rewrites the
-                        lock file. Progress streams over Mercure on <Code>selfhelp/plugins/state</Code>; see the
+                        lock file. Progress streams over Mercure on <Code>tpfwb/plugins/state</Code>; see the
                         <strong> Operation history</strong> tab.
                     </Alert>
                     <JsonInput

@@ -163,7 +163,7 @@ export function ExportImportAssetsModal({ opened, onClose, assetIds = [], canImp
               <Text size="sm">
                 {scoped
                   ? `Exports the ${scopeLabel} as a zip bundle (files + manifest.json), with their alt text and groups.`
-                  : 'Exports every asset you can see as a zip bundle (files + manifest.json), with alt text and groups. The bundle can be imported into another SelfHelp instance.'}
+                  : 'Exports every asset you can see as a zip bundle (files + manifest.json), with alt text and groups. The bundle can be imported into another TPF Workbench instance.'}
               </Text>
             </Alert>
             <Paper withBorder p="md">

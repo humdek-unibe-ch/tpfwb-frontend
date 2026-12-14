@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import React from 'react';
 import { useComputedColorScheme } from '@mantine/core';
-import type { IPluginStylePage, IPluginStyleProps } from '@selfhelp/shared/plugin-sdk';
+import type { IPluginStylePage, IPluginStyleProps } from '@tpfwb/shared/plugin-sdk';
 import { usePageContentValue } from '../../../../hooks/usePageContentValue';
 import { useLanguageContext } from '../../contexts/LanguageContext';
 import { usePageModal } from '../../contexts/PageModalContext';

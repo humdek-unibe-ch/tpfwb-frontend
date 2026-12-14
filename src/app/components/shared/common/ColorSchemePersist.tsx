@@ -12,7 +12,7 @@ import { writeBrowserCookie } from '../../../../utils/auth.utils';
 /**
  * Persists the color-scheme choice on the FIRST visit so it is "initialised".
  *
- * Mantine's `ColorSchemeManager` only writes the `sh_color_scheme` cookie when
+ * Mantine's `ColorSchemeManager` only writes the `tpfwb_color_scheme` cookie when
  * the user *changes* the scheme (`setColorScheme`). A brand-new visitor
  * therefore has no cookie, so the scheme is re-derived from scratch on every
  * load. This effect writes the current choice (the default `auto`, i.e.

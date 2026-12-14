@@ -13,7 +13,7 @@ import { useDeleteFormMutation } from '../../../../hooks/useFormSubmission';
 import { usePageContentValue } from '../../../../hooks/usePageContentValue';
 import { useLanguageContext } from '../../contexts/LanguageContext';
 import type { IEntryTableStyle, IEntryTableEntry } from '../../../../shared';
-import { parseFieldsMapCatalog } from '@selfhelp/shared';
+import { parseFieldsMapCatalog } from '@tpfwb/shared';
 import { useSystemText } from '../../../../hooks/useSystemText';
 import { offeredRecordVersion } from '../../../../utils/form-write.utils';
 import { useCmsAppAdminNav } from '../../cms/cms-apps/CmsAppAdminNavContext';

@@ -14,7 +14,7 @@ import { API_CONFIG } from '../config/api.config';
 import { transformPageData, type IBaseApiResponse, type INavigationPayload } from '../shared';
 
 // Re-export the shared transformer so existing imports keep working.
-// The implementation lives in `@selfhelp/shared` so the mobile app and
+// The implementation lives in `@tpfwb/shared` so the mobile app and
 // the web frontend share a single source of truth.
 export { transformPageData };
 

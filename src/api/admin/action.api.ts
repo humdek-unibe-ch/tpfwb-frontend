@@ -44,7 +44,7 @@ export const AdminActionApi = {
     return response.data.data; // backend returns same nested structure as list
   },
 
-  /** One action bundle (`selfhelp/action-bundle` 3.0) with the given actions, their texts and references by name. */
+  /** One action bundle (`tpfwb/action-bundle` 3.0) with the given actions, their texts and references by name. */
   async exportActions(ids: number[]): Promise<IActionBundle> {
     const response = await permissionAwareApiClient.get<IBaseApiResponse<IActionBundle>>(
       API_CONFIG.ENDPOINTS.ADMIN_ACTIONS_EXPORT,

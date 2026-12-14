@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { syncRefetchDelayMs } from '@selfhelp/shared';
+import { syncRefetchDelayMs } from '@tpfwb/shared';
 
 /** `setTimeout` cannot wait longer than 2^31 - 1 ms; a farther moment is waited for in steps. */
 const MAX_TIMER_MS = 2_000_000_000;

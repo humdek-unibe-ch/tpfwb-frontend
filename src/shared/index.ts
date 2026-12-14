@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Bridge re-exports from `@selfhelp/shared`.
+ * Bridge re-exports from `@tpfwb/shared`.
  *
  * Use this path (`@/shared`) for any type / constant / helper that's
  * shared with the mobile app. Over time the in-tree counterparts in
@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
  * keep working until they're migrated.
  *
  * Migration order (lowest risk first):
- *   1. API endpoint constants -> `@selfhelp/shared` ENDPOINTS.
+ *   1. API endpoint constants -> `@tpfwb/shared` ENDPOINTS.
  *   2. JSON-Logic condition evaluator -> shared `evaluateCondition`.
  *   3. {{field}} interpolator (PageDb mirror) -> shared `replaceCalcedValues`.
  *   4. Mantine semantic types (`TMantineSize`, ...) -> shared types.
@@ -21,12 +21,12 @@ SPDX-License-Identifier: MPL-2.0
  *   6. Style registry helpers -> shared registry APIs.
  */
 
-export * from '@selfhelp/shared';
+export * from '@tpfwb/shared';
 export {
     isKnownStyleName,
     getRegistryEntry,
-} from '@selfhelp/shared/registry';
+} from '@tpfwb/shared/registry';
 export {
     sharedTailwindExtend,
     sharedTailwindPreset,
-} from '@selfhelp/shared/tailwind';
+} from '@tpfwb/shared/tailwind';

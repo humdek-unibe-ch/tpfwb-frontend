@@ -2,15 +2,15 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-# Migration to `@selfhelp/shared` — COMPLETED 2026-05-06
+# Migration to `@tpfwb/shared` — COMPLETED 2026-05-06
 
-The `@selfhelp/shared` package is installed via `file:../sh-selfhelp_shared` and re-exported from `src/shared`. Both apps (this frontend and the new `sh-selfhelp_mobile` Expo app) consume the same types and helpers.
+The `@tpfwb/shared` package is installed via `file:../tpfwb-shared` and re-exported from `src/shared`. Both apps (this frontend and the new `tpfwb-mobile` Expo app) consume the same types and helpers.
 
 ## Status
 
 | Step                                                              | Status      | Notes |
 | ----------------------------------------------------------------- | ----------- | ----- |
-| Install `@selfhelp/shared` via `file:` dep                        | DONE        | `package.json -> dependencies`. |
+| Install `@tpfwb/shared` via `file:` dep                        | DONE        | `package.json -> dependencies`. |
 | Bridge `src/shared/index.ts` re-exports                            | DONE        | `STYLE_REGISTRY`, `ENDPOINTS`, theme tables, helpers all re-exported. |
 | `IContentField` migrated to shared                                 | DONE        | `src/types/common/styles.types.ts` re-exports the shared shape. |
 | **Mantine common types migrated to shared**                        | **DONE**    | `src/types/mantine/common.types.ts` is now a thin shim re-exporting `TMantine*` from shared. Local-only `IMantine*Data` interfaces stay in-tree. |
@@ -25,33 +25,33 @@ The `@selfhelp/shared` package is installed via `file:../sh-selfhelp_shared` and
 
 - Type drift between web and mobile is the #1 risk for a CMS-driven app.
 - One source of truth for the **style registry**, **per-style interfaces**, **JSON-Logic conditions**, **`{{field}}` interpolation**, **API endpoints**, and **Mantine token tables**.
-- A new style is added in `sh-selfhelp_shared` once; both apps fail to compile until they implement it. Mobile already uses `Record<TStyleRegistryKey, TStyleComponent>` so the constraint is mechanically enforced.
+- A new style is added in `tpfwb-shared` once; both apps fail to compile until they implement it. Mobile already uses `Record<TStyleRegistryKey, TStyleComponent>` so the constraint is mechanically enforced.
 
 ## What is shared right now
 
 | Area                       | Shared module                                    |
 | -------------------------- | ------------------------------------------------ |
-| Per-style interfaces       | `@selfhelp/shared` (`IButtonStyle`, …)           |
-| `TStyleName` union         | `@selfhelp/shared`                               |
-| `STYLE_REGISTRY`           | `@selfhelp/shared/registry`                      |
-| `IPageContent` / sections  | `@selfhelp/shared`                               |
-| API envelopes              | `@selfhelp/shared`                               |
-| `/cms-api/v1/*` endpoints  | `@selfhelp/shared` (`ENDPOINTS`)                 |
-| Mantine semantic types     | `@selfhelp/shared`                               |
-| Token tables (px, scales)  | `@selfhelp/shared/theme`                         |
-| Tailwind preset            | `@selfhelp/shared/tailwind`                      |
-| `replaceCalcedValues`      | `@selfhelp/shared`                               |
-| `evaluateCondition`        | `@selfhelp/shared`                               |
-| CMS class allow-list       | `@selfhelp/shared` (mobile-only consumer for now) |
-| `resolveAssetUrl`          | `@selfhelp/shared`                               |
+| Per-style interfaces       | `@tpfwb/shared` (`IButtonStyle`, …)           |
+| `TStyleName` union         | `@tpfwb/shared`                               |
+| `STYLE_REGISTRY`           | `@tpfwb/shared/registry`                      |
+| `IPageContent` / sections  | `@tpfwb/shared`                               |
+| API envelopes              | `@tpfwb/shared`                               |
+| `/cms-api/v1/*` endpoints  | `@tpfwb/shared` (`ENDPOINTS`)                 |
+| Mantine semantic types     | `@tpfwb/shared`                               |
+| Token tables (px, scales)  | `@tpfwb/shared/theme`                         |
+| Tailwind preset            | `@tpfwb/shared/tailwind`                      |
+| `replaceCalcedValues`      | `@tpfwb/shared`                               |
+| `evaluateCondition`        | `@tpfwb/shared`                               |
+| CMS class allow-list       | `@tpfwb/shared` (mobile-only consumer for now) |
+| `resolveAssetUrl`          | `@tpfwb/shared`                               |
 
 ## How to add a new shared type
 
-1. Add the definition in `sh-selfhelp_shared/src/types/styles/<group>.ts` (or wherever it belongs).
-2. If it's a new style, also add it to `sh-selfhelp_shared/src/registry/styles.registry.ts`.
-3. Build the shared package: `cd sh-selfhelp_shared && npm run build`.
+1. Add the definition in `tpfwb-shared/src/types/styles/<group>.ts` (or wherever it belongs).
+2. If it's a new style, also add it to `tpfwb-shared/src/registry/styles.registry.ts`.
+3. Build the shared package: `cd tpfwb-shared && npm run build`.
 4. Re-export from `src/types/common/styles.types.ts` in this repo.
-5. Implement it in `sh-selfhelp_mobile/components/styles/<group>/` AND in this frontend's `src/app/components/frontend/styles/`.
+5. Implement it in `tpfwb-mobile/components/styles/<group>/` AND in this frontend's `src/app/components/frontend/styles/`.
 
 The mobile app's typecheck will fail until you implement the new style — that's the whole point of the registry.
 
@@ -64,8 +64,8 @@ The mobile app's typecheck will fail until you implement the new style — that'
 
 ## Don't
 
-- Don't fork shared types here; if a field is missing, add it to `sh-selfhelp_shared`, rebuild, and re-import.
-- Don't import directly from `@selfhelp/shared` everywhere — go through the relative `src/shared` bridge so we can swap implementations later (e.g. for Vitest mocks).
+- Don't fork shared types here; if a field is missing, add it to `tpfwb-shared`, rebuild, and re-import.
+- Don't import directly from `@tpfwb/shared` everywhere — go through the relative `src/shared` bridge so we can swap implementations later (e.g. for Vitest mocks).
 
 ## Verification
 
@@ -77,14 +77,14 @@ The mobile app's typecheck will fail until you implement the new style — that'
 
 ### Turbopack resolution fix (Windows)
 
-Two changes were required to make Turbopack resolve `@selfhelp/shared` through the junction `node_modules/@selfhelp/shared` -> `../sh-selfhelp_shared`:
+Two changes were required to make Turbopack resolve `@tpfwb/shared` through the junction `node_modules/@tpfwb/shared` -> `../tpfwb-shared`:
 
-1. **`next.config.mjs`** declares the package for transpilation, raises the project root to the parent of the frontend (so Turbopack walks into the sibling `sh-selfhelp_shared` directory), and pins the same root for the file-tracing output:
+1. **`next.config.mjs`** declares the package for transpilation, raises the project root to the parent of the frontend (so Turbopack walks into the sibling `tpfwb-shared` directory), and pins the same root for the file-tracing output:
    ```js
-   transpilePackages: ['@selfhelp/shared'],
+   transpilePackages: ['@tpfwb/shared'],
    outputFileTracingRoot: path.join(__dirname, '..'),
    turbopack: { root: path.join(__dirname, '..') },
    ```
-2. **`sh-selfhelp_shared/package.json`** builds with `--no-splitting` so each entry (`index`, `registry`, `theme`, `tailwind`) is self-contained — Turbopack on Windows could not enumerate exports across tsup's empty side-effect chunks.
+2. **`tpfwb-shared/package.json`** builds with `--no-splitting` so each entry (`index`, `registry`, `theme`, `tailwind`) is self-contained — Turbopack on Windows could not enumerate exports across tsup's empty side-effect chunks.
 
 Both changes are required; either one alone is insufficient.

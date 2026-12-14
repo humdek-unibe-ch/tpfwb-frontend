@@ -58,7 +58,7 @@ export function changedGlobalEntries(entries: readonly IGlobalTextEntry[], draft
 }
 
 /**
- * The global values on `sh-global-values`: each variable (`{{globals.<name>}}`) with its text in the editing language,
+ * The global values on `tpfwb-global-values`: each variable (`{{globals.<name>}}`) with its text in the editing language,
  * the default language shown greyed while a language has none. "Add" names a new variable; it is stored with its first
  * text. "Delete" removes the text in every language. Saves send only changed texts (`PUT /admin/texts/global`). Read
  * only without `admin.text.update`.

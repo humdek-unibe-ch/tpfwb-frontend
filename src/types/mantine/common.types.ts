@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Mantine common semantic types — now re-exported from
- * `@selfhelp/shared` so the web frontend and the mobile app speak
+ * `@tpfwb/shared` so the web frontend and the mobile app speak
  * the SAME field shape.
  *
  * Why this is a re-export shim and not a direct import:
@@ -15,7 +15,7 @@ SPDX-License-Identifier: MPL-2.0
  *     a name in shared, alias it here, ship.
  *
  * If you need a Mantine type that isn't here, add it to
- * `sh-selfhelp_shared/src/types/mantine/common.ts` (or the relevant
+ * `tpfwb-shared/src/types/mantine/common.ts` (or the relevant
  * `styles/<group>.ts`), rebuild the shared package (`npm run build`),
  * and re-export it from below.
  */
@@ -92,7 +92,7 @@ export type {
     TMantineGrow,
     TMantineInline,
     TMantineFluid,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 // ===== local-only data shapes =====
 // These are option-list shapes used by Mantine inputs. They're React-

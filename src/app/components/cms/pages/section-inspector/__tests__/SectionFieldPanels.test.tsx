@@ -21,7 +21,7 @@ import {
     extendStyleRegistry,
     _resetPluginStyleRegistry,
     type IStyleRegistryEntry,
-} from '@selfhelp/shared/registry';
+} from '@tpfwb/shared/registry';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 import { useSectionFormStore } from '../../../../../store/sectionFormStore';
 import type { ISectionField, ISectionDetails } from '../../../../../../types/responses/admin/admin.types';
@@ -103,7 +103,7 @@ const MOBILE_ONLY: IStyleRegistryEntry = {
 };
 
 beforeAll(() => {
-    extendStyleRegistry({ 'qa-mobile-only': MOBILE_ONLY }, { pluginId: 'qa-shp-section-panels' });
+    extendStyleRegistry({ 'qa-mobile-only': MOBILE_ONLY }, { pluginId: 'qa-tpfwb-pl-section-panels' });
 });
 afterAll(() => {
     _resetPluginStyleRegistry();

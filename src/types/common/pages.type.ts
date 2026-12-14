@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Page type shim.
  *
- * User-facing page contracts are sourced from `sh-selfhelp_shared` and consumed
+ * User-facing page contracts are sourced from `tpfwb-shared` and consumed
  * by both the web frontend and the mobile app. This file keeps legacy frontend
  * imports stable and only defines CMS-admin-only additions locally.
  */

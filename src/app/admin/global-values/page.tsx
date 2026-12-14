@@ -14,7 +14,7 @@ export const metadata = { title: 'Global values' };
 
 /**
  * The global values on their own screen, for everyone with `admin.text.read` (B23): the same panel the configuration
- * page `sh-global-values` shows, which a text reader without a page right cannot open. Read only without
+ * page `tpfwb-global-values` shows, which a text reader without a page right cannot open. Read only without
  * `admin.text.update`.
  */
 export default async function AdminGlobalValuesPage() {

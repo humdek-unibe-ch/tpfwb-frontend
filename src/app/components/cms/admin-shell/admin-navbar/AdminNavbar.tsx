@@ -558,7 +558,7 @@ export function AdminNavbar({ collapsed = false, onToggleCollapsed }: IAdminNavb
 
     return (
         <nav className={classes.navbar} aria-label="Admin navigation" aria-busy={menuBusy}>
-            {/* Header: one row [spider + SelfHelp | preview + debug | collapse], then search. */}
+            {/* Header: one row [spider + TPF Workbench | preview + debug | collapse], then search. */}
             <Box className={classes.header}>
                 <Group justify="space-between" wrap="nowrap" gap="xs">
                     <Box style={{ flex: 1, minWidth: 0 }}>

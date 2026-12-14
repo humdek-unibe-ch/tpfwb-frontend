@@ -32,7 +32,7 @@ import { SectionInspector } from '../../../components/cms/sections';
 import { PageEditorSplitter } from './PageEditorSplitter';
 import { PageRightsProvider } from '../../../components/cms/pages/page-rights/PageRightsContext';
 
-const ADMIN_TAB_SUFFIX = 'Pages · Admin · SelfHelp';
+const ADMIN_TAB_SUFFIX = 'Pages · Admin · TPF Workbench';
 
 /**
  * Utility function to flatten a hierarchical pages array into a flat array
@@ -87,7 +87,7 @@ function AdminPagesContent() {
 
   // Reflect the selected page in the browser tab. When no page is selected
   // we leave the title alone so the server-rendered fallback from
-  // `/admin/pages/layout.tsx` ("Pages · Admin · SelfHelp") keeps showing.
+  // `/admin/pages/layout.tsx` ("Pages · Admin · TPF Workbench") keeps showing.
   const tabTitle = keyword ? `${keyword} · ${ADMIN_TAB_SUFFIX}` : null;
   useSyncDocumentMetadata(tabTitle, null);
 

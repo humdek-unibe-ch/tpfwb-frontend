@@ -45,13 +45,13 @@ import {
     type IStyleDefinition,
     PLUGIN_API_VERSION,
     isPluginApiCompatible,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
 import {
     extendStyleRegistry,
     type IStyleRegistryEntry,
-} from '@selfhelp/shared/registry';
-import { resolveSystemText } from '@selfhelp/shared';
+} from '@tpfwb/shared/registry';
+import { resolveSystemText } from '@tpfwb/shared';
 import { AdminPluginApi } from '../../../../api/admin/plugins.api';
 import { sanitizeHtmlForBlock, sanitizeHtmlForParsing } from '../../../../utils/html-sanitizer.utils';
 import { setPluginSyncEntriesProvider } from '../../../../utils/plugin-sync-entries';
@@ -316,7 +316,7 @@ function isDevelopmentRuntimeUrl(runtimeUrl: string): boolean {
         // install into a dev install. The previous hostname-only
         // check incorrectly flagged production-style installs running
         // on a localhost dev host as development, which opened a 404
-        // SSE connection to `/plugin-artifacts/<id>-<ver>/__selfhelp_plugin_reload`
+        // SSE connection to `/plugin-artifacts/<id>-<ver>/__tpfwb_plugin_reload`
         // and surfaced the "Plugin development reload stream
         // disconnected" warning on every page load.
         if (typeof window !== 'undefined' && url.origin === window.location.origin) {
@@ -380,7 +380,7 @@ function devReloadEndpointForRuntime(runtimeUrl: string): string | null {
         const basePath = url.pathname.endsWith('/plugin.esm.js')
             ? url.pathname.slice(0, -'/plugin.esm.js'.length)
             : url.pathname.replace(/\/[^/]*$/, '');
-        url.pathname = `${basePath}/__selfhelp_plugin_reload`.replace(/\/{2,}/g, '/');
+        url.pathname = `${basePath}/__tpfwb_plugin_reload`.replace(/\/{2,}/g, '/');
         return url.href;
     } catch {
         return null;

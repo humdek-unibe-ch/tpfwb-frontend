@@ -9,7 +9,7 @@ import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
 import { sanitizeHtmlForParsing, sanitizeHtmlForInline } from '../../../../../../utils/html-sanitizer.utils';
 import { castMantineSize } from '../../../../../../utils/style-field-extractor';
-import { resolveOptions } from '@selfhelp/shared';
+import { resolveOptions } from '@tpfwb/shared';
 
 /**
  * Props interface for RadioStyle component

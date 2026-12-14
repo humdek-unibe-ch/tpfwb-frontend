@@ -64,7 +64,7 @@ vi.mock('../../../../../utils/export-import.utils', () => ({
 import { NavigationExportImportPanel } from '../NavigationExportImportPanel';
 
 const bundle: INavigationBundle = {
-    format: 'selfhelp/navigation-bundle',
+    format: 'tpfwb/navigation-bundle',
     version: '3.0',
     menus: {
         web_header: {
@@ -162,7 +162,7 @@ describe('NavigationExportImportPanel', () => {
         await user.click(screen.getByLabelText('Or paste JSON'));
         await user.paste(JSON.stringify({ ...bundle, version: '2.0' }));
 
-        expect(await screen.findByText(/selfhelp\/navigation-bundle v3\.0/)).toBeInTheDocument();
+        expect(await screen.findByText(/tpfwb\/navigation-bundle v3\.0/)).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Validate import/i })).toBeDisabled();
         expect(validateNavigationImport).not.toHaveBeenCalled();
         expect(importNavigation).not.toHaveBeenCalled();

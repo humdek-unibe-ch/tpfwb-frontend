@@ -41,7 +41,7 @@ import {
     resolveWebFooterPreset,
     resolveWebHeaderPreset,
     type TNavigationChildrenNavMode,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import { PageHeader } from '../../shared/common/PageHeader';
 import {
     MENU_TABS,

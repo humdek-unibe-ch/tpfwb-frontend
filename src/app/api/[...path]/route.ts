@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  * it with the new access token. This is the single choke point for:
  *
  *   - CSRF double-submit validation.
- *   - Attaching `Authorization: Bearer <sh_auth>`.
+ *   - Attaching `Authorization: Bearer <tpfwb_auth>`.
  *   - Token rotation when the upstream body carries a new access token.
  *   - Silent refresh + transparent retry on 401.
  *

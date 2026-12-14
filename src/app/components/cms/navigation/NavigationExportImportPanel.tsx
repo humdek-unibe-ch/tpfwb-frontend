@@ -28,7 +28,7 @@ import {
 } from '@mantine/core';
 import { IconClipboard, IconDownload, IconEye, IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
-import { NAVIGATION_BUNDLE_FORMAT, NAVIGATION_BUNDLE_VERSION } from '@selfhelp/shared';
+import { NAVIGATION_BUNDLE_FORMAT, NAVIGATION_BUNDLE_VERSION } from '@tpfwb/shared';
 import { AdminNavigationApi } from '../../../../api/admin/navigation.api';
 import { useAdminPages } from '../../../../hooks/useAdminPages';
 import {
@@ -538,7 +538,7 @@ export function NavigationExportImportPanel({
 
                             <Textarea
                                 label="Or paste JSON"
-                                placeholder='{ "format": "selfhelp/navigation-bundle", "menus": { ... } }'
+                                placeholder='{ "format": "tpfwb/navigation-bundle", "menus": { ... } }'
                                 minRows={6}
                                 value={importPaste}
                                 onChange={(event) => void handleImportPasteChange(event.currentTarget.value)}

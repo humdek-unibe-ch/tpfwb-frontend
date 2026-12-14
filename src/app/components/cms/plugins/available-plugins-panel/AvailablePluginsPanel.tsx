@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  * Unified registry sources publish MULTIPLE versions per plugin, so each row
  * is a version PICKER, not a single fixed version. The backend resolver
  * (`PluginReleaseResolver`) classifies every published version against this
- * SelfHelp's core/plugin-API version and the row surfaces those states so the
+ * TPF Workbench's core/plugin-API version and the row surfaces those states so the
  * operator never confuses "latest overall" with "latest compatible":
  *
  *   - the picker defaults to `selectedVersion` (newest COMPATIBLE);
@@ -24,9 +24,9 @@ SPDX-License-Identifier: MPL-2.0
  * Install POSTs `{source: 'registry', sourceName, registryEntry}` for the
  * CHOSEN version's `registryEntry` (carrying its `releaseUrl`); the host's
  * `ManifestResolver` follows the signed release, downloads + verifies the
- * `.shplugin`, and the Messenger worker finalizes in the background.
+ * `.tpfwbplugin`, and the Messenger worker finalizes in the background.
  *
- * React Query owns the cache; the Mercure `selfhelp/plugins/state` topic
+ * React Query owns the cache; the Mercure `tpfwb/plugins/state` topic
  * invalidates it on any install/uninstall/enable/disable event.
  */
 
@@ -308,7 +308,7 @@ export function AvailablePluginsPanel({ enabledSourcesCount }: IAvailablePlugins
                                                 )}
                                                 {entry.newerExistsButIncompatible && selectedVer?.compatible && (
                                                     <Tooltip
-                                                        label={`A newer version (${entry.latestVersion}) is published but is not compatible with this SelfHelp version.`}
+                                                        label={`A newer version (${entry.latestVersion}) is published but is not compatible with this TPF Workbench version.`}
                                                         multiline
                                                         w={260}
                                                     >
@@ -349,7 +349,7 @@ export function AvailablePluginsPanel({ enabledSourcesCount }: IAvailablePlugins
                                             label={
                                                 installable
                                                     ? 'Stages + finalizes the install of the selected version, then enables it (if the switch above is on)'
-                                                    : 'The selected version is not compatible with this SelfHelp version'
+                                                    : 'The selected version is not compatible with this TPF Workbench version'
                                             }
                                         >
                                             <Button

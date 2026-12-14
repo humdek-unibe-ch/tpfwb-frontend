@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import type { IPluginManifestJobConfigSchema } from '@selfhelp/shared/plugin-sdk';
+import type { IPluginManifestJobConfigSchema } from '@tpfwb/shared/plugin-sdk';
 
 /** One action-plannable plugin job type from C12. */
 export interface IPluginJobType {

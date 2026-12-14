@@ -88,8 +88,8 @@ describe('ConfigSystemTextsPanel', () => {
         api.saveSystemTexts.mockReset().mockResolvedValue(answer());
     });
 
-    it('shows the nine app texts of sh-mobile-config in two cards and no other text', async () => {
-        renderWithProviders(<ConfigSystemTextsPanel keyword="sh-mobile-config" />);
+    it('shows the nine app texts of tpfwb-mobile-config in two cards and no other text', async () => {
+        renderWithProviders(<ConfigSystemTextsPanel keyword="tpfwb-mobile-config" />);
 
         expect(await screen.findByText('Update required screen')).toBeInTheDocument();
         expect(within(card('mobile.update_required.')).getAllByRole('textbox')).toHaveLength(5);
@@ -104,7 +104,7 @@ describe('ConfigSystemTextsPanel', () => {
     });
 
     it('saves exactly the changed text with its language', async () => {
-        renderWithProviders(<ConfigSystemTextsPanel keyword="sh-mobile-config" />);
+        renderWithProviders(<ConfigSystemTextsPanel keyword="tpfwb-mobile-config" />);
         await screen.findByText('Update required screen');
         const save = screen.getByRole('button', { name: 'Save texts' });
         expect(save).toBeDisabled();
@@ -121,7 +121,7 @@ describe('ConfigSystemTextsPanel', () => {
     });
 
     it('resets an override to built-in with content null', async () => {
-        renderWithProviders(<ConfigSystemTextsPanel keyword="sh-mail-config" />);
+        renderWithProviders(<ConfigSystemTextsPanel keyword="tpfwb-mail-config" />);
         expect(await screen.findByText('Welcome e-mail')).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Reset Body of mail.welcome.body to built-in' }));
@@ -144,7 +144,7 @@ describe('ConfigSystemTextsPanel', () => {
                 },
             },
         });
-        renderWithProviders(<ConfigSystemTextsPanel keyword="sh-mail-config" />);
+        renderWithProviders(<ConfigSystemTextsPanel keyword="tpfwb-mail-config" />);
         await screen.findByText('Welcome e-mail');
 
         fireEvent.change(screen.getByLabelText('Body'), { target: { value: '<p>Hallo</p>' } });
@@ -157,7 +157,7 @@ describe('ConfigSystemTextsPanel', () => {
 
     it('is read only without admin.text.update: no save, no reset, disabled inputs', async () => {
         rights.canUpdate = false;
-        renderWithProviders(<ConfigSystemTextsPanel keyword="sh-mail-config" />);
+        renderWithProviders(<ConfigSystemTextsPanel keyword="tpfwb-mail-config" />);
         await screen.findByText('Welcome e-mail');
 
         expect(screen.queryByRole('button', { name: 'Save texts' })).not.toBeInTheDocument();

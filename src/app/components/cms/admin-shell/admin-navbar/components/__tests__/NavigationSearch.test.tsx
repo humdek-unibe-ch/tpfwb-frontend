@@ -178,28 +178,28 @@ describe('NavigationSearch results panel', () => {
 
     // Configuration pages are not menu screens: they arrive via
     // configurationPageLinks (useAdminPages). A new settings page such as
-    // sh-mobile-config is searchable the same way as sh-mail-config (rule 12.3).
-    it('finds sh-mobile-config from configurationPageLinks like sh-mail-config', async () => {
+    // tpfwb-mobile-config is searchable the same way as tpfwb-mail-config (rule 12.3).
+    it('finds tpfwb-mobile-config from configurationPageLinks like tpfwb-mail-config', async () => {
         renderSearch({
             configurationPageLinks: [
-                { keyword: 'sh-mail-config', label: 'sh-mail-config' },
-                { keyword: 'sh-mobile-config', label: 'sh-mobile-config' },
+                { keyword: 'tpfwb-mail-config', label: 'tpfwb-mail-config' },
+                { keyword: 'tpfwb-mobile-config', label: 'tpfwb-mobile-config' },
             ],
         });
 
-        await userEvent.type(getInput(), 'sh-mobile-config');
+        await userEvent.type(getInput(), 'tpfwb-mobile-config');
 
-        expect(screen.getByRole('link', { name: /sh-mobile-config/ })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: /tpfwb-mobile-config/ })).toHaveAttribute(
             'href',
-            '/admin/pages/sh-mobile-config',
+            '/admin/pages/tpfwb-mobile-config',
         );
 
         await userEvent.clear(getInput());
-        await userEvent.type(getInput(), 'sh-mail-config');
+        await userEvent.type(getInput(), 'tpfwb-mail-config');
 
-        expect(screen.getByRole('link', { name: /sh-mail-config/ })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: /tpfwb-mail-config/ })).toHaveAttribute(
             'href',
-            '/admin/pages/sh-mail-config',
+            '/admin/pages/tpfwb-mail-config',
         );
     });
 

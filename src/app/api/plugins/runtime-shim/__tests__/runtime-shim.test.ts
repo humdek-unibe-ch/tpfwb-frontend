@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * `node_modules`, so the route MUST serve shims from the build-time export
  * manifest (`runtime-shim-exports.json`) instead of live-importing the
  * module. A live import in that image fails with
- * "Cannot find package '@selfhelp/shared'" and plugins never load.
+ * "Cannot find package '@tpfwb/shared'" and plugins never load.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -31,13 +31,13 @@ describe('buildShim', () => {
         readFileMock.mockRejectedValue(new Error('ENOENT'));
         const { buildShim } = await loadModule();
 
-        const code = buildShim('@selfhelp/shared/plugin-sdk', {
+        const code = buildShim('@tpfwb/shared/plugin-sdk', {
             keys: ['definePlugin', 'usePluginRealtime', 'not-a-valid-identifier!'],
             hasDefault: false,
         });
 
-        expect(code).toContain('globalThis["__SELFHELP_RUNTIME__"]');
-        expect(code).toContain('["@selfhelp/shared/plugin-sdk"]');
+        expect(code).toContain('globalThis["__TPFWB_RUNTIME__"]');
+        expect(code).toContain('["@tpfwb/shared/plugin-sdk"]');
         expect(code).toContain('export const definePlugin = __M["definePlugin"];');
         expect(code).toContain('export const usePluginRealtime = __M["usePluginRealtime"];');
         // Invalid JS identifiers must be dropped, not emitted as broken code.
@@ -65,7 +65,7 @@ describe('buildRuntimeShimResponse', () => {
     it('serves an allowlisted module from the build-time export manifest without importing it', async () => {
         readFileMock.mockResolvedValue(
             JSON.stringify({
-                '@selfhelp/shared/plugin-sdk': {
+                '@tpfwb/shared/plugin-sdk': {
                     keys: ['definePlugin', 'PLUGIN_RUNTIME_SHIM_SPECIFIERS'],
                     hasDefault: false,
                 },
@@ -73,7 +73,7 @@ describe('buildRuntimeShimResponse', () => {
         );
         const { buildRuntimeShimResponse } = await loadModule();
 
-        const res = await buildRuntimeShimResponse(['@selfhelp', 'shared', 'plugin-sdk']);
+        const res = await buildRuntimeShimResponse(['@tpfwb', 'shared', 'plugin-sdk']);
 
         expect(res.status).toBe(200);
         expect(res.headers.get('Content-Type')).toContain('application/javascript');
@@ -101,14 +101,20 @@ describe('buildRuntimeShimResponse', () => {
         // before the manifest existed: allowlisted name, no manifest, and
         // the live import cannot find the package.
         readFileMock.mockRejectedValue(new Error('ENOENT'));
-        const { buildRuntimeShimResponse } = await loadModule();
+        const { buildRuntimeShimResponse, setRuntimeShimImporterForTests } = await loadModule();
 
-        // Allowlisted specifier, but vitest's module runner cannot resolve
-        // bare specifiers through the native-import escape hatch — same
-        // resolution failure as the pruned production node_modules.
-        const res = await buildRuntimeShimResponse(['@selfhelp', 'shared', 'plugin-sdk']);
+        // With `@tpfwb/shared` installed from npm the real live import succeeds
+        // in vitest; force the pruned-image failure mode for this case.
+        setRuntimeShimImporterForTests(async (specifier) => {
+            throw new Error(`Cannot find package '${specifier}'`);
+        });
+        try {
+            const res = await buildRuntimeShimResponse(['@tpfwb', 'shared', 'plugin-sdk']);
 
-        expect(res.status).toBe(500);
-        expect(await res.text()).toContain('failed to resolve "@selfhelp/shared/plugin-sdk"');
+            expect(res.status).toBe(500);
+            expect(await res.text()).toContain('failed to resolve "@tpfwb/shared/plugin-sdk"');
+        } finally {
+            setRuntimeShimImporterForTests(null);
+        }
     });
 });

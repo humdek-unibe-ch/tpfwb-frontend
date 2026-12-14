@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Anchor, Loader, Stack, Text } from '@mantine/core';
-import type { IResourceUsage } from '@selfhelp/shared/plugin-sdk';
+import type { IResourceUsage } from '@tpfwb/shared/plugin-sdk';
 import { AdminPluginApi } from '../../../../api/admin/plugins.api';
 import { getApiErrorText } from '../../../../utils/mutation-error-handler';
 

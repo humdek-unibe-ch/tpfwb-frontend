@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { TextInput, PasswordInput, Button, Paper, Title, Text, Anchor, Stack, Alert } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconLock } from '@tabler/icons-react';
-import { formatRateLimitMessage, getRateLimitRetryAfter } from '@selfhelp/shared';
+import { formatRateLimitMessage, getRateLimitRetryAfter } from '@tpfwb/shared';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { isAxiosError } from 'axios';
 import { getApiErrorText, isHttpReasonPhrase } from '../../../../utils/mutation-error-handler';

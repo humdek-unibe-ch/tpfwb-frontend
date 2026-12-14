@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { describe, expect, it } from 'vitest';
-import type { INavigationBranding } from '@selfhelp/shared';
+import type { INavigationBranding } from '@tpfwb/shared';
 import {
     resolveSingleRowHeaderHeight,
     resolveWebHeaderHeight,

@@ -629,13 +629,13 @@ export function useImpersonateUser() {
  *
  * Calls `/api/admin/users/stop-impersonate`, which:
  *   - tells Symfony to blacklist the impersonation JWT,
- *   - clears `sh_impersonate` (httpOnly) and
- *     `sh_impersonate_target_email` cookies on the response,
+ *   - clears `tpfwb_impersonate` (httpOnly) and
+ *     `tpfwb_impersonate_target_email` cookies on the response,
  *   - publishes an `impersonation-status` Mercure event so other open
  *     tabs / devices flip their banner without an extra round-trip.
  *
  * On success we clear the local store and reload — the next request
- * will carry the original admin's `sh_auth` cookie, exactly as if the
+ * will carry the original admin's `tpfwb_auth` cookie, exactly as if the
  * impersonation never happened.
  */
 export function useStopImpersonate() {

@@ -3,10 +3,10 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 
-export const MAIL_CONFIG_KEYWORD = 'sh-mail-config';
-export const MOBILE_CONFIG_KEYWORD = 'sh-mobile-config';
+export const MAIL_CONFIG_KEYWORD = 'tpfwb-mail-config';
+export const MOBILE_CONFIG_KEYWORD = 'tpfwb-mobile-config';
 /** The settings page whose content are the global values (`{{globals.<name>}}`), texts of the store, not fields. */
-export const GLOBAL_VALUES_KEYWORD = 'sh-global-values';
+export const GLOBAL_VALUES_KEYWORD = 'tpfwb-global-values';
 
 export type TConfigGroupIcon = 'mail' | 'mobile';
 

@@ -48,21 +48,21 @@ describe('color scheme bootstrap (pre-hydration)', () => {
     });
 
     it('resolves auto to dark when the OS prefers dark (the reported flash case)', () => {
-        expect(runBootstrap({ cookie: 'sh_color_scheme=auto', prefersDark: true })).toBe('dark');
+        expect(runBootstrap({ cookie: 'tpfwb_color_scheme=auto', prefersDark: true })).toBe('dark');
     });
 
     it('resolves auto to light when the OS prefers light', () => {
-        expect(runBootstrap({ cookie: 'sh_color_scheme=auto', prefersDark: false })).toBe('light');
+        expect(runBootstrap({ cookie: 'tpfwb_color_scheme=auto', prefersDark: false })).toBe('light');
     });
 
     it('honours an explicit dark cookie regardless of OS preference', () => {
-        expect(runBootstrap({ cookie: 'sh_color_scheme=dark', prefersDark: false })).toBe('dark');
+        expect(runBootstrap({ cookie: 'tpfwb_color_scheme=dark', prefersDark: false })).toBe('dark');
     });
 
     it('does not override a scheme already stamped server-side', () => {
         // Explicit light/dark users get the attribute on the SSR <html>; the
         // bootstrap must leave it untouched (no work, no flash).
-        expect(runBootstrap({ serverAttr: 'dark', cookie: 'sh_color_scheme=dark', prefersDark: false })).toBe('dark');
+        expect(runBootstrap({ serverAttr: 'dark', cookie: 'tpfwb_color_scheme=dark', prefersDark: false })).toBe('dark');
     });
 
     it('with no cookie, follows the OS preference (default auto) — dark when OS is dark', () => {

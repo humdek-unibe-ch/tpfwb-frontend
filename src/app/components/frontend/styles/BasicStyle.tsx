@@ -28,7 +28,7 @@ import {
     ProfileStyle,
     EntryTableStyle,
     FormListStyle
-} from './SelfHelpStyles';
+} from './TpfwbStyles';
 import NoAccessStyle from './NoAccessStyle';
 import MissingStyle from './MissingStyle';
 import NotFoundStyle from './NotFoundStyle';
@@ -64,8 +64,8 @@ import {
 import { type INoAccessStyle, type IMissingStyle, type INotFoundStyle } from '../../../../shared';
 import { usePluginRuntime, usePluginStyleComponent } from '../plugin-runtime';
 import PluginStyleHost from './PluginStyleHost';
-import type { IPluginStyleProps } from '@selfhelp/shared/plugin-sdk';
-import { isStyleSupportedOnPlatform, type TStylePlatform } from '@selfhelp/shared/registry';
+import type { IPluginStyleProps } from '@tpfwb/shared/plugin-sdk';
+import { isStyleSupportedOnPlatform, type TStylePlatform } from '@tpfwb/shared/registry';
 
 /**
  * Convert spacing field value to Mantine spacing prop value
@@ -221,8 +221,8 @@ type TStyleRenderer = (props: IStyleRendererProps) => React.ReactElement;
  *
  * Adding a new core style:
  *   1. Add the renderer below.
- *   2. Add the entry to `BASE_STYLE_REGISTRY` in `@selfhelp/shared`.
- *   3. Add the matching mobile renderer in `sh-selfhelp_mobile`.
+ *   2. Add the entry to `BASE_STYLE_REGISTRY` in `@tpfwb/shared`.
+ *   3. Add the matching mobile renderer in `tpfwb-mobile`.
  */
 const styleImpls: Record<string, TStyleRenderer> = {
     // ===== auth =====

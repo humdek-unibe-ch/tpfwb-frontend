@@ -17,7 +17,7 @@ import {
     Text,
     TextInput,
 } from '@mantine/core';
-import type { IPluginSettingViewItem } from '@selfhelp/shared/plugin-sdk';
+import type { IPluginSettingViewItem } from '@tpfwb/shared/plugin-sdk';
 import { usePluginSettings, useUpdatePluginSettings } from '../hooks/usePluginJobTypes';
 
 interface IPluginSettingsFormProps {

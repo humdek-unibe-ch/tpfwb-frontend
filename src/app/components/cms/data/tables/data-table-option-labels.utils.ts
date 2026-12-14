@@ -8,7 +8,7 @@ import {
   parseOptionCatalog,
   textItemKey,
   type TOptionStyleName,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import type { ISectionExportData } from '../../../../../api/admin/section.api';
 import type { ILanguage } from '../../../../../types/responses/admin/languages.types';
 

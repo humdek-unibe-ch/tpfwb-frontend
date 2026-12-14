@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { isMobileIconName } from '@selfhelp/shared';
+import { isMobileIconName } from '@tpfwb/shared';
 import type { IAdminNavigationMenuItem, TPublicVisibilityReason } from '../../../../api/admin/navigation.api';
 import type { IAdminPage } from '../../../../types/responses/admin/admin.types';
 import { isMobileMenuKey, type TMenuKey } from './navigation-builder.constants';
@@ -184,7 +184,7 @@ export function getPresetGaps(
 
     if (menuKey === 'web_footer') {
         // Only a group heading becomes a column, so children nested under a
-        // page item are dropped entirely (footerColumnItems in @selfhelp/shared).
+        // page item are dropped entirely (footerColumnItems in @tpfwb/shared).
         if (item.item_type !== 'group' && childCount > 0) {
             gaps.push({
                 label: 'Children not shown',
@@ -242,7 +242,7 @@ export function getPresetGaps(
 
     // The tab bar itself is flat, but children are not lost: opening the tab
     // renders them as a top tab strip above the page content
-    // (`resolveMobileSegmentGroup` in @selfhelp/shared).
+    // (`resolveMobileSegmentGroup` in @tpfwb/shared).
     if (menuKey === 'mobile_bottom_tabs' && isRoot && childCount > 0) {
         gaps.push({
             label: 'Children as top tabs',

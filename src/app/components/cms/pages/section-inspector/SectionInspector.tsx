@@ -31,7 +31,7 @@ import { validateName, getNameValidationError } from '../../../../../utils/name-
 import { formListFieldLabel, getFormListConfigProblems, type IFormListConfigProblem } from '../../../../../utils/form-list-config-problems.utils';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
-import { OPTION_STYLE_CONFIGS, type TOptionStyleName } from '@selfhelp/shared';
+import { OPTION_STYLE_CONFIGS, type TOptionStyleName } from '@tpfwb/shared';
 import { REACT_QUERY_CONFIG } from '../../../../../config/react-query.config';
 import { InspectorLayout } from '../../shared/inspector-layout/InspectorLayout';
 import { SectionInspectorHeader } from './SectionInspectorHeader';

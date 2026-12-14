@@ -28,8 +28,8 @@ SPDX-License-Identifier: MPL-2.0
  * (rule 6.3).
  */
 import type { QueryClient, Query } from '@tanstack/react-query';
-import { pageDependsOn, syncRefetchDelayMs } from '@selfhelp/shared';
-import { matchPluginSyncEntries } from '@selfhelp/shared/plugin-sdk';
+import { pageDependsOn, syncRefetchDelayMs } from '@tpfwb/shared';
+import { matchPluginSyncEntries } from '@tpfwb/shared/plugin-sdk';
 import type { IPageContent } from '../types/common/pages.type';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
 import { getPluginSyncEntries } from './plugin-sync-entries';

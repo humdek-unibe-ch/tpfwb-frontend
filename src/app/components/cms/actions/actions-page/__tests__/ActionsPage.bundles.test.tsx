@@ -48,7 +48,7 @@ vi.mock('../../action-form-modal/ActionFormModal', () => ({ ActionFormModal: () 
 import { ActionsPage } from '../ActionsPage';
 
 const BUNDLE: IActionBundle = {
-    format: 'selfhelp/action-bundle',
+    format: 'tpfwb/action-bundle',
     version: '3.0',
     exported_at: '2026-12-10T10:00:00Z',
     core_version: '8.0.0',

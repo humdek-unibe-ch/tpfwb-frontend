@@ -21,7 +21,7 @@ import {
     isPreviewBridgeMessage,
     type IPreviewPreferences,
     type TPreviewBridgeMessage,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 export interface IUsePreviewNavigationSyncOptions {
     previewActive: boolean;
     mobileMessageOrigin: string | null;

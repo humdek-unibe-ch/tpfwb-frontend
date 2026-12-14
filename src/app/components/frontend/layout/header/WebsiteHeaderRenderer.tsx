@@ -31,7 +31,7 @@ import {
     resolveMenuMaxDepth,
     resolveWebHeaderPreset,
     splitHeaderLayers,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import { InternalLink } from '../../../shared';
 import { IconComponent } from '../../../shared/common';
 import { HeaderNavOverflow } from './HeaderNavOverflow';

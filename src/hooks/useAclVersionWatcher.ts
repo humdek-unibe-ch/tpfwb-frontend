@@ -19,7 +19,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { matchPluginSyncEntries } from '@selfhelp/shared/plugin-sdk';
+import { matchPluginSyncEntries } from '@tpfwb/shared/plugin-sdk';
 import { useAuthUser } from './useUserData';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
 import { invalidateFormList } from '../utils/form-list-cache.utils';

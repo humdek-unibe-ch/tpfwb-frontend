@@ -203,7 +203,7 @@ describe('LoginStyle', () => {
             <LoginStyle style={{} as unknown as LoginStyleField} styleProps={{}} cssClass="section-1" />,
         );
 
-        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.user@selfhelp.test');
+        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.user@tpfwb.test');
         await user.type(screen.getByLabelText(/^Password/), 'qa-password');
         await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -220,7 +220,7 @@ describe('LoginStyle', () => {
             <LoginStyle style={{} as unknown as LoginStyleField} styleProps={{}} cssClass="section-1" />,
         );
 
-        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.user@selfhelp.test');
+        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.user@tpfwb.test');
         await user.type(screen.getByLabelText(/^Password/), 'qa-password');
         await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -244,7 +244,7 @@ describe('LoginStyle', () => {
             <LoginStyle style={{} as unknown as LoginStyleField} styleProps={{}} cssClass="section-1" />,
         );
 
-        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.user@selfhelp.test');
+        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.user@tpfwb.test');
         await user.type(screen.getByLabelText(/^Password/), 'qa-password');
         await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -262,7 +262,7 @@ describe('LoginStyle', () => {
             <LoginStyle style={{} as unknown as LoginStyleField} styleProps={{}} cssClass="section-1" />,
         );
 
-        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.user@selfhelp.test');
+        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.user@tpfwb.test');
         await user.type(screen.getByLabelText(/^Password/), 'qa-password');
         await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -278,7 +278,7 @@ describe('LoginStyle', () => {
             <LoginStyle style={{} as unknown as LoginStyleField} styleProps={{}} cssClass="section-1" />,
         );
 
-        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.guest@selfhelp.test');
+        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.guest@tpfwb.test');
         await user.type(screen.getByLabelText(/^Password/), 'qa-wrong-password');
         await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -315,7 +315,7 @@ describe('LoginStyle', () => {
             <LoginStyle style={{} as unknown as LoginStyleField} styleProps={{}} cssClass="section-1" />,
         );
 
-        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.guest@selfhelp.test');
+        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.guest@tpfwb.test');
         await user.type(screen.getByLabelText(/^Password/), 'qa-wrong-password');
         await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
@@ -341,7 +341,7 @@ describe('LoginStyle', () => {
             />,
         );
 
-        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.guest@selfhelp.test');
+        await user.type(screen.getByLabelText(/Email\/Username/), 'qa.guest@tpfwb.test');
         await user.type(screen.getByLabelText(/^Password/), 'qa-wrong-password');
         await user.click(screen.getByRole('button', { name: 'Sign in' }));
 

@@ -17,7 +17,7 @@ import type { IFieldConfig } from '../../../../../types/requests/admin/fields.ty
  * (`CreatableSelectField`): a dropdown of useful size presets plus a manual
  * "Custom size" entry, so the author can pick a preset or type any CSS length.
  *
- * Values mirror `IPageContent.modal_width|modal_height` (`@selfhelp/shared`):
+ * Values mirror `IPageContent.modal_width|modal_height` (`@tpfwb/shared`):
  *   - empty   -> the frontend default (80% of the viewport);
  *   - a preset / CSS length (`80%`, `640px`, `48rem`, ...);
  *   - `auto`  -> the modal grows to fit its content.

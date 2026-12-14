@@ -14,8 +14,8 @@ SPDX-License-Identifier: MPL-2.0
  *    skip-conflicts, activate-routes), dry-run validate (errors/warnings +
  *    preview), then confirm the import.
  *
- * The import flow accepts BOTH bundle formats: plain `selfhelp/page-bundle`
- * files go through the pages import endpoint, while `selfhelp/navigation-bundle`
+ * The import flow accepts BOTH bundle formats: plain `tpfwb/page-bundle`
+ * files go through the pages import endpoint, while `tpfwb/navigation-bundle`
  * files (e.g. the shipped menu demo) are routed to the navigation import
  * endpoint so their embedded pages AND menu structure are created together —
  * a navigation bundle imported here never silently drops its menus.
@@ -58,7 +58,7 @@ import {
     IconWand,
     IconX,
 } from '@tabler/icons-react';
-import { NAVIGATION_BUNDLE_FORMAT } from '@selfhelp/shared';
+import { NAVIGATION_BUNDLE_FORMAT } from '@tpfwb/shared';
 import { AdminApi } from '../../../../../api/admin';
 import { AdminNavigationApi } from '../../../../../api/admin/navigation.api';
 import { useImportNavigationMutation, useImportPagesMutation } from '../../../../../hooks/mutations';
@@ -514,7 +514,7 @@ export function PageExportImportModal({ opened, onClose, pages, initialTab = 'ex
                     <Stack gap="md">
                         <FileInput
                             label="Bundle file"
-                            description="Upload a page bundle or navigation bundle JSON exported from this or another SelfHelp instance."
+                            description="Upload a page bundle or navigation bundle JSON exported from this or another TPF Workbench instance."
                             placeholder="Choose a .json bundle"
                             accept="application/json,.json"
                             leftSection={<IconFileImport size="0.9rem" />}

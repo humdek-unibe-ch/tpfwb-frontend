@@ -87,7 +87,7 @@ const NOTIFICATION_TEMPLATES: Record<string, { subject: string; body: string }> 
         subject: 'Benachrichtigung für {{user_name}}',
         body: `Hallo {{user_name}},
 
-dies ist eine Benachrichtigung der SelfHelp-Plattform.
+dies ist eine Benachrichtigung der TPF Workbench-Plattform.
 Ihr Verifizierungscode: {{user_code}}
 Ihre E-Mail-Adresse: {{user_email}}
 Ihre Benutzer-ID: {{id_users}}
@@ -98,7 +98,7 @@ Bitte antworten Sie nicht auf diese E-Mail.`,
         subject: 'Notification for {{user_name}}',
         body: `Hello {{user_name}},
 
-This is a notification from the SelfHelp platform.
+This is a notification from the TPF Workbench platform.
 Your verification code: {{user_code}}
 Your email address: {{user_email}}
 Your user ID: {{id_users}}

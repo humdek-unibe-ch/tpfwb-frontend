@@ -81,7 +81,7 @@ export interface IScheduledJob extends IScheduledJobOrigin {
     recipient_email: string | null;
     /** Linked user id for the primary recipient, null for external mailboxes. */
     recipient_user_id: number | null;
-    /** True when the primary recipient is an external email with no SelfHelp user. */
+    /** True when the primary recipient is an external email with no TPF Workbench user. */
     recipient_is_external: boolean;
     /** Delivery policy code (`respect_user_preferences` | `required_system`). */
     delivery_policy: string | null;

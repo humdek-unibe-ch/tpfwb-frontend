@@ -26,7 +26,7 @@ SPDX-License-Identifier: MPL-2.0
  * A referrer from the site itself is never sent: the backend only knows its
  * own internal host name behind the BFF, so it cannot tell.
  */
-import { normalizePagesResolvePath } from '@selfhelp/shared';
+import { normalizePagesResolvePath } from '@tpfwb/shared';
 
 /** Request header the backend reads. */
 export const REFERRER_HOST_HEADER = 'X-Referrer-Host';

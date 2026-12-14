@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 
-import { parseFieldsMapCatalog, serializeFieldsMapCatalog } from '@selfhelp/shared';
+import { parseFieldsMapCatalog, serializeFieldsMapCatalog } from '@tpfwb/shared';
 
 export interface IFieldsMapEntry {
     field_name: string;

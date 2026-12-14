@@ -51,7 +51,7 @@ describe('useImportNavigationMutation', () => {
 
         result.current.mutate({
             bundle: {
-                format: 'selfhelp/navigation-bundle',
+                format: 'tpfwb/navigation-bundle',
                 version: '3.0',
                 menus: { web_header: { items: [] } },
             },

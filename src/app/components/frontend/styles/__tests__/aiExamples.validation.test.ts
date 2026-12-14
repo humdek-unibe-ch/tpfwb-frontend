@@ -30,7 +30,7 @@ describe('AI section examples stay valid against the live style schema', () => {
 });
 
 describe('the example validator refuses what the importer refuses', () => {
-    const bundle = (sections: unknown[]) => ({ format: 'selfhelp/section-bundle', version: '3.0', sections });
+    const bundle = (sections: unknown[]) => ({ format: 'tpfwb/section-bundle', version: '3.0', sections });
     const text = (properties: Record<string, unknown>, texts: Record<string, unknown> = {}) =>
         bundle([{ style_name: 'select', properties, texts }]);
 
@@ -48,7 +48,7 @@ describe('the example validator refuses what the importer refuses', () => {
 
     it('refuses a bare list of sections and another version', async () => {
         expect(await messages([{ style_name: 'text' }])).toContain('bundle_format');
-        expect(await messages({ format: 'selfhelp/section-bundle', version: '2.0', sections: [] })).toContain('bundle_version');
+        expect(await messages({ format: 'tpfwb/section-bundle', version: '2.0', sections: [] })).toContain('bundle_version');
     });
 
     it('refuses the old keys of a section', async () => {

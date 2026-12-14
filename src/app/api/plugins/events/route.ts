@@ -15,7 +15,7 @@ SPDX-License-Identifier: MPL-2.0
  *   browser EventSource → /api/plugins/events → Mercure hub
  *
  * 1. Read the session JWT from the same cookies the auth events route
- *    uses (`sh_impersonate` first, fallback `sh_auth`).
+ *    uses (`tpfwb_impersonate` first, fallback `tpfwb_auth`).
  * 2. Call Symfony's `GET /cms-api/v1/auth/events` to mint a fresh
  *    Mercure subscriber JWT. The backend's `AuthEventsController`
  *    dispatches `PluginRealtimePermissionEvent` and returns the list

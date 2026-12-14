@@ -10,7 +10,7 @@ import {
     resolveBrandingPresentation,
     type INavigationBranding,
     type TNavigationBrandingSize,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import { useAppNavigation } from '../../../../../hooks/useAppNavigation';
 import { useSystemText } from '../../../../../hooks/useSystemText';
 import { InternalLink } from '../../../shared';

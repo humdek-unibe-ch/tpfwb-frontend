@@ -113,7 +113,7 @@ import { SystemMaintenancePage } from '../SystemMaintenancePage';
 function version(): ISystemVersion {
     return {
         instance_id: 'qa-instance',
-        selfhelp_version: '0.1.0',
+        tpfwb_version: '0.1.0',
         backend_version: '0.1.0',
         frontend_version: '0.1.0',
         mobile_preview_version: '0.1.0',
@@ -138,7 +138,7 @@ function health(): ISystemHealth {
         checked_at: '2026-06-08T00:00:00Z',
         safe_mode: false,
         maintenance_mode: false,
-        version: { selfhelp: '0.1.0', backend: '0.1.0', frontend: '0.1.0', plugin_api: '0.1.0', database_migration: 'Version20260608174905' },
+        version: { tpfwb: '0.1.0', backend: '0.1.0', frontend: '0.1.0', plugin_api: '0.1.0', database_migration: 'Version20260608174905' },
         update: { operation_id: '', status: 'idle', progress_percent: 0 },
         components: [{ name: 'database', status: 'ok', detail: 'reachable' }],
     };
@@ -190,8 +190,8 @@ function frontendPreflight(overrides: Partial<IFrontendUpdatePreflight> = {}): I
         instance_id: 'qa-instance',
         current_version: '0.1.5',
         target_version: '0.1.7',
-        checks: [{ code: 'resource', severity: 'info', message: 'The SelfHelp Manager performs the authoritative checks at execution time.' }],
-        options: [{ type: 'frontend', version: '0.1.7', label: 'SelfHelp frontend 0.1.7' }],
+        checks: [{ code: 'resource', severity: 'info', message: 'The TPF Workbench Manager performs the authoritative checks at execution time.' }],
+        options: [{ type: 'frontend', version: '0.1.7', label: 'TPF Workbench frontend 0.1.7' }],
         database: { destructive: false, requires_backup: false, manual_confirmation_required: false },
         rollback: { automatic_before_migrations: true, automatic_after_destructive_migrations: true },
         ...overrides,
@@ -206,8 +206,8 @@ function mobilePreviewPreflight(overrides: Partial<IMobilePreviewUpdatePreflight
         instance_id: 'qa-instance',
         current_version: '0.1.0',
         target_version: '0.2.3',
-        checks: [{ code: 'resource', severity: 'info', message: 'The SelfHelp Manager performs the authoritative checks at execution time.' }],
-        options: [{ type: 'mobile-preview', version: '0.2.3', label: 'SelfHelp mobile preview 0.2.3' }],
+        checks: [{ code: 'resource', severity: 'info', message: 'The TPF Workbench Manager performs the authoritative checks at execution time.' }],
+        options: [{ type: 'mobile-preview', version: '0.2.3', label: 'TPF Workbench mobile preview 0.2.3' }],
         database: { destructive: false, requires_backup: false, manual_confirmation_required: false },
         rollback: { automatic_before_migrations: true, automatic_after_destructive_migrations: true },
         ...overrides,
@@ -273,7 +273,7 @@ describe('SystemMaintenancePage', () => {
         // The literal "unknown" is replaced by the build-time package version
         // plus an explanation of where the backend value would come from.
         expect(screen.getByText(/self-reported/i)).toBeInTheDocument();
-        expect(screen.getByText(/SELFHELP_FRONTEND_VERSION/)).toBeInTheDocument();
+        expect(screen.getByText(/TPFWB_FRONTEND_VERSION/)).toBeInTheDocument();
     });
 
     it('lists the backend frameworks and libraries with their exact versions', () => {
@@ -435,10 +435,10 @@ describe('SystemMaintenancePage', () => {
                 {
                     id: 'SHSA-2026-0001',
                     severity: 'high',
-                    recommended_action: 'Update SelfHelp core to a fixed version.',
+                    recommended_action: 'Update TPF Workbench core to a fixed version.',
                     blocked: true,
                     details_url: 'https://example.test/advisory',
-                    affected: [{ kind: 'core', id: 'selfhelp-core', installed_version: '0.1.0' }],
+                    affected: [{ kind: 'core', id: 'tpfwb-core', installed_version: '0.1.0' }],
                     fixed_versions: ['0.1.1'],
                 },
             ],
@@ -448,7 +448,7 @@ describe('SystemMaintenancePage', () => {
 
         expect(screen.getByText(/affecting this instance/i)).toBeInTheDocument();
         expect(screen.getByText('SHSA-2026-0001')).toBeInTheDocument();
-        expect(screen.getByText('Update SelfHelp core to a fixed version.')).toBeInTheDocument();
+        expect(screen.getByText('Update TPF Workbench core to a fixed version.')).toBeInTheDocument();
         expect(screen.getByText(/Blocks updates/i)).toBeInTheDocument();
     });
 
@@ -511,9 +511,9 @@ describe('SystemMaintenancePage', () => {
                     code: 'plugin_compatibility',
                     severity: 'error',
                     message:
-                        'Plugin sh2-shp-survey-js requires SelfHelp >=0.1.0 <0.2.0 and is not compatible with target version 0.2.0 (current 0.1.0).',
+                        'Plugin tpfwb-pl-survey_js requires TPF Workbench >=0.1.0 <0.2.0 and is not compatible with target version 0.2.0 (current 0.1.0).',
                     component: 'plugin',
-                    component_id: 'sh2-shp-survey-js',
+                    component_id: 'tpfwb-pl-survey_js',
                     current_version: '0.1.0',
                     target_version: '0.2.0',
                     required_range: '>=0.1.0 <0.2.0',
@@ -529,7 +529,7 @@ describe('SystemMaintenancePage', () => {
 
         // The blocking component badge ("plugin: <id>") is rendered as its own node.
         expect(
-            screen.getAllByText((_content, el) => el?.textContent === 'plugin: sh2-shp-survey-js').length,
+            screen.getAllByText((_content, el) => el?.textContent === 'plugin: tpfwb-pl-survey_js').length,
         ).toBeGreaterThan(0);
         // The required core range is shown as a standalone <Code> (exact match, so it
         // does NOT match the longer human message that also embeds the range).
@@ -563,9 +563,9 @@ describe('SystemMaintenancePage', () => {
 
         renderWithProviders(<SystemMaintenancePage />);
 
-        expect(screen.getByText(/The SelfHelp Manager has not picked this up/i)).toBeInTheDocument();
+        expect(screen.getByText(/The TPF Workbench Manager has not picked this up/i)).toBeInTheDocument();
         expect(screen.getByText(/no manager has ever polled this instance/i)).toBeInTheDocument();
-        expect(screen.getByText('sh-manager instance process-operations qa-instance')).toBeInTheDocument();
+        expect(screen.getByText('tpfwb-manager instance process-operations qa-instance')).toBeInTheDocument();
         // Wrapper-aware note so operators on the wrapper do not copy a broken command.
         expect(screen.getAllByText('./shm.ps1').length).toBeGreaterThan(0);
     });
@@ -581,8 +581,8 @@ describe('SystemMaintenancePage', () => {
 
         renderWithProviders(<SystemMaintenancePage />);
 
-        expect(screen.getByText(/SELFHELP_MANAGER_TOKEN/)).toBeInTheDocument();
-        expect(screen.getByText('sh-manager instance update qa-instance')).toBeInTheDocument();
+        expect(screen.getByText(/TPFWB_MANAGER_TOKEN/)).toBeInTheDocument();
+        expect(screen.getByText('tpfwb-manager instance update qa-instance')).toBeInTheDocument();
     });
 
     it('does not warn while a fresh requested operation waits within the grace window', () => {
@@ -736,7 +736,7 @@ describe('SystemMaintenancePage', () => {
             target_version: '0.2.0',
             progress_percent: 100,
             steps: [
-                { name: 'pull', status: 'succeeded', detail: 'pulled selfhelp-backend@0.2.0' },
+                { name: 'pull', status: 'succeeded', detail: 'pulled tpfwb-backend@0.2.0' },
                 { name: 'health', status: 'succeeded' },
             ],
         };
@@ -745,7 +745,7 @@ describe('SystemMaintenancePage', () => {
 
         // The real per-step report wins over the synthesized plan (detail is
         // rendered inline as "<status>: <detail>", so match on the detail text).
-        expect(screen.getByText(/pulled selfhelp-backend@0\.2\.0/)).toBeInTheDocument();
+        expect(screen.getByText(/pulled tpfwb-backend@0\.2\.0/)).toBeInTheDocument();
         expect(screen.queryByText(/Planned steps/i)).not.toBeInTheDocument();
     });
 

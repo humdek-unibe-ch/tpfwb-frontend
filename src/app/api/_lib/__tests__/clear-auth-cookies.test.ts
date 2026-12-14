@@ -9,7 +9,7 @@ import { AUTH_COOKIE, REFRESH_COOKIE, PREVIEW_COOKIE } from '../../../../config/
 
 /**
  * Security regression test: logout / session-expiry must clear the long-lived,
- * admin-set `sh_preview` cookie alongside the auth cookies. Both flows funnel
+ * admin-set `tpfwb_preview` cookie alongside the auth cookies. Both flows funnel
  * through `clearAuthCookies`. A stale preview flag left on an anonymous visitor
  * makes the backend (core >= 0.1.18) reject the draft request with 401.
  */
@@ -38,7 +38,7 @@ describe('clearAuthCookies', () => {
 
         const byName = (name: string): ICookieSet | undefined => sets.find((s) => s.name === name);
 
-        // The fix: sh_preview is expired so an anonymous visitor never inherits
+        // The fix: tpfwb_preview is expired so an anonymous visitor never inherits
         // a stale preview flag.
         expect(byName(PREVIEW_COOKIE)).toBeDefined();
         expect(byName(PREVIEW_COOKIE)?.value).toBe('');

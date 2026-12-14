@@ -17,7 +17,7 @@ import {
     NumberInput,
     SegmentedControl,
 } from '@mantine/core';
-import { type TStylePlatform } from '@selfhelp/shared/registry';
+import { type TStylePlatform } from '@tpfwb/shared/registry';
 import { notifications } from '@mantine/notifications';
 import {
     IconPlus,

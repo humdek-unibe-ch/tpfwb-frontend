@@ -18,12 +18,12 @@ const job: IScheduledJobDetailData = {
   date_executed: '2026-12-11T12:46:53',
   config: JSON.stringify({
     email: {
-      from_name: 'SelfHelp Platform',
-      from_email: 'selfhelp@example.test',
+      from_name: 'TPF Workbench Platform',
+      from_email: 'tpfwb@example.test',
       subject: 'Willkommen bei der QA-Studie',
       is_html: true,
       recipient_emails: 'qa@example.test',
-      body: '<p>Willkommen bei der SelfHelp-Plattform!</p>',
+      body: '<p>Willkommen bei der TPF Workbench-Plattform!</p>',
     },
   }),
   recipients: [],
@@ -48,7 +48,7 @@ describe('ScheduledJobDetailsModal', () => {
   it('draws the HTML email body on the theme surface', () => {
     renderWithProviders(<ScheduledJobDetailsModal opened onClose={() => {}} jobId={7} />);
 
-    const body = screen.getByText('Willkommen bei der SelfHelp-Plattform!');
+    const body = screen.getByText('Willkommen bei der TPF Workbench-Plattform!');
     const surface = body.closest('.mantine-Paper-root') as HTMLElement | null;
 
     expect(surface).not.toBeNull();

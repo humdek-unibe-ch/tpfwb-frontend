@@ -37,7 +37,7 @@ function groupIcon(icon: TConfigGroupIcon) {
 }
 
 /**
- * The system texts of a configuration page in place (`sh-mail-config`: the mail texts, `sh-mobile-config`: the app's
+ * The system texts of a configuration page in place (`tpfwb-mail-config`: the mail texts, `tpfwb-mobile-config`: the app's
  * update texts). They are not fields of the page: each is a system text of the catalogue, edited in the editing language
  * as an override (`PUT /admin/texts/system`); "Reset to built-in" removes the override. Read only without
  * `admin.text.update`.

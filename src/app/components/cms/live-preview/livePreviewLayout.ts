@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  * @module components/cms/live-preview/livePreviewLayout
  */
 
-import type { IPreviewPreferences, TPreviewColorScheme } from '@selfhelp/shared';
+import type { IPreviewPreferences, TPreviewColorScheme } from '@tpfwb/shared';
 import type {
     TPreviewDevice,
     TPreviewOrientation,

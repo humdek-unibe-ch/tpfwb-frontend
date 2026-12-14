@@ -10,7 +10,7 @@ import { formatPluginLifecycleError } from '../../hooks/pluginLifecycleError';
 const state = vi.hoisted(() => ({
     held: new Set<string>(['admin.plugins.manage', 'admin.plugins.execute']),
     detail: {
-        pluginId: 'sh2-shp-llm',
+        pluginId: 'tpfwb-pl-llm',
         name: 'LLM',
         version: '1.0.0',
         pluginApiVersion: '0.2.0',
@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
         capabilities: [],
         manifest: {
             dependencies: [
-                { pluginId: 'sh2-shp-r-serve', version: '^1.0.0', required: true },
+                { pluginId: 'tpfwb-pl-r-serve', version: '^1.0.0', required: true },
             ],
             listens: ['record.saved', 'page.published'],
             recurringJobs: [
@@ -33,7 +33,7 @@ const state = vi.hoisted(() => ({
     },
     installed: {
         plugins: [
-            { pluginId: 'sh2-shp-r-serve', enabled: true, version: '1.2.0' },
+            { pluginId: 'tpfwb-pl-r-serve', enabled: true, version: '1.2.0' },
         ],
     },
 }));
@@ -89,10 +89,10 @@ describe('PluginDetailPage C21/C24/C25 (P8-A5)', () => {
     });
 
     it('shows dependency state, listens, recurring jobs, and settings', async () => {
-        renderWithProviders(<PluginDetailPage pluginId="sh2-shp-llm" />);
+        renderWithProviders(<PluginDetailPage pluginId="tpfwb-pl-llm" />);
 
         expect(await screen.findByTestId('plugin-dependencies')).toBeInTheDocument();
-        expect(screen.getByText('sh2-shp-r-serve')).toBeInTheDocument();
+        expect(screen.getByText('tpfwb-pl-r-serve')).toBeInTheDocument();
         expect(screen.getByText(/enabled \(v1\.2\.0\)/)).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('tab', { name: /Events/i }));
@@ -122,7 +122,7 @@ describe('PluginDetailPage C21/C24/C25 (P8-A5)', () => {
             },
         };
         try {
-            renderWithProviders(<PluginDetailPage pluginId="sh2-shp-llm" />);
+            renderWithProviders(<PluginDetailPage pluginId="tpfwb-pl-llm" />);
             expect(await screen.findByRole('tab', { name: /Events/i })).toBeInTheDocument();
             fireEvent.click(screen.getByRole('tab', { name: /Events/i }));
             expect(await screen.findByTestId('plugin-listens')).toBeInTheDocument();
@@ -139,10 +139,10 @@ describe('PluginDetailPage C21/C24/C25 (P8-A5)', () => {
                 status: 409,
                 data: {
                     error: 'plugin_dependency_missing',
-                    data: { unmet: [{ plugin_id: 'sh2-shp-r-serve', version: '^1.0.0', reason: 'missing' }] },
+                    data: { unmet: [{ plugin_id: 'tpfwb-pl-r-serve', version: '^1.0.0', reason: 'missing' }] },
                 },
             },
         });
-        expect(message).toContain('sh2-shp-r-serve');
+        expect(message).toContain('tpfwb-pl-r-serve');
     });
 });

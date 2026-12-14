@@ -27,7 +27,7 @@ vi.mock('@refinedev/core', () => ({
 }));
 vi.mock('../../../../hooks/useUserData', () => ({
     useAuthStatus: () => ({ isAuthenticated: true, isLoading: false }),
-    useAuthUser: () => ({ user: { name: 'QA Admin', email: 'qa.admin@selfhelp.test' } }),
+    useAuthUser: () => ({ user: { name: 'QA Admin', email: 'qa.admin@tpfwb.test' } }),
 }));
 vi.mock('../common/ThemeToggle', () => ({ ThemeToggle: () => null }));
 

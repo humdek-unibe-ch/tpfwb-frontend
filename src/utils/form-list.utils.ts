@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Pure helpers of the form lists (`entry-form-list` / `data-view`).
  *
  * The URL grammar, its parser and the cache-key normalization live in
- * `@selfhelp/shared` (the same code the mobile app runs); this file only adds
+ * `@tpfwb/shared` (the same code the mobile app runs); this file only adds
  * what the web renderer needs around them: reading a list's own parameters out
  * of a page URL, building links, drawing a cell as text and comparing the
  * state a server rendered with the state the URL now asks for.

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 import React from 'react';
 import { Stack, Paper, Group, Text, Box, TextInput, Badge, Alert, Anchor, Tooltip } from '@mantine/core';
 import { IconInfoCircle, IconAlertTriangle, IconExternalLink, IconLock } from '@tabler/icons-react';
-import { type TStylePlatform } from '@selfhelp/shared/registry';
+import { type TStylePlatform } from '@tpfwb/shared/registry';
 import { GlobalFieldRenderer, type GlobalFieldType } from '../../shared';
 import { useSectionFormStore } from '../../../../store/sectionFormStore';
 import { SectionPropertyField } from './section-field-connectors';

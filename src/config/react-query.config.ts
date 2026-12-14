@@ -183,7 +183,7 @@ export const REACT_QUERY_CONFIG = {
         PAGE_BY_PATH_ALL: ['page-by-keyword', '__path__'],
 
         // ── Form lists (`entry-form-list` / `data-view`) ───────────────────
-        // A list's state is keyed by `formListCacheKey` from `@selfhelp/shared`:
+        // A list's state is keyed by `formListCacheKey` from `@tpfwb/shared`:
         // ['form-list', apiBase, account|'guest', languageId, platform, pageId,
         //  sectionId, normalizedOwnParams]. Never share an entry across accounts:
         // the same URL shows different records to different people. Login,

@@ -4,13 +4,13 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * API Configuration
- * Backend is running at http://localhost/selfhelp
+ * Backend is running at http://localhost/tpfwb
  * Frontend is running at http://localhost:3000/Teilnahme
  *
  * Shared-package alignment
  * ------------------------
  * The `route` strings below mirror the public REST routes that the
- * mobile app consumes via `@selfhelp/shared`. The shared `ENDPOINTS`
+ * mobile app consumes via `@tpfwb/shared`. The shared `ENDPOINTS`
  * map carries the full `/cms-api/v1/...` prefix; this file uses the
  * BFF-relative form (without the prefix) because Next.js prepends
  * `/api/cms-api/v1` server-side.
@@ -20,7 +20,7 @@ SPDX-License-Identifier: MPL-2.0
  * permission metadata, which is web-only.
  *
  * NOTE: when adding a NEW public endpoint, add it to
- * `sh-selfhelp_shared/src/api/endpoints.ts` first so the mobile app
+ * `tpfwb-shared/src/api/endpoints.ts` first so the mobile app
  * gets it for free.
  */
 
@@ -856,7 +856,7 @@ export const API_CONFIG = {
         },
 
         // Admin system maintenance / update endpoints (instance-scoped).
-        // Routes mirror `@selfhelp/shared` SYSTEM_ENDPOINTS (BFF-relative form).
+        // Routes mirror `@tpfwb/shared` SYSTEM_ENDPOINTS (BFF-relative form).
         ADMIN_SYSTEM_VERSION: {
             route: '/admin/system/version',
             permissions: [PERMISSIONS.ADMIN_SYSTEM_READ]
@@ -908,7 +908,7 @@ export const API_CONFIG = {
             route: '/admin/system/update/frontend/request',
             permissions: [PERMISSIONS.ADMIN_SYSTEM_UPDATE]
         },
-        // Mobile-preview update flow: the optional selfhelp-mobile-preview web
+        // Mobile-preview update flow: the optional tpfwb-mobile-preview web
         // image ships independently of the core, so it can be enabled/updated
         // on its own. Reads guarded by read, the request by update (reused).
         ADMIN_SYSTEM_UPDATE_MOBILE_PREVIEW_RELEASES: {

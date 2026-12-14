@@ -8,7 +8,7 @@ import {
     searchMenuPagesInPayload,
     type INavigationMenuItem,
     type INavigationPayload,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 function menuItem(partial: Partial<INavigationMenuItem>): INavigationMenuItem {
     return {

@@ -8,7 +8,7 @@ import {
     Box,
     Stack,
 } from '@mantine/core';
-import { OPTION_STYLE_CONFIGS, FIELDS_MAP_STYLE_CONFIG, type TOptionStyleName } from '@selfhelp/shared';
+import { OPTION_STYLE_CONFIGS, FIELDS_MAP_STYLE_CONFIG, type TOptionStyleName } from '@tpfwb/shared';
 
 import { CollapsibleSection } from '../../shared/collapsible-section/CollapsibleSection';
 import { ReadOnlyFieldset, usePageEditRights } from '../page-rights/PageRightsContext';

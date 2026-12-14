@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { describe, expect, it } from 'vitest';
-import { FORM_SECTION_STYLE_NAMES } from '@selfhelp/shared';
+import { FORM_SECTION_STYLE_NAMES } from '@tpfwb/shared';
 import { type IStyle } from '../../types/responses/admin/styles.types';
 import { isStyleAllowedAsChildOfParent, isStyleRelationshipValid } from '../style-relationship.utils';
 

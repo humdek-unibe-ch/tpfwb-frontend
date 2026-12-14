@@ -5,12 +5,12 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import { Group } from '@mantine/core';
-import { SelfHelpLogo, PreviewModeToggle } from '../../../shared';
+import { BrandLogo, PreviewModeToggle } from '../../../shared';
 import { DebugMenu } from '../../../shared/common/debug';
 import classes from './AdminNavbar.module.css';
 
 /**
- * Brand row for the admin sidebar: spider + SelfHelp on the left,
+ * Brand row for the admin sidebar: spider + TPF Workbench on the left,
  * preview and debug icon buttons on the right.
  */
 export function AdminNavbarHeader() {
@@ -23,7 +23,7 @@ export function AdminNavbarHeader() {
             h={40}
             data-testid="admin-navbar-header"
         >
-            <SelfHelpLogo variant="compact" />
+            <BrandLogo variant="compact" />
             <Group gap={4} wrap="nowrap">
                 <PreviewModeToggle />
                 <DebugMenu variant="inline" />

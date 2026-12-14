@@ -50,7 +50,7 @@ export interface IFormListStateRequest {
  *
  * Every method unwraps the response envelope: the caller works with the
  * documented DTO. Errors keep their axios shape so `getFormStaleVersion` and
- * `getFormListRestoreBlocked` from `@selfhelp/shared` can read `data.reason`.
+ * `getFormListRestoreBlocked` from `@tpfwb/shared` can read `data.reason`.
  */
 export class FormListApi {
     /** The server-rendered state of one list for the current visitor and URL state. */

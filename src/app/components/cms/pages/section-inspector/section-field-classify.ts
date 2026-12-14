@@ -24,7 +24,7 @@ SPDX-License-Identifier: MPL-2.0
  * rest but the inspector edits them in its own settings area (see
  * {@link isSectionSetting}), not in a card of fields.
  */
-import type { TStylePlatform } from '@selfhelp/shared/registry';
+import type { TStylePlatform } from '@tpfwb/shared/registry';
 
 /** Backend field scope contract (mobile rendering plan, section 6.4). */
 export const FIELD_SCOPES = ['content', 'common', 'web', 'mobile'] as const;

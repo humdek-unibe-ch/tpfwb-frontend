@@ -8,7 +8,7 @@ import { type ISegmentedControlStyle } from '../../../../../../types/common/styl
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
 import { sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
-import { resolveOptions } from '@selfhelp/shared';
+import { resolveOptions } from '@tpfwb/shared';
 
 /**
  * Props interface for SegmentedControlStyle component

@@ -11,7 +11,7 @@ import type { IUserBasic } from '../../../../../../types/responses/admin/users.t
 
 const makeUser = (id: number): IUserBasic => ({
     id,
-    email: `user${id}@selfhelp.test`,
+    email: `user${id}@tpfwb.test`,
     name: `User ${id}`,
     user_name: `user${id}`,
     last_login: null,
@@ -46,8 +46,8 @@ function setup(userCount: number) {
 describe('BulkDeleteUsersModal', () => {
     it('names the users so the admin can see what they are destroying', () => {
         setup(2);
-        expect(screen.getByText('user1@selfhelp.test')).toBeInTheDocument();
-        expect(screen.getByText('user2@selfhelp.test')).toBeInTheDocument();
+        expect(screen.getByText('user1@tpfwb.test')).toBeInTheDocument();
+        expect(screen.getByText('user2@tpfwb.test')).toBeInTheDocument();
     });
 
     it('warns that the deletion cannot be undone', () => {
@@ -57,8 +57,8 @@ describe('BulkDeleteUsersModal', () => {
 
     it('truncates a long selection instead of an unreadable wall of emails', () => {
         setup(12);
-        expect(screen.getByText('user8@selfhelp.test')).toBeInTheDocument();
-        expect(screen.queryByText('user9@selfhelp.test')).not.toBeInTheDocument();
+        expect(screen.getByText('user8@tpfwb.test')).toBeInTheDocument();
+        expect(screen.queryByText('user9@tpfwb.test')).not.toBeInTheDocument();
         expect(screen.getByText(/and 4 more/)).toBeInTheDocument();
     });
 

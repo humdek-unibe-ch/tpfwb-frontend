@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { permissionAwareApiClient } from '../base.api';
 import { API_CONFIG } from '../../config/api.config';
-import type { ISystemTextsApiResponse, ISystemTextsResponse } from '@selfhelp/shared';
+import type { ISystemTextsApiResponse, ISystemTextsResponse } from '@tpfwb/shared';
 
 /**
  * The system texts of the web audience in one language (`GET /texts/web`, public): the built-in

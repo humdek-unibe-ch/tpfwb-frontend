@@ -226,7 +226,7 @@ export const AdminSectionApi = {
 
 // Types for export/import operations
 /** The format and the version of a section bundle (the only version the CMS reads). */
-export const SECTION_BUNDLE_FORMAT = 'selfhelp/section-bundle';
+export const SECTION_BUNDLE_FORMAT = 'tpfwb/section-bundle';
 export const SECTION_BUNDLE_VERSION = '3.0';
 
 /**

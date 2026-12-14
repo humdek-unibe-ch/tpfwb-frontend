@@ -32,7 +32,7 @@ SPDX-License-Identifier: MPL-2.0
 /** Auth transitions worth broadcasting to sibling tabs. */
 export type AuthBroadcastMessage = { type: 'logged-out' } | { type: 'logged-in' };
 
-const CHANNEL_NAME = 'selfhelp-auth';
+const CHANNEL_NAME = 'tpfwb-auth';
 
 let channel: BroadcastChannel | null = null;
 

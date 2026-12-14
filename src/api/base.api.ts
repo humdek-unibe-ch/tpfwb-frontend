@@ -27,7 +27,7 @@ SPDX-License-Identifier: MPL-2.0
  *   1. `baseURL = '/api'` so every call is relative to the current origin.
  *   2. `withCredentials: true` so the httpOnly auth/impersonation cookies
  *      are sent automatically.
- *   3. Attach `X-CSRF-Token` on unsafe methods from the `sh_csrf` cookie.
+ *   3. Attach `X-CSRF-Token` on unsafe methods from the `tpfwb_csrf` cookie.
  *   4. Transparent retry exactly once when the BFF signals a refresh
  *      succeeded mid-flight (`401` + `logged_in: true`). This is the
  *      client-side complement of the proxy's silent-refresh loop; it
@@ -39,7 +39,7 @@ SPDX-License-Identifier: MPL-2.0
  *   6. Permission-denied redirect for admin *non-data* operations.
  *
  * Note on impersonation: this client never reads, writes, or even sees
- * the `sh_impersonate` cookie. It is httpOnly, only the BFF proxy
+ * the `tpfwb_impersonate` cookie. It is httpOnly, only the BFF proxy
  * forwards it, and only the dedicated `/api/admin/users/.../impersonate`
  * + `/api/admin/users/stop-impersonate` BFF routes ever set/clear it.
  *
@@ -64,7 +64,7 @@ import {
     resolvePageDraftVersion,
 } from '../utils/page-draft-version.utils';
 import { clearStaleConflict, notifyPageEditConflict } from '../utils/page-edit-conflict.utils';
-import { PAGE_LOCKED_ERROR, STALE_PAGE_VERSION_ERROR, type IPageLockStatus } from '@selfhelp/shared';
+import { PAGE_LOCKED_ERROR, STALE_PAGE_VERSION_ERROR, type IPageLockStatus } from '@tpfwb/shared';
 import { getRequestLanguageId } from './request-language';
 
 declare module 'axios' {

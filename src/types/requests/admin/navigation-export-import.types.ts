@@ -3,16 +3,16 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 
-import type { TNavigationMenuKey } from '@selfhelp/shared';
+import type { TNavigationMenuKey } from '@tpfwb/shared';
 
 export type { TNavigationMenuKey };
 
-/** Strict `selfhelp/navigation-bundle` v3.0 contract (shared with mobile). */
+/** Strict `tpfwb/navigation-bundle` v3.0 contract (shared with mobile). */
 export type {
     INavigationBundle,
     INavigationBundleItem as INavigationBundleMenuItem,
     INavigationBundleMenu,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 export type TNavigationExportMode = 'full_snapshot' | 'branch';
 export type TNavigationMissingPagesMode = 'strict' | 'create_stubs';

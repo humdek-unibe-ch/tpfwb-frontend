@@ -160,7 +160,7 @@ export function ConfigurationPageEditor({ page }: ConfigurationPageEditorProps) 
         return pageFieldsData.fields.filter(field => !field.translatable);
     }, [pageFieldsData]);
 
-    // A page without fields of its own (sh-mobile-config: only system texts in place) has no page save
+    // A page without fields of its own (tpfwb-mobile-config: only system texts in place) has no page save
     const hasPageFields = contentFields.length > 0 || propertyFields.length > 0;
 
     // Check if we have multiple languages for content fields

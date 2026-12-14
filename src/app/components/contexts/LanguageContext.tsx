@@ -31,7 +31,7 @@ import { LanguageContext, type ILanguageContextValue } from './language-context'
  *      user on login or account switch.
  *   3. First public language if the current id is not in the list.
  *
- * Every successful change writes the `sh_lang` cookie so subsequent server
+ * Every successful change writes the `tpfwb_lang` cookie so subsequent server
  * renders and middleware see the new value without a round-trip. The
  * language-scoped React Query caches (`['frontend-pages', languageId]` /
  * `['page-by-keyword', keyword, languageId, ...]`) include `languageId` in
@@ -50,7 +50,7 @@ import { LanguageContext, type ILanguageContextValue } from './language-context'
 interface ILanguageProviderProps {
     children: ReactNode;
     /**
-     * Language id resolved on the server from the `sh_lang` cookie + live
+     * Language id resolved on the server from the `tpfwb_lang` cookie + live
      * languages list. `0` (or missing) means "unknown yet" — the client will
      * fall back to the first public language once `usePublicLanguages`
      * resolves.

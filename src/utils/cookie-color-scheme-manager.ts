@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Replaces Mantine's default `localStorageColorSchemeManager` so the server
  * and the client read the active color scheme from the **same** source — the
- * `sh_color_scheme` cookie.
+ * `tpfwb_color_scheme` cookie.
  *
  * Why this matters: Mantine initialises its React state from the manager on
  * first render (`useState(() => manager.get(defaultValue))`). With the

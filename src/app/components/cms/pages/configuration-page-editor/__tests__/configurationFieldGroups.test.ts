@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { groupSystemTexts, MAIL_CONFIG_KEYWORD, MOBILE_CONFIG_KEYWORD } from '../configurationFieldGroups';
 
 describe('groupSystemTexts', () => {
-    it('puts the mobile.update_* keys of sh-mobile-config into the two cards in the order of their members', () => {
+    it('puts the mobile.update_* keys of tpfwb-mobile-config into the two cards in the order of their members', () => {
         // Deliberately shuffled, with a key of another area: the order comes from the grouping, not from the server
         const entries = [
             { key: 'mobile.update_available.dismiss_button' },
@@ -46,7 +46,7 @@ describe('groupSystemTexts', () => {
         ]);
     });
 
-    it('puts the mail.* keys of sh-mail-config into one card per mail, subject before body, and drops empty cards', () => {
+    it('puts the mail.* keys of tpfwb-mail-config into one card per mail, subject before body, and drops empty cards', () => {
         const entries = [
             { key: 'mail.welcome.body' },
             { key: 'mail.welcome.subject' },
@@ -64,6 +64,6 @@ describe('groupSystemTexts', () => {
     });
 
     it('returns null for a configuration page without system texts', () => {
-        expect(groupSystemTexts('sh-cms-preferences', [{ key: 'mail.welcome.subject' }])).toBeNull();
+        expect(groupSystemTexts('tpfwb-cms-preferences', [{ key: 'mail.welcome.subject' }])).toBeNull();
     });
 });

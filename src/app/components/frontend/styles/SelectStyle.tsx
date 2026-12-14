@@ -8,7 +8,7 @@ import { FormFieldValueContext } from './FormStyle';
 import DOMPurify from 'isomorphic-dompurify';
 import parse from 'html-react-parser';
 import { Select, MultiSelect } from '@mantine/core';
-import { resolveOptions } from '@selfhelp/shared';
+import { resolveOptions } from '@tpfwb/shared';
 import { sanitizeHtmlForInline } from '../../../../utils/html-sanitizer.utils';
 
 /**

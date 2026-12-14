@@ -8,7 +8,7 @@ import { renderWithProviders } from '../../../../../test-utils/renderWithProvide
 import { ImpersonationBanner } from '../ImpersonationBanner';
 import type * as MantineHooks from '@mantine/hooks';
 
-const auth = vi.hoisted(() => ({ isImpersonating: true, targetUser: { email: 'qa.user@selfhelp.test' } }));
+const auth = vi.hoisted(() => ({ isImpersonating: true, targetUser: { email: 'qa.user@tpfwb.test' } }));
 
 vi.mock('../../../../../hooks/useAuth', () => ({ useAuth: () => auth }));
 vi.mock('../../../../../hooks/useUsers', () => ({
@@ -34,13 +34,13 @@ describe('ImpersonationBanner', () => {
     it('gives the page room at the bottom while impersonating and takes it back after', () => {
         const { rerender } = renderWithProviders(<ImpersonationBanner />);
 
-        expect(screen.getByText('qa.user@selfhelp.test')).toBeInTheDocument();
+        expect(screen.getByText('qa.user@tpfwb.test')).toBeInTheDocument();
         expect(document.body.style.paddingBottom).toBe('102px');
 
         auth.isImpersonating = false;
         rerender(<ImpersonationBanner />);
 
-        expect(screen.queryByText('qa.user@selfhelp.test')).not.toBeInTheDocument();
+        expect(screen.queryByText('qa.user@tpfwb.test')).not.toBeInTheDocument();
         expect(document.body.style.paddingBottom).toBe('');
     });
 });

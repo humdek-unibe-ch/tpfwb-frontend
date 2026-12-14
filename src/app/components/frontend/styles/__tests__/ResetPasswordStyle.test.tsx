@@ -35,7 +35,7 @@ vi.mock('../../../../../hooks/useAuth', () => ({
     useAuth: () => authState.value,
 }));
 vi.mock('../../../../../hooks/useSystemText', async () => {
-    const { resolveSystemText } = await import('@selfhelp/shared');
+    const { resolveSystemText } = await import('@tpfwb/shared');
     return {
         useSystemText: () => (key: string, params?: Record<string, string | number>) =>
             resolveSystemText(systemTexts.value, key, params),

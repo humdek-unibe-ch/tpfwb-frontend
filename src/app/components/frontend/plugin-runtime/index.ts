@@ -28,7 +28,7 @@ export {
  * Re-export the universal Mercure subscription hook from the shared
  * plugin SDK. Plugins that contribute admin pages or styles to this
  * frontend can import it directly from this barrel so they do not need
- * to take a peer dependency on `@selfhelp/shared/plugin-sdk` themselves.
+ * to take a peer dependency on `@tpfwb/shared/plugin-sdk` themselves.
  *
  * BFF wiring: the hook expects same-origin SSE under
  * `/api/plugins/events`. The Next.js BFF route at
@@ -38,10 +38,10 @@ export {
  * is allowed to subscribe to. The route returns 204 when no topics
  * are granted so the EventSource stops cleanly.
  */
-export { usePluginRealtime } from '@selfhelp/shared/plugin-sdk';
+export { usePluginRealtime } from '@tpfwb/shared/plugin-sdk';
 export type {
     IUsePluginRealtimeOptions,
     IUsePluginRealtimeResult,
     IRealtimeTransport,
     TRealtimeTransportFactory,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';

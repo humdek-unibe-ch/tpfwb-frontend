@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 import React, { useEffect, useState } from 'react';
 import { Anchor, Box, Paper, TextInput, PasswordInput, Button, Alert, Text, Title } from '@mantine/core';
 import { IconCheck, IconLock, IconMail, IconX } from '@tabler/icons-react';
-import { formatRateLimitMessage, getRateLimitRetryAfter } from '@selfhelp/shared';
+import { formatRateLimitMessage, getRateLimitRetryAfter } from '@tpfwb/shared';
 import { useRouter } from 'next/navigation';
 import { type IResetPasswordStyle } from '../../../../types/common/styles.types';
 import { ROUTES } from '../../../../config/routes.config';

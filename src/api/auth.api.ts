@@ -98,7 +98,7 @@ export const AuthApi = {
 
     /**
      * POST /cms-api/v1/auth/set-language via the catch-all. Upstream returns a
-     * new access token; the proxy rotates `sh_auth` automatically.
+     * new access token; the proxy rotates `tpfwb_auth` automatically.
      */
     async updateLanguagePreference(languageId: number): Promise<ILanguagePreferenceUpdateResponse> {
         const response = await permissionAwareApiClient.post<ILanguagePreferenceUpdateResponse>(

@@ -11,7 +11,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
-import type * as SharedModule from '@selfhelp/shared';
+import type * as SharedModule from '@tpfwb/shared';
 import { renderWithProviders } from '../../../../../test-utils/renderWithProviders';
 
 const { submitFormMock, updateFormMock } = vi.hoisted(() => ({
@@ -32,12 +32,12 @@ vi.mock('../../../../../api/frontend/form-submission.api', () => ({
     FormSubmissionApi: { submitForm: submitFormMock, updateForm: updateFormMock },
 }));
 // Pass-through spy: the list prefill row the form builds is observable.
-vi.mock('@selfhelp/shared', async (importOriginal) => {
+vi.mock('@tpfwb/shared', async (importOriginal) => {
     const actual = await importOriginal<typeof SharedModule>();
     return { ...actual, parseFormRecordPrefill: vi.fn(actual.parseFormRecordPrefill) };
 });
 
-import { parseFormRecordPrefill } from '@selfhelp/shared';
+import { parseFormRecordPrefill } from '@tpfwb/shared';
 import FormStyle from '../FormStyle';
 import { FormListFormProvider, type IFormListFormContext } from '../form-list/FormListFormContext';
 

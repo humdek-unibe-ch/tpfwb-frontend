@@ -27,7 +27,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useMemo } from 'react';
 import { Box, Container } from '@mantine/core';
-import { isDoubleWebHeaderPreset, resolveWebHeaderPreset } from '@selfhelp/shared';
+import { isDoubleWebHeaderPreset, resolveWebHeaderPreset } from '@tpfwb/shared';
 import DynamicPageClient from '../../../[[...slug]]/DynamicPageClient';
 import slugLayoutStyles from '../../../[[...slug]]/SlugLayout/SlugLayout.module.css';
 import { WebsiteHeaderLayout } from '../../frontend/layout/header/WebsiteHeaderLayout';

@@ -36,10 +36,10 @@ describe('RoleMembersModal', () => {
     beforeEach(() => vi.restoreAllMocks());
 
     it('lists the holders of the role from the users list, filtered by role id', async () => {
-        const spy = vi.spyOn(AdminUserApi, 'getUsers').mockResolvedValue(page(['qa.admin@selfhelp.test']));
+        const spy = vi.spyOn(AdminUserApi, 'getUsers').mockResolvedValue(page(['qa.admin@tpfwb.test']));
         renderWithProviders(<RoleMembersModal opened onClose={vi.fn()} role={{ id: 5, name: 'Admin' }} />);
 
-        expect(await screen.findByText('qa.admin@selfhelp.test')).toBeInTheDocument();
+        expect(await screen.findByText('qa.admin@tpfwb.test')).toBeInTheDocument();
         expect(screen.getByText('Members of Admin')).toBeInTheDocument();
         expect(spy).toHaveBeenCalledWith(expect.objectContaining({ id_roles: 5 }));
         expect(spy.mock.calls[0][0]).not.toHaveProperty('id_groups');

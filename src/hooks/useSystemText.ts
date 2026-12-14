@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useCallback, useContext } from 'react';
 import { QueryClient, QueryClientContext, useQuery } from '@tanstack/react-query';
-import { resolveSystemText, type TWebSystemTextKey } from '@selfhelp/shared';
+import { resolveSystemText, type TWebSystemTextKey } from '@tpfwb/shared';
 import { getSystemTexts } from '../api/frontend/texts.api';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
 import { useOptionalLanguageContext } from '../app/components/contexts/language-context';

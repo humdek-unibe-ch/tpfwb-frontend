@@ -12,7 +12,7 @@ import {
 } from '../navigation-export-import.utils';
 
 const sampleBundle: INavigationBundle = {
-    format: 'selfhelp/navigation-bundle',
+    format: 'tpfwb/navigation-bundle',
     version: '3.0',
     menus: {
         web_header: {

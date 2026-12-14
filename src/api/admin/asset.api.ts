@@ -6,7 +6,7 @@ import { permissionAwareApiClient } from '../base.api';
 import { API_CONFIG } from '../../config/api.config';
 import type { IBaseApiResponse } from '../../types/responses/common/response-envelope.types';
 import type { IMarkableDeleted, TDeletedFilter } from '../../types/common/deleted.types';
-import type { IAssetTranslation } from '@selfhelp/shared';
+import type { IAssetTranslation } from '@tpfwb/shared';
 
 interface IAssetGroupRef {
   id: number;

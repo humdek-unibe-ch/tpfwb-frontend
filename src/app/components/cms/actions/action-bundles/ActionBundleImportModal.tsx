@@ -26,8 +26,8 @@ async function readActionBundle(file: File): Promise<IActionBundle> {
     } catch {
         throw new Error('The file is no JSON file.');
     }
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || (parsed as { format?: unknown }).format !== 'selfhelp/action-bundle') {
-        throw new Error('The file is no action bundle (format "selfhelp/action-bundle").');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || (parsed as { format?: unknown }).format !== 'tpfwb/action-bundle') {
+        throw new Error('The file is no action bundle (format "tpfwb/action-bundle").');
     }
     return parsed as IActionBundle;
 }

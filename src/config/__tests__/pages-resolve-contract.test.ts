@@ -17,7 +17,7 @@ import {
     buildPagesResolveUrl,
     ENDPOINTS,
     normalizePagesResolvePath,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import { SHARED_ROUTE_ALIGNMENT } from '../api.config';
 
 describe('pages resolve shared contract (FE alignment)', () => {

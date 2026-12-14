@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * `usePreviewPreferenceSync` — THEME-only live sync between the web pane and the
- * mobile frame over the `@selfhelp/shared` postMessage bridge.
+ * mobile frame over the `@tpfwb/shared` postMessage bridge.
  *
  * Web → mobile: when the web pane's Mantine colour scheme changes (its header
  * ThemeToggle), relay it to the mobile frame. Mobile → web: a theme change the
@@ -28,7 +28,7 @@ import {
     isPreviewBridgeMessage,
     type IPreviewPreferences,
     type TPreviewBridgeMessage,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import { livePreviewThemePreferences } from '../livePreviewLayout';
 
 export interface IUsePreviewPreferenceSyncOptions {

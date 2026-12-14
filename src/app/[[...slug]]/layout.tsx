@@ -60,7 +60,7 @@ export default async function SlugRouteLayout({
     // will read (`['page-by-keyword', '__path__', path, languageId, preview]`,
     // i.e. PAGE_BY_PATH). The DB resolver maps the URL path to the page, so the
     // client `usePageContentByPath` mounts the hydrated entry without a refetch.
-    // The preview flag is resolved from `sh_preview` on the server, so admins
+    // The preview flag is resolved from `tpfwb_preview` on the server, so admins
     // toggling preview mode see a single request per navigation instead of
     // published-then-preview double fetches.
     const [navEnvelope, pageEnvelope, navigationEnvelope] = await Promise.all([
