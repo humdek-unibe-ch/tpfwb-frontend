@@ -25,7 +25,7 @@
 #   `continue-on-error: true`. To promote one to a hard gate, delete its
 #   `continue-on-error: true` line.
 #
-# Node 22 matches the rest of the frontend tooling.
+# Node 26 matches the rest of the frontend tooling.
 
 name: publish-verify
 
@@ -57,10 +57,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node 22
+      - name: Set up Node 26
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26'
           cache: npm
 
       # --- BLOCKING: dependencies resolve exactly from the lockfile ----------

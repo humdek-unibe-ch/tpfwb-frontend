@@ -15,7 +15,7 @@
 #     a single resolved version.
 #   - The full Next.js build succeeds (no plugin import broke a page).
 #
-# The job uses Node 22 because the frontend repo already targets it.
+# The job uses Node 26 because the frontend repo already targets it.
 
 name: plugin-runtime-check
 
@@ -39,10 +39,10 @@ jobs:
       - name: Checkout frontend
         uses: actions/checkout@v4
 
-      - name: Set up Node 22
+      - name: Set up Node 26
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26'
           cache: npm
 
       - name: Install dependencies
