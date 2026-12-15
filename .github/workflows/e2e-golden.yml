@@ -111,6 +111,8 @@ jobs:
       MERCURE_URL: http://127.0.0.1:3002/.well-known/mercure
       MERCURE_PUBLIC_URL: http://127.0.0.1:3002/.well-known/mercure
       MERCURE_JWT_SECRET: "!ChangeThisTestMercureHubJWTSecretKey!"
+      # Diagnostic run only (branch diag/golden-auth-events, F677): BFF diag lines in the log.
+      PREVIEW_DIAG: '1'
       # Harness knobs: GitHub `services` already provide DB/Redis/Mercure, and we
       # install Chromium with system deps below — so skip those harness steps.
       TPFWB_BACKEND_DIR: ${{ github.workspace }}/tpfwb-backend
