@@ -136,16 +136,16 @@ jobs:
           ref: ${{ steps.backend-ref.outputs.ref }}
           path: tpfwb-backend
 
-      - name: Set up PHP 8.4
+      - name: Set up PHP 8.5
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           extensions: pdo_mysql, redis, intl, mbstring
 
-      - name: Set up Node 22
+      - name: Set up Node 26
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26'
           cache: npm
           cache-dependency-path: tpfwb-frontend/package-lock.json
 

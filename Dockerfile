@@ -20,7 +20,7 @@
 # `npm install` / `npm build` / source compilation (must-not-break rule).
 
 # syntax=docker/dockerfile:1.7
-ARG NODE_IMAGE=node:22-bookworm-slim
+ARG NODE_IMAGE=node:26-bookworm-slim
 
 # ---------------------------------------------------------------------------
 # deps: resolve production+dev dependencies exactly from the lockfile.
@@ -111,7 +111,7 @@ USER node
 EXPOSE 3000
 
 # Liveness probe hits the dependency-free BFF health route (never calls
-# upstream Symfony). Node 22 ships a global fetch, so no curl/wget package.
+# upstream Symfony). Node ships a global fetch, so no curl/wget package.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=5 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"
 

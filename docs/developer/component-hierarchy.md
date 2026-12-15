@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-12.
+Last verified: 2026-12-14.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Three-Tier Component Architecture
@@ -109,7 +109,7 @@ src/app/components/
 │   │   ├── CustomModal.tsx
 │   │   ├── LanguageSelector.tsx
 │   │   ├── ThemeToggle.tsx
-│   │   ├── BrandLogo.tsx          # product mark; paths from src/config/brand.config.ts → public/brand/
+│   │   ├── BrandLogo.tsx          # product mark; paths from src/config/brand.config.ts → public/brand/ (copies from @tpfwb/shared via npm run brand:sync)
 │   │   ├── BurgerMenuClient.tsx
 │   │   ├── navbar-links-group/
 │   │   └── debug/

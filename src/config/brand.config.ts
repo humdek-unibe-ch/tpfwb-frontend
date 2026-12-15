@@ -5,9 +5,9 @@ SPDX-License-Identifier: MPL-2.0
 import { BRAND } from '@tpfwb/shared';
 
 export const BRAND_ASSETS = {
-    logo: '/brand/logo.svg',
-    logoNegative: '/brand/logo-negative.svg',
-    favicon: '/brand/favicon.svg',
+    logo: '/brand/icon.svg',
+    logoNegative: '/brand/icon-negative.svg',
+    favicon: '/brand/icon.svg',
 } as const;
 
 export const BRAND_NAME = BRAND.name;

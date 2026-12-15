@@ -39,6 +39,8 @@
         "headers:add": "license-check-and-add add -f license-check-and-add-config.json",
         "headers:remove": "license-check-and-add remove -f license-check-and-add-config.json",
         "plugins:sync": "node scripts/plugins-sync.mjs",
+        "brand:sync": "node scripts/brand-sync.mjs",
+        "brand:check": "node scripts/brand-sync.mjs --check",
         "sync:cms-css": "node scripts/sync-cms-css-catalog.mjs",
         "validate:ai-examples": "node scripts/validate-ai-examples.mjs",
         "audit:cms-css": "node scripts/audit-cms-css-classes.mjs",
@@ -65,7 +67,7 @@
         "@refinedev/core": "^5.0.12",
         "@refinedev/nextjs-router": "^7.0.5",
         "@refinedev/simple-rest": "^6.0.1",
-        "@tpfwb/shared": "0.1.0",
+        "@tpfwb/shared": "0.1.1",
         "@tabler/icons-react": "^3.41.1",
         "@tanstack/react-query": "^5.99.2",
         "@tanstack/react-table": "^8.21.3",
@@ -115,7 +117,7 @@
         "@testing-library/jest-dom": "^6.9.1",
         "@testing-library/react": "^16.3.2",
         "@testing-library/user-event": "^14.6.1",
-        "@types/node": "25.6.0",
+        "@types/node": "26.6.12",
         "@types/react": "19.2.14",
         "@types/react-dom": "19.2.3",
         "@vitejs/plugin-react": "^5.1.4",
@@ -152,5 +154,8 @@
         },
         "vite": "^6.4.3"
     },
-    "packageManager": "npm@11.12.1"
+    "packageManager": "npm@11.12.1",
+    "engines": {
+        "node": ">=26"
+    }
 }
