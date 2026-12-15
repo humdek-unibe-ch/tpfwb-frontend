@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Brand icon from `@tpfwb/shared` 0.1.1 via `npm run brand:sync` (`icon.svg` / `icon-negative.svg`); favicon is now valid SVG (D297)
+- Node 26 and PHP 8.5 in CI workflows and the production image (`node:26-bookworm-slim`) (D294)
+
 ## 0.1.0 - 2026-12-12
 
 First version as TPF Workbench (`tpfwb-frontend`). The entries of the earlier versions follow below, under "Before TPF Workbench".
