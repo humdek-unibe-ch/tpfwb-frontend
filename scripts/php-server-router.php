@@ -36,6 +36,12 @@ foreach ([
     'TEST_TOKEN',
     // Browser e2e: MercureTestRecorder forwards when this is "1".
     'TPFWB_E2E_REAL_HUB',
+    // The hub the browser subscribes to and the key its tokens are signed with. Without them Symfony takes
+    // `.env` (in CI a copy of `.env.default`: port 3001, the dev key) instead of the workflow's hub (F677).
+    'MERCURE_URL',
+    'MERCURE_PUBLIC_URL',
+    'MERCURE_JWT_SECRET',
+    'MERCURE_TOPIC_PREFIX',
 ] as $key) {
     // On Windows, php -S often leaves process env out of getenv() while
     // still exposing it on $_SERVER (from the Node spawn env). Prefer
