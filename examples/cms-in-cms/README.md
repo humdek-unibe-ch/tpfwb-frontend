@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: developers / operators importing Host Admin templates  
 Status: active  
 Applies to: frontend `examples/cms-in-cms` + backend `tests/fixtures/examples` mirrors  
-Last verified: 2026-12-09  
+Last verified: 2026-12-15  
 Source of truth: runtime `PageExportImportService` + `/admin/cms-apps` APIs
 
 These bundles are **first-class CMS app** templates. There is **no dual format** and
@@ -21,17 +21,17 @@ on the public site.
 | Page | Role | What it is |
 |------|------|------------|
 | `/cms/<slug>` | `cms_list` | One **`entry-form-list`** (“Entry List with Form”). Its inline `form-record` (`<slug>-form`) is the only place the inputs are defined and **owns the data table**. The list adds, edits, deletes and restores records (modal form, history on). |
-| `/<slug>` | `public_list` | What visitors read: a composition (`entry-list`) or a read-only **`data-view`** of the same table. |
-| `/<slug>/{record_id}` | `public_detail` | One record (`entry-record`); only for templates that have a detail page. |
+| `/<slug>` | `public_list` | What visitors read: a read-only **`data-view`** of the same table (table, cards, or a custom record template). |
+| `/<slug>/{record_id}` | `public_detail` | One record (`data-view` in record mode); only for templates that have a detail page. |
 
 There is no separate form page and no separate CMS detail page. The roles `form`
 and `cms_detail` stay valid for hand-built apps; the bundles here do not use them.
 
 | Bundle | Public surface | What it demonstrates |
 |--------|----------------|----------------------|
-| `team-members.bundle.json` | Card grid with portraits + profile page (`entry-list` + `entry-record`) | Flagship: portrait upload (`file-input`, `files_public=1`), role select with translated labels, translatable bio, a role filter, history. |
-| `news.bundle.json` | Article cards + article page (`entry-list` + `entry-record`) | Category (single select) and tags (multi select) with translated labels, date picker, translatable title/summary/body. |
-| `faq.bundle.json` | Accordion, one item per question (`entry-list`) | Category label per language, translatable question and answer, list-only public surface. |
+| `team-members.bundle.json` | Card grid with portraits + profile page (`data-view` list + record) | Flagship: portrait upload (`file-input`, `files_public=1`), role select with translated labels, translatable bio, a role filter, history. |
+| `news.bundle.json` | Article cards + article page (`data-view` list + record) | Category (single select) and tags (multi select) with translated labels, date picker, translatable title/summary/body. |
+| `faq.bundle.json` | Accordion, one item per question (`data-view`) | Category label per language, translatable question and answer, list-only public surface. |
 | `events.bundle.json` | Event cards (`data-view`, layout `custom`: date and status badges, title, place, teaser, *View details*) + event page | A **record template**, server-side filters (location, date range), **quick actions** Cancel / Reopen with confirmation, status label per language. |
 | `contact-directory.bundle.json` | Contact cards (`data-view`, layout `custom`: initials, name, department badge, phone and mail links), no detail page | A record template, search and sort on the server, a department filter, translatable department text. |
 | `testimonials.bundle.json` | Quote wall (`data-view`, layout `custom`: quote, avatar, author, role) | A record template and **moderation**: the public view has a fixed filter `status = Approved`; the CMS list has Approve / Hide quick actions. Pending quotes are never sent to visitors. |
@@ -111,8 +111,8 @@ The CMS list and the public data view bind a table through **properties**:
 A CMS list needs no `data_table`: it **is** the form (inputs sit directly inside it) and owns the table.
 `@section:<slug>-cms-list` names that owner; the importer replaces it by the id of the imported list.
 
-`entry-list` and `entry-record` compositions bind rows the same way (`data_table`, `own_entries_only`,
-`scope`, `load_record_from`; `entry-list` keeps an optional `filter`). A `data_config` block with `table`
+`data-view` and `data-view` compositions bind rows the same way (`data_table`, `own_entries_only`,
+`scope`, `load_record_from`; `data-view` keeps an optional `filter`). A `data_config` block with `table`
 on an entry holder is **not** a row-binding mechanism at runtime. Authoritative style references:
 `tpfwb-backend/docs/reference/styles/composite.md` and `docs/developer/form-lists.md`.
 
@@ -197,7 +197,7 @@ already used by a bundle (both give it CSS in the web build), so a copied class 
 
 ## Changing the bundles
 
-The six files are `3.0` bundles. They were written by `scripts/build-cms-example-bundles.mjs` until `2.0`;
+The six files are `3.0` bundles. The bundles are edited directly (the old generator wrote a format the importer refuses).
 that script still writes the old shape and stops with a message when run, so until it is ported to `3.0`
 edit the JSON files and copy each changed file to `tpfwb-backend/tests/fixtures/examples/`.
 

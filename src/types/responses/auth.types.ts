@@ -3,25 +3,16 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { type IBaseApiResponse } from "./common/response-envelope.types";
+import type { ILoginUser, ILoginSuccessData as SharedLoginSuccessData } from '@tpfwb/shared';
 
-// Common User interface for login and 2FA verify success
-export interface IUser {
-    id: number;
-    email: string;
-    name: string;
-    /** User's preferred language ID */
-    language_id?: number;
-    /** User's preferred language locale */
-    language_locale?: string;
-}
+/** The five fields `login.json` sends with the tokens (shared contract). */
+export type { ILoginUser };
+/** Alias kept for existing imports of the local login user shape. */
+export type IUser = ILoginUser;
 
 // Login Success
-export interface ILoginSuccessData {
-    access_token: string;
-    refresh_token: string;
-    user: IUser;
-}
-export type ILoginSuccessResponse = IBaseApiResponse<ILoginSuccessData>;
+export type { ILoginSuccessData } from '@tpfwb/shared';
+export type ILoginSuccessResponse = IBaseApiResponse<SharedLoginSuccessData>;
 
 // 2FA Required
 export interface ITwoFactorRequiredData {
@@ -31,12 +22,8 @@ export interface ITwoFactorRequiredData {
 export type ITwoFactorRequiredResponse = IBaseApiResponse<ITwoFactorRequiredData>;
 
 // 2FA Verify Success
-export interface ITwoFactorVerifySuccessData {
-    access_token: string;
-    refresh_token: string;
-    user: IUser;
-}
-export type ITwoFactorVerifySuccessResponse = IBaseApiResponse<ITwoFactorVerifySuccessData>;
+export type ITwoFactorVerifySuccessData = SharedLoginSuccessData;
+export type ITwoFactorVerifySuccessResponse = IBaseApiResponse<SharedLoginSuccessData>;
 
 // Logout Success
 export interface ILogoutSuccessData {

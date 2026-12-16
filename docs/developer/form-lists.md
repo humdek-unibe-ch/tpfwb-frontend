@@ -2,11 +2,28 @@
 
 Audience: frontend developers.
 Status: active.
-Applies to: frontend 0.1.72 with core 0.1.45 and later, `@tpfwb/shared` 1.25.0.
-Last verified: 2026-11-17.
+Applies to: frontend with `@tpfwb/shared` 0.1.2 and later.
+Last verified: 2026-12-15.
 Source of truth: `src/app/components/frontend/styles/form-list/`, `src/hooks/useFormList.ts`, `src/hooks/useFormListUrlState.ts`, `src/hooks/useUnsavedChangesGuard.ts`, `src/utils/form-list*.ts`, the list editors under `src/app/components/cms/shared/field-components/form-list/`, and the backend contract in `tpfwb-backend/docs/reference/api/22-form-lists.md`.
 
-The styles `entry-form-list` (create, view, edit, delete over the generic data store) and `data-view` (the same list, read only) are drawn by one component, `FormListStyle`. The server decides everything a person may see and do (rows, columns, buttons, history); this code draws what the server sent and never evaluates access. Backend concepts: `tpfwb-backend/docs/developer/form-lists.md`, `data-query-engine.md` and `record-history.md`; the person-facing description is `tpfwb-backend/docs/user/entry-lists.md`.
+The styles `entry-form-list` (create, view, edit, delete over the generic data store) and `data-view` (the same list, read only, or one record from the address) are drawn by one component, `FormListStyle`. The server decides everything a person may see and do (rows, columns, buttons, history, export, language preview); this code draws what the server sent and never evaluates access. Backend concepts: `tpfwb-backend/docs/developer/form-lists.md`, `data-query-engine.md` and `record-history.md`; the person-facing description is `tpfwb-backend/docs/user/entry-lists.md`.
+
+## One-record pages, export and language preview
+
+A `data-view` with `view_mode` `record` (What to show → One record) draws only the
+row the address names: no list title, toolbar, counts or pages. Setup order in the
+inspector: What to show, Data table, Record from address (`load_record_from`, picked
+from the page's `{…}` parts, for example `/news/{record_id}`), Columns, filter, own
+entries, Text when not found, then title and spacing. Without a layout inside the
+view, the chosen columns show as label and value (`FormListRecordView`); without a
+row, only `labels.not_found` appears.
+
+In list mode, `capabilities.export` adds a download link to
+`GET /lists/{section}/export` (BFF `/api/lists/.../export`) with the current search
+and filters. `capabilities.language_preview` adds a Content language select that
+refetches only this list; while another language than the page's is chosen the SSR
+seed is ignored so the page language's first paint is not shown as the preview.
+Export and language preview are off in one-record mode.
 
 ## Where things live
 
@@ -14,7 +31,7 @@ The styles `entry-form-list` (create, view, edit, delete over the generic data s
 | --- | --- |
 | Renderer | `styles/form-list/FormListStyle.tsx` (state, panels, dialogs), `FormListToolbar`, `FormListRows` (table, cards and the record template of the `custom` layout), `FormListCell`, `FormListRowActions`, `FormListRecord` and `FormListRecordView` (dialog or page panel), `FormListHistory` and `FormListChanges`, `FormListConfirmDialog`, `FormListErrorState`, `FormList.module.css` |
 | Dispatch | `BasicStyle.tsx` and `TpfwbStyles.ts` (both style names), `src/types/common/styles.types.ts` |
-| Server reads | `src/api/frontend/form-list.api.ts` (BFF `/api/lists/...`), routes in `src/config/api.config.ts` (`FORM_LIST_*`, taken from the shared map) |
+| Server reads | `src/api/frontend/form-list.api.ts` (BFF `/api/lists/...`, including `exportHref` for CSV), routes in `src/config/api.config.ts` (`FORM_LIST_*`, taken from the shared map) |
 | State and cache | `src/hooks/useFormList.ts`, `useFormListUrlState.ts`, `src/utils/form-list.utils.ts`, `form-list-cache.utils.ts`, `REACT_QUERY_CONFIG` (`FORM_LIST` tier, `FORM_LIST_*` keys) |
 | Unsaved input | `FormStyle.tsx` (dirty tracking, list context), `FormListFormContext.tsx`, `src/hooks/useUnsavedChangesGuard.ts` |
 | Authoring | `field-components/form-list/` (rows editors for columns, order, controls, fixed filter, quick actions), `FieldRenderer.tsx`, `SectionInspector.tsx`, `src/utils/form-list-config-problems.utils.ts` |
@@ -85,7 +102,7 @@ Escape needs care: Mantine closes modals with a window-level key listener, and t
 
 ## Authoring
 
-The section editor edits the five JSON fields of the two styles (`list_columns`, `list_sort`, `list_controls`, `list_fixed_filter`, `quick_actions`) as rows (`isFormListEditorField`). The rows use the data table's columns, which the admin section details deliver as `list_source` (columns with type, the row fields `entry_date` and `record_id`, the form section). Problems the server would refuse on save (`FormListConfigValidator`) are shown next to the field first (`form-list-config-problems.utils.ts`). Raw JSON stays available behind each editor as a fallback.
+The section editor edits the five JSON fields of the two styles (`list_columns`, `list_sort`, `list_controls`, `list_fixed_filter`, `quick_actions`) as rows (`isFormListEditorField`). The columns editor offers **Add all fields** and **Show entry date**. For a data view, only the fields of the chosen `view_mode` are shown (`list-field-visibility.ts`); **Record from address** is a picker of the page's route parts (`RouteParameterField`). The rows use the data table's columns, which the admin section details deliver as `list_source` (columns with type, the row fields `entry_date` and `record_id`, the form section). Problems the server would refuse on save (`FormListConfigValidator`) are shown next to the field first (`form-list-config-problems.utils.ts`). Raw JSON stays available behind each editor as a fallback.
 
 ## Tests and commands
 

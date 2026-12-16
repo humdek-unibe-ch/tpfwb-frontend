@@ -17,6 +17,7 @@ import {
     type IFormListSelected,
     type IFormStaleVersionData,
 } from '../../../../../shared';
+import { FormListApi } from '../../../../../api/frontend/form-list.api';
 import {
     useFormListDeleteMutation,
     useFormListQuickActionMutation,
@@ -26,7 +27,7 @@ import { invalidateFormList } from '../../../../../utils/form-list-cache.utils';
 import { useFormListUrlState } from '../../../../../hooks/useFormListUrlState';
 import { usePageContentValue } from '../../../../../hooks/usePageContentValue';
 import { useUnsavedChangesGuard } from '../../../../../hooks/useUnsavedChangesGuard';
-import { rowLabel } from '../../../../../utils/form-list.utils';
+import { ownListQuery, rowLabel } from '../../../../../utils/form-list.utils';
 import type { IDataViewStyle, IEntryFormListStyle, TStyle } from '../../../../../types/common/styles.types';
 import { useLanguageContext } from '../../../contexts/LanguageContext';
 import { usePreviewMode } from '../../../contexts/PreviewModeContext';
@@ -34,6 +35,7 @@ import { FormListConfirmDialog } from './FormListConfirmDialog';
 import { FormListErrorState } from './FormListErrorState';
 import type { IFormListFormContext, IFormListFormSaved } from './FormListFormContext';
 import { FormListRecord } from './FormListRecord';
+import { FormListRecordView } from './FormListRecordView';
 import { FormListCards, FormListCustom, FormListTable } from './FormListRows';
 import { FormListRowActions, rowHasActions, type TFormListOpenTab } from './FormListRowActions';
 import { useFormListSeed } from './FormListSsrContext';
@@ -95,7 +97,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
     const t = useSystemText();
     const queryClient = useQueryClient();
     const pageContent = usePageContentValue();
-    const { currentLanguageId } = useLanguageContext();
+    const { languages, currentLanguageId } = useLanguageContext();
     const { isPreviewMode } = usePreviewMode();
     const compact = useMediaQuery(FORM_LIST_COMPACT_QUERY);
 
@@ -107,18 +109,34 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
 
     const url = useFormListUrlState(listKey);
     const { navigate, urlState } = url;
-    const seed = useFormListSeed(sectionId, listKey, url.search, style.list_state, style.list_error);
+    // Language preview is local to this list: null follows the page language.
+    const [previewLanguageId, setPreviewLanguageId] = useState<number | null>(null);
+    const listLanguageId = previewLanguageId ?? currentLanguageId;
+    const previewingOtherLanguage = previewLanguageId !== null && previewLanguageId !== currentLanguageId;
+    const seed = useFormListSeed(sectionId, listKey, url.search, currentLanguageId, style.list_state, style.list_error);
     const list = useFormListState({
         pageId: listKey === '' ? 0 : pageId,
         sectionId,
         listKey,
-        languageId: currentLanguageId,
+        languageId: listLanguageId,
         search: url.search,
-        seed,
+        // The SSR seed is in the page language; using it as initial data for another
+        // language would show the wrong texts until the fetch settles (P5-A9).
+        seed: previewingOtherLanguage ? null : seed,
         preview: isPreviewMode,
         route: pageContent?.route_params ?? null,
     });
     const state = list.state;
+
+    // Every content language is offered (ids start at 1 since the text store; do not
+    // filter out id 1 — that was the retired pseudo-language).
+    const previewLanguages = useMemo(
+        () => languages.map((lang) => ({
+            value: String(lang.id),
+            label: lang.locale.toUpperCase(),
+        })),
+        [languages],
+    );
 
     // -- what the URL asks to show ------------------------------------------------
     const mode = urlState.mode;
@@ -451,6 +469,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
     const addLabel = labels.add ?? t('web.form_list.add');
     const searchLabel = labels.search ?? t('web.form_list.search');
     const emptyLabel = labels.empty ?? t('web.form_list.empty');
+    const notFoundLabel = labels.not_found ?? t('web.form_list.empty');
     const deleteQuestion = labels.confirm_delete ?? t('web.form_list.confirm_delete');
     const canCreate = isEntryList && state.capabilities.create;
     const narrowed = urlState.q !== null || Object.keys(urlState.filters).length > 0;
@@ -462,6 +481,16 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
         : `${pagination.total} ${pagination.total === 1 ? 'entry' : 'entries'}, page ${pagination.page} of ${pagination.total_pages}.`;
     const hasActions = state.rows.some((row) => rowHasActions(row, isEntryList ? 'entry-form-list' : 'data-view'));
     const busy = list.isFetching;
+    const isOneRecord = state.list.view_mode === 'record';
+    const exportHref = state.capabilities.export
+        ? FormListApi.exportHref(sectionId, {
+            pageId,
+            languageId: listLanguageId,
+            listQuery: ownListQuery(url.search, listKey),
+            preview: isPreviewMode,
+            route: pageContent?.route_params ?? null,
+        })
+        : null;
 
     const renderActions = (row: IFormListRow, label: string) => (
         <FormListRowActions
@@ -531,6 +560,21 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
 
     const pageMode = presentation === 'page' && panel !== null;
 
+    // One-record mode: only the record's sections (or columns), never the list chrome.
+    if (isOneRecord) {
+        return (
+            <div {...rootProps} aria-busy={busy} data-testid="form-list-one-record">
+                {state.rows.length === 0 ? (
+                    <Text c="dimmed" role="status" data-testid="form-list-not-found">{notFoundLabel}</Text>
+                ) : state.list.has_template ? (
+                    <FormListCustom state={state} busy={busy} />
+                ) : (
+                    <FormListRecordView columns={state.columns} selected={state.rows[0]} />
+                )}
+            </div>
+        );
+    }
+
     return (
         <div {...rootProps} aria-busy={busy}>
             {heading && <Title order={3} mb="sm">{heading}</Title>}
@@ -581,6 +625,12 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
                         searchLabel={searchLabel}
                         canCreate={canCreate}
                         onAdd={() => navigate({ type: 'create' })}
+                        onExport={exportHref}
+                        previewLanguageId={listLanguageId}
+                        onPreviewLanguage={(languageId) => {
+                            setPreviewLanguageId(languageId === currentLanguageId ? null : languageId);
+                        }}
+                        previewLanguages={previewLanguages}
                     />
 
                     {state.rows.length === 0 ? (

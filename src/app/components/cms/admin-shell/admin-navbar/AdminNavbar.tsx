@@ -269,8 +269,8 @@ export function AdminNavbar({ collapsed = false, onToggleCollapsed }: IAdminNavb
                 onClick: () => setIsCreatePageModalOpen(true),
             });
         }
-        // Page bundle export / import; backend enforces per-action permissions.
-        if (canReadPages) {
+        // Page bundle export / import: the window shows the tabs the caller holds the right for.
+        if (canReadPages && (hasPermission(PERMISSIONS.ADMIN_PAGE_EXPORT) || permissionChecker.canCreatePages())) {
             pageActions.push({
                 id: 'pages-export-import',
                 label: 'Import / export pages',
@@ -356,7 +356,8 @@ export function AdminNavbar({ collapsed = false, onToggleCollapsed }: IAdminNavb
         // server for marked pages (C3); the others never see the switch.
         const canShowDeletedPages = canReadPages && hasPermission(PERMISSIONS.ADMIN_PAGE_DELETE);
 
-        if (pageItems.length > 0 || pageActions.length > 0) {
+        // A group shows when its screen may be opened (rule 4.13), also while the reader sees no page.
+        if (canReadPages || pageActions.length > 0) {
             groups.push({
                 id: 'pages',
                 label: 'Pages',

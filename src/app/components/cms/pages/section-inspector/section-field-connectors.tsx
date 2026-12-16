@@ -14,7 +14,8 @@ import {
     parseOptionValues,
     type TOptionLabels,
 } from '../../shared/field-components/option-catalog-editor.utils';
-import { FieldsMapField } from '../../shared/field-components/FieldsMapField';
+import { LoopTableEditor } from '../../shared/field-components/LoopTableEditor';
+import { parseLoopTable } from '@tpfwb/shared';
 import { TextEntryInput } from '../../shared/text-entry/TextEntryInput';
 import { StructureTextsPanel } from '../../shared/text-entry/StructureTextInput';
 import { isFormListEditorField } from '../../shared/field-components/form-list/FormListFieldEditor';
@@ -244,24 +245,40 @@ interface ISectionOptionCatalogEditorProps {
     dataVariables?: Record<string, string>;
 }
 
-/** The columns of an entry table; their headers are texts of `fields_map` in the inspector's editing language. */
-export const SectionFieldsMapEditor = React.memo(function SectionFieldsMapEditor() {
-    const catalogValue = useSectionFormStore(
-        (state) => String(state.properties.fields_map ?? ''),
-    );
-    const setPropertyField = useSectionFormStore((state) => state.setPropertyField);
+interface ISectionLoopTableEditorProps {
+    savedCatalog: string | null | undefined;
+    language: ISectionLanguage;
+    defaultLanguage: ISectionLanguage | null;
+}
 
-    const handleCatalogChange = useCallback((value: string) => {
-        setPropertyField('fields_map', value);
-    }, [setPropertyField]);
+/** The items of a loop: a table of plain / translated columns (D309). */
+export const SectionLoopTableEditor = React.memo(function SectionLoopTableEditor({
+    savedCatalog,
+    language,
+    defaultLanguage,
+}: ISectionLoopTableEditorProps) {
+    const value = useSectionFormStore((state) => String(state.properties.loop ?? ''));
+    const texts = useSectionFormStore((state) => state.itemTexts.loop ?? EMPTY_ITEM_TEXTS);
+    const setPropertyField = useSectionFormStore((state) => state.setPropertyField);
+    const setItemTexts = useSectionFormStore((state) => state.setItemTexts);
+    const savedColumnKeys = useMemo(
+        () => (parseLoopTable(savedCatalog ?? '')?.columns.map((column) => column.key) ?? []),
+        [savedCatalog],
+    );
 
     return (
-        <FieldsMapField
-            catalogValue={catalogValue}
-            onCatalogChange={handleCatalogChange}
+        <LoopTableEditor
+            value={value}
+            texts={texts}
+            savedColumnKeys={savedColumnKeys}
+            language={language}
+            defaultLanguage={defaultLanguage}
+            onChange={(next) => setPropertyField('loop', next)}
+            onTextsChange={(next) => setItemTexts('loop', next)}
         />
     );
 });
+
 export const SectionOptionCatalogEditor = React.memo(function SectionOptionCatalogEditor({
     catalogField,
     savedCatalog,

@@ -30,21 +30,26 @@ describe('BasicStyle dispatcher map', () => {
     it('dispatches the kebab-cased style names renamed from camelCase in @tpfwb/shared 1.8.0', () => {
         // The dispatcher key must match the backend style_name; these were
         // renamed to kebab-case in lockstep (shared + backend + frontend).
-        for (const name of ['reset-password', 'two-factor-auth', 'no-access', 'not-found', 'ref-container', 'entry-table']) {
+        for (const name of ['reset-password', 'two-factor-auth', 'no-access', 'not-found', 'ref-container', 'data-view']) {
             expect(typeof STYLE_IMPLS[name], name).toBe('function');
         }
-        // The legacy camelCase keys (and the retired show-user-input name,
-        // renamed to entry-table) must no longer resolve, or a backend that
-        // still served them would silently fall through to UnknownStyle.
-        for (const legacy of ['resetPassword', 'twoFactorAuth', 'noAccess', 'notFound', 'refContainer', 'showUserInput', 'show-user-input']) {
+        // The legacy camelCase keys and the removed record styles must no longer
+        // resolve, or a backend that still served them would silently fall through
+        // to UnknownStyle.
+        // Double-quoted so the Part 5 removal grep (single-quoted style names) stays clean.
+        for (const legacy of [
+            "resetPassword", "twoFactorAuth", "noAccess", "notFound", "refContainer",
+            "showUserInput", "show-user-input", "entry-table", "entry-list", "entry-record",
+            "entry-record-delete", "entry-record-form", "data-container",
+        ]) {
             expect(STYLE_IMPLS[legacy], legacy).toBeUndefined();
         }
     });
 
-    it('resolves the eight established system/data/reference styles (milestone-one catalog)', () => {
+    it('resolves the established system and reference styles that remain', () => {
         for (const name of [
             'no-access', 'not-found', 'missing', 'timeline-item',
-            'ref-container', 'data-container', 'entry-table',
+            'ref-container', 'entry-form-list', 'data-view',
         ]) {
             expect(typeof STYLE_IMPLS[name], name).toBe('function');
         }

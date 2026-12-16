@@ -68,6 +68,7 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
     const { canUpdate } = usePageEditRights();
     const { permissionChecker } = useAuthUser();
     const canDeleteSection = canUpdate && (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_DELETE) ?? false);
+    const canExport = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_EXPORT) ?? false;
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const [activeLanguageTab, setActiveLanguageTab] = useState<string>('');
     // What the server refused when a list section was saved (nothing was stored).
@@ -456,7 +457,7 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
                         idLabel={`ID ${section.id}`}
                         badges={headerBadges}
                         onSave={canUpdate ? handleSave : undefined}
-                        onExport={handleExportSection}
+                        onExport={canExport ? handleExportSection : undefined}
                         onDelete={canDeleteSection ? () => setDeleteModalOpened(true) : undefined}
                         saving={updateSectionMutation.isPending}
                         disabled={actionsDisabled}

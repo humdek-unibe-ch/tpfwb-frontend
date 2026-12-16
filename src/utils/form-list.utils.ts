@@ -185,6 +185,8 @@ export interface IFormListSsrSeed {
 
 /** All the lists the server rendered for one page request, and when. */
 export interface IFormListSsrValue {
+    /** The language the server rendered in (the cookie's); the client may move to the account's language. */
+    languageId: number;
     /** Milliseconds since the epoch at which the page was rendered. */
     renderedAt: number;
     seeds: IFormListSsrSeed[];
@@ -241,8 +243,8 @@ export function collectFormListSeeds(sections: unknown, search: string): IFormLi
  * The seeds and the render time of a page request: what `FormListSsrProvider`
  * hands to the lists so hydration shows the server's rows without fetching.
  */
-export function buildFormListSsrValue(sections: unknown, search: string): IFormListSsrValue {
-    return { renderedAt: Date.now(), seeds: collectFormListSeeds(sections, search) };
+export function buildFormListSsrValue(sections: unknown, search: string, languageId: number): IFormListSsrValue {
+    return { renderedAt: Date.now(), languageId, seeds: collectFormListSeeds(sections, search) };
 }
 
 /**

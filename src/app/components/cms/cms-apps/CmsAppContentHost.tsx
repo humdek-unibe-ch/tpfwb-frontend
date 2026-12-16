@@ -150,10 +150,6 @@ export function CmsAppContentHost({
 
     const { currentLanguageId } = useLanguageContext();
 
-    const [previewLanguageId, setPreviewLanguageId] = useState<number | null>(null);
-
-
-
     const urlFormState = useMemo(() => deriveFormStateFromPathname(pathname), [pathname]);
 
     const [clientModalState, setClientModalState] = useState<{
@@ -172,15 +168,11 @@ export function CmsAppContentHost({
 
 
 
-    const listLanguageId = previewLanguageId ?? currentLanguageId;
-
-
-
     const listQuery = usePageContentByKeyword(listKeyword, {
 
         enabled: Boolean(listKeyword),
 
-        languageId: listLanguageId,
+        languageId: currentLanguageId,
 
     });
 
@@ -280,10 +272,6 @@ export function CmsAppContentHost({
 
             closeForm,
 
-            previewLanguageId,
-
-            setPreviewLanguageId,
-
         }),
 
         [
@@ -297,8 +285,6 @@ export function CmsAppContentHost({
             openEditForm,
 
             closeForm,
-
-            previewLanguageId,
 
         ],
 
@@ -463,7 +449,7 @@ export function CmsAppContentHost({
 
                                 pageId={listContent.id}
 
-                                languageId={listLanguageId}
+                                languageId={currentLanguageId}
 
                                 path={null}
 

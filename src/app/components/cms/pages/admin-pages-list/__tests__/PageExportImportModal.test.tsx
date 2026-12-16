@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
@@ -54,6 +54,11 @@ vi.mock('../../../../../../hooks/useGroups', () => ({
     }),
 }));
 
+const rights = vi.hoisted(() => ({ denied: new Set<string>() }));
+vi.mock('../../../../../../hooks/useUserData', () => ({
+    useAuthUser: () => ({ permissionChecker: { hasPermission: (name: string) => !rights.denied.has(name) } }),
+}));
+
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn() }),
 }));
@@ -85,6 +90,25 @@ function setup() {
         <PageExportImportModal opened onClose={vi.fn()} pages={[]} />,
     );
 }
+
+describe('PageExportImportModal: tabs follow the rights of their routes (F691)', () => {
+    afterEach(() => rights.denied.clear());
+
+    it('offers no Export without admin.page.export and opens on Import', () => {
+        rights.denied.add('admin.page.export');
+        setup();
+        expect(screen.queryByRole('tab', { name: 'Export' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Export & download/ })).not.toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: 'Import' })).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('offers only Export without admin.page.create', () => {
+        rights.denied.add('admin.page.create');
+        setup();
+        expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Export']);
+        expect(screen.getByRole('button', { name: /Export & download/ })).toBeInTheDocument();
+    });
+});
 
 describe('PageExportImportModal — navigation bundle routing', () => {
     beforeEach(() => {

@@ -51,7 +51,7 @@ import {
     extendStyleRegistry,
     type IStyleRegistryEntry,
 } from '@tpfwb/shared/registry';
-import { resolveSystemText } from '@tpfwb/shared';
+import { resolveSystemText, type IPublicPluginEntry } from '@tpfwb/shared';
 import { AdminPluginApi } from '../../../../api/admin/plugins.api';
 import { sanitizeHtmlForBlock, sanitizeHtmlForParsing } from '../../../../utils/html-sanitizer.utils';
 import { setPluginSyncEntriesProvider } from '../../../../utils/plugin-sync-entries';
@@ -67,20 +67,7 @@ export function sanitizePluginHtml(html: string, mode: 'inline' | 'block'): stri
  *
  * Mirrors the JSON returned by `GET /cms-api/v1/plugins/manifest`.
  */
-export interface IPluginManifestEntry {
-    pluginId: string;
-    name: string;
-    version: string;
-    pluginApiVersion: string;
-    frontendRuntimeUrl?: string | null;
-    frontendRuntimeStylesheetUrl?: string | null;
-    frontendRuntimeIntegrity?: string | null;
-    frontendRuntimeFormat?: string | null;
-    enabled: boolean;
-    trustLevel?: string;
-    capabilities?: string[];
-    featureFlags?: Record<string, boolean>;
-}
+export type IPluginManifestEntry = IPublicPluginEntry;
 
 export interface IPluginManifest {
     cmsVersion: string;

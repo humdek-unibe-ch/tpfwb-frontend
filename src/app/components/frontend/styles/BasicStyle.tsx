@@ -26,22 +26,17 @@ import {
     UnknownStyle,
     FormStyle,
     ProfileStyle,
-    EntryTableStyle,
     FormListStyle
 } from './TpfwbStyles';
 import NoAccessStyle from './NoAccessStyle';
 import MissingStyle from './MissingStyle';
 import NotFoundStyle from './NotFoundStyle';
-import DataContainerStyle from './DataContainerStyle';
 import TimelineItemStyle from './TimelineItemStyle';
-import EntryListStyle from './EntryListStyle';
-import EntryRecordStyle from './EntryRecordStyle';
-import EntryRecordDeleteStyle from './EntryRecordDeleteStyle';
 import LoopStyle from './LoopStyle';
 import VersionStyle from './VersionStyle';
 import DebugWrapper from './shared/debug-wrapper/DebugWrapper';
 import {
-    type ILoginStyle, type IProfileStyle, type IValidateStyle, type IRegisterStyle, type IResetPasswordStyle, type ITwoFactorAuthStyle, type IEntryTableStyle,
+    type ILoginStyle, type IProfileStyle, type IValidateStyle, type IRegisterStyle, type IResetPasswordStyle, type ITwoFactorAuthStyle,
     type IEntryFormListStyle, type IDataViewStyle,
     type IContainerStyle, type IRefContainerStyle, type ICenterStyle, type IDividerStyle, type IPaperStyle, type IAlertStyle, type IHtmlTagStyle,
     type IFormStyle, type IInputStyle, type ITextInputStyle, type ITextareaStyle, type IRichTextEditorStyle,
@@ -56,8 +51,8 @@ import {
     type ITitleStyle, type ITextStyle, type ICodeStyle, type IHighlightStyle, type IBlockquoteStyle,
     type IAspectRatioStyle, type ICardStyle, type ICardSegmentStyle, type IListStyle, type IListItemStyle,
     type IBackgroundImageStyle, type IFieldsetStyle, type ISpoilerStyle, type ITypographyStyle,
-    type IDataContainerStyle, type ITimelineItemStyle,
-    type IEntryListStyle, type IEntryRecordStyle, type IEntryRecordDeleteStyle, type ILoopStyle, type IVersionStyle,
+    type ITimelineItemStyle,
+    type ILoopStyle, type IVersionStyle,
     type TStyle,
     type IStyleWithSpacing
 } from '../../../../types/common/styles.types';
@@ -248,8 +243,6 @@ const styleImpls: Record<string, TStyleRenderer> = {
     // ===== layout =====
     'ref-container': ({ style }) =>
         <RefContainerStyle style={style as IRefContainerStyle} />,
-    'data-container': ({ style, cssClass }) =>
-        <DataContainerStyle style={style as IDataContainerStyle} cssClass={cssClass} />,
     container: ({ style, styleProps, cssClass }) =>
         <ContainerStyle style={style as IContainerStyle} styleProps={styleProps} cssClass={cssClass} />,
     card: ({ style, styleProps, cssClass }) =>
@@ -309,8 +302,6 @@ const styleImpls: Record<string, TStyleRenderer> = {
     'form-log': ({ style, styleProps, cssClass }) =>
         <FormStyle style={style as unknown as IFormStyle} styleProps={styleProps} cssClass={cssClass} />,
     'form-record': ({ style, styleProps, cssClass }) =>
-        <FormStyle style={style as unknown as IFormStyle} styleProps={styleProps} cssClass={cssClass} />,
-    'entry-record-form': ({ style, styleProps, cssClass }) =>
         <FormStyle style={style as unknown as IFormStyle} styleProps={styleProps} cssClass={cssClass} />,
     textarea: ({ style, styleProps, cssClass }) =>
         <TextareaStyle style={style as ITextareaStyle} styleProps={styleProps} cssClass={cssClass} />,
@@ -376,12 +367,6 @@ const styleImpls: Record<string, TStyleRenderer> = {
         <ListStyle style={style as IListStyle} styleProps={styleProps} cssClass={cssClass} />,
     'list-item': ({ style, styleProps, cssClass }) =>
         <ListItemStyle style={style as IListItemStyle} styleProps={styleProps} cssClass={cssClass} />,
-    'entry-list': ({ style, cssClass }) =>
-        <EntryListStyle style={style as IEntryListStyle} cssClass={cssClass} />,
-    'entry-record': ({ style, cssClass }) =>
-        <EntryRecordStyle style={style as IEntryRecordStyle} cssClass={cssClass} />,
-    'entry-record-delete': ({ style, cssClass }) =>
-        <EntryRecordDeleteStyle style={style as IEntryRecordDeleteStyle} cssClass={cssClass} />,
     loop: ({ style, cssClass }) =>
         <LoopStyle style={style as ILoopStyle} cssClass={cssClass} />,
     indicator: ({ style, styleProps, cssClass }) =>
@@ -418,8 +403,6 @@ const styleImpls: Record<string, TStyleRenderer> = {
         <TypographyStyle style={style as ITypographyStyle} styleProps={styleProps} cssClass={cssClass} />,
 
     // ===== data display =====
-    'entry-table': ({ style, styleProps, cssClass }) =>
-        <EntryTableStyle style={style as IEntryTableStyle} styleProps={styleProps} cssClass={cssClass} />,
     // Entry List with Form and its read-only sibling: one renderer, told apart by style_name.
     'entry-form-list': ({ style, styleProps, cssClass }) =>
         <FormListStyle style={style as IEntryFormListStyle} styleProps={styleProps} cssClass={cssClass} />,

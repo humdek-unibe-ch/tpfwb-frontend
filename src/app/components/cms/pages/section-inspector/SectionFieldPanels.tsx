@@ -8,7 +8,7 @@ import {
     Box,
     Stack,
 } from '@mantine/core';
-import { OPTION_STYLE_CONFIGS, FIELDS_MAP_STYLE_CONFIG, type TOptionStyleName } from '@tpfwb/shared';
+import { OPTION_STYLE_CONFIGS, type TOptionStyleName } from '@tpfwb/shared';
 
 import { CollapsibleSection } from '../../shared/collapsible-section/CollapsibleSection';
 import { ReadOnlyFieldset, usePageEditRights } from '../page-rights/PageRightsContext';
@@ -23,8 +23,8 @@ import { FieldLabelWithTooltip } from '../../ui/field-label-with-tooltip/FieldLa
 import { INSPECTOR_TYPES } from '../../../../../store/inspectorStore';
 import {
     SectionContentField,
-    SectionFieldsMapEditor,
     SectionLanguageSwitch,
+    SectionLoopTableEditor,
     SectionOptionCatalogEditor,
 } from './section-field-connectors';
 import {
@@ -35,10 +35,12 @@ import {
     CrossPlatformFieldWarning,
 } from './section-field-groups';
 import { classifySectionField, isPlatformCardVisible, isSectionSetting } from './section-field-classify';
+import { isListFieldShown, orderDataViewFields } from './list-field-visibility';
 import { getStylePlatformByName } from '../../../../../utils/style-platform.utils';
 import { type ISectionField, type ISectionDataTableInfo } from '../../../../../types/responses/admin/admin.types';
 import { extractFieldHelpExample } from '../../../../../utils/field-help.utils';
 import type { GlobalFieldType } from '../../shared';
+import { useSectionFormStore } from '../../../../store/sectionFormStore';
 import styles from './SectionInspector.module.css';
 
 interface ILanguage {
@@ -126,12 +128,9 @@ export function SectionFieldPanels({
             ? [optionStyleConfig.catalogField]
             : [],
     );
-    // The headers of the columns are texts of the items of `fields_map`, edited in the same panel
-    const hasFieldsMapEditor = styleName === 'entry-table'
-        && fields.some((field) => field.name === FIELDS_MAP_STYLE_CONFIG.catalogField);
-    const combinedFieldsMapNames = new Set<string>(
-        hasFieldsMapEditor ? [FIELDS_MAP_STYLE_CONFIG.catalogField] : [],
-    );
+    const hasLoopEditor = styleName === 'loop' && fields.some((field) => field.name === 'loop');
+    const combinedLoopNames = new Set<string>(hasLoopEditor ? ['loop'] : []);
+    const loopFieldMeta = hasLoopEditor ? fields.find((field) => field.name === 'loop') : undefined;
 
     const catalogFieldMeta = hasOptionEditorFields
         ? fields.find((field) => field.name === optionStyleConfig.catalogField)
@@ -145,14 +144,6 @@ export function SectionFieldPanels({
         optionHelpTooltip,
     );
 
-    const fieldsMapCatalogMeta = hasFieldsMapEditor
-        ? fields.find((field) => field.name === FIELDS_MAP_STYLE_CONFIG.catalogField)
-        : undefined;
-    // The stored help of `fields_map` still describes labels inside the JSON, which the server refuses
-    const fieldsMapHelpTooltip = fieldsMapCatalogMeta
-        ? 'The columns of the table, in order. The header of each column is a text in the editing language; empty shows the field name.'
-        : '';
-
     const optionSearchable: ISearchableField | null = hasOptionEditorFields
         ? {
             id: 'options-editor',
@@ -163,29 +154,25 @@ export function SectionFieldPanels({
         }
         : null;
 
-    const fieldsMapSearchable: ISearchableField | null = hasFieldsMapEditor
-        ? {
-            id: 'fields-map-editor',
-            label: 'Column mapping',
-            name: FIELDS_MAP_STYLE_CONFIG.catalogField,
-            help: fieldsMapHelpTooltip,
-            keywords: ['header labels', 'Column mapping'],
-        }
-        : null;
+    const viewMode = String(useSectionFormStore((state) => state.properties.view_mode ?? 'list'));
+    const allowExportRaw = useSectionFormStore((state) => state.properties.allow_export);
+    const allowExport = allowExportRaw === true
+        || allowExportRaw === '1'
+        || allowExportRaw === 'true';
 
-    // The five settings have their own area (Global Fields); the option catalogue and the column mapping their own editors
+    // The five settings have their own area (Global Fields); the option catalogue and the loop table their own editors
     const panelFields = fields.filter(
         (field) =>
             !isSectionSetting(field.name) &&
             !combinedOptionFieldNames.has(field.name) &&
-            !combinedFieldsMapNames.has(field.name),
+            !combinedLoopNames.has(field.name) &&
+            isListFieldShown(styleName, field.name, { viewMode, allowExport }),
     );
 
     const searchableCatalog: ISearchableField[] = [
         ...panelFields.map(sectionFieldToSearchable),
         ...globalFieldTypes.map((type) => GLOBAL_FIELD_META[type]),
         ...(optionSearchable ? [optionSearchable] : []),
-        ...(fieldsMapSearchable ? [fieldsMapSearchable] : []),
     ];
 
     const matchCount = countMatchingFields(searchableCatalog, query);
@@ -206,7 +193,9 @@ export function SectionFieldPanels({
         filteredFields.filter((f) => classifySectionField(f) === bucket);
 
     const contentFields = inBucket('content');
-    const propertyFields = inBucket('property');
+    const propertyFields = styleName === 'data-view'
+        ? orderDataViewFields(inBucket('property'))
+        : inBucket('property');
     const webFields = inBucket('web');
     const mobileFields = inBucket('mobile');
 
@@ -214,9 +203,6 @@ export function SectionFieldPanels({
     const showMobileCard = mobileFields.length > 0 && isPlatformCardVisible('mobile', stylePlatform);
     const showOptionEditor = Boolean(
         optionSearchable && matchesFieldQuery(optionSearchable, query),
-    );
-    const showFieldsMapEditor = Boolean(
-        fieldsMapSearchable && matchesFieldQuery(fieldsMapSearchable, query),
     );
     const searchForceExpand = fieldFilter.isActive;
 
@@ -239,12 +225,40 @@ export function SectionFieldPanels({
             <CrossPlatformFieldWarning fields={fields} stylePlatform={stylePlatform} />
 
             {/* The one language switch: it drives every text input of the section */}
-            {hasMultipleLanguages && activeLanguage && (contentFields.length > 0 || showOptionEditor) ? (
+            {hasMultipleLanguages && activeLanguage && (contentFields.length > 0 || showOptionEditor || hasLoopEditor) ? (
                 <SectionLanguageSwitch
                     languages={languagesData}
                     activeLanguageId={String(activeLanguage.id)}
                     onActiveLanguageChange={onLanguageTabChange}
                 />
+            ) : null}
+
+            {hasLoopEditor && activeLanguage ? (
+                <CollapsibleSection
+                    title="Items"
+                    inspectorType={INSPECTOR_TYPES.SECTION}
+                    sectionName="loop-items"
+                    defaultExpanded={true}
+                    forceExpanded={searchForceExpand}
+                    headerAction={(
+                        <FieldLabelWithTooltip
+                            label="Items"
+                            helpTitle="Items"
+                            tooltip={loopFieldMeta?.help?.trim()
+                                || 'The items this section repeats. Use a column in the sections inside as {{column}}.'}
+                            iconOnly
+                        />
+                    )}
+                >
+                    <ReadOnlyFieldset readOnly={readOnly}>
+                        <SectionLoopTableEditor
+                            key={`${sectionId ?? 'new'}-loop`}
+                            savedCatalog={loopFieldMeta?.value}
+                            language={activeLanguage}
+                            defaultLanguage={defaultLanguage}
+                        />
+                    </ReadOnlyFieldset>
+                </CollapsibleSection>
             ) : null}
 
             {showOptionEditor && optionStyleConfig ? (
@@ -277,30 +291,6 @@ export function SectionFieldPanels({
                             dataVariables={dataVariables}
                         />
                     ) : null}
-                    </ReadOnlyFieldset>
-                </CollapsibleSection>
-            ) : null}
-
-            {showFieldsMapEditor ? (
-                <CollapsibleSection
-                    title="Column mapping"
-                    inspectorType={INSPECTOR_TYPES.SECTION}
-                    sectionName="fields-map"
-                    defaultExpanded={true}
-                    forceExpanded={searchForceExpand}
-                    headerAction={fieldsMapHelpTooltip ? (
-                        <FieldLabelWithTooltip
-                            label="Column mapping"
-                            helpTitle="Column mapping"
-                            tooltip={fieldsMapHelpTooltip}
-                            iconOnly
-                        />
-                    ) : null}
-                >
-                    <ReadOnlyFieldset readOnly={readOnly}>
-                    <SectionFieldsMapEditor
-                        key={`${sectionId ?? 'new'}-fields-map`}
-                    />
                     </ReadOnlyFieldset>
                 </CollapsibleSection>
             ) : null}
@@ -372,7 +362,7 @@ export function SectionFieldPanels({
                 >
                     <ReadOnlyFieldset readOnly={readOnly}>
                     <SectionProperties
-                        fields={filteredFields}
+                        fields={styleName === 'data-view' ? orderDataViewFields(filteredFields) : filteredFields}
                         dataVariables={dataVariables}
                         sectionId={sectionId}
                         styleName={styleName}

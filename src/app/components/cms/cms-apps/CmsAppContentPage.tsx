@@ -11,6 +11,7 @@ import { CmsAppContentHost } from './CmsAppContentHost';
 import { AdminApi } from '../../../../api/admin';
 import { parseApiError } from '../../../../utils/mutation-error-handler';
 import { useAuth } from '../../../../hooks/useAuth';
+import { PERMISSIONS } from '../../../../types/auth/jwt-payload.types';
 
 interface ICmsAppContentPageProps {
     slug: string;
@@ -20,7 +21,7 @@ export function CmsAppContentPage({
     slug,
 }: ICmsAppContentPageProps) {
     const { permissionChecker } = useAuth();
-    const canExport = permissionChecker?.canReadPages() ?? false;
+    const canExport = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_EXPORT) ?? false;
     const canOpenPageEditor = permissionChecker?.canReadPages() ?? false;
     const { data: app, isLoading, error } = useCmsAppBySlugQuery(slug);
     const [exportError, setExportError] = useState<string | null>(null);

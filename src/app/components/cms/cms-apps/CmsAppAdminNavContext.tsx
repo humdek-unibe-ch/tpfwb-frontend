@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 /**
- * When CMS app content is hosted inside AdminShell, entry-table add/edit and
+ * When CMS app content is hosted inside AdminShell, list add/edit and
  * related links should stay on admin routes instead of public `/cms/...` URLs.
  */
 
@@ -23,9 +23,6 @@ export interface ICmsAppAdminNavContextValue {
     openCreateForm: () => void;
     openEditForm: (recordId: string | number) => void;
     closeForm: () => void;
-    /** When set, the CMS list page refetches entry-table rows for this locale. */
-    previewLanguageId: number | null;
-    setPreviewLanguageId: (languageId: number | null) => void;
 }
 
 const CmsAppAdminNavContext = createContext<ICmsAppAdminNavContextValue | null>(null);

@@ -154,9 +154,10 @@ describe('server rendering', () => {
 
     it('stamps the render time next to the seeds', () => {
         const before = Date.now();
-        const value = buildFormListSsrValue([{ id: 2, style_name: 'entry-form-list', list_state: state }], '');
+        const value = buildFormListSsrValue([{ id: 2, style_name: 'entry-form-list', list_state: state }], '', 2);
 
         expect(value.renderedAt).toBeGreaterThanOrEqual(before);
+        expect(value.languageId).toBe(2);
         expect(value.seeds).toHaveLength(1);
     });
 

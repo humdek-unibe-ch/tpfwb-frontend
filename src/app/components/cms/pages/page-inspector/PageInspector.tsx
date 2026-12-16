@@ -161,6 +161,7 @@ export const PageInspector = React.memo(function PageInspector({ page, isConfigu
     const readOnly = !canUpdate;
     const { permissionChecker } = useAuthUser();
     const canCreatePages = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_CREATE) ?? false;
+    const canExportPages = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_EXPORT) ?? false;
     // Show version-hide when the caller may update (server) and holds the route right; the lock
     // only disables it (tooltip), so the control stays visible while someone else holds the lock.
     const allowDeleteVersions =
@@ -687,14 +688,16 @@ export const PageInspector = React.memo(function PageInspector({ page, isConfigu
                   <Title order={4}>Actions</Title>
 
                   <Group>
-                    <Button
-                      leftSection={<IconFileExport size="1rem" />}
-                      variant="outline"
-                      color="blue"
-                      onClick={handleExportPageSections}
-                    >
-                      Export Sections
-                    </Button>
+                    {canExportPages && (
+                      <Button
+                        leftSection={<IconFileExport size="1rem" />}
+                        variant="outline"
+                        color="blue"
+                        onClick={handleExportPageSections}
+                      >
+                        Export Sections
+                      </Button>
+                    )}
 
                     {!page?.is_system && canCreatePages && (
                       <Button

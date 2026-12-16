@@ -21,7 +21,7 @@ import { useSubmitFormMutation, useUpdateFormMutation } from '../../../../hooks/
 import { usePageModal } from '../../contexts/PageModalContext';
 import { REACT_QUERY_CONFIG } from '../../../../config/react-query.config';
 import { type IFileInputStyleRef } from './mantine/inputs/FileInputStyle';
-import { type IFormLogStyle, type IFormRecordStyle, type IEntryRecordFormStyle } from '../../../../types/common/styles.types';
+import { type IFormLogStyle, type IFormRecordStyle } from '../../../../types/common/styles.types';
 import { sanitizeHtmlForInline, stripHtmlTags } from '../../../../utils/html-sanitizer.utils';
 import { getApiErrorText } from '../../../../utils/mutation-error-handler';
 import { describeApiError, getApiErrorCode } from '../../../../utils/api-error-texts';
@@ -42,7 +42,7 @@ import parse from 'html-react-parser';
 type TFormRecordGroup = Record<string, TFormRecordPrefillFieldValue>;
 
 interface FormStyleProps {
-    style: IFormLogStyle | IFormRecordStyle | IEntryRecordFormStyle;
+    style: IFormLogStyle | IFormRecordStyle;
     styleProps: Record<string, unknown>;
     cssClass: string;
 }
@@ -140,7 +140,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
     const pageId = pageContent?.id;
 
     // Determine form behavior based on style name
-    const isRecord = style.style_name === 'form-record' || style.style_name === 'entry-record-form';
+    const isRecord = style.style_name === 'form-record';
     const isLogType = style.style_name === 'form-log';
 
     // React Query hooks. Inside a list the list reads its own state again after

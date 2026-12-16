@@ -17,7 +17,7 @@ import {
     TextInput,
     type ComboboxData,
 } from '@mantine/core';
-import { IconPlus, IconSearch, IconX } from '@tabler/icons-react';
+import { IconDownload, IconPlus, IconSearch, IconX } from '@tabler/icons-react';
 import type {
     IFormListControl,
     IFormListState,
@@ -44,6 +44,17 @@ interface IFormListToolbarProps {
     /** Show the add button (an entry list the visitor may add to). */
     canCreate: boolean;
     onAdd: () => void;
+    /**
+     * CSV download URL for the current list state (`ENDPOINTS.LISTS.EXPORT` through the web proxy),
+     * or null when export is off. Named `onExport` in the brief's toolbar shape.
+     */
+    onExport?: string | null;
+    /** Language chosen for this list's preview; null follows the page language. */
+    previewLanguageId?: number | null;
+    /** Change only this list's language; never the page's. */
+    onPreviewLanguage?: (languageId: number) => void;
+    /** Content languages offered for the preview (id → locale label). */
+    previewLanguages?: ComboboxData;
 }
 
 /**
@@ -266,28 +277,77 @@ function Control({ control, urlState, onChange }: { control: IFormListControl; u
     }
 }
 
-/** Search, the visitor's controls, the reset link and the add button of a list. */
-export function FormListToolbar({ state, urlState, onChange, addLabel, searchLabel, canCreate, onAdd }: IFormListToolbarProps) {
+/** Search, the visitor's controls, the reset link, export, language preview and the add button of a list. */
+export function FormListToolbar({
+    state,
+    urlState,
+    onChange,
+    addLabel,
+    searchLabel,
+    canCreate,
+    onAdd,
+    onExport = null,
+    previewLanguageId = null,
+    onPreviewLanguage,
+    previewLanguages = [],
+}: IFormListToolbarProps) {
     const t = useSystemText();
     const narrowed = urlState.q !== null || Object.keys(urlState.filters).length > 0 || urlState.sort.length > 0;
     const showSearch = state.capabilities.search;
+    const showExport = onExport !== null && onExport !== '';
+    const showLanguagePreview = state.capabilities.language_preview
+        && Boolean(onPreviewLanguage)
+        && Array.isArray(previewLanguages)
+        && previewLanguages.length > 1;
+    const exportLabel = state.list.labels.export ?? 'Export CSV';
+    const selectedPreview = String(previewLanguageId ?? '');
 
-    if (!showSearch && state.controls.length === 0 && !canCreate && !narrowed) {
+    if (!showSearch && state.controls.length === 0 && !canCreate && !narrowed && !showExport && !showLanguagePreview) {
         return null;
     }
 
     return (
         <Stack gap="sm" data-testid="form-list-toolbar">
-            {(showSearch || canCreate) && (
-                <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
+            {(showSearch || canCreate || showExport || showLanguagePreview) && (
+                <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
                     {showSearch ? (
                         <SearchBox state={state} urlState={urlState} onChange={onChange} searchLabel={searchLabel} />
                     ) : <span />}
-                    {canCreate && (
-                        <Button leftSection={<IconPlus size={16} aria-hidden="true" />} onClick={onAdd}>
-                            {addLabel}
-                        </Button>
-                    )}
+                    <Group gap="sm" wrap="wrap" align="flex-end">
+                        {showLanguagePreview && onPreviewLanguage && (
+                            <Select
+                                label="Content language"
+                                description="Preview translatable columns"
+                                data={previewLanguages}
+                                value={selectedPreview === '' ? null : selectedPreview}
+                                onChange={(next) => {
+                                    if (next) {
+                                        onPreviewLanguage(Number(next));
+                                    }
+                                }}
+                                w={160}
+                                size="xs"
+                                comboboxProps={{ withinPortal: true }}
+                            />
+                        )}
+                        {showExport && (
+                            <Button
+                                component="a"
+                                href={onExport}
+                                download
+                                variant="light"
+                                size="xs"
+                                leftSection={<IconDownload size={14} aria-hidden="true" />}
+                            >
+                                {exportLabel}
+                            </Button>
+                        )}
+                        {canCreate && (
+                            <Button leftSection={<IconPlus size={16} aria-hidden="true" />} onClick={onAdd}>
+                                {addLabel}
+                            </Button>
+                        )}
+                    </Group>
                 </Group>
             )}
             {(state.controls.length > 0 || narrowed) && (

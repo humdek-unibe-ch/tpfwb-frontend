@@ -9,7 +9,8 @@ import { SectionInspectorHeader } from '../SectionInspectorHeader';
 
 /**
  * The section inspector passes Save and Delete only to a caller who may use
- * them; without the handlers the header draws neither, and Export stays.
+ * them, and Export only to a holder of admin.page.export (F691); without a handler
+ * the header does not draw its button.
  */
 describe('SectionInspectorHeader rights', () => {
     const base = { title: 'text', idLabel: 'ID 5', badges: [], onExport: vi.fn() };
@@ -27,5 +28,12 @@ describe('SectionInspectorHeader rights', () => {
 
         expect(screen.getByRole('button', { name: /Save/ })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Delete section' })).toBeInTheDocument();
+    });
+
+    it('draws no Export without its handler', () => {
+        renderWithProviders(<SectionInspectorHeader {...base} onExport={undefined} onSave={vi.fn()} />);
+
+        expect(screen.queryByRole('button', { name: /Export/ })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Save/ })).toBeInTheDocument();
     });
 });

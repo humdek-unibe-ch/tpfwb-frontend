@@ -4,17 +4,21 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import { Button, Checkbox, Group, Select, Stack, Text } from '@mantine/core';
+import { useState } from 'react';
+import { Button, Checkbox, Group, Select, Stack, Switch, Text } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 import type { IFormListSource } from '../../../../../../types/responses/admin/admin.types';
+import { FieldLabelWithTooltip } from '../../../ui/field-label-with-tooltip/FieldLabelWithTooltip';
 import { FormListItemFrame } from './FormListItemFrame';
 import { FormListJsonShell } from './FormListJsonShell';
 import {
     FORM_LIST_COLUMN_FORMATS,
     FORM_LIST_LIMITS,
+    addAllColumns,
     defaultFormatFor,
     fieldOptions,
     flagOf,
+    hasEntryDateColumn,
     labelOfField,
     moveItem,
     parseObjectList,
@@ -22,6 +26,7 @@ import {
     replaceItem,
     stringifyList,
     textOf,
+    toggleEntryDateColumn,
     typeOfField,
     withKey,
     type TJsonObject,
@@ -66,27 +71,39 @@ function ColumnRows({ items, source, disabled, onItems }: IColumnRowsProps) {
     const used = items.map((item) => textOf(item.field));
     const free = fieldOptions(source, 'column').filter((option) => !used.includes(option.value));
     const atLimit = items.length >= FORM_LIST_LIMITS.columns;
+    const [skippedLabels, setSkippedLabels] = useState<string[]>([]);
 
     const addColumn = (field: string) => {
         const type = typeOfField(source, field);
         const format = defaultFormatFor(type, field);
+        setSkippedLabels([]);
         onItems([...items, withKey(withKey({ field }, 'sortable', true), 'format', format === 'text' ? '' : format)]);
     };
 
     const addAll = () => {
-        const next = [...items];
-        for (const option of free) {
-            if (next.length >= FORM_LIST_LIMITS.columns) {
-                break;
-            }
-            const format = defaultFormatFor(option.type, option.value);
-            next.push(withKey(withKey({ field: option.value }, 'sortable', true), 'format', format === 'text' ? '' : format));
-        }
-        onItems(next);
+        const result = addAllColumns(items, source);
+        setSkippedLabels(result.skippedLabels);
+        onItems(result.items);
     };
 
     return (
         <Stack gap="xs">
+            <Switch
+                size="sm"
+                label={
+                    <FieldLabelWithTooltip
+                        label="Show entry date"
+                        tooltip="Adds a column with the date the entry was made. You can rename and move it like any other column."
+                    />
+                }
+                checked={hasEntryDateColumn(items)}
+                onChange={(event) => {
+                    setSkippedLabels([]);
+                    onItems(toggleEntryDateColumn(items, event.currentTarget.checked));
+                }}
+                disabled={disabled}
+            />
+
             {items.length === 0 && (
                 <Text size="sm" c="dimmed">
                     No columns: an own-entries list then shows every field of the table; a list of other people&apos;s records needs columns.
@@ -196,10 +213,15 @@ function ColumnRows({ items, source, disabled, onItems }: IColumnRowsProps) {
                     onClick={addAll}
                     disabled={disabled || atLimit || free.length === 0}
                 >
-                    Add all
+                    Add all fields
                 </Button>
             </Group>
-            {atLimit && (
+            {skippedLabels.length > 0 && (
+                <Text size="xs" c="orange">
+                    A list shows at most {FORM_LIST_LIMITS.columns} columns. Not added: {skippedLabels.join(', ')}
+                </Text>
+            )}
+            {atLimit && skippedLabels.length === 0 && (
                 <Text size="xs" c="dimmed">
                     A list shows at most {FORM_LIST_LIMITS.columns} columns.
                 </Text>

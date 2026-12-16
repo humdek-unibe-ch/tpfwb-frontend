@@ -32,6 +32,7 @@ export function FormListSsrProvider({ value, children }: IFormListSsrProviderPro
  *
  * 1. A seed the server rendered for exactly this URL state wins; its age is the
  *    render time, so hydration trusts it and fetches nothing.
+ *    A seed in another language than the visitor's now is no seed: it would stay on screen.
  * 2. Without one, the list the page payload carries (rendered for a URL
  *    without list parameters) is used when this URL has none either; its age
  *    is unknown, so it is shown and read again once.
@@ -41,6 +42,7 @@ export function useFormListSeed(
     sectionId: number,
     listKey: string,
     search: string,
+    languageId: number,
     pageState: IFormListState | undefined,
     pageError: IFormListError | undefined,
 ): IFormListSeed | null {
@@ -48,7 +50,7 @@ export function useFormListSeed(
     const own = normalizedOwnQuery(search, listKey);
 
     return useMemo(() => {
-        const match = ssr?.seeds.find((seed) => seed.sectionId === sectionId && seed.query === own);
+        const match = ssr?.languageId !== languageId ? undefined : ssr.seeds.find((seed) => seed.sectionId === sectionId && seed.query === own);
         if (match && ssr) {
             return { state: match.state, error: match.error, renderedAt: ssr.renderedAt };
         }
@@ -56,5 +58,5 @@ export function useFormListSeed(
             return { state: pageState ?? null, error: pageError ?? null, renderedAt: null };
         }
         return null;
-    }, [ssr, sectionId, own, pageState, pageError]);
+    }, [ssr, sectionId, own, languageId, pageState, pageError]);
 }

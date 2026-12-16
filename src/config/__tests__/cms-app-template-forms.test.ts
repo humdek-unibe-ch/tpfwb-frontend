@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
  * its direct input children are the form body (list-as-form). No nested `form-record` / `form-log`,
  * and no separate form page (the old model kept one "Add new" page shown in a modal). The list
  * draws the dialog and names the mode itself ("Add ..." / "Edit ..."). Public pages only read the
- * same table (`data-view`, `entry-record`), so the inputs are never defined twice.
+ * same table (`data-view`, including one-record detail pages), so the inputs are never defined twice.
  */
 interface IBundleSection {
     section_name?: string;
@@ -116,28 +116,64 @@ describe('CMS app template forms', () => {
         const { pages } = JSON.parse(readFileSync(join(DIR, file), 'utf8')) as { pages: IBundlePage[] };
         return pages.flatMap((page) => dataViewsOf(page).filter((view) => propertyValue(view, 'list_layout') === 'custom').map((view) => ({ file, view })));
     });
+    const listCustomViews = customViews.filter(({ view }) => propertyValue(view, 'view_mode') !== 'record');
+    const recordCustomViews = customViews.filter(({ view }) => propertyValue(view, 'view_mode') === 'record');
 
-    it('the events, the contact directory and the testimonials are data views with a record template', () => {
-        expect(customViews.map(({ file }) => file).sort()).toEqual([
+    it('list-mode custom data views still include the card templates of events, contacts and testimonials', () => {
+        const files = [...new Set(listCustomViews.map(({ file }) => file))].sort();
+        expect(files).toEqual(expect.arrayContaining([
             'contact-directory.bundle.json',
             'events.bundle.json',
             'testimonials.bundle.json',
-        ]);
+        ]));
     });
 
-    it.each(customViews)('$file: the record template holds sections, no form or list, and the holder has classes', ({ view }) => {
+    it.each(listCustomViews)('$file: the list record template holds sections, no form or list, and the holder has classes', ({ view }) => {
         const children = view.children ?? [];
         expect(children.length, 'the template has a root section').toBeGreaterThan(0);
-        expect(propertyValue(view, 'list_row_css').trim(), 'the element that holds the records is a responsive grid').toMatch(/grid-cols-1/);
+        const rowCss = propertyValue(view, 'list_row_css').trim();
+        // FAQ keeps layout classes on an outer accordion; card grids name columns here.
+        if (rowCss !== '') {
+            expect(rowCss, 'the element that holds the records is a responsive grid').toMatch(/grid-cols-1/);
+        }
         expect(
             flatten(children).filter((section) => /^(entry-|data-view|form-)/.test(section.style_name)),
             'a record template draws a record, not another list or form',
         ).toEqual([]);
     });
 
+    it.each(recordCustomViews)('$file: a one-record view holds sections and no nested list or form', ({ view }) => {
+        const children = view.children ?? [];
+        expect(children.length, 'the template has a root section').toBeGreaterThan(0);
+        expect(
+            flatten(children).filter((section) => /^(entry-|data-view|form-)/.test(section.style_name)),
+            'a one-record page draws the record, not another list or form',
+        ).toEqual([]);
+    });
+
     it.each(customViews)('$file: every token of the record template is a column of the view', ({ view }) => {
         const columns = new Set((JSON.parse(propertyValue(view, 'list_columns')) as Array<{ field: string }>).map((column) => column.field));
-        const known = (token: string): boolean => SYSTEM_TOKENS.has(token) || columns.has(token) || (token.startsWith('_') && token.endsWith('_label') && columns.has(token.slice(1, -6)));
+        const known = (token: string): boolean => {
+            if (SYSTEM_TOKENS.has(token) || columns.has(token)) {
+                return true;
+            }
+            // Option label of one value: `_status_label` → column `status`.
+            if (token.startsWith('_') && token.endsWith('_label') && columns.has(token.slice(1, -6))) {
+                return true;
+            }
+            // Multi-select labels: `_tags_labels` → column `tags`.
+            if (token.startsWith('_') && token.endsWith('_labels') && columns.has(token.slice(1, -7))) {
+                return true;
+            }
+            // File / image helpers the server exposes next to the column: `image__url`, `attachments__links`.
+            if (token.endsWith('__url') && columns.has(token.slice(0, -5))) {
+                return true;
+            }
+            if (token.endsWith('__links') && columns.has(token.slice(0, -7))) {
+                return true;
+            }
+            return false;
+        };
 
         const unknown = [...new Set(tokensOf(view.children ?? []))].filter((token) => !known(token));
         expect(unknown, 'tokens the view does not project').toEqual([]);

@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: CMS administrators and content editors (non-technical).  
 Status: active.  
 Applies to: TPF Workbench frontend Host Admin.  
-Last verified: 2026-11-13.  
+Last verified: 2026-12-15.  
 Source of truth: `/admin/cms-apps` UI behaviour.
 
 ## Quick start: Team Members demo
@@ -55,13 +55,19 @@ hides the record (and its images / downloads) from visitors again. Images on
 public cards use the page-scoped file URL; anyone who may open the page may open
 those files.
 
-### Language preview (optional)
+### Language preview and export (optional)
 
-Apps built before the entry list use an **entry-table** section (page editor → CMS
-list page). Enable **Show language preview** there and a language dropdown appears
-above the grid so you can check how translatable columns read in each locale. The
-toggle is off by default. The entry list needs no such switch: translatable inputs
-carry a value per language inside the form.
+On an **entry-form-list** or a **data-view** in list mode, turn on **Show language
+preview** to get a language dropdown above that list only (it does not change the
+page language). Turn on **Allow CSV export** for a download of the rows you see
+with your current search and filters. Both switches are off in one-record mode.
+
+### One-record detail pages
+
+A public detail page such as `/news/{record_id}` is a **data-view** with What to
+show set to **One record** and **Record from address** set to the `{record_id}`
+part of the page address. The page shows that one entry (or the "not found" text)
+and never the list chrome.
 
 ## Make a public page more compact or more spacious
 
@@ -98,8 +104,9 @@ a template instead. The wizard previews the pages it creates:
 
 - **CMS list** `/cms/<base>` — one entry list with its form (add, edit, delete,
   restore);
-- **Public list** `/<base>` — a read-only list of the same records;
-- **Public detail** `/<base>/{record_id}` — one record.
+- **Public list** `/<base>` — a read-only `data-view` of the same records;
+- **Public detail** `/<base>/{record_id}` — a `data-view` in one-record mode
+  (example: `/news/{record_id}`).
 
 With **Create a new form + data table** the form is defined once, inside the CMS
 list, and the public pages read its table. A new form always needs the CMS list.

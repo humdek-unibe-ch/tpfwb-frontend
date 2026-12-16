@@ -268,6 +268,51 @@ export function defaultFormatFor(type: string, field: string): string {
     }
 }
 
+/** Column shape for the "Show entry date" switch (D310). */
+export const ENTRY_DATE_COLUMN: TJsonObject = {
+    field: 'entry_date',
+    format: 'date',
+    sortable: true,
+};
+
+/**
+ * Append every free table field as a column, up to the column limit.
+ * Returns the new list and the labels of fields that did not fit.
+ */
+export function addAllColumns(
+    items: readonly TJsonObject[],
+    source: IFormListSource | null,
+): { items: TJsonObject[]; skippedLabels: string[] } {
+    const used = new Set(items.map((item) => textOf(item.field)));
+    const free = fieldOptions(source, 'column').filter((option) => !used.has(option.value));
+    const next = [...items];
+    const skippedLabels: string[] = [];
+    for (const option of free) {
+        if (next.length >= FORM_LIST_LIMITS.columns) {
+            skippedLabels.push(option.label);
+            continue;
+        }
+        const format = defaultFormatFor(option.type, option.value);
+        next.push(withKey(withKey({ field: option.value }, 'sortable', true), 'format', format === 'text' ? '' : format));
+    }
+    return { items: next, skippedLabels };
+}
+
+/**
+ * Add the entry-date column first, or remove every entry_date column.
+ */
+export function toggleEntryDateColumn(items: readonly TJsonObject[], show: boolean): TJsonObject[] {
+    const without = items.filter((item) => textOf(item.field) !== 'entry_date');
+    if (!show) {
+        return without;
+    }
+    return [{ ...ENTRY_DATE_COLUMN }, ...without];
+}
+
+export function hasEntryDateColumn(items: readonly TJsonObject[]): boolean {
+    return items.some((item) => textOf(item.field) === 'entry_date');
+}
+
 /** Which fields fit a control: a number range needs numbers, a date range dates, a switch a boolean. */
 export function fieldFitsControl(controlType: string, fieldType: string): boolean {
     switch (controlType) {

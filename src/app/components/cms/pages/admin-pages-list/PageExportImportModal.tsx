@@ -63,6 +63,8 @@ import { AdminApi } from '../../../../../api/admin';
 import { AdminNavigationApi } from '../../../../../api/admin/navigation.api';
 import { useImportNavigationMutation, useImportPagesMutation } from '../../../../../hooks/mutations';
 import { useAllGroups } from '../../../../../hooks/useGroups';
+import { useAuthUser } from '../../../../../hooks/useUserData';
+import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
 import { type IAdminPage } from '../../../../../types/responses/admin/admin.types';
 import {
     type IPageBundle,
@@ -98,7 +100,14 @@ function isNavigationBundle(candidate: TImportableBundle | null): candidate is I
 export function PageExportImportModal({ opened, onClose, pages, initialTab = 'export' }: IPageExportImportModalProps) {
     const router = useRouter();
     const [userSelectedTab, setUserSelectedTab] = useState<string | null>(null);
-    const activeTab = userSelectedTab ?? initialTab;
+    // Each tab is offered to holders of its route's right; the server checks them again (rule 4.14).
+    const { permissionChecker } = useAuthUser();
+    const canExportPages = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_EXPORT) ?? false;
+    const canImportPages = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_CREATE) ?? false;
+    const wantedTab = userSelectedTab ?? initialTab;
+    const activeTab = wantedTab === 'export'
+        ? (canExportPages ? 'export' : 'import')
+        : (canImportPages ? wantedTab : 'export');
 
     // ---- Export state ----
     const [selectedExportIds, setSelectedExportIds] = useState<string[]>([]);
@@ -469,15 +478,21 @@ export function PageExportImportModal({ opened, onClose, pages, initialTab = 'ex
         >
             <Tabs value={activeTab} onChange={handleTabChange}>
                 <Tabs.List>
-                    <Tabs.Tab value="export" leftSection={<IconDownload size="0.9rem" />}>
-                        Export
-                    </Tabs.Tab>
-                    <Tabs.Tab value="import" leftSection={<IconUpload size="0.9rem" />}>
-                        Import
-                    </Tabs.Tab>
-                    <Tabs.Tab value="examples" leftSection={<IconLayoutGrid size="0.9rem" />}>
-                        Start from template
-                    </Tabs.Tab>
+                    {canExportPages && (
+                        <Tabs.Tab value="export" leftSection={<IconDownload size="0.9rem" />}>
+                            Export
+                        </Tabs.Tab>
+                    )}
+                    {canImportPages && (
+                        <Tabs.Tab value="import" leftSection={<IconUpload size="0.9rem" />}>
+                            Import
+                        </Tabs.Tab>
+                    )}
+                    {canImportPages && (
+                        <Tabs.Tab value="examples" leftSection={<IconLayoutGrid size="0.9rem" />}>
+                            Start from template
+                        </Tabs.Tab>
+                    )}
                 </Tabs.List>
 
                 {/* ---------------- Export ---------------- */}

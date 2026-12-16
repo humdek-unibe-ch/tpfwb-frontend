@@ -821,6 +821,11 @@ async function bringUpStack(o) {
             'opcache.enable_cli=1',
             '-d',
             'opcache.validate_timestamps=0',
+            // On Windows every `php -S` of one user shares one opcache, which lives as long as any of them runs.
+            // Without its own id this server would get compiled files (routes, sources) an earlier stack cached,
+            // and with timestamps off it would never notice that they changed.
+            '-d',
+            `opcache.cache_id=tpfwb-e2e-${o.backendPort}-${process.pid}-${Date.now()}`,
             '-S',
             `${o.backendHost}:${o.backendPort}`,
             '-t',

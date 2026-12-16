@@ -3,7 +3,7 @@
 Audience: Frontend developers and testers.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-10 (access walk: screens by `canOpenAdminScreen`, the language switch exception; earlier: kept-alive stack isolated from the profile runs; exclusive start, honest stop, console-rule self-test; profile build excludes `.next/dev`).
+Last verified: 2026-12-15 (own opcache per stack); 2026-12-10 (access walk: screens by `canOpenAdminScreen`, the language switch exception; earlier: kept-alive stack isolated from the profile runs; exclusive start, honest stop, console-rule self-test; profile build excludes `.next/dev`).
 Source of truth: `scripts/e2e-stack.mjs` (`PROFILES`, `up`, `down`), `scripts/e2e-stack-lifecycle.mjs`, `scripts/e2e-stack-shared.mjs`, `scripts/test-dev.mjs`, `e2e/utils/shots.ts`, `package.json`, `e2e/`.
 
 Every Playwright suite runs through one harness, `scripts/e2e-stack.mjs`. It starts the test services, resets the test database, starts the backend and the built frontend, runs the suite and stops everything again. A profile is a spec folder plus one line in `PROFILES` plus one npm script. For a quick look at a screen while you work, the same harness also keeps a stack alive between runs (next section).
@@ -72,7 +72,7 @@ The kept-alive stack and the profile runs (`test:golden`, `test:a11y`, …) own 
 | Next output | `next build` + `next start` in `.next` | `next dev` in `.next/dev` (generated route types in `.next/dev/types` are removed only when no dev server runs) |
 | Owned processes | its own servers | its runner, servers and the processes that hold its ports |
 
-With `DATABASE_URL` set (CI) a profile run uses that URL, as before. Your edits stay visible: the frontend is not copied (`next dev` recompiles); an edit in the backend checkout shows in the kept-alive stack after the next `e2e:up --reset` (the copy is refreshed at every start, and the backend runs with `opcache.validate_timestamps=0`, as before). The Docker test services (MySQL, Redis, Mercure) are shared containers; a profile run's `TPFWB_E2E_STOP_DOCKER=1` leaves them up while the other stack still uses them.
+With `DATABASE_URL` set (CI) a profile run uses that URL, as before. Your edits stay visible: the frontend is not copied (`next dev` recompiles); an edit in the backend checkout shows in the kept-alive stack after the next `e2e:up --reset` (the copy is refreshed at every start, and the backend runs with `opcache.validate_timestamps=0`, as before). Every stack's backend has its own `opcache.cache_id`: on Windows all `php -S` processes of one user share one opcache, so without it a run served compiled routes and sources that an earlier, still running stack had cached. The Docker test services (MySQL, Redis, Mercure) are shared containers; a profile run's `TPFWB_E2E_STOP_DOCKER=1` leaves them up while the other stack still uses them.
 
 `.e2e-stack/state.json` (git-ignored) holds `backendUrl`, `frontendUrl`, `mercureUrl`, `database`, `startedAt`, `fixturePlugins`, `pids` (`runner`, `backend`, `frontend`, and `backendServer` / `frontendServer`, the processes that hold the ports) and, for the people who read it, `backendDir`, `redisUrl` and `mercureTopicPrefix`; `.e2e-stack/up.log` and the server logs sit next to it. `test:dev` runs one Playwright worker on Windows (single-threaded `php -S`).
 

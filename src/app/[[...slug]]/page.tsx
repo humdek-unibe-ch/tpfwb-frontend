@@ -157,7 +157,7 @@ export default async function SlugPage({
     }
 
     return (
-        <FormListSsrProvider value={buildFormListSsrValue(page.sections, search)}>
+        <FormListSsrProvider value={buildFormListSsrValue(page.sections, search, languageId)}>
             <DynamicPageClient
                 keyword={page.keyword}
                 initialPageId={page.id}

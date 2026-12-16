@@ -14,11 +14,10 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Migration order (lowest risk first):
  *   1. API endpoint constants -> `@tpfwb/shared` ENDPOINTS.
- *   2. JSON-Logic condition evaluator -> shared `evaluateCondition`.
- *   3. {{field}} interpolator (PageDb mirror) -> shared `replaceCalcedValues`.
- *   4. Mantine semantic types (`TMantineSize`, ...) -> shared types.
- *   5. Per-style interfaces (~70 files) -> shared `IFooStyle`.
- *   6. Style registry helpers -> shared registry APIs.
+ *   2. {{field}} interpolator (PageDb mirror) -> shared `replaceCalcedValues`.
+ *   3. Mantine semantic types (`TMantineSize`, ...) -> shared types.
+ *   4. Per-style interfaces (~70 files) -> shared `IFooStyle`.
+ *   5. Style registry helpers -> shared registry APIs.
  */
 
 export * from '@tpfwb/shared';
