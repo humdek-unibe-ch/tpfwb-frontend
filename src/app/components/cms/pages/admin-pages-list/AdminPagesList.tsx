@@ -77,6 +77,9 @@ export function AdminPagesList({ onPageSelect }: AdminPagesListProps) {
     const setShowDeleted = useSetShowDeletedPages();
     const { pages, isLoading, error } = useAdminPages();
     const restorePage = useRestorePage();
+    // The export / import window needs the export right or, to import, the create right.
+    const mayExportOrImport = (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_EXPORT) ?? false)
+        || (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_CREATE) ?? false);
     const mayShowDeletedSwitch = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_DELETE) ?? false;
     const { data: cmsApps = [] } = useCmsAppsQuery({}, permissionChecker?.canReadCmsApps() ?? false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -331,17 +334,19 @@ export function AdminPagesList({ onPageSelect }: AdminPagesListProps) {
                 >
                     CMS Apps
                 </Button>
-                <Button
-                    variant="light"
-                    size="xs"
-                    leftSection={<IconTransfer size="0.9rem" />}
-                    onClick={() => {
-                        setExportImportTab('export');
-                        setExportImportOpen(true);
-                    }}
-                >
-                    Export / Import
-                </Button>
+                {mayExportOrImport && (
+                    <Button
+                        variant="light"
+                        size="xs"
+                        leftSection={<IconTransfer size="0.9rem" />}
+                        onClick={() => {
+                            setExportImportTab('export');
+                            setExportImportOpen(true);
+                        }}
+                    >
+                        Export / Import
+                    </Button>
+                )}
             </Group>
 
             <PageExportImportModal
