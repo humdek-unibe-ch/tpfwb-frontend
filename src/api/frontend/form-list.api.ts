@@ -24,6 +24,22 @@ import {
     type IFormListVersionResponse,
 } from '../../shared';
 
+/** Query of a list state or export download (same parameters). */
+function listRequestParams(request: IFormListStateRequest): URLSearchParams {
+    const params = new URLSearchParams(request.listQuery);
+    params.set('page_id', String(request.pageId));
+    if (request.languageId) {
+        params.set('language_id', String(request.languageId));
+    }
+    if (request.preview) {
+        params.set('preview', '1');
+    }
+    for (const [name, value] of new URLSearchParams(formListRouteQuery(request.route))) {
+        params.append(name, value);
+    }
+    return params;
+}
+
 /** What one read of a list's state asks for. */
 export interface IFormListStateRequest {
     /** The page the list is on (the server checks the list belongs to it). */
@@ -57,23 +73,21 @@ export class FormListApi {
     static async getState(sectionId: number, request: IFormListStateRequest): Promise<IFormListState> {
         // Built from the raw pairs, so duplicates and odd spellings reach the
         // server unchanged and are refused there (never silently "fixed").
-        const params = new URLSearchParams(request.listQuery);
-        params.set('page_id', String(request.pageId));
-        if (request.languageId) {
-            params.set('language_id', String(request.languageId));
-        }
-        if (request.preview) {
-            params.set('preview', '1');
-        }
-        for (const [name, value] of new URLSearchParams(formListRouteQuery(request.route))) {
-            params.append(name, value);
-        }
         const response = await permissionAwareApiClient.get<IFormListStateResponse>(
             API_CONFIG.ENDPOINTS.FORM_LIST_STATE,
             sectionId,
-            { params },
+            { params: listRequestParams(request) },
         );
         return response.data.data;
+    }
+
+    /**
+     * The download link of the CSV for the current list state (same query as `getState`).
+     * Opened as a normal navigation so the BFF can stream the file with the session cookie.
+     */
+    static exportHref(sectionId: number, request: IFormListStateRequest): string {
+        const route = API_CONFIG.ENDPOINTS.FORM_LIST_EXPORT.route(sectionId);
+        return `${API_CONFIG.BASE_URL}${route}?${listRequestParams(request).toString()}`;
     }
 
     /** Run a configured quick action on one record. The body carries nothing but the page and the version seen. */
