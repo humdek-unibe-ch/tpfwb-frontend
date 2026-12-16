@@ -26,6 +26,9 @@ import {
     stringifyList,
     typeOfField,
     valueTexts,
+    addAllColumns,
+    hasEntryDateColumn,
+    toggleEntryDateColumn,
     withField,
     withKey,
     withOperator,
@@ -208,5 +211,25 @@ describe('filter conditions', () => {
         expect(isEmptyFilter(emptyGroup())).toBe(true);
         expect(isEmptyFilter(null)).toBe(true);
         expect(isEmptyFilter(filter)).toBe(false);
+    });
+});
+
+describe('addAllColumns and entry date', () => {
+    it('adds every free field and names those left over at the limit', () => {
+        const already = Array.from({ length: 29 }, (_, index) => ({ field: `pad_${index}` }));
+        const { items, skippedLabels } = addAllColumns(already, SOURCE);
+        expect(items).toHaveLength(30);
+        expect(skippedLabels.length).toBeGreaterThan(0);
+        expect(items[29]?.field).toBe('section_121');
+    });
+
+    it('toggles the entry date column first with format date', () => {
+        const withDate = toggleEntryDateColumn([{ field: 'section_121', sortable: true }], true);
+        expect(withDate).toEqual([
+            { field: 'entry_date', format: 'date', sortable: true },
+            { field: 'section_121', sortable: true },
+        ]);
+        expect(hasEntryDateColumn(withDate)).toBe(true);
+        expect(toggleEntryDateColumn(withDate, false)).toEqual([{ field: 'section_121', sortable: true }]);
     });
 });
