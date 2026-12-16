@@ -23,13 +23,13 @@ import {
     ConditionBuilderField,
     DataConfigField,
     EntryFilterField,
-    EntryRecordFormDataTableField,
     DataTableColumnSelectField,
     ColorPickerField,
     SpacingField,
     MonacoEditorField,
     FormListFieldEditor,
     isFormListEditorField,
+    RouteParameterField,
 } from '../field-components';
 import { FieldLabelContext, useFieldLabel } from '../../../shared/common/field-label-context';
 import type { IFieldConfig } from '../../../../../types/requests/admin/fields.types';
@@ -105,7 +105,7 @@ interface IFieldRendererProps {
  * `textarea` (rich text) and `markdown` / `json` / `css` / `code` types instead,
  * so the editor is driven purely by field TYPE (issue #56).
  */
-const PLAIN_IDENTIFIER_FIELD_NAMES = new Set(['name', 'value', 'title', 'scope', 'load_record_from']);
+const PLAIN_IDENTIFIER_FIELD_NAMES = new Set(['name', 'value', 'title', 'scope']);
 
 // Props shared by the select-language / select-timezone branch components.
 // These are extracted into dedicated components so their data hooks are called
@@ -212,8 +212,10 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
         emailStyles = false,
         sectionId,
         styleName,
-        ownedDataTable,
+        // Kept on the props for callers; was only used by the removed entry-record-form picker.
+        ownedDataTable: _ownedDataTable,
     } = props;
+    void _ownedDataTable;
 
     // Plugin-supplied editor renderers take priority over host built-ins so
     // plugin-owned field types (e.g. `select-survey-js`) stay inside the
@@ -438,13 +440,12 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
         );
     }
 
-    // fields-map is edited only in the section inspector Column mapping panel
-    // (FieldsMapField writes fields_map and the header texts of its columns). The
-    // generic field list must not mount a second editor for the same property.
+    // fields-map belonged to the removed entry-table style; keep a quiet note if
+    // an old section still carries the type so the inspector does not crash.
     if (field.type === 'fields-map') {
         return renderFieldWithBadge(
             <Text size="sm" c="dimmed">
-                Use the Column mapping panel to configure columns and header labels.
+                This column mapping is no longer used.
             </Text>,
         );
     }
@@ -485,6 +486,19 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
         }
         
         return renderFieldWithBadge(<RichTextField {...richTextProps} />);
+    }
+
+    // Record from address: pick a `route.*` part of the page address (never typed).
+    if (field.name === 'load_record_from') {
+        return renderFieldWithBadge(
+            <RouteParameterField
+                fieldId={field.id}
+                value={fieldValue}
+                onChange={onChange}
+                dataVariables={dataVariables}
+                disabled={disabled}
+            />,
+        );
     }
 
     // Text and markdown-inline fields - single-line mention editors. Structural
@@ -608,19 +622,6 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
 
     // Select Data Table field
     if (field.type === 'select-data_table') {
-        if (styleName === 'entry-record-form' && field.name === 'data_table') {
-            return renderFieldWithBadge(
-                <EntryRecordFormDataTableField
-                    field={field}
-                    value={fieldValue}
-                    onChange={onChange}
-                    disabled={disabled}
-                    dataVariables={dataVariables}
-                    ownedDataTable={ownedDataTable}
-                />,
-            );
-        }
-
         if (!field.config) {
             return renderFieldWithBadge(
                 <Box>
