@@ -27,7 +27,8 @@ interface ISectionInspectorHeaderProps {
     badges: Array<{ label: string; color: string }>;
     /** Left out when the caller may not change the section: no Save button. */
     onSave?: () => void;
-    onExport: () => void;
+    /** Left out when the caller may not export pages: no Export button. */
+    onExport?: () => void;
     /** Left out when the caller may not delete the section: no Delete button. */
     onDelete?: () => void;
     saving?: boolean;
@@ -82,14 +83,16 @@ export function SectionInspectorHeader({
                             Save
                         </Button>
                     )}
-                    <Button
-                        leftSection={<IconFileExport size="1rem" />}
-                        onClick={onExport}
-                        variant="default"
-                        disabled={disabled}
-                    >
-                        Export
-                    </Button>
+                    {onExport && (
+                        <Button
+                            leftSection={<IconFileExport size="1rem" />}
+                            onClick={onExport}
+                            variant="default"
+                            disabled={disabled}
+                        >
+                            Export
+                        </Button>
+                    )}
                     {onDelete && <Tooltip label="Delete section" withArrow>
                         <ActionIcon
                             onClick={onDelete}
