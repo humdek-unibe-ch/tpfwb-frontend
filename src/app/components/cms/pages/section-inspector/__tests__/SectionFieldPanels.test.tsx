@@ -15,7 +15,7 @@ SPDX-License-Identifier: MPL-2.0
  * registered (plugin) mobile-only style (`button` = both).
  */
 import { afterAll, beforeAll, describe, it, expect, beforeEach, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
     extendStyleRegistry,
@@ -32,7 +32,7 @@ vi.mock('../section-field-connectors', () => ({
     SectionPropertyField: ({ field }: { field: ISectionField }) => <div>field:{field.name}</div>,
     SectionLanguageSwitch: () => <div>language-switch</div>,
     SectionOptionCatalogEditor: ({ catalogField }: { catalogField: string }) => <div>options-editor:{catalogField}</div>,
-    SectionFieldsMapEditor: () => <div>fields-map-editor</div>,
+    SectionLoopTableEditor: () => <div>loop-table-editor</div>,
 }));
 vi.mock('../../../shared', () => ({
     GlobalFieldRenderer: () => null,
@@ -239,5 +239,67 @@ describe('SectionFieldPanels — platform-aware cards', () => {
         expect(screen.getByText('content:label_submit')).toBeInTheDocument();
         expect(screen.queryByText('field:size')).not.toBeInTheDocument();
         expect(screen.getByText(/1 field/)).toBeInTheDocument();
+    });
+
+    it('switching the mode keeps the other settings', () => {
+        const dataViewFields: ISectionField[] = [
+            makeField('view_mode', false, 'common'),
+            makeField('list_sort', false, 'common'),
+            makeField('list_controls', false, 'common'),
+            makeField('page_size', false, 'common'),
+            makeField('load_record_from', false, 'common'),
+            makeField('label_not_found', true, 'content'),
+        ];
+
+        useSectionFormStore.setState({
+            properties: {
+                view_mode: 'list',
+                list_sort: '[{"field":"entry_date","direction":"desc"}]',
+                list_controls: '[{"id":"status","type":"select","field":"section_1","label":"Status"}]',
+                page_size: '25',
+                load_record_from: 'record_id',
+            },
+        });
+
+        const { rerender } = renderWithProviders(
+            <SectionFieldPanels {...panelProps} fields={dataViewFields} styleName="data-view" />,
+        );
+        expect(screen.getByText('field:list_sort')).toBeInTheDocument();
+        expect(screen.getByText('field:page_size')).toBeInTheDocument();
+        expect(screen.queryByText('field:load_record_from')).not.toBeInTheDocument();
+
+        act(() => {
+            useSectionFormStore.setState({
+                properties: {
+                    ...useSectionFormStore.getState().properties,
+                    view_mode: 'record',
+                },
+            });
+        });
+        rerender(
+            <SectionFieldPanels {...panelProps} fields={dataViewFields} styleName="data-view" />,
+        );
+        expect(screen.queryByText('field:list_sort')).not.toBeInTheDocument();
+        expect(screen.queryByText('field:page_size')).not.toBeInTheDocument();
+        expect(screen.getByText('field:load_record_from')).toBeInTheDocument();
+
+        const stored = useSectionFormStore.getState().properties;
+        expect(stored.list_sort).toBe('[{"field":"entry_date","direction":"desc"}]');
+        expect(stored.list_controls).toBe('[{"id":"status","type":"select","field":"section_1","label":"Status"}]');
+        expect(stored.page_size).toBe('25');
+
+        act(() => {
+            useSectionFormStore.setState({
+                properties: {
+                    ...useSectionFormStore.getState().properties,
+                    view_mode: 'list',
+                },
+            });
+        });
+        rerender(
+            <SectionFieldPanels {...panelProps} fields={dataViewFields} styleName="data-view" />,
+        );
+        expect(screen.getByText('field:list_sort')).toBeInTheDocument();
+        expect(useSectionFormStore.getState().properties.page_size).toBe('25');
     });
 });
