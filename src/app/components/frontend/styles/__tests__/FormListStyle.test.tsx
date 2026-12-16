@@ -61,7 +61,9 @@ vi.mock('../../../../../hooks/useUserData', () => ({ useAuthUser: () => ({ user:
 const page = vi.hoisted(() => ({ route: undefined as Record<string, string> | undefined }));
 
 vi.mock('../../../../../hooks/usePageContentValue', () => ({ usePageContentValue: () => ({ id: 11, route_params: page.route }) }));
-vi.mock('../../../contexts/LanguageContext', () => ({ useLanguageContext: () => ({ currentLanguageId: 1 }) }));
+vi.mock('../../../contexts/LanguageContext', () => ({
+    useLanguageContext: () => ({ currentLanguageId: 1, languages: [{ id: 2, locale: 'en' }, { id: 3, locale: 'de' }] }),
+}));
 
 const api = vi.hoisted(() => ({
     getState: vi.fn(),
@@ -182,14 +184,14 @@ function selected(id: number, title: string, overrides: Partial<IFormListSelecte
 
 function listState(overrides: Partial<IFormListState> = {}): IFormListState {
     return {
-        list: { section_id: 21, page_id: 11, key: 'news', style: 'entry-form-list', layout: 'table', form_presentation: 'modal', form_section_id: 21, table_exists: true, labels: {}, row_css: '', has_template: false },
+        list: { section_id: 21, page_id: 11, key: 'news', style: 'entry-form-list', layout: 'table', form_presentation: 'modal', form_section_id: 21, table_exists: true, labels: {}, row_css: '', has_template: false, view_mode: 'list' },
         columns: [
             { field: 'title', label: 'Title', format: 'text', sortable: true, searchable: true },
             { field: 'status', label: 'Status', format: 'text', sortable: true, searchable: false },
         ],
         controls: [],
         state: { page: 1, page_size: 25, q: null, sort: [{ field: 'entry_date', direction: 'desc' }], filters: {}, record: null, mode: null, query: {} },
-        capabilities: { create: true, search: true, history: false, quick_actions: [] },
+        capabilities: { create: true, search: true, history: false, quick_actions: [], export: false, language_preview: false },
         rows: [row(1, 'Write report', 'open'), row(2, 'Review PR', 'done')],
         pagination: { page: 1, page_size: 25, total: 2, total_pages: 1 },
         selected: null,
@@ -255,6 +257,8 @@ function stateFor(listQuery: string): IFormListState {
                 search: true,
                 history: openMode === 'history',
                 quick_actions: [],
+                export: false,
+                language_preview: false,
             },
         });
     }
@@ -280,6 +284,7 @@ function renderList(options: IRenderOptions = {}) {
     const search = url.includes('?') ? url.slice(url.indexOf('?') + 1) : '';
     const value = {
         renderedAt: Date.now(),
+        languageId: 1,
         // Match the URL the page was opened with, the way the slug page builds SSR seeds.
         seeds: [{ sectionId: 21, query: normalizedOwnQuery(search, listKey), state: seedError ? null : seed, error: seedError ?? null }],
     };
@@ -375,7 +380,7 @@ describe('first paint', () => {
     });
 
     it('shows no add button to a visitor who may not create', () => {
-        renderList({ seed: listState({ capabilities: { create: false, search: true, history: false, quick_actions: [] } }) });
+        renderList({ seed: listState({ capabilities: { create: false, search: true, history: false, quick_actions: [], export: false, language_preview: false } }) });
 
         expect(screen.queryByRole('button', { name: 'Add entry' })).not.toBeInTheDocument();
     });
@@ -765,7 +770,7 @@ describe('deleting', () => {
 describe('quick actions', () => {
     const withAction = () =>
         listState({
-            capabilities: { create: true, search: true, history: false, quick_actions: [{ id: 'done', label: 'Mark done', confirm: 'Mark this entry done?' }] },
+            capabilities: { create: true, search: true, history: false, quick_actions: [{ id: 'done', label: 'Mark done', confirm: 'Mark this entry done?' }], export: false, language_preview: false },
             rows: [row(1, 'Write report', 'open', { quick_actions: ['done'] }), row(2, 'Review PR', 'done')],
         });
 
@@ -804,6 +809,8 @@ describe('quick actions', () => {
                     search: true,
                     history: false,
                     quick_actions: [{ id: 'approve', label: 'Freigeben', confirm: 'Wirklich freigeben?' }],
+                    export: false,
+                    language_preview: false,
                 },
                 state: {
                     page: 1,
@@ -899,7 +906,7 @@ describe('the route of the page', () => {
 describe('the draft of the page', () => {
     const withAction = () =>
         listState({
-            capabilities: { create: true, search: true, history: false, quick_actions: [{ id: 'done', label: 'Mark done', confirm: 'Mark this entry done?' }] },
+            capabilities: { create: true, search: true, history: false, quick_actions: [{ id: 'done', label: 'Mark done', confirm: 'Mark this entry done?' }], export: false, language_preview: false },
             rows: [row(1, 'Write report', 'open', { quick_actions: ['done'] })],
         });
 
@@ -942,8 +949,8 @@ describe('the draft of the page', () => {
 describe('a list that only shows', () => {
     it('has no write control at all and links to the detail page when the author set one', () => {
         const view = listState({
-            list: { section_id: 21, page_id: 11, key: 'news', style: 'data-view', layout: 'table', form_presentation: 'page', form_section_id: null, table_exists: true, labels: {}, row_css: '', has_template: false },
-            capabilities: { create: false, search: true, history: false, quick_actions: [] },
+            list: { section_id: 21, page_id: 11, key: 'news', style: 'data-view', layout: 'table', form_presentation: 'page', form_section_id: null, table_exists: true, labels: {}, row_css: '', has_template: false, view_mode: 'list' },
+            capabilities: { create: false, search: true, history: false, quick_actions: [], export: false, language_preview: false },
             rows: [row(1, 'Open day', 'public', { can_update: false, can_delete: false, detail_url: '/events/1' })],
         });
         renderList({ style: dataViewStyle(), seed: view });
@@ -959,8 +966,8 @@ describe('a data view drawn from sections the author placed inside it', () => {
     /** The data view as the server renders it with the layout `custom`: every record carries its sections. */
     function customView(overrides: Partial<IFormListState['list']> = {}, rows?: IFormListRow[]): IFormListState {
         return listState({
-            list: { section_id: 21, page_id: 11, key: 'news', style: 'data-view', layout: 'custom', form_presentation: 'page', form_section_id: null, table_exists: true, labels: {}, row_css: 'grid grid-cols-2 gap-4', has_template: true, ...overrides },
-            capabilities: { create: false, search: true, history: false, quick_actions: [] },
+            list: { section_id: 21, page_id: 11, key: 'news', style: 'data-view', layout: 'custom', form_presentation: 'page', form_section_id: null, table_exists: true, labels: {}, row_css: 'grid grid-cols-2 gap-4', has_template: true, view_mode: 'list', ...overrides },
+            capabilities: { create: false, search: true, history: false, quick_actions: [], export: false, language_preview: false },
             rows: rows ?? [
                 row(1, 'Open day', 'public', { can_update: false, can_delete: false, sections: [section(101, 'Open day card'), section(102, 'Bern')] }),
                 row(2, 'Lab tour', 'public', { can_update: false, can_delete: false, sections: [section(103, 'Lab tour card'), section(104, 'Zurich')] }),
@@ -1050,7 +1057,7 @@ describe('who is signed in', () => {
         auth.user = { id: 6 };
         api.getState.mockImplementation(() => Promise.resolve(listState({ rows: [row(7, 'Other person entry', 'open')] })));
         view.rerender(
-            <FormListSsrProvider value={{ renderedAt: Date.now(), seeds: [] }}>
+            <FormListSsrProvider value={{ renderedAt: Date.now(), languageId: 1, seeds: [] }}>
                 <FormListStyle style={entryListStyle()} />
             </FormListSsrProvider>,
         );
