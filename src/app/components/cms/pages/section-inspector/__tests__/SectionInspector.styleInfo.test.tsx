@@ -11,6 +11,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 
+const rights = vi.hoisted(() => ({ denied: new Set<string>() }));
+
 const en = { id: 2, locale: 'en-GB', language: 'English (GB)', csvSeparator: ',', isDefault: true };
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -43,7 +45,7 @@ vi.mock('../../../../../../hooks/mutations', () => ({
 }));
 vi.mock('../../../../../../hooks/useSectionUtility', () => ({ useSectionPages: () => ({ data: [], isLoading: false }) }));
 vi.mock('../../../../../../hooks/useUserData', () => ({
-    useAuthUser: () => ({ permissionChecker: { hasPermission: () => true } }),
+    useAuthUser: () => ({ permissionChecker: { hasPermission: (name: string) => !rights.denied.has(name) } }),
 }));
 vi.mock('../../../shared/field-components/form-list/useLiveFormListSource', () => ({
     useLiveFormListSource: () => undefined,
@@ -79,5 +81,15 @@ describe('SectionInspector style information', () => {
         expect(screen.getByText('Section Information')).toBeInTheDocument();
         expect(screen.queryByText(/TYPE ID/)).not.toBeInTheDocument();
         expect(screen.queryByText('Type')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
+    });
+
+    it('offers no Export without admin.page.export, the right of its route (F691)', async () => {
+        rights.denied.add('admin.page.export');
+        renderWithProviders(<SectionInspector pageId={12} sectionId={238} />);
+
+        expect(await screen.findByText('TEXT-INPUT')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Export' })).not.toBeInTheDocument();
+        rights.denied.clear();
     });
 });
