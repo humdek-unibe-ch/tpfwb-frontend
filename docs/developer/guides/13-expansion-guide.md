@@ -92,27 +92,19 @@ switch (style.style_name) {
 
 ## Adding New Permissions
 
-1. **Define permission constants**:
-```typescript
-// src/constants/permissions.constants.ts
-export const PERMISSIONS = {
-    NEW_FEATURE_VIEW: 'new-feature.view',
-    NEW_FEATURE_CREATE: 'new-feature.create',
-} as const;
-```
+Permission names are owned by the backend and published through `@tpfwb/shared`.
+Do not type a new `'admin....'` string into the web app.
 
-2. **Use in components**:
-```typescript
-// Permission-protected component
-const hasCreatePermission = hasPermission(PERMISSIONS.NEW_FEATURE_CREATE);
+1. Add the permission in the backend (migration / ACL source of truth).
+2. In `tpfwb-shared`, run `npm run generate:permissions` so the shared map and
+   types include it, then publish that shared version.
+3. Pin the new shared version in the frontend and import `PERMISSIONS` from
+   `src/types/auth/jwt-payload.types.ts` (a re-export of `@tpfwb/shared`).
 
-return (
-    <div>
-        {hasCreatePermission && (
-            <Button onClick={handleCreate}>Create New Item</Button>
-        )}
-    </div>
-);
+```typescript
+import { PERMISSIONS } from '../../../types/auth/jwt-payload.types';
+
+const hasCreatePermission = hasPermission(PERMISSIONS.ADMIN_WIDGET_CREATE);
 ```
 
 ---
