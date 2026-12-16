@@ -67,6 +67,13 @@ export const CONSOLE_ALLOWLIST: ReadonlyArray<{ pattern: RegExp; url?: RegExp; w
         url: /\/admin\/texts\/system(\?|$)/,
         why: 'a save over a text someone else changed is refused 409 on purpose',
     },
+    {
+        // A hidden or missing page (and a one-record address with no matching entry) answers 404; the
+        // page shows the not-found text. The CMS-apps public journeys assert that screen (P7).
+        pattern: /Failed to load resource: the server responded with a status of 404/,
+        url: /\/api\/(pages\/(resolve|by-keyword)|lists\/\d+\/state)/,
+        why: 'a page or record the person may not see answers 404 on purpose; cms-apps-public asserts the screen',
+    },
 ];
 
 export interface IPageShots {
