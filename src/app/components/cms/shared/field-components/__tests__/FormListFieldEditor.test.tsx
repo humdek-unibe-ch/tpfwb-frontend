@@ -72,7 +72,7 @@ describe('which fields are edited as rows', () => {
             expect(isFormListEditorField('entry-form-list', field)).toBe(true);
             expect(isFormListEditorField('data-view', field)).toBe(true);
         }
-        expect(isFormListEditorField('entry-table', 'list_columns')).toBe(false);
+        expect(isFormListEditorField('form-record', 'list_columns')).toBe(false);
         expect(isFormListEditorField('entry-form-list', 'page_size')).toBe(false);
         expect(isFormListEditorField(undefined, 'list_columns')).toBe(false);
     });
@@ -150,7 +150,7 @@ describe('the columns editor', () => {
         const onText = vi.fn();
         renderWithProviders(<Harness fieldName="list_columns" initial="[]" onText={onText} />);
 
-        await userEvent.click(screen.getByRole('button', { name: 'Add all' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Add all fields' }));
 
         const written = lastJson(onText) as Array<Record<string, unknown>>;
         expect(written.map((column) => column.field)).toEqual(['section_121', 'section_122', 'section_124', 'entry_date']);
