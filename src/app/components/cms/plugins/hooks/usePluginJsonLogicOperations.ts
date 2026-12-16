@@ -4,17 +4,9 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { useQuery } from '@tanstack/react-query';
 import type { IPluginManifestJsonLogicOperation } from '@tpfwb/shared/plugin-sdk';
+import type { IPublicPluginManifest } from '@tpfwb/shared';
 import { fetchPluginsManifest } from '../../../../../api/plugins-manifest.api';
 import { REACT_QUERY_CONFIG } from '../../../../../config/react-query.config';
-
-interface IManifestOpsEntry {
-    enabled?: boolean;
-    jsonLogicOperations?: IPluginManifestJsonLogicOperation[];
-}
-
-interface IManifestOpsPayload {
-    plugins?: IManifestOpsEntry[];
-}
 
 /**
  * Declared JSON Logic operations of enabled plugins (C16).
@@ -28,7 +20,7 @@ export function usePluginJsonLogicOperations(enabled = true) {
             try {
                 const resp = await fetchPluginsManifest();
                 if (!resp.ok) return [];
-                const json = (await resp.json()) as { data?: IManifestOpsPayload };
+                const json = (await resp.json()) as { data?: IPublicPluginManifest };
                 const plugins = json.data?.plugins ?? [];
                 const seen = new Set<string>();
                 const ops: IPluginManifestJsonLogicOperation[] = [];
