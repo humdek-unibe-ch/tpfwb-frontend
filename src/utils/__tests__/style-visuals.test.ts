@@ -20,7 +20,7 @@ const SAMPLE_STYLES = [
     // auth
     'login', 'register', 'reset-password', 'two-factor-auth', 'profile', 'not-found',
     // data
-    'data-container', 'entry-list', 'entry-record', 'loop',
+    'entry-form-list', 'data-view', 'loop',
     // nav
     'link', 'button', 'tabs', 'accordion', 'timeline',
     // feedback
@@ -61,15 +61,14 @@ describe('getStyleVisual', () => {
     });
 
     it('is deterministic — the same style always yields the same hue', () => {
-        expect(getStyleVisual('entry-list', false).hue).toBe(getStyleVisual('entry-list', false).hue);
+        expect(getStyleVisual('data-view', false).hue).toBe(getStyleVisual('data-view', false).hue);
         expect(getStyleVisual('input', true).hue).toBe(getStyleVisual('input', false).hue);
     });
 
     // The visuals are a hand-kept list; the shared registry is the catalog the
-    // backend, web and mobile agree on. They drifted once: the backend renamed
-    // `show-user-input` to `entry-table` and added `entry-record-form`, while the
-    // list kept the old name, so both new styles showed the neutral fallback
-    // colour and icon in the section tree and nothing failed.
+    // backend, web and mobile agree on. They drifted once when a style was
+    // renamed or removed and the list kept the old name, so the tree showed
+    // the neutral fallback colour and icon and nothing failed.
     describe('parity with the shared style registry', () => {
         const registryNames = Object.keys(BASE_STYLE_REGISTRY);
 
