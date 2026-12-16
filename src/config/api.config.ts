@@ -1163,6 +1163,11 @@ export const API_CONFIG = {
             route: (sectionId: number) => strip(SHARED_ENDPOINTS.LISTS.STATE(sectionId)),
             permissions: []
         },
+        // CSV of the rows this visitor may see (opened as a download link, never fetched as JSON).
+        FORM_LIST_EXPORT: {
+            route: (sectionId: number) => strip(SHARED_ENDPOINTS.LISTS.EXPORT(sectionId)),
+            permissions: []
+        },
         FORM_LIST_QUICK_ACTION: {
             route: (sectionId: number, recordId: number, actionId: string) =>
                 strip(SHARED_ENDPOINTS.LISTS.QUICK_ACTION(sectionId, recordId, actionId)),
