@@ -117,6 +117,18 @@ describe('AdminNavbar static screens from the registry', () => {
         expect(screen.getByRole('button', { name: 'Automation' })).toBeInTheDocument();
     });
 
+    it('offers the pages export / import window only to a holder of its export or create right (F691)', () => {
+        const name = 'Import / export pages';
+        const { unmount } = renderAs(PERMISSIONS.ADMIN_ACCESS, PERMISSIONS.ADMIN_PAGE_READ);
+        expect(screen.queryByRole('button', { name })).toBeNull();
+        // The group itself stays for a reader, also when no page is visible to them.
+        expect(screen.getByRole('button', { name: 'Pages' })).toBeInTheDocument();
+        unmount();
+
+        renderAs(PERMISSIONS.ADMIN_ACCESS, PERMISSIONS.ADMIN_PAGE_READ, PERMISSIONS.ADMIN_PAGE_EXPORT);
+        expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    });
+
     it('shows Unused Sections in menu and search for a role with only the section read right (F241)', async () => {
         const { container } = renderAs(PERMISSIONS.ADMIN_ACCESS, PERMISSIONS.ADMIN_SECTION_READ);
 
