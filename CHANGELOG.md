@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Lists: a state the server rendered in another language than the account's is read again instead of staying on screen
+- Loop items: a new column keeps its values and texts when it gets its name; the name is fixed once it is saved
+- Export controls (CMS app content, page and section inspector, pages export / import window) are shown only to holders of `admin.page.export`; import and templates only with `admin.page.create`; the data browser no longer asks for option labels without the export right (F691)
+- E2E harness: each stack's PHP server has its own opcache, so a run no longer serves stale routes or code of another running stack on Windows (F689)
+- Pin `@tpfwb/shared` 0.1.2: permissions, auth and page-version types, and the public plugin manifest come from the package (F202, F316, F486, F503)
+- Live sync: a raw `attention` change notice refreshes the Needs attention list and its count (F502)
+- Form lists: one-record `data-view`, CSV export download, per-list language preview; inspector field visibility, route-parameter picker, loop item table, Add all fields / Show entry date (D308–D311)
+- Removed the old `entry-list`, `entry-record`, `entry-record-delete`, `entry-record-form`, `entry-table` and `data-container` renderers and their editors (D303)
 - Brand icon from `@tpfwb/shared` 0.1.1 via `npm run brand:sync` (`icon.svg` / `icon-negative.svg`); favicon is now valid SVG (D297)
 - Node 26 and PHP 8.5 in CI workflows and the production image (`node:26-bookworm-slim`) (D294)
 
