@@ -12,7 +12,8 @@ import styles from './FormList.module.css';
 
 interface IFormListRecordViewProps {
     columns: readonly IFormListColumn[];
-    selected: IFormListSelected;
+    /** The open record, or the one row of a one-record view: only values and the entry date are read. */
+    selected: Pick<IFormListSelected, 'values' | 'entry_date'>;
 }
 
 /** One record, read-only: each configured column as a label and its value. */
