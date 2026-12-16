@@ -179,6 +179,10 @@ change, so the flags follow.
 1. Create the server `page.tsx` as usual (wrap content in `AdminShell`).
 2. Make the default export `async` and call the guard **first**:
 
+Permission constant names come from `@tpfwb/shared` (generated from the backend
+ACL). `src/types/auth/jwt-payload.types.ts` re-exports `PERMISSIONS`; never add a
+new permission string in the frontend. See [13-expansion-guide.md](./13-expansion-guide.md).
+
 ```typescript
 import { requireAdminPermission } from '../../_lib/admin-guard';
 import { PERMISSIONS } from '../../../types/auth/jwt-payload.types';
