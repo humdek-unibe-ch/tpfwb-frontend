@@ -51,7 +51,7 @@ export function isContentPagesCandidate(
     return !isCmsSurfaceAdminPage(page);
 }
 
-/** Admin URL that hosts the CMS list (an entry-form-list, or an older entry-table) inside AdminShell. */
+/** Admin URL that hosts the CMS list (entry-form-list / data-view) inside AdminShell. */
 export function cmsAppContentPath(slug: string): string {
     return `/admin/cms-apps/${encodeURIComponent(slug)}/content`;
 }
