@@ -9,6 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryObserver, type QueryKey } from '@tanstack/react-query';
+import { parseSyncMessage } from '@tpfwb/shared';
 import {
     applySyncTags,
     handleSyncMessage,
@@ -165,6 +166,21 @@ describe('sync tag map', () => {
         const jobs = onScreen(['scheduledJobs', 'list', { page: 1 }], { jobs: [] });
 
         applySyncTags(client, ['attention']);
+        await settle();
+
+        expect(list).toHaveBeenCalledTimes(1);
+        expect(count).toHaveBeenCalledTimes(1);
+        expect(jobs).not.toHaveBeenCalled();
+    });
+
+    it('a raw attention message refreshes the list and its count', async () => {
+        const list = onScreen(['attention', 'list', { status: 'open' }], { items: [], open_count: 2 });
+        const count = onScreen(['attention', 'count'], { open_count: 2 });
+        const jobs = onScreen(['scheduledJobs', 'list', { page: 1 }], { jobs: [] });
+
+        const message = parseSyncMessage(JSON.parse('{"v":1,"tags":["attention"]}'));
+        expect(message).not.toBeNull();
+        applySyncTags(client, message!.tags);
         await settle();
 
         expect(list).toHaveBeenCalledTimes(1);
