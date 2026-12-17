@@ -3,7 +3,7 @@
 Audience: Frontend developers and testers.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-15 (own opcache per stack); 2026-12-10 (access walk: screens by `canOpenAdminScreen`, the language switch exception; earlier: kept-alive stack isolated from the profile runs; exclusive start, honest stop, console-rule self-test; profile build excludes `.next/dev`).
+Last verified: 2026-12-17 (debug and Xdebug off); 2026-12-15 (own opcache per stack); 2026-12-10 (access walk: screens by `canOpenAdminScreen`, the language switch exception; earlier: kept-alive stack isolated from the profile runs; exclusive start, honest stop, console-rule self-test; profile build excludes `.next/dev`).
 Source of truth: `scripts/e2e-stack.mjs` (`PROFILES`, `up`, `down`), `scripts/e2e-stack-lifecycle.mjs`, `scripts/e2e-stack-shared.mjs`, `scripts/test-dev.mjs`, `e2e/utils/shots.ts`, `package.json`, `e2e/`.
 
 Every Playwright suite runs through one harness, `scripts/e2e-stack.mjs`. It starts the test services, resets the test database, starts the backend and the built frontend, runs the suite and stops everything again. A profile is a spec folder plus one line in `PROFILES` plus one npm script. For a quick look at a screen while you work, the same harness also keeps a stack alive between runs (next section).
@@ -40,6 +40,12 @@ The problems of one person are collected and reported together at the end of tha
 ## Test database
 
 The harness uses the database in `DATABASE_URL` when it is set (CI sets it to its MySQL 8.0 service). When it is not set (a developer machine), the harness starts `ci_mysql` of the backend's `docker-compose.migration.yml` (MySQL 8.0, strict `sql_mode`, port 3320, data in memory) and uses it, never the server named in the backend's `.env.test.local`: a local server with an empty `sql_mode` accepts writes that CI refuses (F432). With `TPFWB_E2E_SKIP_DOCKER=1` the harness starts nothing, so `ci_mysql` must already run. Symfony's test doctrine config appends `_test` (and `TEST_TOKEN` when set) to that database name. On a developer machine a profile run uses `…/tpfwb_e2e_gate` (final schema `tpfwb_e2e_gate_test`) and the kept-alive stack `…/tpfwb_e2e` (`tpfwb_e2e_test`), so the two never share a schema.
+
+## Debug off
+
+Every stack, profile run and `e2e:up` alike, runs its backend with `APP_DEBUG=0` and `XDEBUG_MODE=off`, like the backend's own tests. With debug on Symfony keeps a backtrace for every query and checks every file on each request. With debug off it also never notices changed code, so the harness deletes the backend's `var/cache/test` and `var/cache/dev` (fixture plugins are installed with it) before its first command, and `var/cache/test` again after the database reset, and compiles them anew.
+
+A 500 then answers a general message; the cause is in the backend log. To read it in the browser, start the stack with `APP_DEBUG=1` in the shell.
 
 ## Fixture plugins (golden / plugin profiles)
 

@@ -616,6 +616,11 @@ function buildBackendEnv(backendDir, kind = 'profile') {
     const quick = kind === 'quick';
     return {
         APP_ENV: 'test',
+        // Xdebug off, as in CI: loaded, it makes every PHP request about 1.6 times as long.
+        XDEBUG_MODE: process.env.XDEBUG_MODE ?? 'off',
+        // Debug off, as in the backend's own tests (F698): debug keeps a backtrace for every query and checks every file on
+        // each request. `APP_DEBUG=1` in the shell turns it on, e.g. to read the message of a 500 in the browser.
+        APP_DEBUG: process.env.APP_DEBUG ?? '0',
         TPFWB_PUBLIC_DIR: path.join(backendDir, 'public'),
         // The backend's test container records Mercure updates in memory; this makes it
         // also send them to the test hub, so open pages receive live-sync notices.
@@ -733,6 +738,10 @@ async function bringUpStack(o) {
         await flushQuickRedis();
     }
 
+    // With debug off Symfony never notices that code or config changed: compile the containers anew for every stack
+    // (`dev` too: the fixture plugins are installed with it).
+    removeBackendTestCacheDir(backendDir, { alsoDev: true });
+
     log('Ensuring JWT test keys exist…');
     await runSoft(
         'php',
@@ -797,6 +806,8 @@ async function bringUpStack(o) {
     // Precompile the Symfony test container so the FIRST HTTP request
     // does not pay the one-time container-compile cost (which would
     // blow the login perf budget on the very first golden login).
+    // Anew: the one compiled before the reset may hold routes and cached values of the old database.
+    removeBackendTestCacheDir(backendDir);
     log('Warming the Symfony test container (cache:warmup)…');
     await runSoft('php', ['bin/console', 'cache:warmup'], { cwd: backendDir, env: backendEnv });
 
