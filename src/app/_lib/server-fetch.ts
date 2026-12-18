@@ -54,6 +54,7 @@ import {
 import { IMPERSONATE_COOKIE } from '../../config/cookie-names';
 import { REFERRER_HOST_HEADER, externalReferrerHost } from '../../utils/referrer-host.utils';
 import { PAGE_VIEW_HEADER, PAGE_VIEW_HEADER_VALUE } from '../../utils/page-view.utils';
+import { navigationAuthScopeFromUserId } from '../../utils/navigation-query.utils';
 import { buildPagesResolvePath, pageFromPayload, type ISystemTextsResponse } from '@tpfwb/shared';
 import type { IGetPageResponse, IPageContent, ILanguage, INavigationPayload } from '../../shared';
 
@@ -428,8 +429,8 @@ export const resolveSsrNavigationAuthScope = cache(async (): Promise<string> => 
         return 'guest';
     }
     const userData = await getAuthMeSSR();
-    const userId = (userData as { data?: { id?: number } } | null)?.data?.id;
-    return typeof userId === 'number' ? `user:${userId}` : 'guest';
+    const userId = (userData as { data?: { id?: string } } | null)?.data?.id;
+    return navigationAuthScopeFromUserId(userId);
 });
 
 /**

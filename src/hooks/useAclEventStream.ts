@@ -39,7 +39,7 @@ SPDX-License-Identifier: MPL-2.0
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { REALTIME_EVENTS, parseSyncMessageJson, SYNC_EVENT_NAME } from '@tpfwb/shared';
+import { REALTIME_EVENTS, parseSyncMessageJson, SYNC_EVENT_NAME, type IImpersonationStatusEvent } from '@tpfwb/shared';
 import { AuthApi } from '../api/auth.api';
 import { useAuthStatus } from './useUserData';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
@@ -63,22 +63,13 @@ const SYSTEM_UPDATE_STATUS_KEY = ['systemUpdateStatus'] as const;
 const SYSTEM_VERSION_KEY = ['systemVersion'] as const;
 const SYSTEM_HEALTH_KEY = ['systemHealth'] as const;
 
-interface ImpersonationStatusPayload {
-    active: boolean;
-    targetEmail?: string;
-    targetUserId?: number;
-    adminUserId?: number;
-    expiresAt?: number | string;
-    expiresIn?: number;
-}
-
-function parseImpersonationStatus(raw: string): ImpersonationStatusPayload | null {
+function parseImpersonationStatus(raw: string): IImpersonationStatusEvent | null {
     try {
         const data = JSON.parse(raw) as unknown;
         if (typeof data !== 'object' || data === null) return null;
         const { active } = data as { active?: unknown };
         if (typeof active !== 'boolean') return null;
-        return data as ImpersonationStatusPayload;
+        return data as IImpersonationStatusEvent;
     } catch {
         return null;
     }

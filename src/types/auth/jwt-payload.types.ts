@@ -30,7 +30,8 @@ export interface IUserDataResponse {
  * This replaces the JWT-based user data
  */
 export interface IAuthUser {
-    id: number;
+    /** The person's public id (UUID v4). */
+    id: string;
     email: string;
     name: string;
     user_name: string | null;
