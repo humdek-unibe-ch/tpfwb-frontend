@@ -64,6 +64,7 @@ export function TranslationPagesToPublish({
     };
 
     const selectedPublishable = [...selected].filter((id) => publishableIds.includes(id));
+    const anyPublishRight = pages.some((page) => page.can_publish);
 
     if (pages.length === 0) {
         return (
@@ -85,6 +86,7 @@ export function TranslationPagesToPublish({
                             Draft translation text differs from the live copy.
                         </Text>
                     </div>
+                    {anyPublishRight && (
                     <Button
                         size="sm"
                         disabled={selectedPublishable.length === 0 || isPublishing}
@@ -94,6 +96,7 @@ export function TranslationPagesToPublish({
                     >
                         Publish selected ({selectedPublishable.length})
                     </Button>
+                    )}
                 </Group>
 
                 <div className={tableStyles.tableWrapper}>
@@ -159,6 +162,7 @@ export function TranslationPagesToPublish({
                                                 ) : null}
                                             </TableTd>
                                             <TableTd>
+                                                {page.can_publish && (
                                                 <Button
                                                     size="xs"
                                                     variant="light"
@@ -168,6 +172,7 @@ export function TranslationPagesToPublish({
                                                 >
                                                     Publish
                                                 </Button>
+                                                )}
                                             </TableTd>
                                         </TableTr>
                                     );

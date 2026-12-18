@@ -659,7 +659,8 @@ describe('TranslationsPage', () => {
 
         expect(await screen.findByTestId('translation-unpublished-panel')).toBeInTheDocument();
         expect(screen.getByTestId('publish-page-12')).toBeEnabled();
-        expect(screen.getByTestId('publish-page-13')).toBeDisabled();
+        expect(screen.queryByTestId('publish-page-13')).not.toBeInTheDocument();
+        expect(screen.getByText('No publish right')).toBeInTheDocument();
 
         publishNewVersion.mockResolvedValueOnce({ message: 'ok' });
         fireEvent.click(screen.getByTestId('publish-page-12'));

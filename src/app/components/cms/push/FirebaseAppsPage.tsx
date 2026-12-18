@@ -133,13 +133,14 @@ export function FirebaseAppsPage() {
                 subtitle="Firebase service-account keys used to send push to each app."
             >
                 <Group gap="sm">
+                    {(canUpdate || sessionDeleted.length > 0) && (
                     <ShowDeletedSwitch
                         layout="inline"
                         itemsLabel="apps"
                         checked={showDeleted}
                         onChange={setShowDeleted}
-                        disabled={!canUpdate && sessionDeleted.length === 0}
                     />
+                    )}
                     {canUpdate && !showDeleted && (
                         <Button
                             leftSection={<IconPlus size={16} />}
