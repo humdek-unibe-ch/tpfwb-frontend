@@ -101,10 +101,12 @@ vi.mock('../../BasicStyle', () => ({
     },
 }));
 
-function row(id: number, title: string): IFormListRow {
+const RECORD_1 = '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20';
+
+function row(id: string, title: string): IFormListRow {
     return {
         record_id: id,
-        entry_date: `2026-01-0${id} 10:00:00`,
+        entry_date: '2026-01-01 10:00:00',
         version: 1,
         values: { title },
         is_own: true,
@@ -136,7 +138,7 @@ function listState(overrides: Partial<IFormListState> = {}): IFormListState {
         controls: [],
         state: { page: 1, page_size: 25, q: 'basel', sort: [], filters: {}, record: null, mode: null, query: {} },
         capabilities: { create: false, search: true, history: false, quick_actions: [], export: true, language_preview: true },
-        rows: [row(1, 'Seed title EN')],
+        rows: [row(RECORD_1, 'Seed title EN')],
         pagination: { page: 1, page_size: 25, total: 1, total_pages: 1 },
         selected: null,
         ...overrides,
@@ -212,7 +214,7 @@ describe('FormListToolbar language preview', () => {
         api.getState.mockImplementation((_sectionId: number, request: { languageId?: number | null }) => {
             if (request.languageId === 3) {
                 return Promise.resolve(listState({
-                    rows: [row(1, 'Seed title DE')],
+                    rows: [row(RECORD_1, 'Seed title DE')],
                     capabilities: { create: false, search: true, history: false, quick_actions: [], export: true, language_preview: true },
                 }));
             }

@@ -195,11 +195,11 @@ export const REACT_QUERY_CONFIG = {
         FORM_LIST_HISTORY_ALL: ['form-list-history'],
         // The last element says which version of the page the read acts on: the draft (preview mode)
         // and the published one can allow different things, so they never share an entry.
-        FORM_LIST_HISTORY: (authScope: string, sectionId: number, recordId: number, page: number, preview = false) =>
+        FORM_LIST_HISTORY: (authScope: string, sectionId: number, recordId: string, page: number, preview = false) =>
             ['form-list-history', authScope, sectionId, recordId, 'history', page, preview ? 'preview' : 'published'] as const,
-        FORM_LIST_VERSION: (authScope: string, sectionId: number, recordId: number, version: number, preview = false) =>
+        FORM_LIST_VERSION: (authScope: string, sectionId: number, recordId: string, version: number, preview = false) =>
             ['form-list-history', authScope, sectionId, recordId, 'version', version, preview ? 'preview' : 'published'] as const,
-        FORM_LIST_COMPARE: (authScope: string, sectionId: number, recordId: number, from: number, to: number, preview = false) =>
+        FORM_LIST_COMPARE: (authScope: string, sectionId: number, recordId: string, from: number, to: number, preview = false) =>
             ['form-list-history', authScope, sectionId, recordId, 'compare', from, to, preview ? 'preview' : 'published'] as const,
 
         // ── Admin page list ───────────────────────────────────────────────

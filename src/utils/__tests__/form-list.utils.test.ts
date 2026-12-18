@@ -113,18 +113,18 @@ describe('a cell is drawn from the text the server sent, in the same way on serv
 
 describe('a short name for a record', () => {
     it('uses the first column that has text', () => {
-        expect(rowLabel({ record_id: 4, values: { title: '', note: 'Call back' } }, [text, note])).toBe('Call back');
+        expect(rowLabel({ record_id: '7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63', values: { title: '', note: 'Call back' } }, [text, note])).toBe('Call back');
     });
 
     it('cuts long text to 60 characters', () => {
-        const label = rowLabel({ record_id: 4, values: { title: 'x'.repeat(80) } }, [text]);
+        const label = rowLabel({ record_id: '7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63', values: { title: 'x'.repeat(80) } }, [text]);
 
         expect(label).toHaveLength(60);
         expect(label.endsWith('...')).toBe(true);
     });
 
     it('falls back to the record number', () => {
-        expect(rowLabel({ record_id: 4, values: {} }, [text])).toBe('Entry 4');
+        expect(rowLabel({ record_id: '7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63', values: {} }, [text])).toBe('Entry 7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63');
     });
 });
 

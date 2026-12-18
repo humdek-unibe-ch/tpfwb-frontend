@@ -8,7 +8,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { onBehalfUserIdForWrite } from '../../../../../../utils/form-write.utils';
 
 export interface IOnBehalfParticipant {
-    userId: number;
+    userId: string;
     label: string;
 }
 
@@ -17,7 +17,7 @@ interface IOnBehalfWriteContextValue {
     setParticipant: (next: IOnBehalfParticipant | null) => void;
     clearParticipant: () => void;
     /** Id sent on write, or `undefined` for Myself. */
-    writeUserId: () => number | undefined;
+    writeUserId: () => string | undefined;
     chooseAgainRequested: boolean;
     requestChooseAgain: () => void;
     acknowledgeChooseAgain: () => void;

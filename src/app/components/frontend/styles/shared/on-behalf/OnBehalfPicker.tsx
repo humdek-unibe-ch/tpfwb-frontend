@@ -119,8 +119,7 @@ export function OnBehalfPicker({
                 onParticipantChange(null);
                 return;
             }
-            const id = Number(value);
-            const item = accumulated.find((row) => row.id === id);
+            const item = accumulated.find((row) => row.id === value);
             if (item !== undefined) {
                 onParticipantChange({ userId: item.id, label: item.label });
             }

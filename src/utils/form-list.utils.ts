@@ -160,7 +160,7 @@ export function cellOf(values: Record<string, TFormListCellValue>, column: IForm
  * first column that has text, cut to 60 characters, else `Entry <id>`.
  */
 export function rowLabel(
-    row: { record_id: number; values: Record<string, TFormListCellValue> },
+    row: { record_id: string; values: Record<string, TFormListCellValue> },
     columns: readonly IFormListColumn[],
 ): string {
     for (const column of columns) {

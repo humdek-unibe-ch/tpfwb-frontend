@@ -28,7 +28,7 @@ function onBehalfRevision(): IFormListRevision {
         operation: 'create',
         source: 'form',
         actor_kind: 'on_behalf',
-        actor: { id: 7, name: 'Bob' },
+        actor: { name: 'Bob', is_self: false },
         impersonated_by: null,
         restored_from_version: null,
         changed_fields: 1,
@@ -42,7 +42,7 @@ describe('FormListHistory on behalf', () => {
         history.data = { ...history.data, items: [onBehalfRevision()], total: 1 };
         render(
             <MantineProvider>
-                <FormListHistory pageId={1} sectionId={2} recordId={3} canRestore={false} onRestored={vi.fn()} />
+                <FormListHistory pageId={1} sectionId={2} recordId={'3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19'} canRestore={false} onRestored={vi.fn()} />
             </MantineProvider>,
         );
         expect(screen.getByText('Created on behalf by Bob via form')).toBeInTheDocument();

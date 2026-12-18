@@ -4,6 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import DOMPurify from 'isomorphic-dompurify';
 import { createElement, type ReactNode } from 'react';
+import { PUBLIC_ID_PATTERN } from '../shared';
 import { getAssetUrl } from './asset-url.utils';
 
 /**
@@ -231,8 +232,10 @@ export function sanitizeHtmlForBlock(htmlContent: string): string {
  * so the httpOnly auth cookie is attached — same rewrite as {@link getAssetUrl}.
  */
 function rewriteListFileHrefs(html: string): string {
+    // Record ids in file links are public ids (D313); section ids stay integers.
+    const publicId = PUBLIC_ID_PATTERN.source.replace(/^\^/, '').replace(/\$$/, '');
     return html.replace(
-        /href=(["'])(\/?lists\/\d+\/records\/\d+\/files\/[^"']+)\1/gi,
+        new RegExp(`href=(["'])(\\/?lists\\/\\d+\\/records\\/${publicId}\\/files\\/[^"']+)\\1`, 'gi'),
         (_full, quote: string, path: string) => `href=${quote}${getAssetUrl(path)}${quote}`,
     );
 }

@@ -11,7 +11,7 @@ import type { IOnBehalfParticipant } from '../shared/on-behalf/OnBehalfWriteCont
 /** What a successful save of the inline form tells the list. */
 export interface IFormListFormSaved {
     /** The record that was created or changed (null when the server did not say). */
-    recordId: number | null;
+    recordId: string | null;
     /** The record's version after the save. */
     version: number | null;
     /** True when the save created the record. */
@@ -32,7 +32,7 @@ export interface IFormListFormSaved {
  */
 export interface IFormListFormContext {
     /** The record the form edits; null creates a new record. */
-    recordId: number | null;
+    recordId: string | null;
     /** The record's current values as the server sends them (`selected.form_values`); null for a new record. */
     prefill: Record<string, unknown> | unknown[] | null;
     /** The version the person started from; sent as `expected_version` on an update. */

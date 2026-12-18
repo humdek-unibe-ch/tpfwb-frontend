@@ -19,14 +19,14 @@ describe('FormListCell file / image formats (contract 2)', () => {
                             name: 'shot.png',
                             mime: 'image/png',
                             size: 10,
-                            url: '/lists/12/records/34/files/portrait?page_id=5&index=0',
+                            url: '/lists/12/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/portrait?page_id=5&index=0',
                         },
                     ],
                 }}
             />,
         );
         const img = screen.getByRole('img', { name: 'shot.png' });
-        expect(img.getAttribute('src')).toContain('/lists/12/records/34/files/portrait');
+        expect(img.getAttribute('src')).toContain('/lists/12/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/portrait');
         expect(img.getAttribute('src')).not.toContain('uploads/form-files');
     });
 
@@ -41,14 +41,14 @@ describe('FormListCell file / image formats (contract 2)', () => {
                             name: 'report.pdf',
                             mime: 'application/pdf',
                             size: 99,
-                            url: '/lists/12/records/34/files/doc?page_id=5&index=0',
+                            url: '/lists/12/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/doc?page_id=5&index=0',
                         },
                     ],
                 }}
             />,
         );
         const link = screen.getByRole('link', { name: 'report.pdf' });
-        expect(link.getAttribute('href')).toContain('/lists/12/records/34/files/doc');
+        expect(link.getAttribute('href')).toContain('/lists/12/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/doc');
         expect(link.getAttribute('href')).not.toContain('uploads/form-files');
     });
 });

@@ -17,7 +17,7 @@ import {
 const FIXTURE = {
     section_data: [
         {
-            record_id: 42,
+            record_id: '9f812c6e-50a3-41de-8f87-6c23b0a18e85',
             id_users: 3,
             user_name: 'qa.user',
             id_languages: 1,
@@ -36,7 +36,7 @@ describe('form-record prefill shared contract', () => {
     it('shared parser returns the canonical fixture result', () => {
         const prefill = parseFormRecordPrefill(FIXTURE);
         expect(prefill).toEqual({
-            recordId: 42,
+            recordId: '9f812c6e-50a3-41de-8f87-6c23b0a18e85',
             values: { title: 'Hello', notes: 'plain' },
         });
         expect(flattenFormRecordPrefillValues(prefill.values)).toEqual({

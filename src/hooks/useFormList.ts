@@ -229,11 +229,11 @@ export function useFormListState(options: IUseFormListStateOptions): IUseFormLis
 // -- writes ---------------------------------------------------------------------
 
 interface IDeleteRecordVariables {
-    recordId: number;
+    recordId: string;
     /** The version the person saw; the server refuses a stale delete with 409. */
     expectedVersion: number;
     /** Participant the delete is for; omitted when saving as oneself (C6). */
-    onBehalfOfUserId?: number;
+    onBehalfOfUserId?: string;
 }
 
 /**
@@ -251,7 +251,7 @@ export function useFormListDeleteMutation(pageId: number, sectionId: number) {
                 page_id: pageId,
                 section_id: sectionId,
                 expected_version: expectedVersion,
-                ...(typeof onBehalfOfUserId === 'number' ? { on_behalf_of_user_id: onBehalfOfUserId } : {}),
+                ...(typeof onBehalfOfUserId === 'string' ? { on_behalf_of: onBehalfOfUserId } : {}),
             }, isPreviewMode));
             return response.data;
         },
@@ -263,7 +263,7 @@ export function useFormListDeleteMutation(pageId: number, sectionId: number) {
 }
 
 interface IQuickActionVariables {
-    recordId: number;
+    recordId: string;
     actionId: string;
     expectedVersion: number;
 }
@@ -278,7 +278,7 @@ export function useFormListQuickActionMutation(pageId: number, sectionId: number
         onSuccess: (data) => {
             // F186: the row now has the version the action wrote; the next action on it must send
             // that one, also when it starts before the list has been read again.
-            if (typeof data?.record_id === 'number' && typeof data.version === 'number') {
+            if (typeof data?.record_id === 'string' && typeof data.version === 'number') {
                 applyRecordVersionToFormLists(queryClient, sectionId, data.record_id, data.version);
             }
             void invalidateFormList(queryClient);
@@ -292,7 +292,7 @@ export function useFormListQuickActionMutation(pageId: number, sectionId: number
 interface IHistoryTarget {
     pageId: number;
     sectionId: number;
-    recordId: number | null;
+    recordId: string | null;
 }
 
 const HISTORY_PAGE_SIZE = 10;
@@ -303,8 +303,8 @@ export function useFormListHistory(target: IHistoryTarget, page: number, enabled
     const { isPreviewMode } = usePreviewMode();
     const { pageId, sectionId, recordId } = target;
     return useQuery<IFormListHistoryData, unknown>({
-        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_HISTORY(authScope, sectionId, recordId ?? 0, page, isPreviewMode),
-        queryFn: () => FormListApi.getHistory(sectionId, recordId as number, withPreview({
+        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_HISTORY(authScope, sectionId, recordId ?? '', page, isPreviewMode),
+        queryFn: () => FormListApi.getHistory(sectionId, recordId as string, withPreview({
             page_id: pageId,
             page,
             page_size: HISTORY_PAGE_SIZE,
@@ -323,8 +323,8 @@ export function useFormListVersion(target: IHistoryTarget, version: number | nul
     const { isPreviewMode } = usePreviewMode();
     const { pageId, sectionId, recordId } = target;
     return useQuery<IFormListVersionData, unknown>({
-        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_VERSION(authScope, sectionId, recordId ?? 0, version ?? 0, isPreviewMode),
-        queryFn: () => FormListApi.getVersion(sectionId, recordId as number, version as number, pageId, isPreviewMode),
+        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_VERSION(authScope, sectionId, recordId ?? '', version ?? 0, isPreviewMode),
+        queryFn: () => FormListApi.getVersion(sectionId, recordId as string, version as number, pageId, isPreviewMode),
         enabled: recordId !== null && version !== null && pageId > 0,
         staleTime: 0,
         gcTime: REACT_QUERY_CONFIG.CACHE_TIERS.FORM_LIST.gcTime,
@@ -338,8 +338,8 @@ export function useFormListCompare(target: IHistoryTarget, from: number | null, 
     const { isPreviewMode } = usePreviewMode();
     const { pageId, sectionId, recordId } = target;
     return useQuery<IFormListCompareData, unknown>({
-        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_COMPARE(authScope, sectionId, recordId ?? 0, from ?? 0, to ?? 0, isPreviewMode),
-        queryFn: () => FormListApi.compare(sectionId, recordId as number, withPreview({ page_id: pageId, from: from as number, to: to as number }, isPreviewMode)),
+        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_COMPARE(authScope, sectionId, recordId ?? '', from ?? 0, to ?? 0, isPreviewMode),
+        queryFn: () => FormListApi.compare(sectionId, recordId as string, withPreview({ page_id: pageId, from: from as number, to: to as number }, isPreviewMode)),
         enabled: recordId !== null && from !== null && to !== null && pageId > 0,
         staleTime: 0,
         gcTime: REACT_QUERY_CONFIG.CACHE_TIERS.FORM_LIST.gcTime,
@@ -348,7 +348,7 @@ export function useFormListCompare(target: IHistoryTarget, from: number | null, 
 }
 
 interface IRestoreVariables extends Omit<IFormListRestoreRequest, 'page_id'> {
-    recordId: number;
+    recordId: string;
 }
 
 /**

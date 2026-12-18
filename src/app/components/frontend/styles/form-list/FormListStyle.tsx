@@ -4,13 +4,14 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FC } from 'react';
 import { Alert, Button, Group, Modal, Pagination, Paper, Skeleton, Stack, Text, Title, VisuallyHidden } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     getFormStaleVersion,
+    isPublicId,
     nextSortOnHeaderClick,
     type IFormListQuickActionInfo,
     type IFormListRow,
@@ -70,7 +71,7 @@ function formOfList(style: IEntryFormListStyle | IDataViewStyle, formSectionId: 
 }
 
 interface IDeleteTarget {
-    recordId: number;
+    recordId: string;
     version: number;
     label: string;
 }
@@ -111,6 +112,13 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
     const { navigate, urlState } = url;
     // Language preview is local to this list: null follows the page language.
     const [previewLanguageId, setPreviewLanguageId] = useState<number | null>(null);
+    // `isFetching` is false in the server HTML and can already be true on the
+    // first client paint. Keep `aria-busy` false until after hydration.
+    const listMounted = useSyncExternalStore(
+        () => () => undefined,
+        () => true,
+        () => false,
+    );
     const listLanguageId = previewLanguageId ?? currentLanguageId;
     const previewingOtherLanguage = previewLanguageId !== null && previewLanguageId !== currentLanguageId;
     const seed = useFormListSeed(sectionId, listKey, url.search, currentLanguageId, style.list_state, style.list_error);
@@ -440,6 +448,23 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
 
     if (state === null) {
         if (list.failure !== null) {
+            const routeHasPublicId = Object.values(pageContent?.route_params ?? {}).some(
+                (value) => typeof value === 'string' && isPublicId(value),
+            );
+            const notFoundFromStyle = (style as { label_not_found?: { content?: string } }).label_not_found?.content;
+            if (
+                style.style_name === 'data-view'
+                && list.failure.status === 404
+                && routeHasPublicId
+                && typeof notFoundFromStyle === 'string'
+                && notFoundFromStyle !== ''
+            ) {
+                return (
+                    <div {...rootProps} data-testid="form-list-one-record">
+                        <Text c="dimmed" role="status" data-testid="form-list-not-found">{notFoundFromStyle}</Text>
+                    </div>
+                );
+            }
             return (
                 <div {...rootProps}>
                     {heading && <Title order={3} mb="sm">{heading}</Title>}
@@ -480,7 +505,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
         ? t('web.form_list_style.no_entries')
         : `${pagination.total} ${pagination.total === 1 ? 'entry' : 'entries'}, page ${pagination.page} of ${pagination.total_pages}.`;
     const hasActions = state.rows.some((row) => rowHasActions(row, isEntryList ? 'entry-form-list' : 'data-view'));
-    const busy = list.isFetching;
+    const busy = listMounted && list.isFetching;
     const isOneRecord = state.list.view_mode === 'record';
     const exportHref = state.capabilities.export
         ? FormListApi.exportHref(sectionId, {

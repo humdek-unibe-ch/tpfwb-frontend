@@ -30,7 +30,7 @@ const existingPrefill = {
             name: 'shot.png',
             mime: 'image/png',
             size: 12,
-            url: '/lists/1/records/2/files/portrait?page_id=3&index=0',
+            url: '/lists/1/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/portrait?page_id=3&index=0',
         },
     ],
 };

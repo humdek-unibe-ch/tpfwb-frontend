@@ -47,7 +47,7 @@ function recordForm(rows: unknown[]): TFormStyle {
     } as unknown as TFormStyle;
 }
 
-const OFFERED = [{ record_id: 12, id_languages: 1, _version: 4, name: 'Ada' }];
+const OFFERED = [{ record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', id_languages: 1, _version: 4, name: 'Ada' }];
 
 const submit = () => fireEvent.submit(document.querySelector('form') as HTMLFormElement);
 
@@ -55,14 +55,14 @@ function staleVersion() {
     return {
         response: {
             status: 409,
-            data: { status: 409, data: { reason: 'stale_version', record_id: 12, expected_version: 4, current_version: 5 } },
+            data: { status: 409, data: { reason: 'stale_version', record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', expected_version: 4, current_version: 5 } },
         },
     };
 }
 
 beforeEach(() => {
-    updateFormMock.mockReset().mockResolvedValue({ data: { record_id: 12, version: 5 } });
-    submitFormMock.mockReset().mockResolvedValue({ data: { record_id: 12, version: 1 } });
+    updateFormMock.mockReset().mockResolvedValue({ data: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version: 5 } });
+    submitFormMock.mockReset().mockResolvedValue({ data: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version: 1 } });
 });
 
 describe('a record form on a page', () => {
@@ -79,7 +79,7 @@ describe('a record form on a page', () => {
         expect(sent).toMatchObject({
             page_id: 1,
             section_id: 10,
-            update_based_on: { record_id: 12 },
+            update_based_on: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' },
             expected_version: 4,
             form_data: { name: 'Grace' },
         });
@@ -99,7 +99,7 @@ describe('a record form on a page', () => {
         const sent = updateFormMock.mock.calls[0]?.[0] as FormData;
         expect(sent).toBeInstanceOf(FormData);
         expect(sent.get('expected_version')).toBe('4');
-        expect(sent.get('update_based_on')).toBe(JSON.stringify({ record_id: 12 }));
+        expect(sent.get('update_based_on')).toBe(JSON.stringify({ record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' }));
         expect(sent.has('_version')).toBe(false);
     });
 
@@ -120,7 +120,7 @@ describe('a record form on a page', () => {
     });
 
     it('does not send an update when the page offered no version, and says why', async () => {
-        renderWithProviders(<FormStyle style={recordForm([{ record_id: 12, id_languages: 1, name: 'Ada' }])} styleProps={{}} cssClass="" />);
+        renderWithProviders(<FormStyle style={recordForm([{ record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', id_languages: 1, name: 'Ada' }])} styleProps={{}} cssClass="" />);
 
         submit();
 

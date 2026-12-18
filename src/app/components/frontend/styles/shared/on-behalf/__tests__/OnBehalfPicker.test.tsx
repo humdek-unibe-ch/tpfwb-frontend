@@ -10,15 +10,15 @@ import type { IManagedUsersData, IManagedUsersQuery } from '@tpfwb/shared';
 
 const pageOne: IManagedUsersData = {
     items: [
-        { id: 1, label: 'Alice Analyst' },
-        { id: 2, label: 'Bob Builder' },
+        { id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', label: 'Alice Analyst' },
+        { id: '5b4d8e2a-1c6f-4d9a-8b43-2e8f7c6d5a41', label: 'Bob Builder' },
     ],
     total: 3,
     page: 1,
     page_size: 20,
 };
 const pageTwo: IManagedUsersData = {
-    items: [{ id: 3, label: 'Carol Coach' }],
+    items: [{ id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52', label: 'Carol Coach' }],
     total: 3,
     page: 2,
     page_size: 20,
@@ -62,6 +62,21 @@ describe('OnBehalfPicker', () => {
         await waitFor(() => expect(screen.getByText('Alice Analyst')).toBeInTheDocument());
         expect(screen.getByText('Bob Builder')).toBeInTheDocument();
         expect(screen.queryByText('Invented Person')).not.toBeInTheDocument();
+    });
+
+    it('sends on_behalf_of', async () => {
+        const user = userEvent.setup();
+        const onParticipantChange = vi.fn();
+        renderWithProviders(
+            <OnBehalfPicker participant={null} onParticipantChange={onParticipantChange} />,
+        );
+        await user.click(screen.getByTestId('on-behalf-trigger'));
+        await waitFor(() => expect(screen.getByText('Alice Analyst')).toBeInTheDocument());
+        await user.click(screen.getByText('Alice Analyst'));
+        expect(onParticipantChange).toHaveBeenCalledWith({
+            userId: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20',
+            label: 'Alice Analyst',
+        });
     });
 
     it('sends search to the managed-users query', async () => {

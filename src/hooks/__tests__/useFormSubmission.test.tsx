@@ -70,7 +70,7 @@ function staleVersionError() {
             status: 409,
             data: {
                 status: 409,
-                data: { reason: 'stale_version', record_id: 3, expected_version: 1, current_version: 2 },
+                data: { reason: 'stale_version', record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52', expected_version: 1, current_version: 2 },
             },
         },
     };
@@ -87,7 +87,7 @@ beforeEach(() => {
     previewMode = false;
     submitForm.mockReset().mockResolvedValue({ data: null });
     updateForm.mockReset().mockResolvedValue({ data: null });
-    deleteForm.mockReset().mockResolvedValue({ data: { record_id: 3, version: 4 } });
+    deleteForm.mockReset().mockResolvedValue({ data: { record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52', version: 4 } });
     showNotification.mockReset();
 });
 
@@ -113,7 +113,7 @@ describe('useUpdateFormMutation', () => {
         const { result } = renderHook(() => useUpdateFormMutation(), { wrapper });
 
         await act(async () => {
-            await result.current.mutateAsync({ section_id: 1, page_id: 2, record_id: 3 } as never);
+            await result.current.mutateAsync({ section_id: 1, page_id: 2, record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52' } as never);
         });
 
         for (const queryKey of EXPECTED_INVALIDATIONS) {
@@ -128,10 +128,10 @@ describe('the page version a write acts on', () => {
         const { result } = renderHook(() => useUpdateFormMutation(), { wrapper });
 
         await act(async () => {
-            await result.current.mutateAsync({ section_id: 1, page_id: 2, form_data: { a: 'b' }, update_based_on: { record_id: 3 }, expected_version: 2 });
+            await result.current.mutateAsync({ section_id: 1, page_id: 2, form_data: { a: 'b' }, update_based_on: { record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52' }, expected_version: 2 });
         });
 
-        expect(updateForm).toHaveBeenCalledWith({ section_id: 1, page_id: 2, form_data: { a: 'b' }, update_based_on: { record_id: 3 }, expected_version: 2 });
+        expect(updateForm).toHaveBeenCalledWith({ section_id: 1, page_id: 2, form_data: { a: 'b' }, update_based_on: { record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52' }, expected_version: 2 });
     });
 
     it('names the draft in a JSON save, a multipart save, a submit and a delete when the person looks at the draft', async () => {
@@ -141,13 +141,13 @@ describe('the page version a write acts on', () => {
         const remove = renderHook(() => useDeleteFormMutation(), { wrapper });
 
         await act(async () => {
-            await update.result.current.mutateAsync({ section_id: 1, page_id: 2, form_data: {}, update_based_on: { record_id: 3 }, expected_version: 2 });
+            await update.result.current.mutateAsync({ section_id: 1, page_id: 2, form_data: {}, update_based_on: { record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52' }, expected_version: 2 });
             const multipart = new FormData();
             multipart.append('page_id', '2');
             multipart.append('qa_file', new File(['x'], 'a.txt'));
             await update.result.current.mutateAsync(multipart);
             await submit.result.current.mutateAsync({ section_id: 1, page_id: 2, form_data: { a: 'b' } });
-            await remove.result.current.mutateAsync({ record_id: 3, page_id: 2, section_id: 1, expected_version: 4 });
+            await remove.result.current.mutateAsync({ record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52', page_id: 2, section_id: 1, expected_version: 4 });
         });
 
         expect(updateForm.mock.calls[0]?.[0]).toMatchObject({ expected_version: 2, preview: true });
@@ -157,7 +157,7 @@ describe('the page version a write acts on', () => {
         expect(sent.get('page_id')).toBe('2');
         expect((sent.get('qa_file') as File).name).toBe('a.txt');
         expect(submitForm.mock.calls[0]?.[0]).toMatchObject({ form_data: { a: 'b' }, preview: true });
-        expect(deleteForm).toHaveBeenCalledWith({ record_id: 3, page_id: 2, section_id: 1, expected_version: 4, preview: true });
+        expect(deleteForm).toHaveBeenCalledWith({ record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52', page_id: 2, section_id: 1, expected_version: 4, preview: true });
     });
 
     it('does not change the form data the caller keeps', async () => {
@@ -192,7 +192,7 @@ describe('what a refused write tells the person', () => {
         const { result } = renderHook(() => useDeleteFormMutation(), { wrapper });
 
         await act(async () => {
-            await result.current.mutateAsync({ record_id: 3, page_id: 2, section_id: 1, expected_version: 1 }).catch(() => undefined);
+            await result.current.mutateAsync({ record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52', page_id: 2, section_id: 1, expected_version: 1 }).catch(() => undefined);
         });
 
         expect(invalidate).toHaveBeenCalledWith({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_BY_KEYWORD_ALL });
@@ -205,7 +205,7 @@ describe('what a refused write tells the person', () => {
         const { result } = renderHook(() => useDeleteFormMutation(), { wrapper });
 
         await act(async () => {
-            await result.current.mutateAsync({ record_id: 3, page_id: 2, section_id: 1, expected_version: 1 }).catch(() => undefined);
+            await result.current.mutateAsync({ record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52', page_id: 2, section_id: 1, expected_version: 1 }).catch(() => undefined);
         });
 
         expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({ title: 'Deletion Failed', color: 'red' }));

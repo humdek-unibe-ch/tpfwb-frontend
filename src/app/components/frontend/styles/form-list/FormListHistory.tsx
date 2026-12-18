@@ -49,7 +49,7 @@ import { RestoreBlockers, RestoreChanges, restorableFieldKeys } from '../../../s
 interface IFormListHistoryProps {
     pageId: number;
     sectionId: number;
-    recordId: number;
+    recordId: string;
     /** The viewer may change the record, so restoring a version is offered. */
     canRestore: boolean;
     /** A restore was applied: the caller refreshes what it shows. */
@@ -138,7 +138,16 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                                 {isCurrent && <Badge size="xs">{t('web.form_list.history_current')}</Badge>}
                                                 {revision.is_checkpoint && <Badge size="xs" variant="outline">checkpoint</Badge>}
                                             </Group>
-                                            <Text size="sm" className={styles.changeValue} data-testid="revision-description">{describeRevision(revision)}</Text>
+                                            <Text size="sm" className={styles.changeValue} data-testid="revision-description">{describeRevision({
+                                                operation: revision.operation,
+                                                source: revision.source,
+                                                actor_kind: revision.actor_kind,
+                                                actor: revision.actor === null
+                                                    ? null
+                                                    : { id: 0, name: revision.actor.is_self ? (revision.actor.name ?? 'you') : revision.actor.name },
+                                                impersonated_by: null,
+                                                restored_from_version: revision.restored_from_version,
+                                            })}</Text>
                                             <Text size="xs" c="dimmed" data-testid="content-ref-revision">
                                                 Content version: {formatContentRef(revision.content_ref)}
                                             </Text>
@@ -278,7 +287,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
 interface IRestoreDialogProps {
     pageId: number;
     sectionId: number;
-    recordId: number;
+    recordId: string;
     version: number;
     currentVersion: number;
     onClose: () => void;

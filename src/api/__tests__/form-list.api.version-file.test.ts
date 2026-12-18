@@ -20,7 +20,7 @@ function query(href: string): URLSearchParams {
  */
 describe('FormListApi.versionFileHref', () => {
     it('names no file language when none is given: the file without a language', () => {
-        const params = query(FormListApi.versionFileHref(5, 7, 2, 'photo', 11));
+        const params = query(FormListApi.versionFileHref(5, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 2, 'photo', 11));
 
         expect(params.has('file_language')).toBe(false);
         expect(params.get('page_id')).toBe('11');
@@ -28,7 +28,7 @@ describe('FormListApi.versionFileHref', () => {
     });
 
     it('keeps an explicit file language', () => {
-        const params = query(FormListApi.versionFileHref(5, 7, 2, 'photo', 11, { fileLanguage: 3, index: 1 }));
+        const params = query(FormListApi.versionFileHref(5, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 2, 'photo', 11, { fileLanguage: 3, index: 1 }));
 
         expect(params.get('file_language')).toBe('3');
         expect(params.get('index')).toBe('1');

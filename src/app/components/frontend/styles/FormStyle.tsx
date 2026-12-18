@@ -12,6 +12,7 @@ import {
     asFilesCell,
     getFormInvalidData,
     getFormStaleVersion,
+    isPublicId,
     parseFormRecordPrefill,
     type IFormFileFieldOp,
     type TFormRecordPrefillFieldValue,
@@ -30,6 +31,8 @@ import {
     onBehalfUserIdForWrite,
     withOnBehalfFormData,
     withOnBehalfJson,
+    withPromptFormData,
+    withPromptJson,
 } from '../../../../utils/form-write.utils';
 import { useFormListForm } from './form-list/FormListFormContext';
 import { OnBehalfPicker } from './shared/on-behalf/OnBehalfPicker';
@@ -40,6 +43,31 @@ import parse from 'html-react-parser';
 
 /** All fields of a single form record keyed by field name (shared prefill shape). */
 type TFormRecordGroup = Record<string, TFormRecordPrefillFieldValue>;
+
+/**
+ * A list's `form_values` rows name the record by its public id; a row without
+ * one gets the opened record's id.
+ */
+function listPrefillSectionData(
+    listPrefill: Record<string, unknown> | unknown[] | null,
+    listRecordId: string,
+): unknown[] {
+    const source = Array.isArray(listPrefill)
+        ? listPrefill
+        : listPrefill && typeof listPrefill === 'object'
+          ? [{ id_languages: null, ...listPrefill }]
+          : [];
+    return source.map((row) => {
+        if (!row || typeof row !== 'object' || Array.isArray(row)) {
+            return row;
+        }
+        const rec = { ...(row as Record<string, unknown>) };
+        if (!(typeof rec.record_id === 'string' && isPublicId(rec.record_id))) {
+            rec.record_id = listRecordId;
+        }
+        return rec;
+    });
+}
 
 interface FormStyleProps {
     style: IFormLogStyle | IFormRecordStyle;
@@ -79,7 +107,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
     const [staleConflict, setStaleConflict] = useState(false);
     // The version a save of this record returned last: the next save of the same page load is based on it,
     // so two quick saves in a row do not collide with each other before the page has been read again.
-    const savedVersionRef = useRef<{ recordId: number; version: number } | null>(null);
+    const savedVersionRef = useRef<{ recordId: string; version: number } | null>(null);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const formRef = useRef<HTMLFormElement | null>(null);
     const fileInputRefs = useRef<Map<string, IFileInputStyleRef>>(new Map());
@@ -159,15 +187,11 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
     const { existingRecordId, existingFormDataFromSection, existingRecordVersion } = useMemo(() => {
         if (insideList) {
             if (listRecordId === null) {
-                return { existingRecordId: null as number | null, existingFormDataFromSection: null as TFormRecordGroup | null, existingRecordVersion: null as number | null };
+                return { existingRecordId: null as string | null, existingFormDataFromSection: null as TFormRecordGroup | null, existingRecordVersion: null as number | null };
             }
             // List `form_values` is either language rows (array) or one row object with
             // file cells already shaped as `{ files: [...] }` (contract 4).
-            const sectionData = Array.isArray(listPrefill)
-                ? listPrefill
-                : listPrefill && typeof listPrefill === 'object'
-                  ? [{ record_id: listRecordId, id_languages: null, ...(listPrefill as Record<string, unknown>) }]
-                  : [];
+            const sectionData = listPrefillSectionData(listPrefill, listRecordId);
             const prefill = parseFormRecordPrefill({
                 section_data: sectionData,
                 children: style.children as Parameters<typeof parseFormRecordPrefill>[0]['children'],
@@ -204,7 +228,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                 existingRecordVersion: null as number | null,
             };
         }
-        if (!isRecord) return { existingRecordId: null as number | null, existingFormDataFromSection: null as TFormRecordGroup | null, existingRecordVersion: null as number | null };
+        if (!isRecord) return { existingRecordId: null as string | null, existingFormDataFromSection: null as TFormRecordGroup | null, existingRecordVersion: null as number | null };
 
         const prefill = parseFormRecordPrefill({
             section_data: style.section_data as unknown,
@@ -566,22 +590,26 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                     cleanFormData.append('section_id', String(sectionId));
                     cleanFormData.append('update_based_on', JSON.stringify({ record_id: effectiveRecordId }));
                     cleanFormData.append('expected_version', String(expectedVersion));
-                    const multipartUpdate = onBehalfUserId !== undefined
-                        ? withOnBehalfFormData(cleanFormData, onBehalfParticipant?.userId ?? null)
-                        : cleanFormData;
+                    const multipartUpdate = withPromptFormData(
+                        onBehalfUserId !== undefined
+                            ? withOnBehalfFormData(cleanFormData, onBehalfParticipant?.userId ?? null)
+                            : cleanFormData,
+                    );
                     response = await updateFormMutation.mutateAsync(multipartUpdate);
                 } else {
                     // Send as JSON for regular data
                     response = await updateFormMutation.mutateAsync(
-                        withOnBehalfJson(
-                            {
-                                page_id: pageId,
-                                section_id: sectionId,
-                                form_data: processedFormData,
-                                update_based_on: { record_id: effectiveRecordId },
-                                expected_version: expectedVersion,
-                            },
-                            onBehalfParticipant?.userId ?? null,
+                        withPromptJson(
+                            withOnBehalfJson(
+                                {
+                                    page_id: pageId,
+                                    section_id: sectionId,
+                                    form_data: processedFormData,
+                                    update_based_on: { record_id: effectiveRecordId },
+                                    expected_version: expectedVersion,
+                                },
+                                onBehalfParticipant?.userId ?? null,
+                            ),
                         ),
                     );
                 }
@@ -591,26 +619,30 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                     // Send as FormData for file uploads - add required fields to clean FormData
                     cleanFormData.append('page_id', String(pageId));
                     cleanFormData.append('section_id', String(sectionId));
-                    const multipartSubmit = onBehalfUserId !== undefined
-                        ? withOnBehalfFormData(cleanFormData, onBehalfParticipant?.userId ?? null)
-                        : cleanFormData;
+                    const multipartSubmit = withPromptFormData(
+                        onBehalfUserId !== undefined
+                            ? withOnBehalfFormData(cleanFormData, onBehalfParticipant?.userId ?? null)
+                            : cleanFormData,
+                    );
                     response = await submitFormMutation.mutateAsync(multipartSubmit);
                 } else {
                     // Send as JSON for regular data
                     response = await submitFormMutation.mutateAsync(
-                        withOnBehalfJson(
-                            {
-                                page_id: pageId,
-                                section_id: sectionId,
-                                form_data: processedFormData,
-                            },
-                            onBehalfParticipant?.userId ?? null,
+                        withPromptJson(
+                            withOnBehalfJson(
+                                {
+                                    page_id: pageId,
+                                    section_id: sectionId,
+                                    form_data: processedFormData,
+                                },
+                                onBehalfParticipant?.userId ?? null,
+                            ),
                         ),
                     );
                 }
             }
 
-            const savedResult = (response as { data?: { record_id?: number; version?: number } } | undefined)?.data;
+            const savedResult = (response as { data?: { record_id?: string; version?: number } } | undefined)?.data;
             if (effectiveIsUpdate && effectiveRecordId !== null && typeof savedResult?.version === 'number') {
                 savedVersionRef.current = { recordId: effectiveRecordId, version: savedResult.version };
             }

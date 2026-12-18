@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  * The URL state of one form list.
  *
  * A list lives in its own namespace of the page URL
- * (`/news?news.q=sleep&news.page=2&news.record=17&news.mode=edit`). This hook
+ * (`/news?news.q=sleep&news.page=2&news.record=<public id>&news.mode=edit`). This hook
  * reads that namespace with the shared parser and writes changes back with the
  * history API, so a change never reloads the page, never touches another
  * list's parameters or any unrelated parameter (campaign tags, preview flags,
@@ -22,7 +22,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import {
     applyFormListUrlChange,
     emptyFormListUrlState,
@@ -33,6 +33,36 @@ import {
     type TFormListUrlChange,
 } from '../shared';
 import { formListHref } from '../utils/form-list.utils';
+
+const LIVE_SEARCH_EVENT = 'tpfwb-form-list-url';
+
+function subscribeLiveSearch(onStoreChange: () => void): () => void {
+    // Back can deliver `popstate` before the address bar and Next have both
+    // settled. Read the live address again after the current turn.
+    const onPopState = () => {
+        onStoreChange();
+        queueMicrotask(onStoreChange);
+        window.setTimeout(onStoreChange, 0);
+    };
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener(LIVE_SEARCH_EVENT, onStoreChange);
+    return () => {
+        window.removeEventListener('popstate', onPopState);
+        window.removeEventListener(LIVE_SEARCH_EVENT, onStoreChange);
+    };
+}
+
+/** Tell every list on the page to re-read `window.location.search`. */
+function notifyLiveSearch(): void {
+    if (typeof window === 'undefined') {
+        return;
+    }
+    window.dispatchEvent(new Event(LIVE_SEARCH_EVENT));
+}
+
+function liveSearchSnapshot(): string {
+    return window.location.search.replace(/^\?/, '');
+}
 
 interface INavigateOptions {
     /** Replace the current history entry instead of adding one (typing in the search box). */
@@ -65,7 +95,25 @@ export interface IUseFormListUrlState {
 export function useFormListUrlState(listKey: string, rules: IFormListUrlRules = {}): IUseFormListUrlState {
     const pathname = usePathname() ?? '/';
     const searchParams = useSearchParams();
-    const search = searchParams?.toString() ?? '';
+    const routerSearch = searchParams?.toString() ?? '';
+    // After a document load Next can keep `useSearchParams` empty while the
+    // address bar already holds the list query. The live URL is the list state
+    // (form-lists.md). Hydration still uses the server snapshot so the first
+    // paint matches the HTML.
+    const search = useSyncExternalStore(subscribeLiveSearch, liveSearchSnapshot, () => routerSearch);
+
+    // A document load can hydrate from an empty server snapshot while the
+    // address already holds `<key>.record`. Re-read once the window is ready
+    // so a deep link opens the record without waiting for a later navigation.
+    useEffect(() => {
+        notifyLiveSearch();
+        const nested = window.setTimeout(notifyLiveSearch, 0);
+        const later = window.setTimeout(notifyLiveSearch, 50);
+        return () => {
+            window.clearTimeout(nested);
+            window.clearTimeout(later);
+        };
+    }, []);
 
     // `undefined` means "grammar only" (any well-formed control/sort is accepted).
     // An empty array means "the list offers none" and must stay distinct from that —
@@ -89,6 +137,7 @@ export function useFormListUrlState(listKey: string, rules: IFormListUrlRules = 
         [search, listKey, hasSortable, hasControls, sortableKey, controlsKey, allowCreate, allowUpdate, showHistory],
     );
 
+    // `.record` is a string accepted by `isPublicId` (D313); the shared parser already refuses any other value.
     const urlState = parsed.ok ? parsed.state : emptyFormListUrlState();
     const urlError = parsed.ok ? null : parsed.error;
 
@@ -125,6 +174,9 @@ export function useFormListUrlState(listKey: string, rules: IFormListUrlRules = 
             } else {
                 window.history.pushState(null, '', href);
             }
+            // `pushState` / `replaceState` do not fire `popstate`. The live
+            // address is the list state, so the store must re-read it here.
+            notifyLiveSearch();
         },
         [listKey],
     );

@@ -87,6 +87,10 @@ vi.mock('../../../../../api/frontend/form-submission.api', () => ({
     FormSubmissionApi: { deleteForm: api.deleteForm, submitForm: vi.fn(), updateForm: vi.fn() },
 }));
 
+const RECORD_1 = '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20';
+const RECORD_2 = '5b4d8e2a-1c6f-4d9a-8b43-2e8f7c6d5a41';
+const RECORD_NEW = '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52';
+
 /** What the inline form does when it is saved; each test sets it. */
 const save = vi.hoisted(() => ({ outcome: 'saved' as 'saved' | 'stale', sentWithVersion: [] as Array<number | null> }));
 
@@ -130,9 +134,9 @@ function FakeInlineForm() {
                 event.preventDefault();
                 save.sentWithVersion.push(list?.expectedVersion ?? null);
                 if (save.outcome === 'stale') {
-                    list?.onStale({ reason: 'stale_version', record_id: list.recordId ?? 0, expected_version: list.expectedVersion ?? 0, current_version: (list.expectedVersion ?? 0) + 1 });
+                    list?.onStale({ reason: 'stale_version', record_id: list.recordId ?? RECORD_1, expected_version: list.expectedVersion ?? 0, current_version: (list.expectedVersion ?? 0) + 1 });
                 } else {
-                    list?.onSaved({ recordId: list.recordId ?? 9, version: (list.expectedVersion ?? 0) + 1, created: list.recordId === null });
+                    list?.onSaved({ recordId: list.recordId ?? RECORD_NEW, version: (list.expectedVersion ?? 0) + 1, created: list.recordId === null });
                 }
             }}
         >
@@ -148,10 +152,10 @@ function FakeInlineForm() {
 
 // -- fixtures -----------------------------------------------------------------------
 
-function row(id: number, title: string, status: string, overrides: Partial<IFormListRow> = {}): IFormListRow {
+function row(id: string, title: string, status: string, overrides: Partial<IFormListRow> = {}): IFormListRow {
     return {
         record_id: id,
-        entry_date: `2026-01-0${id} 10:00:00`,
+        entry_date: '2026-01-01 10:00:00',
         version: 1,
         values: { title, status },
         is_own: true,
@@ -164,11 +168,11 @@ function row(id: number, title: string, status: string, overrides: Partial<IForm
     };
 }
 
-function selected(id: number, title: string, overrides: Partial<IFormListSelected> = {}): IFormListSelected {
+function selected(id: string, title: string, overrides: Partial<IFormListSelected> = {}): IFormListSelected {
     return {
         record_id: id,
         mode: 'view',
-        entry_date: `2026-01-0${id} 10:00:00`,
+        entry_date: '2026-01-01 10:00:00',
         version: 1,
         values: { title, status: 'open' },
         is_own: true,
@@ -192,7 +196,7 @@ function listState(overrides: Partial<IFormListState> = {}): IFormListState {
         controls: [],
         state: { page: 1, page_size: 25, q: null, sort: [{ field: 'entry_date', direction: 'desc' }], filters: {}, record: null, mode: null, query: {} },
         capabilities: { create: true, search: true, history: false, quick_actions: [], export: false, language_preview: false },
-        rows: [row(1, 'Write report', 'open'), row(2, 'Review PR', 'done')],
+        rows: [row(RECORD_1, 'Write report', 'open'), row(RECORD_2, 'Review PR', 'done')],
         pagination: { page: 1, page_size: 25, total: 2, total_pages: 1 },
         selected: null,
         ...overrides,
@@ -234,7 +238,7 @@ function section(id: number, text: string): NonNullable<IFormListRow['sections']
     return { id, style_name: 'text', css: '', css_mobile: '', content: { content: text }, children: [] } as unknown as NonNullable<IFormListRow['sections']>[number];
 }
 
-function staleError(recordId: number, expected: number, current: number) {
+function staleError(recordId: string, expected: number, current: number) {
     return { response: { status: 409, data: { message: 'conflict', data: { reason: 'stale_version', record_id: recordId, expected_version: expected, current_version: current } } } };
 }
 
@@ -244,11 +248,11 @@ function stateFor(listQuery: string): IFormListState {
     const record = params.get('news.record');
     const mode = params.get('news.mode');
     if (record !== null && mode !== null) {
-        const id = Number(record);
+        const id = record;
         const openMode = mode as 'view' | 'edit' | 'history';
         return listState({
             state: { page: 1, page_size: 25, q: null, sort: [], filters: {}, record: id, mode: openMode, query: {} },
-            selected: selected(id, id === 1 ? 'Write report' : 'Review PR', {
+            selected: selected(id, id === RECORD_1 ? 'Write report' : 'Review PR', {
                 mode: openMode,
                 can_view_history: openMode === 'history' || undefined,
             }),
@@ -312,7 +316,7 @@ beforeEach(() => {
     save.outcome = 'saved';
     save.sentWithVersion = [];
     api.getState.mockImplementation((_sectionId: number, options: { listQuery: string }) => Promise.resolve(stateFor(options.listQuery)));
-    api.deleteForm.mockResolvedValue({ data: { record_id: 1 } });
+    api.deleteForm.mockResolvedValue({ data: { record_id: RECORD_1 } });
 
     const push = window.history.pushState.bind(window.history);
     const replace = window.history.replaceState.bind(window.history);
@@ -434,8 +438,17 @@ describe('the page URL is the state of the list', () => {
         expect(api.getState.mock.calls[0]?.[1]).toMatchObject({ listQuery: 'news.page=2', pageId: 11 });
     });
 
+    it('opens a record by public id', async () => {
+        renderList({ url: `/events?news.record=${RECORD_1}&news.mode=view`, seed: stateFor(`news.record=${RECORD_1}&news.mode=view`) });
+
+        const panel = await screen.findByTestId('form-list-record-view-panel');
+
+        expect(new URLSearchParams(window.location.search).get('news.record')).toBe(RECORD_1);
+        expect(within(panel).getByText('Write report')).toBeInTheDocument();
+    });
+
     it('opens the state a link describes, the way a refresh or a shared link does', async () => {
-        renderList({ url: '/events?news.record=1&news.mode=view', seed: stateFor('news.record=1&news.mode=view') });
+        renderList({ url: `/events?news.record=${RECORD_1}&news.mode=view`, seed: stateFor(`news.record=${RECORD_1}&news.mode=view`) });
 
         const panel = await screen.findByTestId('form-list-record-view-panel');
 
@@ -469,7 +482,7 @@ describe('the page URL is the state of the list', () => {
                     mode: null,
                     query: { 'news.f.status': 'open' },
                 },
-                rows: [row(1, 'Write report', 'open')],
+                rows: [row(RECORD_1, 'Write report', 'open')],
                 pagination: { page: 1, page_size: 25, total: 1, total_pages: 1 },
             }),
         });
@@ -483,8 +496,8 @@ describe('the page URL is the state of the list', () => {
 
     it('opens the history tab from a deep link without a list_error', async () => {
         renderList({
-            url: '/events?news.record=1&news.mode=history',
-            seed: stateFor('news.record=1&news.mode=history'),
+            url: `/events?news.record=${RECORD_1}&news.mode=history`,
+            seed: stateFor(`news.record=${RECORD_1}&news.mode=history`),
             style: entryListStyle({ show_history: { content: '1' } }),
         });
 
@@ -499,7 +512,7 @@ describe('the page URL is the state of the list', () => {
         await userEvent.click(screen.getByRole('button', { name: 'View Review PR' }));
 
         const search = new URLSearchParams(window.location.search);
-        expect(search.get('news.record')).toBe('2');
+        expect(search.get('news.record')).toBe(RECORD_2);
         expect(search.get('news.mode')).toBe('view');
         expect(await screen.findByTestId('form-list-record-view-panel')).toBeInTheDocument();
 
@@ -600,7 +613,7 @@ describe('creating, editing and cancelling', () => {
 
     it('keeps what the person typed when somebody else saved first, and saves over only on purpose', async () => {
         save.outcome = 'stale';
-        renderList({ url: '/events?news.record=1&news.mode=edit', seed: stateFor('news.record=1&news.mode=edit') });
+        renderList({ url: `/events?news.record=${RECORD_1}&news.mode=edit`, seed: stateFor(`news.record=${RECORD_1}&news.mode=edit`) });
         const form = await screen.findByRole('form', { name: 'Entry form' });
         const title = within(form).getByLabelText('Title');
         await userEvent.clear(title);
@@ -666,7 +679,7 @@ describe('the form on the page itself (form presentation "page")', () => {
     });
 
     it('edits a record on the page and asks before going back from what was typed', async () => {
-        renderPageList('/events?news.record=1&news.mode=edit');
+        renderPageList(`/events?news.record=${RECORD_1}&news.mode=edit`);
         const record = await screen.findByTestId('form-list-record-page');
         await userEvent.type(within(record).getByLabelText('Title'), ' and more');
 
@@ -683,7 +696,7 @@ describe('the form on the page itself (form presentation "page")', () => {
     });
 
     it('goes back from an untouched edit without asking, and saves an edit and returns to the list', async () => {
-        renderPageList('/events?news.record=1&news.mode=edit');
+        renderPageList(`/events?news.record=${RECORD_1}&news.mode=edit`);
         const record = await screen.findByTestId('form-list-record-page');
 
         await userEvent.click(within(record).getByRole('button', { name: 'Back to the list' }));
@@ -701,7 +714,7 @@ describe('the form on the page itself (form presentation "page")', () => {
     });
 
     it('deletes the viewed record after asking, with the version the person saw, and returns to the list', async () => {
-        renderPageList('/events?news.record=1&news.mode=view');
+        renderPageList(`/events?news.record=${RECORD_1}&news.mode=view`);
         const record = await screen.findByTestId('form-list-record-page');
 
         await userEvent.click(within(record).getByRole('button', { name: 'Delete' }));
@@ -709,7 +722,7 @@ describe('the form on the page itself (form presentation "page")', () => {
         expect(api.deleteForm).not.toHaveBeenCalled();
         await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
-        await waitFor(() => expect(api.deleteForm).toHaveBeenCalledWith({ record_id: 1, page_id: 11, section_id: 21, expected_version: 1 }));
+        await waitFor(() => expect(api.deleteForm).toHaveBeenCalledWith({ record_id: RECORD_1, page_id: 11, section_id: 21, expected_version: 1 }));
         await waitFor(() => expect(screen.queryByTestId('form-list-record-page')).not.toBeInTheDocument());
     });
 });
@@ -725,7 +738,7 @@ describe('deleting', () => {
         await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => expect(api.deleteForm).toHaveBeenCalledTimes(1));
-        expect(api.deleteForm).toHaveBeenCalledWith({ record_id: 1, page_id: 11, section_id: 21, expected_version: 1 });
+        expect(api.deleteForm).toHaveBeenCalledWith({ record_id: RECORD_1, page_id: 11, section_id: 21, expected_version: 1 });
         await waitFor(() => expect(api.getState).toHaveBeenCalled());
     });
 
@@ -742,12 +755,12 @@ describe('deleting', () => {
 
         expect(api.deleteForm).toHaveBeenCalledTimes(1);
         await act(async () => {
-            answer({ data: { record_id: 1 } });
+            answer({ data: { record_id: RECORD_1 } });
         });
     });
 
     it('does not delete a record somebody else changed and explains why', async () => {
-        api.deleteForm.mockRejectedValue(staleError(1, 1, 2));
+        api.deleteForm.mockRejectedValue(staleError(RECORD_1, 1, 2));
         renderList();
 
         await userEvent.click(screen.getByRole('button', { name: 'Delete Write report' }));
@@ -759,7 +772,7 @@ describe('deleting', () => {
     });
 
     it('does not offer delete on a row the visitor may not delete', () => {
-        renderList({ seed: listState({ rows: [row(1, 'Write report', 'open', { can_delete: false, can_update: false })] }) });
+        renderList({ seed: listState({ rows: [row(RECORD_1, 'Write report', 'open', { can_delete: false, can_update: false })] }) });
 
         expect(screen.queryByRole('button', { name: 'Delete Write report' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Edit Write report' })).not.toBeInTheDocument();
@@ -771,11 +784,11 @@ describe('quick actions', () => {
     const withAction = () =>
         listState({
             capabilities: { create: true, search: true, history: false, quick_actions: [{ id: 'done', label: 'Mark done', confirm: 'Mark this entry done?' }], export: false, language_preview: false },
-            rows: [row(1, 'Write report', 'open', { quick_actions: ['done'] }), row(2, 'Review PR', 'done')],
+            rows: [row(RECORD_1, 'Write report', 'open', { quick_actions: ['done'] }), row(RECORD_2, 'Review PR', 'done')],
         });
 
     it('offers an action only on the rows that list it, confirms, and sends the version seen', async () => {
-        api.runQuickAction.mockResolvedValue({ record_id: 1, version: 2, action: 'done' });
+        api.runQuickAction.mockResolvedValue({ record_id: RECORD_1, version: 2, action: 'done' });
         renderList({ seed: withAction() });
 
         expect(screen.getByRole('button', { name: 'Mark done Write report' })).toBeInTheDocument();
@@ -786,7 +799,7 @@ describe('quick actions', () => {
         expect(within(dialog).getByText(/Mark this entry done/)).toBeInTheDocument();
         await userEvent.click(within(dialog).getByRole('button', { name: 'Mark done' }));
 
-        await waitFor(() => expect(api.runQuickAction).toHaveBeenCalledWith(21, 1, 'done', { page_id: 11, expected_version: 1 }));
+        await waitFor(() => expect(api.runQuickAction).toHaveBeenCalledWith(21, RECORD_1, 'done', { page_id: 11, expected_version: 1 }));
     });
 
     it('draws the filled labels of controls and quick actions', async () => {
@@ -822,7 +835,7 @@ describe('quick actions', () => {
                     mode: null,
                     query: { 'news.f.status': 'done' },
                 },
-                rows: [row(1, 'Write report', 'done', { quick_actions: ['approve'] })],
+                rows: [row(RECORD_1, 'Write report', 'done', { quick_actions: ['approve'] })],
             }),
         });
 
@@ -845,7 +858,7 @@ describe('quick actions', () => {
 
         expect(api.runQuickAction).toHaveBeenCalledTimes(1);
         await act(async () => {
-            answer({ record_id: 1, version: 2, action: 'done' });
+            answer({ record_id: RECORD_1, version: 2, action: 'done' });
         });
     });
 });
@@ -874,7 +887,7 @@ describe('the route of the page', () => {
         api.getState.mockImplementation((_sectionId: number, options: { route?: { record_id?: string } | null }) =>
             options.route?.record_id === '4'
                 ? new Promise(() => undefined)
-                : Promise.resolve(listState({ rows: [row(1, 'Row of route 3', 'open')] })));
+                : Promise.resolve(listState({ rows: [row(RECORD_1, 'Row of route 3', 'open')] })));
         const view = renderWithProviders(<FormListStyle style={entryListStyle()} />);
         expect(await screen.findByText('Row of route 3')).toBeInTheDocument();
 
@@ -891,7 +904,7 @@ describe('the route of the page', () => {
         page.route = { record_id: '3' };
         const withSections = listState({
             list: { ...listState().list, style: 'data-view', layout: 'custom', has_template: true, form_section_id: null },
-            rows: [row(1, 'Card', 'open', { sections: [section(31, 'Route 3 card')] })],
+            rows: [row(RECORD_1, 'Card', 'open', { sections: [section(31, 'Route 3 card')] })],
         });
         renderList({ style: dataViewStyle(), seed: withSections });
 
@@ -907,7 +920,7 @@ describe('the draft of the page', () => {
     const withAction = () =>
         listState({
             capabilities: { create: true, search: true, history: false, quick_actions: [{ id: 'done', label: 'Mark done', confirm: 'Mark this entry done?' }], export: false, language_preview: false },
-            rows: [row(1, 'Write report', 'open', { quick_actions: ['done'] })],
+            rows: [row(RECORD_1, 'Write report', 'open', { quick_actions: ['done'] })],
         });
 
     it('reads the list state of the draft, and of the published page otherwise', async () => {
@@ -923,16 +936,16 @@ describe('the draft of the page', () => {
     });
 
     it('deletes and runs a quick action on the draft, so the server judges them like the list it showed', async () => {
-        api.runQuickAction.mockResolvedValue({ record_id: 1, version: 2, action: 'done' });
+        api.runQuickAction.mockResolvedValue({ record_id: RECORD_1, version: 2, action: 'done' });
         renderList({ seed: withAction(), previewMode: true });
 
         await userEvent.click(screen.getByRole('button', { name: 'Mark done Write report' }));
         await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Mark done' }));
-        await waitFor(() => expect(api.runQuickAction).toHaveBeenCalledWith(21, 1, 'done', { page_id: 11, expected_version: 1, preview: true }));
+        await waitFor(() => expect(api.runQuickAction).toHaveBeenCalledWith(21, RECORD_1, 'done', { page_id: 11, expected_version: 1, preview: true }));
 
         await userEvent.click(screen.getByRole('button', { name: 'Delete Write report' }));
         await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
-        await waitFor(() => expect(api.deleteForm).toHaveBeenCalledWith({ record_id: 1, page_id: 11, section_id: 21, expected_version: 1, preview: true }));
+        await waitFor(() => expect(api.deleteForm).toHaveBeenCalledWith({ record_id: RECORD_1, page_id: 11, section_id: 21, expected_version: 1, preview: true }));
     });
 
     it('names no draft for a person who looks at the published page', async () => {
@@ -951,14 +964,14 @@ describe('a list that only shows', () => {
         const view = listState({
             list: { section_id: 21, page_id: 11, key: 'news', style: 'data-view', layout: 'table', form_presentation: 'page', form_section_id: null, table_exists: true, labels: {}, row_css: '', has_template: false, view_mode: 'list' },
             capabilities: { create: false, search: true, history: false, quick_actions: [], export: false, language_preview: false },
-            rows: [row(1, 'Open day', 'public', { can_update: false, can_delete: false, detail_url: '/events/1' })],
+            rows: [row(RECORD_1, 'Open day', 'public', { can_update: false, can_delete: false, detail_url: `/events/${RECORD_1}` })],
         });
         renderList({ style: dataViewStyle(), seed: view });
 
         expect(screen.getByText('Open day')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Add entry' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^(Edit|Delete) /u })).not.toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'View Open day' })).toHaveAttribute('href', '/events/1');
+        expect(screen.getByRole('link', { name: 'View Open day' })).toHaveAttribute('href', `/events/${RECORD_1}`);
     });
 });
 
@@ -969,8 +982,8 @@ describe('a data view drawn from sections the author placed inside it', () => {
             list: { section_id: 21, page_id: 11, key: 'news', style: 'data-view', layout: 'custom', form_presentation: 'page', form_section_id: null, table_exists: true, labels: {}, row_css: 'grid grid-cols-2 gap-4', has_template: true, view_mode: 'list', ...overrides },
             capabilities: { create: false, search: true, history: false, quick_actions: [], export: false, language_preview: false },
             rows: rows ?? [
-                row(1, 'Open day', 'public', { can_update: false, can_delete: false, sections: [section(101, 'Open day card'), section(102, 'Bern')] }),
-                row(2, 'Lab tour', 'public', { can_update: false, can_delete: false, sections: [section(103, 'Lab tour card'), section(104, 'Zurich')] }),
+                row(RECORD_1, 'Open day', 'public', { can_update: false, can_delete: false, sections: [section(101, 'Open day card'), section(102, 'Bern')] }),
+                row(RECORD_2, 'Lab tour', 'public', { can_update: false, can_delete: false, sections: [section(103, 'Lab tour card'), section(104, 'Zurich')] }),
             ],
         });
     }
@@ -983,7 +996,7 @@ describe('a data view drawn from sections the author placed inside it', () => {
         expect(within(holder).getByTestId('section-101')).toHaveTextContent('Open day card');
         expect(within(holder).getByTestId('section-104')).toHaveTextContent('Zurich');
         const records = holder.querySelectorAll('[data-record-id]');
-        expect(Array.from(records).map((record) => record.getAttribute('data-record-id'))).toEqual(['1', '2']);
+        expect(Array.from(records).map((record) => record.getAttribute('data-record-id'))).toEqual([RECORD_1, RECORD_2]);
         expect(within(records[0] as HTMLElement).getByTestId('section-102')).toHaveTextContent('Bern');
         // The layout is the author's: no table and no automatic cards around it.
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
@@ -1028,7 +1041,7 @@ describe('a data view drawn from sections the author placed inside it', () => {
     });
 
     it('falls back to cards when the author placed no sections in the view', () => {
-        const rows = [row(1, 'Open day', 'public', { can_update: false, can_delete: false, sections: [] })];
+        const rows = [row(RECORD_1, 'Open day', 'public', { can_update: false, can_delete: false, sections: [] })];
         renderList({ style: dataViewStyle(), seed: customView({ has_template: false }, rows) });
 
         expect(screen.queryByTestId('form-list-custom')).not.toBeInTheDocument();
@@ -1055,7 +1068,7 @@ describe('who is signed in', () => {
         expect(screen.getByText('Write report')).toBeInTheDocument();
 
         auth.user = { id: 6 };
-        api.getState.mockImplementation(() => Promise.resolve(listState({ rows: [row(7, 'Other person entry', 'open')] })));
+        api.getState.mockImplementation(() => Promise.resolve(listState({ rows: [row('3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'Other person entry', 'open')] })));
         view.rerender(
             <FormListSsrProvider value={{ renderedAt: Date.now(), languageId: 1, seeds: [] }}>
                 <FormListStyle style={entryListStyle()} />

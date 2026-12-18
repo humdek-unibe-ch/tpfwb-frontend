@@ -32,9 +32,12 @@ function key(sectionId: number) {
     );
 }
 
-function state(versions: Record<number, number>): IFormListState {
+const RECORD_7 = '8e701b5d-4f92-40cd-be76-5b12af907d74';
+const RECORD_8 = '9f812c6e-50a3-41de-8f87-6c23b0a18e85';
+
+function state(versions: Record<string, number>): IFormListState {
     return {
-        rows: Object.entries(versions).map(([id, version]) => ({ record_id: Number(id), version, values: {} })),
+        rows: Object.entries(versions).map(([record_id, version]) => ({ record_id, version, values: {} })),
         selected: null,
     } as unknown as IFormListState;
 }
@@ -56,38 +59,38 @@ beforeEach(() => {
 
 describe('a quick action on a list row (F186)', () => {
     it('puts the version the action wrote into the cached row before the list is read again', async () => {
-        queryClient.setQueryData(key(SECTION), state({ 7: 3, 8: 1 }));
+        queryClient.setQueryData(key(SECTION), state({ [RECORD_7]: 3, [RECORD_8]: 1 }));
         // The same record in another list of another section keeps its own version.
-        queryClient.setQueryData(key(99), state({ 7: 3 }));
-        api.runQuickAction.mockResolvedValue({ record_id: 7, version: 4, action: 'approve' });
+        queryClient.setQueryData(key(99), state({ [RECORD_7]: 3 }));
+        api.runQuickAction.mockResolvedValue({ record_id: RECORD_7, version: 4, action: 'approve' });
 
         const { result } = renderHook(() => useFormListQuickActionMutation(PAGE, SECTION), { wrapper });
         await act(async () => {
-            await result.current.mutateAsync({ recordId: 7, actionId: 'approve', expectedVersion: 3 });
+            await result.current.mutateAsync({ recordId: RECORD_7, actionId: 'approve', expectedVersion: 3 });
         });
 
         const rows = queryClient.getQueryData<IFormListState>(key(SECTION))?.rows;
-        expect(rows?.find((row) => row.record_id === 7)?.version).toBe(4);
-        expect(rows?.find((row) => row.record_id === 8)?.version).toBe(1);
+        expect(rows?.find((row) => row.record_id === RECORD_7)?.version).toBe(4);
+        expect(rows?.find((row) => row.record_id === RECORD_8)?.version).toBe(1);
         expect(queryClient.getQueryData<IFormListState>(key(99))?.rows[0].version).toBe(3);
         // Still marked stale: the list is read again and has the last word.
         expect(queryClient.getQueryState(key(SECTION))?.isInvalidated).toBe(true);
     });
 
     it('a second action on the row sends the new version', async () => {
-        queryClient.setQueryData(key(SECTION), state({ 7: 3 }));
+        queryClient.setQueryData(key(SECTION), state({ [RECORD_7]: 3 }));
         api.runQuickAction
-            .mockResolvedValueOnce({ record_id: 7, version: 4, action: 'approve' })
-            .mockResolvedValueOnce({ record_id: 7, version: 5, action: 'publish' });
+            .mockResolvedValueOnce({ record_id: RECORD_7, version: 4, action: 'approve' })
+            .mockResolvedValueOnce({ record_id: RECORD_7, version: 5, action: 'publish' });
         const { result } = renderHook(() => useFormListQuickActionMutation(PAGE, SECTION), { wrapper });
 
         const versionOfRow = () => queryClient.getQueryData<IFormListState>(key(SECTION))?.rows[0].version as number;
 
         await act(async () => {
-            await result.current.mutateAsync({ recordId: 7, actionId: 'approve', expectedVersion: versionOfRow() });
+            await result.current.mutateAsync({ recordId: RECORD_7, actionId: 'approve', expectedVersion: versionOfRow() });
         });
         await act(async () => {
-            await result.current.mutateAsync({ recordId: 7, actionId: 'publish', expectedVersion: versionOfRow() });
+            await result.current.mutateAsync({ recordId: RECORD_7, actionId: 'publish', expectedVersion: versionOfRow() });
         });
 
         expect(api.runQuickAction.mock.calls[0][3]).toMatchObject({ expected_version: 3 });
@@ -95,12 +98,12 @@ describe('a quick action on a list row (F186)', () => {
     });
 
     it('an answer without a version changes nothing but the stale mark', async () => {
-        queryClient.setQueryData(key(SECTION), state({ 7: 3 }));
+        queryClient.setQueryData(key(SECTION), state({ [RECORD_7]: 3 }));
         api.runQuickAction.mockResolvedValue({ action: 'approve' });
         const { result } = renderHook(() => useFormListQuickActionMutation(PAGE, SECTION), { wrapper });
 
         await act(async () => {
-            await result.current.mutateAsync({ recordId: 7, actionId: 'approve', expectedVersion: 3 });
+            await result.current.mutateAsync({ recordId: RECORD_7, actionId: 'approve', expectedVersion: 3 });
         });
 
         expect(queryClient.getQueryData<IFormListState>(key(SECTION))?.rows[0].version).toBe(3);

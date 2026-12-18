@@ -114,11 +114,11 @@ describe('html-sanitizer: sanitizeHtmlForBlock (keeps block structure)', () => {
 
     it('rewrites section-scoped list file hrefs onto the BFF (server __links)', () => {
         const out = sanitizeHtmlForBlock(
-            '<a href="/lists/12/records/34/files/attachments?page_id=5&index=0">note.pdf</a>'
-            + '<br><a href="/lists/12/records/34/files/attachments?page_id=5&index=1">other.pdf</a>',
+            '<a href="/lists/12/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/attachments?page_id=5&index=0">note.pdf</a>'
+            + '<br><a href="/lists/12/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/attachments?page_id=5&index=1">other.pdf</a>',
         );
-        expect(out).toContain('href="/api/lists/12/records/34/files/attachments?page_id=5&index=0"');
-        expect(out).toContain('href="/api/lists/12/records/34/files/attachments?page_id=5&index=1"');
+        expect(out).toContain('href="/api/lists/12/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/attachments?page_id=5&index=0"');
+        expect(out).toContain('href="/api/lists/12/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/attachments?page_id=5&index=1"');
         expect(out).toContain('>note.pdf</a>');
         expect(out).toContain('>other.pdf</a>');
         expect(out).not.toMatch(/href="\/lists\//);
