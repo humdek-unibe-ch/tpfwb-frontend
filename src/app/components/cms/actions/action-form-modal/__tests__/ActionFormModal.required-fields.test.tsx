@@ -90,4 +90,12 @@ describe('ActionFormModal, required fields', () => {
         renderWithProviders(<ActionFormModal opened mode="create" onClose={() => undefined} />);
         expect(screen.getByRole('combobox', { name: /Trigger type/ })).toHaveValue('Finished');
     });
+
+    it('shows the four trigger descriptions', () => {
+        renderWithProviders(<ActionFormModal opened mode="create" onClose={() => undefined} />);
+        expect(screen.getByText('Finished: every save of a form or list entry (new and edited)')).toBeInTheDocument();
+        expect(screen.getByText('Started: sent by plugins such as surveys when someone begins; a form save never sends it')).toBeInTheDocument();
+        expect(screen.getByText('Updated: changes that are not a full save (quick actions, restores, jobs)')).toBeInTheDocument();
+        expect(screen.getByText('Deleted: an entry was deleted')).toBeInTheDocument();
+    });
 });
