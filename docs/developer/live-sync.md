@@ -2,7 +2,7 @@
 
 Audience: frontend developers.
 Status: active.
-Applies to: frontend with `@tpfwb/shared` 0.1.3 and later (D318).
+Applies to: frontend with `@tpfwb/shared` 0.1.4 and later (D318, D329).
 Last verified: 2026-12-18.
 Source of truth: `src/app/api/auth/events/route.ts`, `src/utils/shared-sse.ts`, `src/hooks/useAclEventStream.ts`, `src/utils/realtimeHost.ts`, `src/utils/sync-tags.utils.ts`, `src/utils/acl-stamp.utils.ts`, `src/utils/page-view.utils.ts`, `src/hooks/useValidUntilRefetch.ts`, `src/hooks/useVanishedFormNotice.ts`, `src/app/[[...slug]]/DynamicPageClient.tsx`, and the backend contract in `tpfwb-backend/docs/developer/` (realtime and ACL).
 
@@ -14,7 +14,7 @@ One browser holds **one** stream, `GET /api/auth/events` (same origin, a Next.js
 
 `useAclEventStream` listens to every event of `REALTIME_EVENTS` (`changed`, `impersonation-status`, `system-update`, `plugin-state`, `plugin-operation-progress`, `plugin`). The BFF may send a first SSE `topics` frame with the granted topic strings so the plugin host (`IHostRealtime` in `realtimeHost.ts`) can gate subscriptions. A `changed` notice is also handed to `IHostRealtime` listeners of the event `changed` (query invalidation still runs through `handleSyncMessage`). Admin plugin UI registers listeners on that same bus (`useAdminPluginsRealtime`); plugins call `host.realtime.subscribe(topic, event, listener)` with a full granted topic or a `pluginTopicPath` suffix.
 
-- **Visitors are served too.** Without a session the backend answers the bootstrap with the public sync topic only, so the route sends no `Authorization` header and subscribes to that one topic. A signed-in user gets every topic of `bootstrap.topics` (personal, sync, plugin grants), once each in one `?topic=` list.
+- **Visitors are served too.** Without a session the backend answers the bootstrap with the public sync topic only, so the route sends no `Authorization` header and subscribes to that one topic. A signed-in user gets every topic of `bootstrap.topics` (personal, sync, plugin grants), once each in one `?topic=` list. Personal topics name the person by public id (`users/<public id>/…`, `sync/users/<public id>`). `GET /auth/user-data` `id` is that same public id. The `impersonation-status` event names nobody by id (`IImpersonationStatusEvent`: `active`, optional `targetEmail`, `expiresAt`, `expiresIn`).
 - **`acl` notices re-bootstrap.** The topic list depends on the user's groups and roles. When an `acl` notice arrives (`reconnectWhen`), or the signed-in identity changes (login, logout, impersonation), the leader closes the stream and opens it again, so the topics follow. This reconnect is silent: it does not count as "the stream dropped" and does not trigger the catch-up below.
 - **Catch-up.** When a dropped stream comes back, pages, navigation and lists are marked stale once (`reconcileAfterReopen`); a tab that becomes visible again reads what was marked stale while it was hidden.
 

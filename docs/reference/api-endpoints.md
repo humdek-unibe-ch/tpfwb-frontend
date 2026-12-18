@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: TPF Workbench Next.js frontend.
+Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.4.
 Last verified: 2026-12-18.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
@@ -21,7 +21,7 @@ Source of truth: Controllers, JSON schemas, route definitions, and exported type
 
 | Method | Endpoint (Symfony)        | BFF route (browser-facing)              | Description                                            |
 |--------|---------------------------|-----------------------------------------|--------------------------------------------------------|
-| POST   | `/auth/login`             | `/api/auth/login`                       | User login with credentials. BFF sets `tpfwb_auth` + `tpfwb_refresh` httpOnly cookies; tokens are scrubbed from the response body. |
+| POST   | `/auth/login`             | `/api/auth/login`                       | User login with credentials. BFF sets `tpfwb_auth` + `tpfwb_refresh` httpOnly cookies; tokens are scrubbed from the response body. The login answer's `user.id` is the person's public id (UUID v4). `GET /auth/user-data` `id` is the same public id. |
 | POST   | `/auth/two-factor-verify` | `/api/auth/two-factor-verify`           | Verify 2FA. Body `{ challenge, code }`. The challenge is the opaque UUID from the login answer (`sessionStorage` `tpfwb.2fa.challenge`, query `?challenge=`). |
 | POST   | `/auth/reset-password`    | `/api/auth/reset-password`              | Set a new password. Body `{ token, password }`. The page is `/reset/{token}` (token only). |
 | GET    | `/validate/{token}`       | `/api/validate/{token}`                 | Read a validation token. The page is `/validate/{token}` (token only). |
@@ -29,7 +29,7 @@ Source of truth: Controllers, JSON schemas, route definitions, and exported type
 | POST   | `/auth/refresh-token`     | `/api/auth/refresh` (proxy-only)        | Silent refresh — invoked by `src/proxy.ts` and the BFF retry loop, never by the browser directly. |
 | POST   | `/auth/set-language`      | `/api/auth/set-language`                | Update language preference. New tokens (if returned in body) are converted to cookies by `rotateCookiesFromBodyIfPresent()`. |
 | POST   | `/auth/logout`            | `/api/auth/logout`                      | User logout (clears `tpfwb_auth` + `tpfwb_refresh`).         |
-| GET    | _(Mercure hub, dynamic)_  | `/api/auth/events` _(SSE)_              | Browser opens one `EventSource` to this BFF route (D318). It reads `tpfwb_auth` (none: a visitor, public topic only), asks Symfony for Mercure discovery (`bootstrap.topics`), may emit a first SSE `topics` frame with the granted topic strings, then pipes the upstream `text/event-stream`. `useAclEventStream` handles every `REALTIME_EVENTS` name; `changed` with `acl` invalidates `['user-data']` and cascades; tag `activity` refreshes user data and the open page ([live-sync.md](../developer/live-sync.md)). |
+| GET    | _(Mercure hub, dynamic)_  | `/api/auth/events` _(SSE)_              | Browser opens one `EventSource` to this BFF route (D318). It reads `tpfwb_auth` (none: a visitor, public topic only), asks Symfony for Mercure discovery (`bootstrap.topics`; personal topics name the person by public id), may emit a first SSE `topics` frame with the granted topic strings, then pipes the upstream `text/event-stream`. `useAclEventStream` handles every `REALTIME_EVENTS` name; `changed` with `acl` invalidates `['user-data']` and cascades; tag `activity` refreshes user data and the open page ([live-sync.md](../developer/live-sync.md)). |
 
 ## Page Management
 
