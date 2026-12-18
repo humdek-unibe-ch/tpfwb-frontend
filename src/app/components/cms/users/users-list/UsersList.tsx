@@ -308,11 +308,15 @@ export function UsersList({
   const rows = usersData?.users ?? [];
   const allSelected = rows.length > 0 && rows.every((u) => selectedIds.has(u.id));
   const someSelected = rows.some((u) => selectedIds.has(u.id));
+  const canSelectUsers = permissions.canUpdate === true || permissions.canDelete === true;
+  const hasMoreActions = permissions.canUpdate === true || permissions.canImpersonate === true || permissions.canDelete === true;
+  const menuItemAboveDivider = permissions.canUpdate === true || permissions.canImpersonate === true;
+  const menuItemBelowDivider = permissions.canUpdate === true || permissions.canDelete === true;
 
   // Define table columns
   const columns = useMemo<ColumnDef<IUserBasic>[]>(
     () => [
-      {
+      ...(canSelectUsers ? [{
         id: "select",
         meta: { width: 48 },
         header: () => (
@@ -331,7 +335,7 @@ export function UsersList({
           />
         ),
         enableSorting: false,
-      },
+      } satisfies ColumnDef<IUserBasic>] : []),
       {
         accessorKey: "id",
         meta: { label: 'ID', width: 70 },
@@ -561,42 +565,41 @@ export function UsersList({
               </Tooltip>
             )}
 
-            <Tooltip label="Edit user" withArrow>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="sm"
-                aria-label="Edit user"
-                onClick={() => onEditUser?.(row.original.id)}
-                disabled={!permissions.canUpdate}
-              >
-                <IconEdit size={16} />
-              </ActionIcon>
-            </Tooltip>
+            {permissions.canUpdate && (
+              <Tooltip label="Edit user" withArrow>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  aria-label="Edit user"
+                  onClick={() => onEditUser?.(row.original.id)}
+                >
+                  <IconEdit size={16} />
+                </ActionIcon>
+              </Tooltip>
+            )}
 
-            <Tooltip label={row.original.blocked ? "Unblock user" : "Block user"} withArrow>
-              <ActionIcon
-                variant="subtle"
-                size="sm"
-                color={row.original.blocked ? "green" : "red"}
-                aria-label={row.original.blocked ? "Unblock user" : "Block user"}
-                onClick={() =>
-                  onToggleBlock?.(row.original.id, !row.original.blocked)
-                }
-                disabled={
-                  row.original.blocked
-                    ? !permissions.canUnblock
-                    : !permissions.canBlock
-                }
-              >
-                {row.original.blocked ? (
-                  <IconLockOpen size={16} />
-                ) : (
-                  <IconLock size={16} />
-                )}
-              </ActionIcon>
-            </Tooltip>
+            {(row.original.blocked ? permissions.canUnblock : permissions.canBlock) && (
+              <Tooltip label={row.original.blocked ? "Unblock user" : "Block user"} withArrow>
+                <ActionIcon
+                  variant="subtle"
+                  size="sm"
+                  color={row.original.blocked ? "green" : "red"}
+                  aria-label={row.original.blocked ? "Unblock user" : "Block user"}
+                  onClick={() =>
+                    onToggleBlock?.(row.original.id, !row.original.blocked)
+                  }
+                >
+                  {row.original.blocked ? (
+                    <IconLockOpen size={16} />
+                  ) : (
+                    <IconLock size={16} />
+                  )}
+                </ActionIcon>
+              </Tooltip>
+            )}
 
+            {hasMoreActions && (
             <Menu shadow="md" width={200} position="bottom-end" withArrow>
               <Menu.Target>
                 <ActionIcon variant="subtle" color="gray" size="sm" aria-label="More actions">
@@ -605,43 +608,48 @@ export function UsersList({
               </Menu.Target>
 
               <Menu.Dropdown>
-                <Menu.Item
-                  leftSection={<IconMail size={14} />}
-                  onClick={() => onSendActivationMail?.(row.original.id)}
-                  disabled={!permissions.canUpdate}
-                >
-                  Send activation mail
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconUserCheck size={14} />}
-                  onClick={() => onImpersonateUser?.(row.original.id)}
-                  disabled={!permissions.canImpersonate}
-                >
-                  Impersonate user
-                </Menu.Item>
-                <Menu.Divider />
-                <Menu.Item
-                  leftSection={<IconEraser size={14} />}
-                  color="red"
-                  onClick={() =>
-                    onCleanUserData?.(row.original.id, row.original.email)
-                  }
-                  disabled={!permissions.canUpdate}
-                >
-                  Clean user data
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconTrash size={14} />}
-                  color="red"
-                  onClick={() =>
-                    onDeleteUser?.(row.original.id, row.original.email)
-                  }
-                  disabled={!permissions.canDelete}
-                >
-                  Delete user
-                </Menu.Item>
+                {permissions.canUpdate && (
+                  <Menu.Item
+                    leftSection={<IconMail size={14} />}
+                    onClick={() => onSendActivationMail?.(row.original.id)}
+                  >
+                    Send activation mail
+                  </Menu.Item>
+                )}
+                {permissions.canImpersonate && (
+                  <Menu.Item
+                    leftSection={<IconUserCheck size={14} />}
+                    onClick={() => onImpersonateUser?.(row.original.id)}
+                  >
+                    Impersonate user
+                  </Menu.Item>
+                )}
+                {menuItemAboveDivider && menuItemBelowDivider && <Menu.Divider />}
+                {permissions.canUpdate && (
+                  <Menu.Item
+                    leftSection={<IconEraser size={14} />}
+                    color="red"
+                    onClick={() =>
+                      onCleanUserData?.(row.original.id, row.original.email)
+                    }
+                  >
+                    Clean user data
+                  </Menu.Item>
+                )}
+                {permissions.canDelete && (
+                  <Menu.Item
+                    leftSection={<IconTrash size={14} />}
+                    color="red"
+                    onClick={() =>
+                      onDeleteUser?.(row.original.id, row.original.email)
+                    }
+                  >
+                    Delete user
+                  </Menu.Item>
+                )}
               </Menu.Dropdown>
             </Menu>
+            )}
           </Group>
         ),
       },
@@ -664,6 +672,10 @@ export function UsersList({
       permissions.canImpersonate,
       permissions.canUnblock,
       permissions.canUpdate,
+      canSelectUsers,
+      hasMoreActions,
+      menuItemAboveDivider,
+      menuItemBelowDivider,
     ],
   );
 
@@ -711,21 +723,23 @@ export function UsersList({
         >
           <Group gap="xs">
             <FilterToggleButton screenId="users" appliedCount={appliedFilterCount(params, {})} />
-            <Button
-              leftSection={<IconPlus size={16} />}
-              onClick={onCreateUser}
-              disabled={!permissions.canCreate}
-            >
-              Add User
-            </Button>
-            <Button
-              variant="default"
-              leftSection={<IconFileImport size={16} />}
-              onClick={() => setImportOpen(true)}
-              disabled={!permissions.canCreate}
-            >
-              Import CSV
-            </Button>
+            {permissions.canCreate && (
+              <Button
+                leftSection={<IconPlus size={16} />}
+                onClick={onCreateUser}
+              >
+                Add User
+              </Button>
+            )}
+            {permissions.canCreate && (
+              <Button
+                variant="default"
+                leftSection={<IconFileImport size={16} />}
+                onClick={() => setImportOpen(true)}
+              >
+                Import CSV
+              </Button>
+            )}
             <Button
               variant="default"
               leftSection={<IconFileExport size={16} />}

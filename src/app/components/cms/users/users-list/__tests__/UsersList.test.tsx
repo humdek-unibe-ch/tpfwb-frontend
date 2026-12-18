@@ -142,4 +142,17 @@ describe('UsersList (test participants and entry points)', () => {
         await waitFor(() => expect(listMock).toHaveBeenCalledWith('membership', 7, 1, 20));
         expect(screen.getByText(/History · groups and roles of Ada Lovelace/)).toBeInTheDocument();
     });
+
+    it('a reader sees no write control', async () => {
+        useUsersMock.mockReturnValue({ data: page([baseUser()]), isFetching: false, error: null, refetch: vi.fn() });
+        renderWithProviders(<UsersList permissions={{ canRead: true }} />);
+        await screen.findByText('tester@tpfwb.test');
+        expect(screen.queryByRole('button', { name: 'Edit user' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Block user' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Add User' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Import CSV' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Membership history' })).toBeInTheDocument();
+    });
 });

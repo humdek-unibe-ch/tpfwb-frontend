@@ -53,17 +53,17 @@ describe('UsersBulkActionsBar', () => {
         expect(onRemoveFromGroup).toHaveBeenCalledOnce();
     });
 
-    it('disables write actions without update permission', () => {
+    it('hides write actions without update permission', () => {
         setup({ permissions: { canUpdate: false, canDelete: true } });
-        expect(screen.getByRole('button', { name: 'Add to group' })).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Remove from group' })).toBeDisabled();
-        expect(screen.getByRole('button', { name: /Send activation/ })).toBeDisabled();
+        expect(screen.queryByRole('button', { name: 'Add to group' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Remove from group' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Send activation/ })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Delete/ })).toBeEnabled();
     });
 
-    it('disables delete without delete permission', () => {
+    it('without delete', () => {
         setup({ permissions: { canUpdate: true, canDelete: false } });
-        expect(screen.getByRole('button', { name: /Delete/ })).toBeDisabled();
+        expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Add to group' })).toBeEnabled();
     });
 
