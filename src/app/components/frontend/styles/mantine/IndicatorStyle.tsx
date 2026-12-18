@@ -6,6 +6,7 @@ import React from 'react';
 import { Indicator } from '@mantine/core';
 import BasicStyle from '../BasicStyle';
 import { type IIndicatorStyle } from '../../../../../types/common/styles.types';
+import { renderRichInline } from '../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for IndicatorStyle component
@@ -66,7 +67,7 @@ const IndicatorStyle: React.FC<IIndicatorStyleProps> = ({ style, styleProps, css
             size={size}
             color={color}
             position={position as React.ComponentProps<typeof Indicator>['position']}
-            label={label || undefined}
+            label={label ? renderRichInline(label) : undefined}
             inline={inline}
             offset={offset}
             withBorder={withBorder}

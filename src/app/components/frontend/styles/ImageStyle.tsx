@@ -7,6 +7,7 @@ import { Image } from '@mantine/core';
 import { type IImageStyle } from '../../../../types/common/styles.types';
 import { getAssetUrl } from '../../../../utils/asset-url.utils';
 import { castMantineRadius } from '../../../../utils/style-field-extractor';
+import { stripHtmlTags } from '../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for ImageStyle component
@@ -74,7 +75,7 @@ const ImageStyle: React.FC<IImageStyleProps> = ({ style, styleProps, cssClass })
                 fit={fit as 'contain' | 'cover' | 'fill' | 'none' | 'scale-down'}
                 radius={radius === 'none' ? 0 : radius}
                 {...styleProps} className={cssClass}
-                title={title}
+                title={title ? stripHtmlTags(title) : title}
             />
         );
 };

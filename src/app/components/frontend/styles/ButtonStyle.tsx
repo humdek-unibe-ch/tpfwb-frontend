@@ -14,6 +14,7 @@ import {
 import parse from "html-react-parser";
 import DOMPurify from 'isomorphic-dompurify';
 import { resolveButtonHref } from '../../cms/cms-apps/cmsAppPages.utils';
+import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for ButtonStyle component
@@ -160,13 +161,13 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
                 }}
                 target={open_in_new_tab === '1' ? '_blank' : undefined}
             >
-                {label}
+                {label ? renderRichInline(label) : label}
             </Button>
 
             <Modal
                 opened={confirmationOpened}
                 onClose={() => setConfirmationOpened(false)}
-                title={confirmation_title}
+                title={confirmation_title ? renderRichInline(confirmation_title) : confirmation_title}
                 centered
                 size="md"
             >
@@ -176,7 +177,7 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
                         variant="default"
                         onClick={() => setConfirmationOpened(false)}
                     >
-                        {label_cancel || 'Cancel'}
+                        {label_cancel ? renderRichInline(label_cancel) : 'Cancel'}
                     </Button>
                     <Button
                         onClick={() => {
@@ -184,7 +185,7 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
                             executeAction();
                         }}
                     >
-                        {confirmation_continue || 'Continue'}
+                        {confirmation_continue ? renderRichInline(confirmation_continue) : 'Continue'}
                     </Button>
                 </Group>
             </Modal>

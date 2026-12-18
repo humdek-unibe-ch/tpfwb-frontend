@@ -20,6 +20,7 @@ import { IconSearch } from '@tabler/icons-react';
 import type { IAboutItem, IPlatformAbout } from '../../../../shared';
 import { type IVersionStyle } from '../../../../types/common/styles.types';
 import { WEB_LIBRARIES } from '../../../../utils/web-libraries.utils';
+import { renderRichInline, stripHtmlTags } from '../../../../utils/html-sanitizer.utils';
 
 interface IVersionStyleProps {
     style: IVersionStyle;
@@ -98,7 +99,7 @@ const VersionStyle: React.FC<IVersionStyleProps> = ({ style, cssClass }) => {
             <Group justify="space-between" align="flex-start" gap="sm" mb="md" wrap="wrap">
                 {title ? (
                     <Title order={2} size="h3">
-                        {title}
+                        {renderRichInline(title)}
                     </Title>
                 ) : (
                     <span />
@@ -115,8 +116,8 @@ const VersionStyle: React.FC<IVersionStyleProps> = ({ style, cssClass }) => {
                             mb="sm"
                             value={filter}
                             onChange={(event) => setFilter(event.currentTarget.value)}
-                            placeholder={filterLabel}
-                            aria-label={filterLabel}
+                            placeholder={stripHtmlTags(filterLabel)}
+                            aria-label={stripHtmlTags(filterLabel)}
                             leftSection={<IconSearch size={16} aria-hidden />}
                         />
                     ) : null}

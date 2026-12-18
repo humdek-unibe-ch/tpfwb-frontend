@@ -6,6 +6,7 @@ import React from 'react';
 import { Spoiler } from '@mantine/core';
 import { type ISpoilerStyle } from '../../../../../types/common/styles.types';
 import BasicStyle from '../BasicStyle';
+import { renderRichInline } from '../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for SpoilerStyle component
@@ -33,8 +34,10 @@ const SpoilerStyle: React.FC<ISpoilerStyleProps> = ({ style, styleProps, cssClas
 
     // Extract field values using the new unified field structure
     const maxHeight = parseInt(style.web_height?.content || '100', 10) || 100;
-    const showLabel = style.spoiler_show_label?.content || 'Show more';
-    const hideLabel = style.spoiler_hide_label?.content || 'Hide';
+    const showLabelRaw = style.spoiler_show_label?.content;
+    const hideLabelRaw = style.spoiler_hide_label?.content;
+    const showLabel = showLabelRaw ? renderRichInline(showLabelRaw) : 'Show more';
+    const hideLabel = hideLabelRaw ? renderRichInline(hideLabelRaw) : 'Hide';
     const color = style.color?.content || undefined;
 
     // Build style object

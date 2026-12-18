@@ -7,6 +7,7 @@ import { NumberInput } from '@mantine/core';
 import { type INumberInputStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import DOMPurify from 'isomorphic-dompurify';
+import { renderRichInline } from '../../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for NumberInputStyle component
@@ -106,7 +107,7 @@ const NumberInputStyle: React.FC<INumberInputStyleProps> = ({ style, styleProps,
             required={isRequired}
             {...styleProps} className={cssClass}
             name={name}
-            label={label}
+            label={label ? renderRichInline(label) : label}
             description={description}
             // See note in TextInputStyle — autofill extensions decorate
             // numeric fields (phone / postal code / age) before hydration.

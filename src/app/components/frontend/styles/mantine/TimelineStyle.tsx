@@ -7,6 +7,7 @@ import { Timeline } from '@mantine/core';
 import BasicStyle from '../BasicStyle';
 import IconComponent from '../../../shared/common/IconComponent';
 import { type ITimelineStyle } from '../../../../../types/common/styles.types';
+import { renderRichInline } from '../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for TimelineStyle component
@@ -98,7 +99,7 @@ const TimelineStyle: React.FC<ITimelineStyleProps> = ({ style, styleProps, cssCl
                     <Timeline.Item 
                     key={childIndex}
                     color={effectiveColor}
-                    title={title}
+                    title={title ? renderRichInline(title) : title}
                     bullet={bullet}
                     lineVariant={lineVariant as 'solid' | 'dashed' | 'dotted'}
                     className={itemCssClass}

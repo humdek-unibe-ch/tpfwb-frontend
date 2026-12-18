@@ -11,6 +11,7 @@ import { usePageContentValue } from '../../../../hooks/usePageContentValue';
 import { useRouter } from 'next/navigation';
 import { useValidateTokenMutation, useCompleteValidationMutation, useTokenValidation } from '../../../../hooks/mutations/useValidationMutations';
 import { getApiErrorText } from '../../../../utils/mutation-error-handler';
+import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for IValidateStyle component
@@ -370,7 +371,7 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
                 >
                     {title && (
                         <Title order={2} mb="md">
-                            {title}
+                            {renderRichInline(title)}
                         </Title>
                     )}
 

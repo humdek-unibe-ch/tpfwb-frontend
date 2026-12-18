@@ -28,6 +28,7 @@ import { invalidateFormList } from '../../../../../utils/form-list-cache.utils';
 import { useFormListUrlState } from '../../../../../hooks/useFormListUrlState';
 import { usePageContentValue } from '../../../../../hooks/usePageContentValue';
 import { useUnsavedChangesGuard } from '../../../../../hooks/useUnsavedChangesGuard';
+import { renderRichInline, stripHtmlTags } from '../../../../../utils/html-sanitizer.utils';
 import { ownListQuery, rowLabel } from '../../../../../utils/form-list.utils';
 import type { IDataViewStyle, IEntryFormListStyle, TStyle } from '../../../../../types/common/styles.types';
 import { useLanguageContext } from '../../../contexts/LanguageContext';
@@ -467,7 +468,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
             }
             return (
                 <div {...rootProps}>
-                    {heading && <Title order={3} mb="sm">{heading}</Title>}
+                    {heading && <Title order={3} mb="sm">{renderRichInline(heading)}</Title>}
                     <FormListErrorState
                         failure={list.failure}
                         onRetry={list.retry}
@@ -478,7 +479,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
         }
         return (
             <div {...rootProps} aria-busy="true">
-                {heading && <Title order={3} mb="sm">{heading}</Title>}
+                {heading && <Title order={3} mb="sm">{renderRichInline(heading)}</Title>}
                 <VisuallyHidden role="status">{t('web.form_list.loading')}</VisuallyHidden>
                 <Stack gap="xs" data-testid="form-list-loading">
                     <Skeleton height={36} />
@@ -602,7 +603,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
 
     return (
         <div {...rootProps} aria-busy={busy}>
-            {heading && <Title order={3} mb="sm">{heading}</Title>}
+            {heading && <Title order={3} mb="sm">{renderRichInline(heading)}</Title>}
 
             <VisuallyHidden role="status" aria-live="polite" data-testid="form-list-status">
                 {announcement !== '' ? announcement : resultsText}
@@ -678,7 +679,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
                             renderActions={renderActions}
                             hasActions={hasActions}
                             busy={busy}
-                            caption={heading ?? `${t('web.form_list.entry')}s`}
+                            caption={heading ? stripHtmlTags(heading) : `${t('web.form_list.entry')}s`}
                             onSort={(field) => navigate({ type: 'sort', sort: nextSortOnHeaderClick(state.state.sort, field) })}
                         />
                     )}

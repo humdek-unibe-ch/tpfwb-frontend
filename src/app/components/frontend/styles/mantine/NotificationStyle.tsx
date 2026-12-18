@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { Notification } from '@mantine/core';
 import IconComponent from '../../../shared/common/IconComponent';
 import { type INotificationStyle } from '../../../../../types/common/styles.types';
+import { renderRichInline } from '../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for NotificationStyle component
@@ -78,7 +79,7 @@ const NotificationStyle: React.FC<INotificationStyleProps> = ({ style, styleProp
 
     return (
         <Notification
-            title={title}
+            title={title ? renderRichInline(title) : title}
             color={color}
             loading={loading}
             withCloseButton={withCloseButton}

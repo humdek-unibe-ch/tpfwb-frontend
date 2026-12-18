@@ -7,6 +7,7 @@ import { Box, Image, Text } from '@mantine/core';
 import BasicStyle from './BasicStyle';
 import { type IFigureStyle } from '../../../../types/common/styles.types';
 import { getAssetUrl } from '../../../../utils/asset-url.utils';
+import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for IFigureStyle component
@@ -37,7 +38,7 @@ const FigureStyle: React.FC<IFigureStyleProps> = ({ style }) => {
             ))}
             {(captionTitle || caption) && (
                 <Text component="figcaption" size="sm" c="dimmed" mt="xs">
-                    {captionTitle && <Text component="strong">{captionTitle}</Text>}
+                    {captionTitle && <Text component="strong">{renderRichInline(captionTitle)}</Text>}
                     {captionTitle && caption && ': '}
                     {caption}
                 </Text>

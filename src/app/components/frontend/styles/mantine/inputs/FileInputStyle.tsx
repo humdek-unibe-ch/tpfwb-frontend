@@ -15,6 +15,7 @@ import { FormListApi } from '../../../../../../api/frontend/form-list.api';
 import { castMantineRadius, castMantineSize } from '../../../../../../utils/style-field-extractor';
 import { debug } from '../../../../../../utils/debug-logger';
 import DOMPurify from 'isomorphic-dompurify';
+import { renderRichInline } from '../../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for FileInputStyle component
@@ -424,7 +425,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                                     : `Drag and drop files here, or click to select`
                             }
                         </Text>
-                        {label && <Text size="sm" fw={500} mt="xs">{label}</Text>}
+                        {label && <Text size="sm" fw={500} mt="xs">{renderRichInline(label)}</Text>}
                         {description && <Text size="xs" c="dimmed" mt="xs">{description}</Text>}
                         {isRequired && <Text size="xs" c="red" mt="xs">* Required</Text>}
                     </Box>
@@ -572,7 +573,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
             <Stack gap="md">
                 <FileInput
                     name={name}
-                    label={label}
+                    label={label ? renderRichInline(label) : label}
                     description={description}
                     required={isRequired}
                     placeholder={placeholder}

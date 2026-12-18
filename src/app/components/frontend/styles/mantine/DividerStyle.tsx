@@ -5,6 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import React from 'react';
 import { Divider } from '@mantine/core';
 import { type IDividerStyle } from '../../../../../types/common/styles.types';
+import { renderRichInline } from '../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for DividerStyle component
@@ -42,7 +43,7 @@ const DividerStyle: React.FC<IDividerStyleProps> = ({ style, styleProps, cssClas
         <Divider
             variant={variant}
             size={size}
-            label={label}
+            label={label ? renderRichInline(label) : label}
             labelPosition={labelPosition as 'left' | 'center' | 'right'}
             orientation={orientation}
             color={color}

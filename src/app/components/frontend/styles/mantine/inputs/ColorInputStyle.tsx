@@ -7,6 +7,7 @@ import { ColorInput } from '@mantine/core';
 import { type IColorInputStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import DOMPurify from 'isomorphic-dompurify';
+import { renderRichInline } from '../../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for ColorInputStyle component
@@ -108,7 +109,7 @@ const ColorInputStyle: React.FC<IColorInputStyleProps> = ({ style, styleProps, c
             {...styleProps} className={cssClass}
             style={styleObj}
             name={name}
-            label={label}
+            label={label ? renderRichInline(label) : label}
             description={description}
         />
     );

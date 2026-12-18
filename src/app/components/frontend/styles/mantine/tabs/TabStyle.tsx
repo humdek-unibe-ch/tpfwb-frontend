@@ -6,6 +6,7 @@ import React from 'react';
 import { Tabs } from '@mantine/core';
 import { type ITabStyle } from '../../../../../../types/common/styles.types';
 import { IconComponent } from '../../../../shared';
+import { renderRichInline } from '../../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for TabStyle component
@@ -25,7 +26,8 @@ interface ITabStyleProps {
 const TabStyle: React.FC<ITabStyleProps> = ({ style, styleProps, cssClass }) => {
     // Extract field values - web_tab_value field was removed, use section ID
     const value = style.id?.toString() || 'tab';
-    const label = style.label?.content || 'Tab';
+    const labelRaw = style.label?.content;
+    const label = labelRaw ? renderRichInline(labelRaw) : 'Tab';
     const leftIconName = style.web_left_icon?.content;
     const rightIconName = style.web_right_icon?.content;
     const disabled = style.web_tab_disabled?.content === '1';

@@ -14,6 +14,7 @@ import { useRegisterMutation } from '../../../../hooks/mutations/useRegisterMuta
 import { useAuth } from '../../../../hooks/useAuth';
 import { ROUTES } from '../../../../config/routes.config';
 import { parseApiError } from '../../../../utils/mutation-error-handler';
+import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for RegisterStyle component
@@ -44,7 +45,8 @@ const RegisterStyle: React.FC<IRegisterStyleProps> = ({ style, styleProps, cssCl
     const [code, setCode] = useState('');
 
     // Extract field values from style props
-    const title = style.title?.content || 'Registration';
+    const titleRaw = style.title?.content;
+    const title = titleRaw ? renderRichInline(titleRaw) : 'Registration';
     const labelUser = style.label_user?.content || 'Email';
     const labelSubmit = style.label_submit?.content || 'Register';
     const alertFail = style.alert_fail?.content || 'Invalid email or validation code.';
