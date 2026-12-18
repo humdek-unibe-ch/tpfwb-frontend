@@ -83,7 +83,7 @@ describe('useAuthStatus — transient backend outage vs. genuine logout', () => 
 
     it('reports an authenticated session and no outage when user-data resolves', async () => {
         getUserData.mockResolvedValue({
-            data: { id: 1, email: 'qa.admin@tpfwb.test', permissions: ['admin.access'] },
+            data: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', email: 'qa.admin@tpfwb.test', permissions: ['admin.access'] },
         });
 
         const { result } = renderHook(() => useAuthStatus(), { wrapper });

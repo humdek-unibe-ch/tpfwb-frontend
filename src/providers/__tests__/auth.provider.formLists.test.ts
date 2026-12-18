@@ -56,9 +56,9 @@ function expectNoListsLeft(client: QueryClient): void {
 describe('the entry lists across a change of person', () => {
     beforeEach(() => {
         mocks.client = new QueryClient();
-        mocks.login.mockReset().mockResolvedValue({ data: { id: 9 } });
+        mocks.login.mockReset().mockResolvedValue({ data: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' } });
         mocks.logout.mockReset().mockResolvedValue({});
-        mocks.getUserData.mockReset().mockResolvedValue({ data: { id: 9, language: { id: 1 } } });
+        mocks.getUserData.mockReset().mockResolvedValue({ data: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', language: { id: 1 } } });
         mocks.getPages.mockReset().mockResolvedValue({ pages: [] });
         mocks.getNavigation.mockReset().mockResolvedValue({ menus: {} });
         seedLists(mocks.client);

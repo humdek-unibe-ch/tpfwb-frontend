@@ -18,7 +18,7 @@ const api = vi.hoisted(() => ({ runQuickAction: vi.fn() }));
 
 vi.mock('../../api/frontend/form-list.api', () => ({ FormListApi: { runQuickAction: api.runQuickAction } }));
 vi.mock('../../api/frontend/form-submission.api', () => ({ FormSubmissionApi: {} }));
-vi.mock('../useUserData', () => ({ useAuthUser: () => ({ user: { id: 5 } }) }));
+vi.mock('../useUserData', () => ({ useAuthUser: () => ({ user: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' } }) }));
 
 import { useFormListQuickActionMutation } from '../useFormList';
 

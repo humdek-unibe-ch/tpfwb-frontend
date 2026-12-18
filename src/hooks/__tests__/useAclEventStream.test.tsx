@@ -26,7 +26,7 @@ import { createTestQueryClient } from '../../test-utils/renderWithProviders';
 import { getAuthSseConnected, __resetAuthSseStatusForTests } from '../auth-sse-status';
 
 const { authStatus, router } = vi.hoisted(() => ({
-    authStatus: { isAuthenticated: true, user: null as { id: number } | null },
+    authStatus: { isAuthenticated: true, user: null as { id: string } | null },
     router: { replace: vi.fn() },
 }));
 
@@ -276,7 +276,7 @@ describe('useAclEventStream — live sync (changed notices)', () => {
         act(() => FakeEventSource.instances[0].emit('open'));
         expect(FakeEventSource.instances).toHaveLength(1);
 
-        authStatus.user = { id: 7 };
+        authStatus.user = { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' };
         authStatus.isAuthenticated = true;
         rerender();
 

@@ -11,7 +11,7 @@ import { REACT_QUERY_CONFIG } from '../../config/react-query.config';
 import { setPluginSyncEntriesProvider } from '../../utils/plugin-sync-entries';
 import { useAclVersionWatcher } from '../useAclVersionWatcher';
 
-const auth = vi.hoisted(() => ({ user: null as { id: number; aclVersion: number; aclStamp?: string | null } | null }));
+const auth = vi.hoisted(() => ({ user: null as { id: string; aclVersion: number; aclStamp?: string | null } | null }));
 
 vi.mock('../useUserData', () => ({ useAuthUser: () => ({ user: auth.user }) }));
 
@@ -43,7 +43,7 @@ function stale(queryClient: QueryClient, key: readonly unknown[]): boolean | und
 }
 
 beforeEach(() => {
-    auth.user = { id: 5, aclVersion: 1 };
+    auth.user = { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', aclVersion: 1 };
     setPluginSyncEntriesProvider(() => []);
 });
 
@@ -62,7 +62,7 @@ describe('what a change of the signed-in person does to the cached entry lists',
     it('marks every list and history stale when the person\'s roles change, so buttons and rows are read again', () => {
         const { queryClient, rerender } = mount();
 
-        auth.user = { id: 5, aclVersion: 2 };
+        auth.user = { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', aclVersion: 2 };
         rerender();
 
         expect(stale(queryClient, LIST_KEY)).toBe(true);
@@ -74,7 +74,7 @@ describe('what a change of the signed-in person does to the cached entry lists',
     it('does the same when another person is signed in', () => {
         const { queryClient, rerender } = mount();
 
-        auth.user = { id: 9, aclVersion: 1 };
+        auth.user = { id: '4a2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b01', aclVersion: 1 };
         rerender();
 
         expect(stale(queryClient, LIST_KEY)).toBe(true);
@@ -84,7 +84,7 @@ describe('what a change of the signed-in person does to the cached entry lists',
     it('reads the roles and the hand-out flags again for another person or after their roles change', () => {
         const { queryClient, rerender } = mount();
 
-        auth.user = { id: 9, aclVersion: 1 };
+        auth.user = { id: '4a2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b01', aclVersion: 1 };
         rerender();
 
         expect(stale(queryClient, ROLES_KEY)).toBe(true);
@@ -95,7 +95,7 @@ describe('what a change of the signed-in person does to the cached entry lists',
 
         queryClient.setQueryData(ROLES_KEY, { roles: [] });
         queryClient.setQueryData(PERMISSIONS_KEY, { permissions: [] });
-        auth.user = { id: 9, aclVersion: 2 };
+        auth.user = { id: '4a2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b01', aclVersion: 2 };
         rerender();
 
         expect(stale(queryClient, ROLES_KEY)).toBe(true);
@@ -108,7 +108,7 @@ describe('what a change of the signed-in person does to the cached entry lists',
         queryClient.setQueryData(NAVIGATION_KEY, { items: [] });
         expect(stale(queryClient, NAVIGATION_KEY)).toBe(false);
 
-        auth.user = { id: 5, aclVersion: 2 };
+        auth.user = { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', aclVersion: 2 };
         rerender();
 
         expect(stale(queryClient, NAVIGATION_KEY)).toBe(true);
@@ -116,18 +116,18 @@ describe('what a change of the signed-in person does to the cached entry lists',
     });
 
     it('treats a new access stamp as a change of access although the version stayed (C5)', () => {
-        auth.user = { id: 5, aclVersion: 1, aclStamp: 'aaaaaaaaaaaaaaaa' };
+        auth.user = { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', aclVersion: 1, aclStamp: 'aaaaaaaaaaaaaaaa' };
         const { queryClient, rerender } = mount();
         queryClient.setQueryData(NAVIGATION_KEY, { items: [] });
 
         // The same stamp again, as every refetch of the user data brings it: nothing happens.
-        auth.user = { id: 5, aclVersion: 1, aclStamp: 'aaaaaaaaaaaaaaaa' };
+        auth.user = { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', aclVersion: 1, aclStamp: 'aaaaaaaaaaaaaaaa' };
         rerender();
         expect(stale(queryClient, LIST_KEY)).toBe(false);
         expect(stale(queryClient, NAVIGATION_KEY)).toBe(false);
 
         // A group of the person changed: their own version did not move, the stamp did.
-        auth.user = { id: 5, aclVersion: 1, aclStamp: 'bbbbbbbbbbbbbbbb' };
+        auth.user = { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', aclVersion: 1, aclStamp: 'bbbbbbbbbbbbbbbb' };
         rerender();
 
         expect(stale(queryClient, LIST_KEY)).toBe(true);
@@ -146,7 +146,7 @@ describe('what a change of the signed-in person does to the cached entry lists',
         queryClient.setQueryData(bootstrapKey, { ok: true });
         queryClient.setQueryData(surveysKey, { items: [] });
 
-        auth.user = { id: 5, aclVersion: 2 };
+        auth.user = { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', aclVersion: 2 };
         rerender();
 
         expect(stale(queryClient, bootstrapKey)).toBe(true);

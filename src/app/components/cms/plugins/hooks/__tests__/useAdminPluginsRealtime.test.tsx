@@ -16,7 +16,7 @@ import {
 } from '../../../../../../utils/realtimeHost';
 
 const { authStatus, router, subscribeSharedSse } = vi.hoisted(() => ({
-    authStatus: { isAuthenticated: true, user: null as { id: number } | null },
+    authStatus: { isAuthenticated: true, user: null as { id: string } | null },
     router: { refresh: vi.fn(), replace: vi.fn() },
     subscribeSharedSse: vi.fn(() => () => {}),
 }));

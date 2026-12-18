@@ -29,7 +29,7 @@ vi.mock('../../../../../api/frontend/form-submission.api', () => ({
 }));
 vi.mock('../../../../../hooks/useUserData', () => ({
     useAuthUser: () => ({
-        user: { id: 9, name: 'Interviewer' },
+        user: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', name: 'Interviewer' },
         permissionChecker: { hasPermission: (p: string) => p === PERMISSIONS.FORM_ON_BEHALF },
         isLoading: false,
         error: null,

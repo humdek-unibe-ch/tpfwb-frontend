@@ -97,9 +97,9 @@ describe('GET /api/auth/events for a guest (P4-A5)', () => {
                 bootstrapJson({
                     hubUrl: 'http://hub.test/.well-known/mercure',
                     topics: [
-                        { topic: 'urn:imp:7', events: ['impersonation-status'] },
-                        { topic: 'urn:sys:7', events: ['system-update'] },
-                        { topic: 'urn:sync:user:7', events: ['changed'] },
+                        { topic: 'urn:imp:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', events: ['impersonation-status'] },
+                        { topic: 'urn:sys:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', events: ['system-update'] },
+                        { topic: 'urn:sync:user:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', events: ['changed'] },
                         { topic: 'urn:sync:group:3', events: ['changed'] },
                         { topic: PUBLIC_TOPIC, events: ['changed'] },
                         { topic: 'urn:sync:group:3', events: ['changed'] },
@@ -117,7 +117,7 @@ describe('GET /api/auth/events for a guest (P4-A5)', () => {
         expect((bootstrapInit.headers as Record<string, string>).Authorization).toBe('Bearer session-jwt');
 
         const topics = new URL(String(fetchMock.mock.calls[1][0])).searchParams.getAll('topic');
-        expect(topics).toEqual(['urn:imp:7', 'urn:sys:7', 'urn:sync:user:7', 'urn:sync:group:3', PUBLIC_TOPIC]);
+        expect(topics).toEqual(['urn:imp:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', 'urn:sys:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', 'urn:sync:user:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', 'urn:sync:group:3', PUBLIC_TOPIC]);
     });
 
     it('answers 502 when the bootstrap names no topic at all', async () => {

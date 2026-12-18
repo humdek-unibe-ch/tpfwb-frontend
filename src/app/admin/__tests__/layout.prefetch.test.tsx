@@ -22,7 +22,7 @@ vi.mock('../../_lib/server-fetch', () => ({
     unwrapSsrList: (raw: { data: unknown[] }) => raw.data,
 }));
 vi.mock('../../../providers/query-client', () => ({ getQueryClient: () => hoisted.client }));
-vi.mock('../../../hooks/useAuth', () => ({ useAuth: () => ({ isAuthenticated: true, user: { id: 1 } }) }));
+vi.mock('../../../hooks/useAuth', () => ({ useAuth: () => ({ isAuthenticated: true, user: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' } }) }));
 vi.mock('../../../api/admin', () => ({ AdminApi: { getAdminPages: () => hoisted.getAdminPages() } }));
 
 import AdminRouteLayout from '../layout';

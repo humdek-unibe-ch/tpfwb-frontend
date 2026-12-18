@@ -14,7 +14,7 @@ let client: QueryClient;
 let invalidate: MockInstance<QueryClient['invalidateQueries']>;
 
 function cacheUserData(stamp: string | null | undefined): void {
-    client.setQueryData(['user-data'], { data: { id: 7, acl_stamp: stamp } });
+    client.setQueryData(['user-data'], { data: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', acl_stamp: stamp } });
 }
 
 beforeEach(() => {

@@ -21,7 +21,7 @@ import rowConditions from './fixtures/form-list-row-conditions.json';
 // -- what the list talks to ---------------------------------------------------------
 
 const nav = vi.hoisted(() => ({ listeners: new Set<() => void>() }));
-const auth = vi.hoisted(() => ({ user: { id: 5 } as { id: number } | null }));
+const auth = vi.hoisted(() => ({ user: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' } as { id: string } | null }));
 
 vi.mock('next/navigation', async () => {
     const react = await import('react');
@@ -311,7 +311,7 @@ async function pause(ms: number): Promise<void> {
 }
 
 beforeEach(() => {
-    auth.user = { id: 5 };
+    auth.user = { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' };
     page.route = undefined;
     save.outcome = 'saved';
     save.sentWithVersion = [];
@@ -1067,7 +1067,7 @@ describe('who is signed in', () => {
         const view = renderList();
         expect(screen.getByText('Write report')).toBeInTheDocument();
 
-        auth.user = { id: 6 };
+        auth.user = { id: '4a2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b01' };
         api.getState.mockImplementation(() => Promise.resolve(listState({ rows: [row('3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'Other person entry', 'open')] })));
         view.rerender(
             <FormListSsrProvider value={{ renderedAt: Date.now(), languageId: 1, seeds: [] }}>

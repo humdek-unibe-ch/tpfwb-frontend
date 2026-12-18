@@ -34,7 +34,7 @@ describe('logout cache', () => {
     beforeEach(() => {
         mocks.client = new QueryClient();
         mocks.logout.mockReset().mockResolvedValue({});
-        mocks.client.setQueryData(['user-data'], { id: 1 });
+        mocks.client.setQueryData(['user-data'], { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' });
         mocks.client.setQueryData(['users', 'list'], { users: [] });
         mocks.client.setQueryData(['groups', 'list'], { groups: [] });
     });
