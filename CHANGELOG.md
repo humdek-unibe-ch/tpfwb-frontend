@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Admin controls a person has no right to use are not drawn (D333)
+- Public styles draw a label's text, never its markup
 - Lists: a state the server rendered in another language than the account's is read again instead of staying on screen
 - Loop items: a new column keeps its values and texts when it gets its name; the name is fixed once it is saved
 - Export controls (CMS app content, page and section inspector, pages export / import window) are shown only to holders of `admin.page.export`; import and templates only with `admin.page.create`; the data browser no longer asks for option labels without the export right (F691)
