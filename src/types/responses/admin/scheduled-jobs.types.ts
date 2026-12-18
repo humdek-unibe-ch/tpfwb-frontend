@@ -191,10 +191,12 @@ export interface IScheduledJobFilters {
 
 export interface IRunnerSettings {
     enabled: boolean;
-    interval_seconds: number;
-    max_jobs_per_run: number | null;
     lock_ttl_seconds: number;
     stale_running_after_seconds: number;
+    retention_max_runs: number | null;
+    tick_seconds: number;
+    concurrency: number;
+    limit_per_run: number;
 }
 
 export interface IRunnerLastRun {
@@ -245,10 +247,9 @@ export interface IRunnerRunNow {
 /** Payload accepted by `PUT /admin/scheduled-jobs/runner/settings`. */
 export interface IUpdateRunnerSettingsRequest {
     enabled?: boolean;
-    interval_seconds?: number;
-    max_jobs_per_run?: number | null;
     lock_ttl_seconds?: number;
     stale_running_after_seconds?: number;
+    retention_max_runs?: number | null;
 }
 
 export type TRunnerStatusResponse = IBaseApiResponse<IRunnerStatus>;

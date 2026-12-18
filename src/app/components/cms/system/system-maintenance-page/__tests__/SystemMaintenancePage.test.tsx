@@ -145,7 +145,7 @@ function health(): ISystemHealth {
 }
 
 function maintenance(): ISystemMaintenance {
-    return { enabled: false, forced_by_env: false, message: '', since: '', updated_by: '', safe_mode: false };
+    return { enabled: false, message: '', since: '', updated_by: '', safe_mode: false };
 }
 
 /** Never-updated instance: backend reports the honest `idle` state (empty

@@ -4,7 +4,6 @@ SPDX-License-Identifier: MPL-2.0
 */
 "use client";
 
-import { useState } from 'react';
 import {
     Card,
     Group,
@@ -12,7 +11,6 @@ import {
     Text,
     Badge,
     Switch,
-    NumberInput,
     Button,
     Divider,
     Tooltip,
@@ -26,9 +24,10 @@ import { AdminDateTime } from '../../shared/admin-date-time';
 import {
     useScheduledJobRunnerStatus,
     useToggleRunnerMutation,
-    useUpdateRunnerSettingsMutation,
     useRunDueJobsNowMutation,
 } from '../../../../../hooks/useScheduledJobs';
+import { useState } from 'react';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
 
 /**
  * Map a runner run status code to a Mantine badge colour.
@@ -52,8 +51,8 @@ function runStatusColor(status: string | undefined): string {
 
 /**
  * Compact operational panel for the Docker scheduled-job runner. Shows enabled
- * state, interval/max-jobs settings, last-run summary, queue/health counters,
- * and exposes enable/disable, save-settings, and "run due jobs now" actions.
+ * state, the env timings as a read-only line, last-run summary, queue/health
+ * counters, and exposes enable/disable and "run due jobs now" actions.
  *
  * Read is gated by `admin.scheduled_job.read`; settings/enable/disable require
  * `admin.scheduled_job.manage`; run-now requires `admin.scheduled_job.execute`.
@@ -66,13 +65,8 @@ export function ScheduledJobsRunnerPanel() {
 
     const { data: status, isLoading, refetch, isFetching } = useScheduledJobRunnerStatus(canRead);
     const toggleRunner = useToggleRunnerMutation();
-    const updateSettings = useUpdateRunnerSettingsMutation();
     const runNow = useRunDueJobsNowMutation();
-
-    // Pending edits default to null so inputs derive from the loaded status until
-    // the admin changes them (avoids a setState-in-effect initialization).
-    const [pendingInterval, setPendingInterval] = useState<number | string | null>(null);
-    const [pendingMaxJobs, setPendingMaxJobs] = useState<number | string | null>(null);
+    const [historyOpen, setHistoryOpen] = useState(false);
 
     if (!canRead) {
         return null;
@@ -87,15 +81,6 @@ export function ScheduledJobsRunnerPanel() {
     }
 
     const { settings, last_run: lastRun, queue, health } = status;
-    const intervalValue = pendingInterval ?? settings.interval_seconds;
-    const maxJobsValue = pendingMaxJobs ?? settings.max_jobs_per_run ?? 0;
-
-    const handleSaveSettings = () => {
-        updateSettings.mutate({
-            interval_seconds: typeof intervalValue === 'number' ? intervalValue : parseInt(String(intervalValue), 10),
-            max_jobs_per_run: Number(maxJobsValue) > 0 ? Number(maxJobsValue) : null,
-        });
-    };
 
     return (
         <Card withBorder radius="sm" p="md" mb="md">
@@ -103,6 +88,9 @@ export function ScheduledJobsRunnerPanel() {
                 <Stack gap={4}>
                     <Group gap="xs">
                         <Text fw={600}>Scheduled-Job Runner</Text>
+                        {canRead && (
+                            <HistoryActionIcon itemLabel="scheduler settings" onOpen={() => setHistoryOpen(true)} />
+                        )}
                         <Badge color={settings.enabled ? 'green' : 'gray'} variant="light">
                             {settings.enabled ? 'Enabled' : 'Disabled'}
                         </Badge>
@@ -115,7 +103,10 @@ export function ScheduledJobsRunnerPanel() {
                         )}
                     </Group>
                     <Text size="sm" c="dimmed">
-                        The Docker scheduler runs this every tick; the interval below controls whether jobs execute.
+                        The Docker scheduler runs this every tick.
+                    </Text>
+                    <Text size="sm">
+                        Tick every {settings.tick_seconds} s, {settings.concurrency} at a time, up to {settings.limit_per_run} jobs per tick. Set by the server (instance environment).
                     </Text>
                 </Stack>
 
@@ -198,39 +189,14 @@ export function ScheduledJobsRunnerPanel() {
                 </Text>
             )}
 
-            {canManage && (
-                <>
-                    <Divider my="sm" />
-                    <Group align="flex-end" gap="md" wrap="wrap">
-                        <NumberInput
-                            label="Interval (seconds)"
-                            description="Minimum 60s in scheduler mode"
-                            min={60}
-                            value={intervalValue}
-                            onChange={setPendingInterval}
-                            w={180}
-                            size="xs"
-                        />
-                        <NumberInput
-                            label="Max jobs per run"
-                            description="0 = no limit"
-                            min={0}
-                            value={maxJobsValue}
-                            onChange={setPendingMaxJobs}
-                            w={180}
-                            size="xs"
-                        />
-                        <Button
-                            size="xs"
-                            variant="default"
-                            leftSection={<IconRefresh size={14} />}
-                            loading={updateSettings.isPending}
-                            onClick={handleSaveSettings}
-                        >
-                            Save settings
-                        </Button>
-                    </Group>
-                </>
+            {canRead && (
+                <RevisionHistoryModal
+                    opened={historyOpen}
+                    onClose={() => setHistoryOpen(false)}
+                    kind="scheduler_settings"
+                    itemId={null}
+                    title="History · scheduler settings"
+                />
             )}
         </Card>
     );
