@@ -3,53 +3,35 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Subscribes to the BFF Server-Sent Events stream (`/api/auth/events`)
- * for the current authenticated user.
+ * Subscribes to the one BFF Server-Sent Events stream (`/api/auth/events`)
+ * for the current browser (D318).
  *
- * The BFF route there is a thin proxy that fetches a Mercure subscriber
- * JWT from Symfony and pipes the upstream Mercure subscription back to
- * the browser as same-origin SSE. The single connection multiplexes two
- * event types — `changed` and `impersonation-status` — over a
- * single Mercure JWT scoped to two topics on one upstream socket.
+ * The BFF route is a thin proxy that fetches a Mercure subscriber JWT from
+ * Symfony and pipes every granted topic back as same-origin SSE. One
+ * connection carries all six {@link REALTIME_EVENTS}: `changed`,
+ * `impersonation-status`, `system-update`, `plugin-state`,
+ * `plugin-operation-progress` and `plugin`.
  *
  * ## One connection per BROWSER, not per tab
  *
  * The actual `EventSource` is owned by {@link subscribeSharedSse}: across all
  * tabs of the browser exactly ONE leader tab holds the network connection and
- * fans every event out to the others over a `BroadcastChannel`. This hook only
- * supplies the cache-invalidation callbacks, so opening many tabs no longer
- * stacks SSE connections and exhausts the browser's per-origin pool (the cause
- * of the "Data Browser hangs once I have a few tabs open" report). See
+ * fans every event out to the others over a `BroadcastChannel`. See
  * `src/utils/shared-sse.ts`.
  *
  * ## Events handled
  *
- *   - **`impersonation-status`** — `data: { active: boolean,
- *     targetEmail?: string, targetUserId: number, adminUserId: number,
- *     expiresAt?: number, expiresIn?: number }`. Fired when an admin
- *     starts (`active: true`) or stops (`active: false`) impersonating
- *     this user. Drives the `useImpersonationStore` so the banner
- *     reacts in real time across tabs and devices, replacing the
- *     previous 5-second cookie poll.
- *
- * Result: the public navigation, the admin sidebar, permission-gated
- * page content AND the impersonation banner all refresh **without a
- * click** and within a few hundred milliseconds of the backend
- * mutation — even when the trigger was an async background job or a
- * stop click in a different browser tab.
- *
- *   - **`changed`** — `data: { v: 1, tags: string[] }` (contract C1, live
- *     sync). Names and ids only. `src/utils/sync-tags.utils.ts` maps the tags
- *     to query invalidations after a 0 to 300 ms random delay. A message with
- *     the `acl` tag also closes the stream and opens it again, so the
- *     subscription follows the user's groups and roles (C4).
+ *   - **`topics`** — internal grant list from the BFF (not a Mercure event);
+ *     feeds {@link setGrantedRealtimeTopics} for `IHostRealtime`.
+ *   - **`impersonation-status`** — drives the impersonation store.
+ *   - **`system-update`** — invalidates System Maintenance queries.
+ *   - **`changed`** — tag map in `sync-tags.utils.ts` (includes `activity`);
+ *     also handed to {@link dispatchRealtimeEvent} for `IHostRealtime` listeners.
+ *   - **`plugin-state` / `plugin-operation-progress` / `plugin`** — handed to
+ *     {@link dispatchRealtimeEvent} for the admin plugins hook and plugins.
  *
  * Visitors without a session subscribe too: the stream then carries the public
- * notices only (navigation, global values, open pages, public lists).
- *
- * Mount once at the root of the client tree (`ClientProviders`).
- *
- * The hook is a no-op on the server (`EventSource` is a browser API).
+ * notices only. Mount once at the root of the client tree (`ClientProviders`).
  */
 
 'use client';
@@ -57,6 +39,7 @@ SPDX-License-Identifier: MPL-2.0
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
+import { REALTIME_EVENTS, parseSyncMessageJson, SYNC_EVENT_NAME } from '@tpfwb/shared';
 import { AuthApi } from '../api/auth.api';
 import { useAuthStatus } from './useUserData';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
@@ -64,13 +47,16 @@ import { useImpersonationStore } from '../app/store/impersonation.store';
 import { ROUTES } from '../config/routes.config';
 import { setAuthSseConnected } from './auth-sse-status';
 import { reconnectSharedSse, subscribeSharedSse } from '../utils/shared-sse';
-import { parseSyncMessageJson, SYNC_EVENT_NAME } from '@tpfwb/shared';
 import {
     handleSyncMessage,
     reconcileAfterReopen,
     refetchInvalidatedQueries,
 } from '../utils/sync-tags.utils';
 import { withRedirectTo } from '../utils/login-redirect.utils';
+import {
+    dispatchRealtimeEvent,
+    setGrantedRealtimeTopics,
+} from '../utils/realtimeHost';
 
 /** React Query keys for the system-update views fed by the `system-update` SSE event. */
 const SYSTEM_UPDATE_STATUS_KEY = ['systemUpdateStatus'] as const;
@@ -82,7 +68,7 @@ interface ImpersonationStatusPayload {
     targetEmail?: string;
     targetUserId?: number;
     adminUserId?: number;
-    expiresAt?: number;
+    expiresAt?: number | string;
     expiresIn?: number;
 }
 
@@ -98,10 +84,26 @@ function parseImpersonationStatus(raw: string): ImpersonationStatusPayload | nul
     }
 }
 
+function parseJsonUnknown(raw: string): unknown {
+    try {
+        return JSON.parse(raw) as unknown;
+    } catch {
+        return raw;
+    }
+}
+
 const SSE_ENDPOINT = '/api/auth/events';
 
-/** Named events this stream forwards (must match the BFF / Mercure `event:` names). */
-const ACL_STREAM_EVENTS = ['impersonation-status', 'system-update', SYNC_EVENT_NAME] as const;
+/** The six realtime events plus the BFF grant frame. */
+const STREAM_EVENTS = [
+    REALTIME_EVENTS.CHANGED,
+    REALTIME_EVENTS.SYSTEM_UPDATE,
+    REALTIME_EVENTS.IMPERSONATION_STATUS,
+    REALTIME_EVENTS.PLUGIN_STATE,
+    REALTIME_EVENTS.PLUGIN_OPERATION_PROGRESS,
+    REALTIME_EVENTS.PLUGIN,
+    'topics',
+] as const;
 
 /** The `acl` notice means the topic list of this subscription is out of date: reconnect to renew it (C4). */
 function isAclNotice(type: string, data: string): boolean {
@@ -123,8 +125,6 @@ export function useAclEventStream(): void {
     const previousIdentity = useRef(identity);
 
     useEffect(() => {
-        // Guests listen too (C4): the stream then carries the public notices only. What a guest
-        // must not do is treat a closed stream as an expired session (`isAuthenticated` below).
         let checkingAuth = false;
         const pendingNotices = new Set<() => void>();
 
@@ -134,9 +134,6 @@ export function useAclEventStream(): void {
             void queryClient.invalidateQueries({ queryKey: SYSTEM_HEALTH_KEY });
         };
 
-        // Returns true when the session is genuinely gone (so the shared stream
-        // should stop reconnecting); false otherwise. Shared by the leader tab
-        // (via `onLeaderClosed`) and follower tabs (via `onSessionExpired`).
         const handleExpiredSession = async (): Promise<boolean> => {
             if (checkingAuth) return false;
             checkingAuth = true;
@@ -176,37 +173,54 @@ export function useAclEventStream(): void {
                         typeof payload.expiresIn === 'number' ? payload.expiresIn : undefined,
                 });
             } else {
-                // Either the target's session, the impersonating session, or
-                // another tab of either side — they all share this topic and
-                // must clear in lock-step.
                 store.clear();
             }
         };
 
         const unsubscribe = subscribeSharedSse({
             endpoint: SSE_ENDPOINT,
-            events: ACL_STREAM_EVENTS,
+            events: STREAM_EVENTS,
             reconnectWhen: isAclNotice,
             onEvent: (type, data) => {
+                if (type === 'topics') {
+                    try {
+                        const parsed = JSON.parse(data) as unknown;
+                        if (Array.isArray(parsed) && parsed.every((t) => typeof t === 'string')) {
+                            setGrantedRealtimeTopics(parsed);
+                        }
+                    } catch {
+                        /* ignore malformed grant frame */
+                    }
+                    return;
+                }
                 if (type === SYNC_EVENT_NAME) {
-                    // A change notice (C1): match its tags to what is on screen after a short
-                    // random delay that spreads many clients over a moment.
                     const message = parseSyncMessageJson(data);
                     if (message !== null) {
+                        dispatchRealtimeEvent(REALTIME_EVENTS.CHANGED, message);
                         const cancel = handleSyncMessage(queryClient, message.tags, () => {
                             pendingNotices.delete(cancel);
                         });
                         pendingNotices.add(cancel);
                     }
-                } else if (type === 'impersonation-status') {
+                    return;
+                }
+                if (type === REALTIME_EVENTS.IMPERSONATION_STATUS) {
                     handleImpersonation(data);
-                } else if (type === 'system-update') {
+                    return;
+                }
+                if (type === REALTIME_EVENTS.SYSTEM_UPDATE) {
                     invalidateSystemUpdate();
+                    return;
+                }
+                if (
+                    type === REALTIME_EVENTS.PLUGIN_STATE
+                    || type === REALTIME_EVENTS.PLUGIN_OPERATION_PROGRESS
+                    || type === REALTIME_EVENTS.PLUGIN
+                ) {
+                    dispatchRealtimeEvent(type, parseJsonUnknown(data));
                 }
             },
             onStatus: (connected) => setAuthSseConnected(connected),
-            // Reconnected after a drop / tab became visible again: reconcile what may have moved
-            // while we weren't listening (system update, pages, navigation, lists, access).
             onReopen: () => {
                 invalidateSystemUpdate();
                 reconcileAfterReopen(queryClient);
@@ -216,7 +230,6 @@ export function useAclEventStream(): void {
                     });
                 }
             },
-            // A hidden tab only marked queries stale; read the ones on screen now.
             onResume: () => {
                 invalidateSystemUpdate();
                 refetchInvalidatedQueries(queryClient);
@@ -235,8 +248,6 @@ export function useAclEventStream(): void {
         };
     }, [isAuthenticated, queryClient, router]);
 
-    // The topic list belongs to who the subscriber is (C4): after a sign-in, sign-out or an
-    // impersonation change, the stream is opened again so it carries the new identity's topics.
     useEffect(() => {
         if (previousIdentity.current === identity) return;
         previousIdentity.current = identity;

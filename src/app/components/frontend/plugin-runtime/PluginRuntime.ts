@@ -870,6 +870,8 @@ export class PluginRuntime {
             if (!endpoint || this.devReloadSources.has(endpoint)) {
                 continue;
             }
+            // Development only (D326): a plugin's own dev server, never the backend. Live
+            // push from the server stays on the one stream of D318 (`/api/auth/events`).
             const source = new EventSource(endpoint);
             // Logging at `debug` level so production / CI bundles
             // don't spam the console, but you can flip the host

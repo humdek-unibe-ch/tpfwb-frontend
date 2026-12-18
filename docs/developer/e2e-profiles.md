@@ -33,7 +33,7 @@ For each person the walk opens `/admin` (the only `page.goto`), waits until the 
 - a screen is in the menu without its read right, or missing with it;
 - a visible, enabled write control is shown without its right (one matcher in `e2e/utils/access.ts`: the verbs add, new, create, edit, save, delete, remove, upload, import, publish, unpublish, restore, execute, run, clear, invalidate, assign, duplicate, move; row-action menus are opened and read too). Exceptions are listed with their reason in `WRITE_CONTROL_EXCEPTIONS` (filter resets, the dry run, the "Edit <language> (<locale>)" language switch of a text editor) and `WRITE_CONTROL_RIGHTS`;
 - the read/update person sees an edit control on the view-only page or group (F234, rule 4.11);
-- any `/api/` answer is 400 or 403 during normal use, or 5xx at any time (the failure names the URL, the method and the screen). A 5xx cannot be expected away: a screen that stays empty because its data call failed says so (F430, F432). The live streams (`/api/auth/events`, `/api/plugins/events`) are the exception: the CI job runs no Mercure hub, so they answer 503, which says nothing about the screen (F436).
+- any `/api/` answer is 400 or 403 during normal use, or 5xx at any time (the failure names the URL, the method and the screen). A 5xx cannot be expected away: a screen that stays empty because its data call failed says so (F430, F432). The live stream (`/api/auth/events`) is the exception: the CI job runs no Mercure hub, so it answers 503, which says nothing about the screen (F436).
 
 The problems of one person are collected and reported together at the end of that person's test.
 

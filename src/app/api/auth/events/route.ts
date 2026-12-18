@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * BFF Mercure subscription proxy.
+ * BFF Mercure subscription proxy — the one live stream per client (D318).
  *
  * Bridges the browser to a Mercure hub for real-time push:
  *
@@ -13,88 +13,24 @@ SPDX-License-Identifier: MPL-2.0
  * The browser cannot talk to the hub directly in a portable way — Mercure
  * authenticates subscribers with a JWT (Authorization header or
  * `mercureAuthorization` cookie), and `EventSource` cannot set custom
- * headers, so cross-origin (localhost:3000 → localhost:3001) subscriptions
- * would need a `SameSite=None; Secure` cookie which fails on http://
- * localhost. Proxying through this same-origin route sidesteps the entire
- * cross-origin / cookie-domain mess and keeps the wire contract for
- * `useAclEventStream` identical to the previous SSE implementation.
+ * headers. Proxying through this same-origin route sidesteps that.
  *
  * ## Flow
  *
- * 1. Read the session JWT from the httpOnly cookies (none: a guest, see below).
- *    - When impersonation is active, prefer `tpfwb_impersonate` so the
- *      upstream Mercure subscription is scoped to the *effective* user
- *      (the impersonation target).
- *    - Otherwise fall back to `tpfwb_auth` (the original/admin session).
- * 2. Call Symfony's `GET /cms-api/v1/auth/events` to get the Mercure
- *    discovery payload `{ hubUrl, impersonationTopic, systemUpdateTopic,
- *    syncTopics, token, expiresIn }` (the two personal topics are `null` for a guest).
- * 3. Open an upstream subscription to `${hubUrl}?topic=…` (one `topic` per
- *    non-empty topic) with `Authorization: Bearer ${token}`.
- * 4. Pipe the upstream `text/event-stream` body straight back to the
- *    browser without buffering, with the SSE-friendly headers Next/Node
- *    won't otherwise add.
+ * 1. Read the session JWT from the httpOnly cookies (none: a guest).
+ *    Prefer `tpfwb_impersonate` when present so the stream follows the
+ *    effective user.
+ * 2. Call Symfony's `GET /cms-api/v1/auth/events` for the Mercure discovery
+ *    payload. Prefer `topics: [{ topic, events }]` (3h.5); fall back to the
+ *    older personal + sync topic fields while older backends remain.
+ * 3. Open one upstream subscription to every granted topic and pipe the
+ *    hub's `text/event-stream` to the browser.
+ * 4. Before the hub body, emit a one-shot `topics` SSE event listing the
+ *    granted topic strings so the client can gate `IHostRealtime`.
  *
- * The subscriber JWT lives only inside this Node process — it never
- * reaches the browser. On reconnect (token expiry, network blip,
- * idle-timeout) the hook re-opens the EventSource, this route runs again,
- * and a fresh token is minted by Symfony.
- *
- * ## Wire contract (browser side)
- *
- *   GET /api/auth/events          (same-origin SSE)
- *
- *   Events emitted:
- *     - `impersonation-status`  data: {
- *                                  active: boolean,
- *                                  targetEmail?: string,
- *                                  targetUserId: number,
- *                                  adminUserId: number,
- *                                  expiresAt?: number,        // unix seconds
- *                                  expiresIn?: number         // seconds
- *                                }
- *                                fired when an admin starts (`active: true`)
- *                                or stops (`active: false`) impersonating
- *                                this user. Both topics share ONE upstream
- *                                Mercure connection (the bootstrap JWT
- *                                authorises both).
- *     - `system-update`         data: {
- *                                  operationId: string,
- *                                  status: string,
- *                                  progressPercent: number
- *                                }
- *                                fired when an update operation THIS user
- *                                requested changes state (CMS request or
- *                                manager write-back). Lets the System
- *                                Maintenance page track progress without
- *                                polling.
- *
- *     - `changed`               data: { v: 1, tags: string[] }
- *                                a change notice (contract C1): names and ids
- *                                only, never content. Sent to the audience
- *                                topics (`syncTopics`: the user, each group, each
- *                                role, and `public`); the client matches the tags
- *                                to what is on screen (`src/utils/sync-tags.utils.ts`).
- *
- *   A visitor without a session is served too (C4): the bootstrap then answers with the
- *   public sync topic only, so an open public page updates live as well. When the client
- *   receives an `acl` notice it closes the stream and opens it again, so the topic list
- *   follows its groups and roles.
- *
- *   Mercure protocol-level frames (`Last-Event-ID`, `:` heartbeats,
- *   reconnect time hints) flow through unchanged and are handled by the
- *   browser's EventSource transparently.
- *
- * ## Why a dedicated route?
- *
- * The catch-all proxy in `src/app/api/[...path]/route.ts` calls
- * `await upstream.text()` to handle JSON envelopes + token rotation,
- * which would buffer the Mercure response forever. SSE needs streaming.
- * It also never carries rotated tokens (a long-lived subscription
- * pre-dates any new access token), so it doesn't need that machinery.
- *
- * CSRF validation is skipped here intentionally — `EventSource` cannot
- * attach custom headers, and SSE is GET-only and idempotent.
+ * Guests get only the public sync topic. Plugin state, progress, impersonation,
+ * system-update and `changed` all share this one stream — there is no second
+ * plugin-manager SSE route.
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
@@ -112,15 +48,8 @@ export const runtime = 'nodejs';
 
 interface MercureBootstrap {
     hubUrl: string;
-    /** Per-user impersonation topic. `''` for a guest (the backend sends `null`). */
-    impersonationTopic: string;
-    /** Per-user system-update topic. `''` for a guest (the backend sends `null`). */
-    systemUpdateTopic: string;
-    /**
-     * Change-notice topics (C2, C4): `[user, each group, each role, public]` for a signed-in
-     * user, `[public]` for a guest.
-     */
-    syncTopics: string[];
+    /** Every topic the subscriber JWT grants (from `topics[].topic`). */
+    topics: string[];
     token: string;
     expiresIn: number;
 }
@@ -136,38 +65,72 @@ function extractBootstrap(payload: unknown): MercureBootstrap | null {
         | undefined;
 
     if (!candidate || typeof candidate !== 'object') return null;
-    const { hubUrl, impersonationTopic, systemUpdateTopic, syncTopics, token, expiresIn } =
+    const { hubUrl, token, expiresIn, topics, impersonationTopic, systemUpdateTopic, syncTopics, pluginTopics } =
         candidate as Record<string, unknown>;
-    if (typeof hubUrl !== 'string' || typeof token !== 'string' || !Array.isArray(syncTopics)) {
+    if (typeof hubUrl !== 'string' || typeof token !== 'string') {
         return null;
     }
-    const cleanTopics = syncTopics.filter((entry): entry is string => typeof entry === 'string' && entry !== '');
-    if (cleanTopics.length === 0) {
+
+    let topicList: string[] = [];
+    if (Array.isArray(topics)) {
+        for (const entry of topics) {
+            if (typeof entry === 'object' && entry !== null && typeof (entry as { topic?: unknown }).topic === 'string') {
+                const t = (entry as { topic: string }).topic;
+                if (t !== '') topicList.push(t);
+            } else if (typeof entry === 'string' && entry !== '') {
+                topicList.push(entry);
+            }
+        }
+    }
+    if (topicList.length === 0) {
+        // Older bootstrap shape without `topics` (kept so a mismatched sibling still works).
+        const legacy = [
+            typeof impersonationTopic === 'string' ? impersonationTopic : '',
+            typeof systemUpdateTopic === 'string' ? systemUpdateTopic : '',
+            ...(Array.isArray(syncTopics) ? syncTopics.filter((t): t is string => typeof t === 'string') : []),
+            ...(Array.isArray(pluginTopics) ? pluginTopics.filter((t): t is string => typeof t === 'string') : []),
+        ].filter((t) => t !== '');
+        topicList = legacy;
+    }
+
+    const unique = [...new Set(topicList)];
+    if (unique.length === 0) {
         return null;
     }
-    const mercure: MercureBootstrap = {
+    return {
         hubUrl,
-        // A guest has no personal topics: the backend sends `null` for both (C4).
-        impersonationTopic: typeof impersonationTopic === 'string' ? impersonationTopic : '',
-        systemUpdateTopic: typeof systemUpdateTopic === 'string' ? systemUpdateTopic : '',
-        syncTopics: cleanTopics,
+        topics: unique,
         token,
         expiresIn: typeof expiresIn === 'number' ? expiresIn : 3600,
     };
-    return mercure;
 }
 
-/** Every topic the one upstream connection subscribes to: personal first, then the sync topics, once each. */
-function subscriptionTopics(bootstrap: MercureBootstrap): string[] {
-    return [
-        ...new Set(
-            [
-                bootstrap.impersonationTopic,
-                bootstrap.systemUpdateTopic,
-                ...bootstrap.syncTopics,
-            ].filter((topic) => topic !== ''),
-        ),
-    ];
+/** Prefix the hub body with a `topics` frame the client uses for IHostRealtime grants. */
+function streamWithTopicsPrefix(topics: string[], hubBody: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
+    const encoder = new TextEncoder();
+    const prefix = encoder.encode(`event: topics\ndata: ${JSON.stringify(topics)}\n\n`);
+    return new ReadableStream({
+        start(controller) {
+            controller.enqueue(prefix);
+            const reader = hubBody.getReader();
+            const pump = (): void => {
+                void reader.read().then(({ done, value }) => {
+                    if (done) {
+                        controller.close();
+                        return;
+                    }
+                    if (value) controller.enqueue(value);
+                    pump();
+                }).catch((err: unknown) => {
+                    controller.error(err);
+                });
+            };
+            pump();
+        },
+        cancel(reason) {
+            void hubBody.cancel(reason);
+        },
+    });
 }
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
@@ -176,12 +139,6 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // sync topic only, so a visitor's open page updates live too.
     const jwt = jar.get(IMPERSONATE_COOKIE)?.value ?? jar.get(AUTH_COOKIE)?.value;
 
-    // Step 1: get hub URL + per-user topic + subscriber JWT from Symfony.
-    // Prefer the impersonation token when present so the stream follows
-    // the same effective identity as the rest of the app session. Once
-    // the impersonation cookie expires (same maxAge as the JWT), the next
-    // reconnect naturally falls back to `tpfwb_auth` and re-subscribes as
-    // the original admin.
     let bootstrap: MercureBootstrap;
     const bootstrapStart = Date.now();
     try {
@@ -205,10 +162,6 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         });
 
         if (!bootstrapRes.ok) {
-            // 401 from upstream means the JWT expired between the cookie
-            // read and the bootstrap call — surface the status so the
-            // browser EventSource closes; the hook's backoff plus our
-            // silent-refresh interceptor will recover on the next attempt.
             return new NextResponse(null, { status: bootstrapRes.status });
         }
 
@@ -221,16 +174,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         return new NextResponse(null, { status: 503 });
     }
 
-    // Step 2: subscribe to the Mercure hub. The hub holds the long-lived
-    // SSE socket; we just pipe its body to the browser. Mercure accepts
-    // multiple `topic=` query params per connection, so one upstream
-    // socket multiplexes the impersonation, system-update and change-notice
-    // (`changed`) events. The token covers exactly these topics.
     const subscribeUrl =
         `${bootstrap.hubUrl}?` +
-        subscriptionTopics(bootstrap)
-            .map((topic) => `topic=${encodeURIComponent(topic)}`)
-            .join('&');
+        bootstrap.topics.map((topic) => `topic=${encodeURIComponent(topic)}`).join('&');
 
     let hubResponse: Response;
     const hubStart = Date.now();
@@ -244,12 +190,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
             },
             cache: 'no-store',
             next: { revalidate: 0 },
-            // Forward the browser's abort signal so closing the page tears
-            // down the upstream subscription instead of leaking it.
             signal: req.signal,
         } as RequestInit);
     } catch {
-        // Hub unreachable. EventSource will surface `error` and reconnect.
         return new NextResponse(null, { status: 503 });
     }
 
@@ -261,10 +204,6 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         return new NextResponse(null, { status: hubResponse.status || 502 });
     }
 
-    // Diagnostics: count this as an ACTIVE upstream SSE and tear the count
-    // back down when the browser closes the EventSource (tab close / reconnect).
-    // A count that climbs and never returns to ~1-per-open-tab is the
-    // connection pile-up we suspect. No-op unless PREVIEW_DIAG=1.
     const active = bffDiagInc('auth-events-active');
     bffDiagLog('auth-events', 'stream open', { active, bootstrapHubMs: Date.now() - hubStart });
     req.signal.addEventListener('abort', () => {
@@ -272,11 +211,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         bffDiagLog('auth-events', 'stream close', { active: left });
     });
 
-    // Step 3: pipe the body straight through. `Cache-Control: no-transform`
-    // and `X-Accel-Buffering: no` defeat any reverse proxy / nginx layer
-    // that would otherwise buffer SSE frames between the BFF and the
-    // browser.
-    return new NextResponse(hubResponse.body, {
+    return new NextResponse(streamWithTopicsPrefix(bootstrap.topics, hubResponse.body), {
         status: 200,
         headers: {
             'Content-Type': 'text/event-stream; charset=utf-8',

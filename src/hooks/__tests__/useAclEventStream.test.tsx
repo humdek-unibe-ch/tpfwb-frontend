@@ -307,4 +307,72 @@ describe('useAclEventStream — live sync (changed notices)', () => {
         expect((pageCall?.[0] as { refetchType?: string }).refetchType).toBe('none');
         visibility.mockRestore();
     });
+
+    it('one stream carries every event', async () => {
+        vi.useFakeTimers();
+        const client = createTestQueryClient();
+        const { resetRealtimeHost, subscribeRealtimeEvent } = await import('../../utils/realtimeHost');
+        resetRealtimeHost();
+        const pluginState = vi.fn();
+        const pluginProgress = vi.fn();
+        const plugin = vi.fn();
+        subscribeRealtimeEvent('plugin-state', pluginState);
+        subscribeRealtimeEvent('plugin-operation-progress', pluginProgress);
+        subscribeRealtimeEvent('plugin', plugin);
+
+        const invalidate = vi.spyOn(client, 'invalidateQueries');
+
+        renderHook(() => useAclEventStream(), { wrapper: makeWrapper(client) });
+        expect(FakeEventSource.instances).toHaveLength(1);
+        const es = FakeEventSource.instances[0];
+        act(() => es.emit('open'));
+
+        act(() => {
+            es.emit('system-update', '{}');
+            es.emit('impersonation-status', JSON.stringify({ active: false }));
+            es.emit('changed', JSON.stringify({ v: 1, tags: ['navigation'] }));
+            es.emit('plugin-state', JSON.stringify({ pluginId: 'p', change: 'enabled' }));
+            es.emit('plugin-operation-progress', JSON.stringify({ percent: 10 }));
+            es.emit('plugin', JSON.stringify({ pluginId: 'p', event: 'presence', payload: {} }));
+        });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(400);
+        });
+
+        expect(FakeEventSource.instances).toHaveLength(1);
+        expect(invalidate).toHaveBeenCalled();
+        expect(pluginState).toHaveBeenCalled();
+        expect(pluginProgress).toHaveBeenCalled();
+        expect(plugin).toHaveBeenCalled();
+    });
+
+    it('hands a changed notice to the plugin realtime host', async () => {
+        vi.useFakeTimers();
+        const client = createTestQueryClient();
+        // Page depends on the same res: tag so handleSyncMessage still invalidates.
+        seedPage(client, PAGE_PATH_KEY, 12, ['res:surveyjs_survey:7']);
+        const { resetRealtimeHost, realtimeHost } = await import('../../utils/realtimeHost');
+        resetRealtimeHost();
+        const listener = vi.fn();
+        const off = realtimeHost.subscribe('plugin/p/x', 'changed', listener);
+        const invalidate = vi.spyOn(client, 'invalidateQueries');
+
+        renderHook(() => useAclEventStream(), { wrapper: makeWrapper(client) });
+        const es = FakeEventSource.instances[0];
+        act(() => es.emit('open'));
+
+        act(() => {
+            es.emit('changed', JSON.stringify({ v: 1, tags: ['res:surveyjs_survey:7'] }));
+        });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(400);
+        });
+
+        expect(listener).toHaveBeenCalledTimes(1);
+        expect(listener).toHaveBeenCalledWith({ v: 1, tags: ['res:surveyjs_survey:7'] });
+        expect(invalidate).toHaveBeenCalled();
+        expect(client.getQueryState(PAGE_PATH_KEY)?.isInvalidated).toBe(true);
+        off();
+    });
 });
+

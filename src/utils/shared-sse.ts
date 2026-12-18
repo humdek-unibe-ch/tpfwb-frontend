@@ -7,16 +7,14 @@ SPDX-License-Identifier: MPL-2.0
  *
  * ## Why
  *
- * Every authenticated tab used to open its OWN `EventSource` to each BFF SSE
- * route (`/api/auth/events` for ACL/impersonation/system-update, and
- * `/api/plugins/events` for the plugin manager). An SSE connection is held open
- * for the lifetime of the tab, and browsers cap concurrent connections at
- * ~6 per origin **shared across all tabs** on HTTP/1.1 (which is what
- * `next dev` serves). An admin therefore burned TWO of those six slots per tab,
- * so ~3 tabs exhausted the pool and every further same-origin request — page
- * loads, the Data Browser's parallel queries, even RSC navigations — queued
- * forever and the tabs appeared to "hang". (In production behind HTTP/2 the
- * limit is ~100 multiplexed streams, so the symptom is dev-dominant.)
+ * Every authenticated tab used to open its OWN `EventSource` per BFF SSE
+ * route. An SSE connection is held open for the lifetime of the tab, and
+ * browsers cap concurrent connections at ~6 per origin **shared across all
+ * tabs** on HTTP/1.1 (which is what `next dev` serves). Stacking those
+ * connections exhausted the pool and further same-origin requests queued
+ * forever. (In production behind HTTP/2 the limit is ~100 multiplexed
+ * streams, so the symptom is dev-dominant.) There is now one stream
+ * (`/api/auth/events`) for every realtime event (D318).
  *
  * ## What this does
  *
@@ -41,10 +39,11 @@ SPDX-License-Identifier: MPL-2.0
  *     module falls back to a per-tab `EventSource` (today's behaviour) so
  *     realtime never silently breaks.
  *
- * The module is framework-agnostic; React hooks (`useAclEventStream`,
- * `useAdminPluginsRealtime`) subscribe through {@link subscribeSharedSse} and
- * keep their own cache-invalidation logic. No-op on the server and where
- * `EventSource` is unavailable, so callers never need to guard.
+ * The module is framework-agnostic; `useAclEventStream` subscribes through
+ * {@link subscribeSharedSse} and keeps its own cache-invalidation logic.
+ * Admin plugin listeners register on the host event bus, not a second stream.
+ * No-op on the server and where `EventSource` is unavailable, so callers never
+ * need to guard.
  */
 'use client';
 

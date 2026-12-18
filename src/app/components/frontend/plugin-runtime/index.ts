@@ -30,13 +30,9 @@ export {
  * frontend can import it directly from this barrel so they do not need
  * to take a peer dependency on `@tpfwb/shared/plugin-sdk` themselves.
  *
- * BFF wiring: the hook expects same-origin SSE under
- * `/api/plugins/events`. The Next.js BFF route at
- * `src/app/api/plugins/events/route.ts` proxies the connection to the
- * Symfony plugin topic bootstrap endpoint (`/cms-api/v1/auth/events`)
- * and the Mercure hub, multiplexing every plugin topic IRI the user
- * is allowed to subscribe to. The route returns 204 when no topics
- * are granted so the EventSource stops cleanly.
+ * Host wiring (D318): the hook no longer opens an EventSource. It
+ * subscribes through `IHostRealtime` on the one `/api/auth/events`
+ * stream (`realtimeHost` / `gatedRealtimeHost`).
  */
 export { usePluginRealtime } from '@tpfwb/shared/plugin-sdk';
 export type {
