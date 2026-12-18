@@ -17,7 +17,8 @@ import { AuthApi } from '../../../../api/auth.api';
 import { ROUTES } from '../../../../config/routes.config';
 import { useAuth } from '../../../../hooks/useAuth';
 import { useSystemText } from '../../../../hooks/useSystemText';
-import { LOGIN_REDIRECT_PARAM, safeRedirectTarget, withRedirectTo } from '../../../../utils/login-redirect.utils';
+import { LOGIN_REDIRECT_PARAM, safeRedirectTarget } from '../../../../utils/login-redirect.utils';
+import { TWO_FACTOR_CONSTANTS } from '../../../../hooks/useTwoFactorAuth';
 
 interface ILoginStyleProps {
     style: ILoginStyle;
@@ -61,14 +62,19 @@ const LoginStyle: React.FC<ILoginStyleProps> = ({ style, styleProps, cssClass })
 
             if (response.data && 'requires_2fa' in response.data && response.data.requires_2fa) {
                 notifications.show({ title: t('web.login_style.two_factor_title'), message: t('web.login_style.two_factor_message'), color: 'blue' });
-                sessionStorage.setItem('two_factor_id_users', response.data.id_users.toString());
+                sessionStorage.setItem(TWO_FACTOR_CONSTANTS.CHALLENGE_KEY, response.data.challenge);
                 sessionStorage.removeItem('2fa_time_remaining');
                 sessionStorage.removeItem('2fa_last_update');
                 sessionStorage.setItem('2fa_fresh_login', 'true');
                 // Keep the post-login target across the 2FA step. The target comes from
                 // the URL, so only a path on this site is carried or followed.
                 const redirectTo = safeRedirectTarget(searchParams.get(LOGIN_REDIRECT_PARAM));
-                router.push(redirectTo ? withRedirectTo(ROUTES.TWO_FACTOR_AUTH, redirectTo) : ROUTES.TWO_FACTOR_AUTH);
+                const challengeQuery = `challenge=${encodeURIComponent(response.data.challenge)}`;
+                router.push(
+                    redirectTo
+                        ? `${ROUTES.TWO_FACTOR_AUTH}?${challengeQuery}&${LOGIN_REDIRECT_PARAM}=${encodeURIComponent(redirectTo)}`
+                        : `${ROUTES.TWO_FACTOR_AUTH}?${challengeQuery}`,
+                );
                 return;
             }
 

@@ -16,8 +16,8 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import { permissionAwareApiClient } from './base.api';
-import type { IForgotPasswordRequest, IResetPasswordRequest } from '../shared';
-import { type ILoginRequest, type ITwoFactorVerifyRequest, type IRegisterRequest } from '../types/requests/auth/auth.types';
+import type { IForgotPasswordRequest, IResetPasswordRequest, ITwoFactorVerifyRequest } from '../shared';
+import { type ILoginRequest, type IRegisterRequest } from '../types/requests/auth/auth.types';
 import {
     type ILoginSuccessResponse,
     type ITwoFactorRequiredResponse,
@@ -233,11 +233,10 @@ export const AuthApi = {
      * from the recovery email. Throws on an invalid/expired token (HTTP 400).
      */
     async resetPassword(
-        userId: number,
         token: string,
         password: string
     ): Promise<{ status: number; message: string; error?: string }> {
-        const payload: IResetPasswordRequest = { id_users: userId, token, password };
+        const payload: IResetPasswordRequest = { token, password };
         const response = await permissionAwareApiClient.post<{ status: number; message: string; error?: string }>(
             API_CONFIG.ENDPOINTS.AUTH_RESET_PASSWORD,
             payload
@@ -248,17 +247,15 @@ export const AuthApi = {
         return response.data;
     },
 
-    async validateToken(userId: number, token: string) {
+    async validateToken(token: string) {
         const response = await permissionAwareApiClient.get<IBaseApiResponse<ITokenValidationData>>(
             API_CONFIG.ENDPOINTS.USER_VALIDATE_TOKEN,
-            userId,
             token
         );
         return response.data;
     },
 
     async completeValidation(
-        userId: number,
         token: string,
         data: {
             password: string;
@@ -270,7 +267,6 @@ export const AuthApi = {
         const response = await permissionAwareApiClient.post(
             API_CONFIG.ENDPOINTS.USER_COMPLETE_VALIDATION,
             data,
-            userId,
             token
         );
         return response.data;

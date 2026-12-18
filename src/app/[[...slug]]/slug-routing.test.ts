@@ -12,7 +12,7 @@ describe('slug routing helpers (DB-driven routing, issue #30)', () => {
         expect(pathFromSlug([])).toBe('/');
         expect(pathFromSlug(['home'])).toBe('/home');
         expect(pathFromSlug(['reset'])).toBe('/reset');
-        expect(pathFromSlug(['reset', '123', 'tok-abc'])).toBe('/reset/123/tok-abc');
+        expect(pathFromSlug(['reset', 'tok-abc'])).toBe('/reset/tok-abc');
         expect(pathFromSlug(['team', '7'])).toBe('/team/7');
     });
 
@@ -34,10 +34,10 @@ describe('slug routing helpers (DB-driven routing, issue #30)', () => {
         expect(buildStaticFallbackPath('reset_password')).toBeNull();
     });
 
-    it('appends snake_case reset route params to the static fallback route', () => {
+    it('appends the snake_case reset token to the static fallback route', () => {
         expect(
-            buildStaticFallbackPath('reset-password', { user_id: '123', token: 'tok-abc' })
-        ).toBe('/auth/reset-password/123/tok-abc');
+            buildStaticFallbackPath('reset-password', { token: 'tok-abc' })
+        ).toBe('/auth/reset-password/tok-abc');
         // Plain /reset (no params) keeps the bare fallback (request-a-link mode).
         expect(buildStaticFallbackPath('reset-password', {})).toBe('/auth/reset-password');
     });

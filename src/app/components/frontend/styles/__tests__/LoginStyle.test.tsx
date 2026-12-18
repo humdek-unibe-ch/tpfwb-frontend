@@ -196,7 +196,7 @@ describe('LoginStyle', () => {
     it('carries the redirectTo target through to the 2FA step', async () => {
         searchParamsState.redirectTo = '/profile';
         vi.mocked(AuthApi.login).mockResolvedValueOnce({
-            data: { requires_2fa: true, id_users: 7 },
+            data: { requires_2fa: true, challenge: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' },
         } as unknown as Awaited<ReturnType<typeof AuthApi.login>>);
         const user = userEvent.setup();
         renderWithProviders(
@@ -207,7 +207,11 @@ describe('LoginStyle', () => {
         await user.type(screen.getByLabelText(/^Password/), 'qa-password');
         await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-        expect(pushMock).toHaveBeenCalledWith('/two-factor-authentication?redirectTo=%2Fprofile');
+        expect(pushMock).toHaveBeenCalledWith(
+            '/two-factor-authentication?challenge=3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19&redirectTo=%2Fprofile',
+        );
+        expect(String(pushMock.mock.calls[0]?.[0])).not.toContain('user=');
+        expect(String(pushMock.mock.calls[0]?.[0])).not.toContain('id_users');
     });
 
     it('sends a successful login to the same-site redirectTo target', async () => {
@@ -255,7 +259,7 @@ describe('LoginStyle', () => {
     it('does not carry an off-site redirectTo through to the 2FA step', async () => {
         searchParamsState.redirectTo = 'https://evil.example/phish';
         vi.mocked(AuthApi.login).mockResolvedValueOnce({
-            data: { requires_2fa: true, id_users: 7 },
+            data: { requires_2fa: true, challenge: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' },
         } as unknown as Awaited<ReturnType<typeof AuthApi.login>>);
         const user = userEvent.setup();
         renderWithProviders(
@@ -266,7 +270,11 @@ describe('LoginStyle', () => {
         await user.type(screen.getByLabelText(/^Password/), 'qa-password');
         await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-        expect(pushMock).toHaveBeenCalledWith('/two-factor-authentication');
+        expect(pushMock).toHaveBeenCalledWith(
+            '/two-factor-authentication?challenge=3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19',
+        );
+        expect(String(pushMock.mock.calls[0]?.[0])).not.toContain('user=');
+        expect(String(pushMock.mock.calls[0]?.[0])).not.toContain('id_users');
     });
 
     it('warns inline how long to wait when the backend rate-limits the login (429)', async () => {

@@ -40,14 +40,13 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
     const [passwordError, setPasswordError] = useState<string>('');
     const [redirectCountdown, setRedirectCountdown] = useState(3);
 
-    // DB-driven routing (issue #30): userId + token come from the resolved
-    // page's snake_case `route_params` (`/validate/{user_id}/{token}`), not from
+    // DB-driven routing (issue #30): the token comes from the resolved
+    // page's snake_case `route_params` (`/validate/{token}`), not from
     // re-parsing the URL. Works for any public path the CMS maps to this page.
-    const userId = Number.parseInt(pageContent?.route_params?.user_id ?? '', 10) || 0;
     const token = pageContent?.route_params?.token ?? '';
 
     // Token validation hooks
-    const { data: tokenValidation, isLoading: isValidatingToken, error: tokenValidationError } = useTokenValidation(userId, token);
+    const { data: tokenValidation, isLoading: isValidatingToken, error: tokenValidationError } = useTokenValidation(token);
     const _validateTokenMutation = useValidateTokenMutation();
     const completeValidationMutation = useCompleteValidationMutation();
 
@@ -180,8 +179,8 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
             return;
         }
 
-        if (!userId || !token) {
-            setSubmitError('Invalid validation link. Missing user ID or token.');
+        if (!token) {
+            setSubmitError('Invalid validation link. Missing token.');
             return;
         }
 
@@ -230,7 +229,6 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
 
             // Use complete validation endpoint
             await completeValidationMutation.mutateAsync({
-                userId,
                 token,
                 data: validationData
             });
@@ -267,7 +265,6 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
         }
     }, [
         validateForm,
-        userId,
         token,
         sectionId,
         formData,

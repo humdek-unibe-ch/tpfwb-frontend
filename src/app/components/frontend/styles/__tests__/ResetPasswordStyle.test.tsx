@@ -10,12 +10,12 @@ import { renderWithProviders } from '../../../../../test-utils/renderWithProvide
 /**
  * The reset-password section renders two screens from the one style: the
  * "request a link" form at /reset, and the "set a new password" form at
- * /reset/{user_id}/{token} (the link in the recovery email).
+ * /reset/{token} (the link in the recovery email).
  *
  * DB-driven routing (issue #30): the mode is driven by the resolved page's
  * snake_case `route_params` (surfaced via `usePageContentValue`), NOT by parsing
  * the URL slug. Plain `/reset` resolves with no params -> "request a link"; the
- * emailed link resolves with `{ user_id, token }` -> "set a new password". These
+ * emailed link resolves with `{ token }` -> "set a new password". These
  * tests pin that contract and that each form calls the right Auth API.
  */
 const { pageContentState, pushMock, authState, systemTexts } = vi.hoisted(() => ({
@@ -116,8 +116,8 @@ describe('ResetPasswordStyle', () => {
         expect(screen.queryByText(/Bitte in|try again in/i)).not.toBeInTheDocument();
     });
 
-    it('shows the set-new-password form when route_params carry a user id and token', () => {
-        withRouteParams({ user_id: '123', token: 'tok-abc' });
+    it('shows the set-new-password form when route_params carry a token', () => {
+        withRouteParams({ token: 'tok-abc' });
 
         renderWithProviders(
             <ResetPasswordStyle style={{} as unknown as ResetPasswordField} styleProps={{}} cssClass="section-1" />,
@@ -129,9 +129,9 @@ describe('ResetPasswordStyle', () => {
     });
 
     it('falls back to request mode when the route_params are incomplete (token missing)', () => {
-        // `isSetMode` requires BOTH a positive user_id and a non-empty token, so a
-        // half-populated link must never expose the set-password form.
-        withRouteParams({ user_id: '123' });
+        // `isSetMode` requires a non-empty token, so a half-populated link
+        // must never expose the set-password form.
+        withRouteParams({});
 
         renderWithProviders(
             <ResetPasswordStyle style={{} as unknown as ResetPasswordField} styleProps={{}} cssClass="section-1" />,
@@ -141,8 +141,8 @@ describe('ResetPasswordStyle', () => {
         expect(screen.queryByRole('button', { name: 'Set new password' })).not.toBeInTheDocument();
     });
 
-    it('submits the new password with the user id and token from the route_params', async () => {
-        withRouteParams({ user_id: '123', token: 'tok-abc' });
+    it('submits the new password with the token from the route_params', async () => {
+        withRouteParams({ token: 'tok-abc' });
         vi.mocked(AuthApi.resetPassword).mockResolvedValue({ status: 200, message: 'OK' });
 
         renderWithProviders(
@@ -153,11 +153,15 @@ describe('ResetPasswordStyle', () => {
         fireEvent.change(screen.getByLabelText(/Confirm new password/i), { target: { value: 'NewSecret123' } });
         fireEvent.click(screen.getByRole('button', { name: 'Set new password' }));
 
-        await waitFor(() => expect(AuthApi.resetPassword).toHaveBeenCalledWith(123, 'tok-abc', 'NewSecret123'));
+        await waitFor(() => expect(AuthApi.resetPassword).toHaveBeenCalledWith('tok-abc', 'NewSecret123'));
+        expect(AuthApi.resetPassword).not.toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.anything());
+        const args = vi.mocked(AuthApi.resetPassword).mock.calls[0] ?? [];
+        expect(JSON.stringify(args)).not.toContain('id_users');
+        expect(JSON.stringify(args)).not.toContain('user=');
     });
 
     it('rejects mismatched passwords without calling the API', async () => {
-        withRouteParams({ user_id: '123', token: 'tok-abc' });
+        withRouteParams({ token: 'tok-abc' });
 
         renderWithProviders(
             <ResetPasswordStyle style={{} as unknown as ResetPasswordField} styleProps={{}} cssClass="section-1" />,
@@ -172,7 +176,7 @@ describe('ResetPasswordStyle', () => {
     });
 
     it('renders the CMS-managed reset-mode labels and messages when provided', async () => {
-        withRouteParams({ user_id: '123', token: 'tok-abc' });
+        withRouteParams({ token: 'tok-abc' });
 
         renderWithProviders(
             <ResetPasswordStyle
@@ -208,7 +212,7 @@ describe('ResetPasswordStyle', () => {
         // navigating away mid-countdown still fired a stray push.
         beforeEach(() => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
-            withRouteParams({ user_id: '123', token: 'tok-abc' });
+            withRouteParams({ token: 'tok-abc' });
             vi.mocked(AuthApi.resetPassword).mockResolvedValue({ status: 200, message: 'OK' });
         });
 
@@ -307,7 +311,7 @@ describe('ResetPasswordStyle', () => {
     it('German labels', () => {
         // F569a: a signed-in German visitor sees the card in German, from the system texts.
         authState.value = { isAuthenticated: true, isLoading: false };
-        withRouteParams({ user_id: '123', token: 'tok-abc' });
+        withRouteParams({ token: 'tok-abc' });
         systemTexts.value = {
             'web.reset_password_style.reset_title': 'Neues Passwort festlegen',
             'web.reset_password_style.reset_label_pw': 'Neues Passwort',
