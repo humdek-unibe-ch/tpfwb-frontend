@@ -405,7 +405,16 @@ describe('AssetsList folder tree', () => {
             expect(menuItemNames()).toEqual(['Rename', 'Move to...', 'Set access...']);
         });
 
-        it('has no folder menu for a reader', () => {
+        it('shows History in the folder menu for a reader', async () => {
+            hasPermission.mockImplementation((permission: string) => permission === PERMISSIONS.ADMIN_ASSET_READ);
+            renderWithProviders(<AssetsList />);
+
+            await openMenu('Courses');
+            await menuItem('History');
+            expect(menuItemNames()).toEqual(['History']);
+        });
+
+        it('has no folder menu when the caller holds no asset rights', () => {
             hasPermission.mockReturnValue(false);
             renderWithProviders(<AssetsList />);
 

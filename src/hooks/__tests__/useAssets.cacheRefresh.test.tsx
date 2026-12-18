@@ -14,6 +14,7 @@ import {
     useDeleteAsset,
     useDeleteAssetFolder,
     useImportAssets,
+    useSaveAssetFolder,
     useSetAssetFolderAccess,
     useUpdateAsset,
 } from '../useAssets';
@@ -161,6 +162,20 @@ describe('writes that change no picker option', () => {
         const keys = invalidatedKeys(invalidate);
         expect(hasKey(keys, QK.ASSETS_ALL)).toBe(true);
         expect(hasKey(keys, QK.SECTION_DETAILS_ALL)).toBe(false);
+    });
+
+    it('saving a folder writes the returned list into the folders query the tree reads', async () => {
+        const folders = [{ id: 9, name: 'qa_folder', parent_id: null }];
+        vi.spyOn(AdminAssetApi, 'saveFolder').mockResolvedValue(folders as never);
+        const queryClient = newClient();
+        const listKey = [...QK.ASSETS_ALL, 'folders', {}];
+        queryClient.setQueryData(listKey, []);
+        const { result } = renderHook(() => useSaveAssetFolder(), { wrapper: wrapper(queryClient) });
+
+        result.current.mutate({ folder: { name: 'qa_folder', parent_id: null } });
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+        expect(queryClient.getQueryData(listKey)).toEqual(folders);
     });
 
     it('deleting a folder refreshes the asset lists only', async () => {

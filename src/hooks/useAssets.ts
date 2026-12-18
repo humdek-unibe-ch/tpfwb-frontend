@@ -157,7 +157,11 @@ export function useSaveAssetFolder() {
   return useMutation({
     mutationFn: ({ folder, folderId }: { folder: { name: string; parent_id: number | null }; folderId?: number }) =>
       AdminAssetApi.saveFolder(folder, folderId),
-    onSuccess: (folders) => queryClient.setQueryData(ASSET_FOLDERS_KEY, folders),
+    onSuccess: (folders) => {
+      // The list reads `['assets', 'folders', params]`. Writing only the prefix
+      // leaves that query on the old empty list, so a new folder never appears.
+      queryClient.setQueriesData({ queryKey: ASSET_FOLDERS_KEY }, folders);
+    },
   });
 }
 

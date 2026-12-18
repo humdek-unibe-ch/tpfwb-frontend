@@ -58,6 +58,9 @@ import { CAN_BE_RESTORED_TEXT } from '../../shared/deleted-items';
 import { CONFIG_PAGE_SYSTEM_TEXTS, GLOBAL_VALUES_KEYWORD, MAIL_CONFIG_KEYWORD } from './configurationFieldGroups';
 import { ConfigSystemTextsPanel } from './ConfigSystemTextsPanel';
 import { ConfigGlobalValuesPanel } from './ConfigGlobalValuesPanel';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
+import { useAuthUser } from '../../../../../hooks/useUserData';
+import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
 
 interface ConfigurationPageEditorProps {
     page: IAdminPage;
@@ -73,6 +76,9 @@ export function ConfigurationPageEditor({ page }: ConfigurationPageEditorProps) 
     const [activeLanguageTab, setActiveLanguageTab] = useState<string>('');
     const [deleteModalOpened, setDeleteModalOpened] = useState(false);
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
+    const [historyOpen, setHistoryOpen] = useState(false);
+    const { permissionChecker } = useAuthUser();
+    const canReadHistory = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_READ) ?? false;
     const queryClient = useQueryClient();
     const router = useRouter();
     const { canDelete, allowDelete } = usePageEditRights();
@@ -369,6 +375,9 @@ export function ConfigurationPageEditor({ page }: ConfigurationPageEditorProps) 
                                 <Title order={2} fw={600}>
                                     {page.keyword}
                                 </Title>
+                                {page.is_settings && canReadHistory && (
+                                    <HistoryActionIcon itemLabel={page.keyword} onOpen={() => setHistoryOpen(true)} />
+                                )}
                             </Group>
                             {canUpdate && hasPageFields && (
                                 <Button
@@ -541,6 +550,15 @@ export function ConfigurationPageEditor({ page }: ConfigurationPageEditorProps) 
                     </Group>
                 </Stack>
             </Modal>
+            {page.is_settings && canReadHistory && (
+                <RevisionHistoryModal
+                    opened={historyOpen}
+                    onClose={() => setHistoryOpen(false)}
+                    kind="settings_page"
+                    itemId={page.id_pages}
+                    title={`History · settings page ${page.keyword}`}
+                />
+            )}
         </Box>
     );
 } 
