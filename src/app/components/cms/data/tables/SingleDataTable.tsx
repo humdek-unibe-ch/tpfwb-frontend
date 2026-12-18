@@ -57,7 +57,7 @@ import { EraseTableModal } from '../modals/EraseTableModal';
 import { ExportDataTableModal } from '../modals/ExportDataTableModal';
 import { RecordExclusionModal } from '../modals/RecordExclusionModal';
 import { DELETED_ROW_STYLE } from '../../shared/deleted-items';
-import { dataTableCrudAllowsUpdate } from './data-table-access.utils';
+import { dataTableCrudAllowsDelete, dataTableCrudAllowsUpdate } from './data-table-access.utils';
 import { describeApiError, isApiErrorCode } from '../../../../../utils/api-error-texts';
 import {
   getDataCellDisplayValue,
@@ -132,6 +132,12 @@ export default function SingleDataTable({
   const [columnHistory, setColumnHistory] = useState<{ id: string; label: string } | null>(null);
   const { permissionChecker } = useAuthUser();
   const canReadHistory = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_DATA_READ) ?? false;
+  const mayUpdateTable = dataTableCrudAllowsUpdate(tableCrud);
+  const mayDeleteTable = dataTableCrudAllowsDelete(tableCrud);
+  const canRenameTable = (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_DATA_UPDATE_TABLES) ?? false) && mayUpdateTable;
+  const canRenameColumns = (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_DATA_UPDATE_COLUMNS) ?? false) && mayUpdateTable;
+  const canDeleteColumns = (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_DATA_DELETE_COLUMNS) ?? false) && mayDeleteTable;
+  const canEditTable = canRenameTable || canRenameColumns || canDeleteColumns;
 
   useEffect(() => {
     setSorting([{ id: 'record_id', desc: true }]);
@@ -465,7 +471,7 @@ export default function SingleDataTable({
               </ActionIcon>
             </Tooltip>
           )}
-          {canDeleteTables && (
+          {canDeleteTables && mayDeleteTable && (
             <Tooltip label="Erase table content (permanent)">
               <ActionIcon
                 aria-label="Erase table content"
@@ -485,16 +491,20 @@ export default function SingleDataTable({
               <IconRefresh size={16} />
             </ActionIcon>
           </Tooltip>
-          <Tooltip label="Edit table">
-            <ActionIcon aria-label="Edit table" variant="subtle" onClick={() => setIsEditorOpen(true)}>
-              <IconEdit size={16} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label="Delete this entire table">
-            <ActionIcon aria-label="Delete this entire table" variant="subtle" color="red" onClick={() => setIsDeleteTableOpen(true)}>
-              <IconDatabaseOff size={16} />
-            </ActionIcon>
-          </Tooltip>
+          {canEditTable && (
+            <Tooltip label="Edit table">
+              <ActionIcon aria-label="Edit table" variant="subtle" onClick={() => setIsEditorOpen(true)}>
+                <IconEdit size={16} />
+              </ActionIcon>
+            </Tooltip>
+          )}
+          {canDeleteTables && mayDeleteTable && (
+            <Tooltip label="Delete this entire table">
+              <ActionIcon aria-label="Delete this entire table" variant="subtle" color="red" onClick={() => setIsDeleteTableOpen(true)}>
+                <IconDatabaseOff size={16} />
+              </ActionIcon>
+            </Tooltip>
+          )}
         </Group>
       </Group>
 
@@ -548,7 +558,7 @@ export default function SingleDataTable({
         rowStyle={(row) => (isRecordExcluded(row) ? DELETED_ROW_STYLE : undefined)}
       />
 
-      <DataTableEditorModal open={isEditorOpen} onClose={() => setIsEditorOpen(false)} formId={formId} tableName={tableName} displayName={displayName} locked={locked} />
+      <DataTableEditorModal open={isEditorOpen} onClose={() => setIsEditorOpen(false)} formId={formId} tableName={tableName} displayName={displayName} locked={locked} canRenameTable={canRenameTable} canRenameColumns={canRenameColumns} canDeleteColumns={canDeleteColumns} />
 
       {/* Confirm delete row modal */}
       <ModalWrapper
