@@ -114,10 +114,30 @@ describe('UsersList (test participants and entry points)', () => {
         expect(link).toHaveAttribute('href', '/admin/users/99/timeline');
     });
 
+    it('sorts by Registered and sends sort=created_at', async () => {
+        const user = userEvent.setup();
+        setup([
+            baseUser({
+                created_at: '2026-12-01T10:00:00Z',
+                activated_at: '2026-12-02T10:00:00Z',
+                last_login: '2026-12-03T10:00:00Z',
+            }),
+        ]);
+        await screen.findByText('tester@tpfwb.test');
+        expect(screen.getByText('Registered')).toBeInTheDocument();
+        expect(screen.getByText('Activated')).toBeInTheDocument();
+        expect(screen.getByText('Last login')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Sort by Registered' }));
+        await waitFor(() => {
+            const last = useUsersMock.mock.calls.at(-1)?.[0] as { sort?: string };
+            expect(last.sort).toBe('created_at');
+        });
+    });
+
     it('opens membership history for the user', async () => {
         const user = userEvent.setup();
         setup([baseUser({ id: 7, name: 'Ada Lovelace' })]);
-        await screen.findByText('Ada Lovelace');
+        expect((await screen.findAllByText('Ada Lovelace')).length).toBeGreaterThan(0);
         await user.click(screen.getByRole('button', { name: 'Membership history' }));
         await waitFor(() => expect(listMock).toHaveBeenCalledWith('membership', 7, 1, 20));
         expect(screen.getByText(/History · groups and roles of Ada Lovelace/)).toBeInTheDocument();

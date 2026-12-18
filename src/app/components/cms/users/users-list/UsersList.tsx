@@ -51,7 +51,7 @@ import { useAdminColumnVisibility } from '../../../../store/adminTableColumns.st
 import { useStatusTilesOpen } from '../../../../store/statusTiles.store';
 import Link from 'next/link';
 import { formatClockOffset } from '../../../../../hooks/useUserTimeline';
-import { RevisionHistoryModal } from '../../../shared/history';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
 import {
   useUsers,
   useUsersStats,
@@ -74,6 +74,7 @@ import { PageHeader } from '../../../shared/common/PageHeader';
 import { EmptyState } from '../../../shared/common/EmptyState';
 import { appliedFilterCount, FilterActions, FilterCard, FilterToggleButton, sameFilterValues } from '../../../shared/common/FilterControls';
 import { SortHeader, adminTableClasses as tableStyles, AdminDataTable } from '../../shared/admin-table';
+import { AdminDateTime } from '../../shared/admin-date-time';
 import { StatusTiles } from '../../shared/status-tiles';
 import { UsersBulkActionsBar } from './UsersBulkActionsBar';
 import { BulkGroupMembershipModal } from './BulkGroupMembershipModal';
@@ -135,6 +136,7 @@ export function UsersList({
   const [membershipHistoryOf, setMembershipHistoryOf] = useState<{ id: number; label: string } | null>(
     null,
   );
+  const [userHistoryOf, setUserHistoryOf] = useState<{ id: number; label: string } | null>(null);
 
   // Fetch users data
   const { data: usersData, isFetching, error, refetch } = useUsers(params, { keepPrevious: true });
@@ -343,6 +345,15 @@ export function UsersList({
         enableSorting: true,
       },
       {
+        accessorKey: "name",
+        meta: { label: 'Name', width: 160 },
+        header: ({ column }) => <SortHeader label="Name" column={column} />,
+        cell: ({ row }) => (
+          <Text size="sm">{row.original.name || "—"}</Text>
+        ),
+        enableSorting: true,
+      },
+      {
         accessorKey: "email",
         meta: { label: 'User', pinned: true },
         enableHiding: false,
@@ -460,13 +471,31 @@ export function UsersList({
         },
       },
       {
+        accessorKey: "created_at",
+        meta: { label: 'Registered', width: 140 },
+        header: ({ column }) => <SortHeader label="Registered" column={column} />,
+        cell: ({ row }) => <AdminDateTime value={row.original.created_at} zoneless="utc" size="xs" c="dimmed" />,
+        enableSorting: true,
+      },
+      {
+        accessorKey: "activated_at",
+        meta: { label: 'Activated', width: 140 },
+        header: ({ column }) => <SortHeader label="Activated" column={column} />,
+        cell: ({ row }) => (
+          row.original.activated_at
+            ? <AdminDateTime value={row.original.activated_at} zoneless="utc" size="xs" c="dimmed" />
+            : <Text size="xs" c="dimmed">—</Text>
+        ),
+        enableSorting: true,
+      },
+      {
         accessorKey: "last_login",
         meta: { label: 'Last login', width: 140 },
-        header: ({ column }) => <SortHeader label="Last Login" column={column} />,
+        header: ({ column }) => <SortHeader label="Last login" column={column} />,
         cell: ({ row }) => (
-          <Text size="xs" c="dimmed">
-            {row.original.last_login || "Never"}
-          </Text>
+          row.original.last_login
+            ? <AdminDateTime value={row.original.last_login} zoneless="utc" size="xs" c="dimmed" />
+            : <Text size="xs" c="dimmed">Never</Text>
         ),
         enableSorting: true,
       },
@@ -499,6 +528,18 @@ export function UsersList({
                   <IconTimeline size={16} />
                 </ActionIcon>
               </Tooltip>
+            )}
+
+            {permissions.canRead !== false && (
+              <HistoryActionIcon
+                itemLabel={row.original.name || row.original.user_name || row.original.email}
+                onOpen={() =>
+                  setUserHistoryOf({
+                    id: row.original.id,
+                    label: row.original.name || row.original.user_name || row.original.email,
+                  })
+                }
+              />
             )}
 
             {permissions.canRead !== false && (
@@ -871,6 +912,16 @@ export function UsersList({
           kind="membership"
           itemId={membershipHistoryOf.id}
           title={`History · groups and roles of ${membershipHistoryOf.label}`}
+        />
+      )}
+
+      {userHistoryOf && (
+        <RevisionHistoryModal
+          opened
+          onClose={() => setUserHistoryOf(null)}
+          kind="user"
+          itemId={userHistoryOf.id}
+          title={`History · user ${userHistoryOf.label}`}
         />
       )}
     </div>
