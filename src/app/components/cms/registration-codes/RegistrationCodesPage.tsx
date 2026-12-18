@@ -246,7 +246,7 @@ export function RegistrationCodesPage() {
         },
         ...(canReadRegistrationCodes ? [{
             id: 'actions',
-            meta: { width: 60 },
+            meta: { width: 100 },
             header: () => <span className={tableStyles.colHeader}>Actions</span>,
             cell: ({ row }: { row: { original: IRegistrationCode } }) => (
                 <HistoryActionIcon

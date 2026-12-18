@@ -124,7 +124,7 @@ export function ExportImportAssetsModal({ opened, onClose, assetIds = [], canImp
     <ModalWrapper
       opened={opened}
       onClose={handleClose}
-      title="Export / Import Assets"
+      title={canImport ? 'Export / Import Assets' : 'Export Assets'}
       size="lg"
       onCancel={handleClose}
       isLoading={isPending}
