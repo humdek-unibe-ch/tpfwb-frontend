@@ -106,6 +106,22 @@ export function useUpdateCommunicationPreferencesMutation() {
     });
 }
 
+/** Personal activity share preference (D321). Invalidates user-data so `activity` refreshes. */
+export function useUpdateActivityPreferenceMutation() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async ({ share }: { share: boolean }) => {
+            const { setActivityPreference } = await import('../../api/activity.api');
+            return setActivityPreference(share);
+        },
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.USER_DATA });
+        },
+        ...REACT_QUERY_CONFIG.DEFAULT_OPTIONS.mutations,
+    });
+}
+
 /**
  * Mutation hook for deleting user account
  */

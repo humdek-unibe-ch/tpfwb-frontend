@@ -10,6 +10,7 @@ export interface IGroupDetails extends IMarkableDeleted {
   description: string | null;
   /** A new public page gives this group `select`. */
   add_to_new_pages: boolean;
+  track_activity: boolean;
   requires_2fa: boolean;
   users_count: number;
   /** The caller may update this group: `admin.group.update` and the update grant on it (rule 4.11). Sent by the list only; missing counts as no. */

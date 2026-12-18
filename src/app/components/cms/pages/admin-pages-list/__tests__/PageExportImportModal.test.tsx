@@ -46,8 +46,8 @@ vi.mock('../../../../../../hooks/useGroups', () => ({
     useAllGroups: () => ({
         data: {
             groups: [
-                { id: 2, name: 'subject', description: null, add_to_new_pages: true, requires_2fa: false, users_count: 1, acls: [] },
-                { id: 3, name: 'researcher', description: null, add_to_new_pages: false, requires_2fa: false, users_count: 1, acls: [] },
+                { id: 2, name: 'subject', description: null, add_to_new_pages: true, track_activity: false, requires_2fa: false, users_count: 1, acls: [] },
+                { id: 3, name: 'researcher', description: null, add_to_new_pages: false, track_activity: false, requires_2fa: false, users_count: 1, acls: [] },
             ],
         },
         isLoading: false,

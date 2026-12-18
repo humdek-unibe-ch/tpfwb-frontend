@@ -15,7 +15,7 @@ const group = {
     id: 7,
     name: 'qa_access_group',
     description: null,
-    add_to_new_pages: false,
+    add_to_new_pages: false, track_activity: false,
     requires_2fa: false,
     users_count: 0,
     acls: [],

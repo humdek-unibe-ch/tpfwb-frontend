@@ -35,6 +35,9 @@ import {
     resolveWebStartupPath,
     type INavigationPayload,
 } from '../../shared';
+import { activityPageJob, useActivitySessionReady } from '../../providers/ActivityProvider';
+import { getActivitySession } from '../../utils/activity/activitySession';
+import type { TPageWithActivity } from '../../api/page.api';
 
 interface IDynamicPageClientProps {
     keyword: string;
@@ -195,6 +198,27 @@ export default function DynamicPageClient({
         }
         router.replace(target);
     }, [navigation, pageContent, hasSections, pageId, path, router]);
+
+    const pageActivity = (pageContent as TPageWithActivity | null | undefined)?.activity;
+    const activityPageRef = pageActivity?.page_ref;
+    const activityTrack = pageActivity?.track === true;
+    const activitySessionReady = useActivitySessionReady();
+
+    useEffect(() => {
+        const session = getActivitySession();
+        if (!activitySessionReady || !session || !pageContent) {
+            return undefined;
+        }
+        session.showPage({
+            pageId: pageContent.id,
+            pageRef: activityPageRef ?? '',
+            track: activityTrack,
+            job: activityPageJob(),
+        });
+        return () => {
+            session.leavePage();
+        };
+    }, [activitySessionReady, pageContent, activityPageRef, activityTrack]);
 
     // SSR `generateMetadata()` paints the correct tab title on first load.
     // After that, language switches refresh the content via React Query but

@@ -2,9 +2,9 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import type { IUserData, IUserRole, IUserGroup } from '@tpfwb/shared';
+import type { IUserData, IUserRole, IUserGroup, IUserActivity } from '@tpfwb/shared';
 
-export type { IUserData, IUserRole, IUserGroup };
+export type { IUserData, IUserRole, IUserGroup, IUserActivity };
 
 /**
  * User data response structure from /auth/user-data endpoint.
@@ -58,6 +58,8 @@ export interface IAuthUser {
     timezoneLookupCode: string | null;
     /** User's timezone display value */
     timezoneLookupValue: string | null;
+    /** Participant activity policy from user-data (D321). */
+    activity: IUserActivity | null;
 }
 
 /**

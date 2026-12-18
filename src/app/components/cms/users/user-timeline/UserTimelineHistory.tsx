@@ -9,7 +9,7 @@ import { ActionIcon, Button, Table, Text, ThemeIcon, VisuallyHidden } from '@man
 import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import type { ITimelineEvent, ITimelineSubject } from '../../../../../shared';
 import { adminTableClasses } from '../../shared/admin-table';
-import { getTimelineKindMeta, HIDDEN_LINE_ICON } from './timeline-kind-config';
+import { getTimelineEventIcon, getTimelineKindMeta, HIDDEN_LINE_ICON } from './timeline-kind-config';
 import { describeTimelineEvent } from './timeline-event-text';
 import {
     countChainNodes,
@@ -82,7 +82,7 @@ export function UserTimelineHistory({ events, subject, links }: IUserTimelineHis
                                     </Table.Tr>
                                     {rows.map(({ event, depth, followCount }) => {
                                         const meta = getTimelineKindMeta(event.kind);
-                                        const Icon = event.visible ? meta.icon : HIDDEN_LINE_ICON;
+                                        const Icon = event.visible ? getTimelineEventIcon(event) : HIDDEN_LINE_ICON;
                                         const text = describeTimelineEvent(event, formatTimelineDateTime);
                                         const isOpen = open.has(event.id);
                                         const detailsId = `timeline-details-${event.id}`;

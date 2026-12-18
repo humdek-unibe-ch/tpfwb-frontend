@@ -6,6 +6,7 @@ export interface ICreateGroupRequest {
   name: string;
   description?: string;
   add_to_new_pages?: boolean;
+  track_activity?: boolean;
   requires_2fa?: boolean;
   acls?: IAclRequest[];
 }
@@ -14,6 +15,7 @@ export interface IUpdateGroupRequest {
   name?: string;
   description?: string;
   add_to_new_pages?: boolean;
+  track_activity?: boolean;
   requires_2fa?: boolean;
   acls?: IAclRequest[];
 }

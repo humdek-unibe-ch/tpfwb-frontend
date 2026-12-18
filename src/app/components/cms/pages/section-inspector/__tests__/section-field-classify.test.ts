@@ -64,7 +64,14 @@ describe('classifySectionField (backend scope only)', () => {
 
 describe('isSectionSetting', () => {
     it('names the five settings every section has, and nothing else', () => {
-        expect([...SECTION_SETTING_NAMES].sort()).toEqual(['condition', 'css', 'css_mobile', 'data_config', 'debug']);
+        expect([...SECTION_SETTING_NAMES].sort()).toEqual([
+            'condition',
+            'css',
+            'css_mobile',
+            'data_config',
+            'debug',
+            'track_clicks',
+        ]);
         for (const name of SECTION_SETTING_NAMES) {
             expect(isSectionSetting(name)).toBe(true);
         }

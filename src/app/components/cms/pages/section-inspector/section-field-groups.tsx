@@ -29,7 +29,7 @@ interface ISectionSettingProps {
 /** One of the five section settings, connected to its property in the form store (only it re-renders on a change). */
 const SectionSetting = React.memo(function SectionSetting({ fieldType, dataVariables }: ISectionSettingProps) {
     const value = useSectionFormStore(
-        (state) => state.properties[fieldType] ?? (fieldType === 'debug' ? false : ''),
+        (state) => state.properties[fieldType] ?? (fieldType === 'debug' || fieldType === 'track_clicks' ? false : ''),
     );
     const setPropertyField = useSectionFormStore((state) => state.setPropertyField);
 

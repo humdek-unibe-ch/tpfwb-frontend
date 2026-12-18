@@ -205,15 +205,20 @@ export function unwrapSsrList(raw: unknown): unknown[] {
 
 /**
  * Extract the page node from a `/pages/by-keyword` envelope. The payload is
- * `{ data: { page, sync } }`; the live-sync block travels with the page
- * (`pageFromPayload`). Older shapes returned the page directly under `data`,
- * so we fall back to `data` itself (matching the previous inline
- * `envelope?.data?.page ?? envelope?.data ?? null`).
+ * `{ data: { page, sync, activity } }`; the live-sync and activity blocks travel
+ * with the page (`pageFromPayload` + activity attach). Older shapes returned the
+ * page directly under `data`, so we fall back to `data` itself.
  */
 export function extractSsrPage(envelope: IGetPageResponse | null): IPageContent | null {
     const data = envelope?.data;
     if (!data) return null;
-    return pageFromPayload(data) ?? (data as unknown as IPageContent) ?? null;
+    const page = pageFromPayload(data) ?? (data as unknown as IPageContent) ?? null;
+    if (!page) return null;
+    const activity = (data as { activity?: unknown }).activity;
+    if (activity && typeof activity === 'object') {
+        return { ...page, activity } as IPageContent;
+    }
+    return page;
 }
 
 /**

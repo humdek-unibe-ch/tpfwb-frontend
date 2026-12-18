@@ -78,7 +78,7 @@ function sectionFieldToSearchable(field: ISectionField): ISearchableField {
     };
 }
 
-const GLOBAL_FIELD_META: Record<'css' | 'css_mobile' | 'debug', ISearchableField> = {
+const GLOBAL_FIELD_META: Record<'css' | 'css_mobile' | 'debug' | 'track_clicks', ISearchableField> = {
     css: { id: 'global-css', label: 'CSS', name: 'css', keywords: ['Global Fields'] },
     css_mobile: {
         id: 'global-css-mobile',
@@ -91,6 +91,13 @@ const GLOBAL_FIELD_META: Record<'css' | 'css_mobile' | 'debug', ISearchableField
         label: 'Debug',
         name: 'debug',
         keywords: ['Global Fields'],
+    },
+    track_clicks: {
+        id: 'global-track-clicks',
+        label: 'Record clicks (activity tracking)',
+        name: 'track_clicks',
+        keywords: ['Global Fields', 'activity', 'clicks'],
+        help: 'Clicks on this section are recorded when participant activity is on and clicks are selected.',
     },
 };
 
@@ -112,7 +119,7 @@ export function SectionFieldPanels({
         ?? null;
     // condition and data_config are now edited inline, not in the inspector.
     type TInspectorGlobalField = keyof typeof GLOBAL_FIELD_META;
-    const globalFieldTypes: TInspectorGlobalField[] = ['css', 'css_mobile', 'debug'];
+    const globalFieldTypes: TInspectorGlobalField[] = ['css', 'css_mobile', 'debug', 'track_clicks'];
     const fieldFilter = useInspectorFieldFilter({ resetKey: sectionId });
     const query = fieldFilter.query;
 

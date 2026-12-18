@@ -9,6 +9,20 @@
       "read_permission": "admin.action.read"
     },
     {
+      "id": "activity",
+      "label": "Participant activity",
+      "path": "/admin/activity",
+      "group": "users",
+      "read_permission": "admin.activity.read"
+    },
+    {
+      "id": "activity_events",
+      "label": "Activity log",
+      "path": "/admin/activity/events",
+      "group": "users",
+      "read_permission": "admin.activity.read"
+    },
+    {
       "id": "assets",
       "label": "Assets",
       "path": "/admin/assets",
@@ -98,6 +112,13 @@
       "path": "/admin/preview",
       "group": "pages",
       "read_permission": "admin.mobile_preview.read"
+    },
+    {
+      "id": "push",
+      "label": "Push apps",
+      "path": "/admin/push",
+      "group": "system",
+      "read_permission": "admin.push.read"
     },
     {
       "id": "registration-codes",

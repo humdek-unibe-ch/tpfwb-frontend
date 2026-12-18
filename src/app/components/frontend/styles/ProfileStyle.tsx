@@ -23,7 +23,14 @@ import {
 } from '@mantine/core';
 import { IconUser, IconKey, IconTrash, IconAlertTriangle, IconCheck, IconX, IconClock, IconBell } from '@tabler/icons-react';
 import { useAuthUser } from '../../../../hooks/useUserData';
-import { useUpdateNameMutation, useUpdatePasswordMutation, useUpdateTimezoneMutation, useUpdateCommunicationPreferencesMutation, useDeleteAccountMutation } from '../../../../hooks/mutations/useProfileMutations';
+import {
+    useUpdateNameMutation,
+    useUpdatePasswordMutation,
+    useUpdateTimezoneMutation,
+    useUpdateCommunicationPreferencesMutation,
+    useUpdateActivityPreferenceMutation,
+    useDeleteAccountMutation,
+} from '../../../../hooks/mutations/useProfileMutations';
 import { useLookupsByType } from '../../../../hooks/useLookups';
 import { type IProfileStyle } from '../../../../types/common/styles.types';
 import { sanitizeHtmlForInline } from '../../../../utils/html-sanitizer.utils';
@@ -69,7 +76,9 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
     const updatePasswordMutation = useUpdatePasswordMutation();
     const updateTimezoneMutation = useUpdateTimezoneMutation();
     const updateCommunicationPreferencesMutation = useUpdateCommunicationPreferencesMutation();
+    const updateActivityPreferenceMutation = useUpdateActivityPreferenceMutation();
     const deleteAccountMutation = useDeleteAccountMutation();
+    const [activityShareError, setActivityShareError] = useState('');
 
     // Form states
     const [nameForm, setNameForm] = useState({
@@ -197,6 +206,13 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
     const communicationButton = style.profile_communication_preferences_button?.content || 'Update Preferences';
     const communicationSuccess = style.profile_communication_preferences_success?.content || 'Communication preferences updated successfully!';
     const communicationErrorGeneral = style.profile_communication_preferences_error_general?.content || 'Failed to update communication preferences. Please try again.';
+
+    const activityShareLabel = style.activity_share_label?.content || 'Share my activity';
+    const activityShareDescription = style.activity_share_description?.content
+        || 'Allow researchers to see which pages you open and how long you spend on them.';
+    const activityChoice = user?.activity?.choice;
+    const showActivitySwitch = activityChoice === 'opt_in' || activityChoice === 'opt_out';
+    const activityShareOn = user?.activity?.share === true;
 
     // Account deletion fields
     const deleteTitle = style.profile_delete_title?.content || 'Delete Account';
@@ -718,6 +734,50 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
         </Card>
     );
 
+    const renderActivityShareCard = () => {
+        if (!showActivitySwitch) {
+            return null;
+        }
+        return (
+            <Card
+                withBorder
+                radius={cardRadius}
+                p="lg"
+                variant={cardVariant}
+                shadow={cardShadow}
+                data-testid="activity-share-switch"
+            >
+                <Stack gap="md">
+                    <Switch
+                        label={activityShareLabel}
+                        description={activityShareDescription}
+                        checked={activityShareOn}
+                        onChange={(e) => {
+                            const checked = e.currentTarget.checked;
+                            setActivityShareError('');
+                            updateActivityPreferenceMutation.mutate(
+                                { share: checked },
+                                {
+                                    onError: (err: unknown) => {
+                                        setActivityShareError(
+                                            getApiErrorText(err) ?? 'Could not update activity preference',
+                                        );
+                                    },
+                                },
+                            );
+                        }}
+                        disabled={updateActivityPreferenceMutation.isPending}
+                    />
+                    {activityShareError && (
+                        <Alert color="red" icon={<IconX size={16} />}>
+                            {activityShareError}
+                        </Alert>
+                    )}
+                </Stack>
+            </Card>
+        );
+    };
+
     const renderAccountDeletionCard = () => (
         <Card
             withBorder
@@ -750,11 +810,13 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
 
     // Create grid layout for non-accordion mode
     const renderGridLayout = () => {
+        const activityCard = renderActivityShareCard();
         const cards = [
             <Fragment key="user-info">{renderUserInfoCard()}</Fragment>,
             <Fragment key="name-change">{renderNameChangeCard()}</Fragment>,
             <Fragment key="timezone-change">{renderTimezoneChangeCard()}</Fragment>,
             <Fragment key="communication-preferences">{renderCommunicationPreferencesCard()}</Fragment>,
+            ...(activityCard ? [<Fragment key="activity-share">{activityCard}</Fragment>] : []),
             <Fragment key="password-change">{renderPasswordChangeCard()}</Fragment>,
             <Fragment key="account-delete">{renderAccountDeletionCard()}</Fragment>
         ];
@@ -834,6 +896,17 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
                             {renderCommunicationPreferencesCard()}
                         </Accordion.Panel>
                     </Accordion.Item>
+
+                    {showActivitySwitch && (
+                        <Accordion.Item value="activity_share">
+                            <Accordion.Control icon={<IconBell size={16} />}>
+                                {activityShareLabel}
+                            </Accordion.Control>
+                            <Accordion.Panel>
+                                {renderActivityShareCard()}
+                            </Accordion.Panel>
+                        </Accordion.Item>
+                    )}
 
                     <Accordion.Item value="password_reset">
                         <Accordion.Control icon={<IconKey size={16} />}>

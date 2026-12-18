@@ -36,6 +36,7 @@ interface IGroupFormValues {
   name: string;
   description: string;
   requires_2fa: boolean;
+  track_activity: boolean;
 }
 
 export function GroupFormModal({ opened, onClose, groupId, mode }: IGroupFormModalProps) {
@@ -53,6 +54,7 @@ export function GroupFormModal({ opened, onClose, groupId, mode }: IGroupFormMod
       name: '',
       description: '',
       requires_2fa: false,
+      track_activity: false,
     },
     validate: {
       name: (value) => {
@@ -72,6 +74,7 @@ export function GroupFormModal({ opened, onClose, groupId, mode }: IGroupFormMod
         name: groupDetails.name || '',
         description: groupDetails.description || '',
         requires_2fa: groupDetails.requires_2fa || false,
+        track_activity: groupDetails.track_activity || false,
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional init-on-edit; `form` is a fresh object each render, so depending on it would re-run every render and clobber edits. `form.setValues` is stable.
@@ -115,6 +118,7 @@ export function GroupFormModal({ opened, onClose, groupId, mode }: IGroupFormMod
         name: values.name,
         description: values.description || undefined,
         requires_2fa: values.requires_2fa,
+        track_activity: values.track_activity,
         acls: convertAclsToApiFormat(selectedPages),
       };
 
@@ -205,6 +209,11 @@ export function GroupFormModal({ opened, onClose, groupId, mode }: IGroupFormMod
                   label="Require Two-Factor Authentication"
                   description="Members of this group must have 2FA enabled"
                   {...form.getInputProps('requires_2fa', { type: 'checkbox' })}
+                />
+                <Switch
+                  label="Track activity of members"
+                  description="When participant activity uses tracked groups, members of this group can be recorded"
+                  {...form.getInputProps('track_activity', { type: 'checkbox' })}
                 />
               </Stack>
             </Grid.Col>

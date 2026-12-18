@@ -16,7 +16,7 @@ import type { IGroupDetails } from '../../../../../../types/responses/admin/grou
  * the 2FA badge, and never a "Type N" badge.
  */
 function group(id: number, name: string, requires2fa: boolean): IGroupDetails {
-    return { id, name, description: null, add_to_new_pages: false, requires_2fa: requires2fa, users_count: 3, acls: [] };
+    return { id, name, description: null, add_to_new_pages: false, track_activity: false, requires_2fa: requires2fa, users_count: 3, acls: [] };
 }
 
 describe('GroupPermissionsModal', () => {
