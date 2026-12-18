@@ -5,6 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { permissionAwareApiClient } from '../base.api';
 import { API_CONFIG } from '../../config/api.config';
 import type { IBaseApiResponse } from '../../types/responses/common/response-envelope.types';
+import type { IQueryPreviewData, IQueryPreviewRequest } from '@tpfwb/shared';
 import type {
   IDataTablesListResponse,
   IDataTablesListParams,
@@ -63,6 +64,12 @@ export const AdminDataApi = {
     if (params.language_id !== undefined) queryParams.language_id = String(params.language_id);
     appendBoolParam(queryParams, 'include_test', params.include_test);
     appendBoolParam(queryParams, 'include_excluded', params.include_excluded);
+    if (params.page !== undefined) queryParams.page = String(params.page);
+    if (params.page_size !== undefined) queryParams.page_size = String(params.page_size);
+    if (params.sort !== undefined) queryParams.sort = params.sort;
+    if (params.direction !== undefined) queryParams.direction = params.direction;
+    if (params.filter) queryParams.filter = JSON.stringify(params.filter);
+    if (params.q) queryParams.q = params.q;
 
     const response = await permissionAwareApiClient.get<IBaseApiResponse<IDataRowsResponse>>(
       API_CONFIG.ENDPOINTS.ADMIN_DATA_ROWS_GET,
@@ -191,34 +198,8 @@ export const AdminDataApi = {
     return response.data;
   },
 
-  async previewQuery(body: {
-    section_id?: number;
-    draft?: {
-      data_table?: string;
-      filter?: string;
-      selected_columns?: string;
-      own_entries_only?: boolean;
-      route_params?: Record<string, string>;
-    };
-    route_params?: Record<string, string>;
-    route_requirements?: Record<string, string>;
-  }) {
-    const response = await permissionAwareApiClient.post<IBaseApiResponse<{
-      data_table: { id: number; name: string; displayName: string | null } | null;
-      columns: Array<{ fieldKey: string | null; displayName: string | null; standard: boolean }>;
-      route_params: Record<string, string>;
-      route_requirements: Record<string, string>;
-      raw_filter: string;
-      prepared_filter: string;
-      selected_columns: string;
-      own_entries_only: boolean;
-      language_id: number;
-      timezone_code: string;
-      errors: string[];
-      warnings: string[];
-      stored_procedure: { name: string; call: string; parameters: Record<string, unknown> };
-      sql_shape: string;
-    }>>(
+  async previewQuery(body: IQueryPreviewRequest): Promise<IQueryPreviewData> {
+    const response = await permissionAwareApiClient.post<IBaseApiResponse<IQueryPreviewData>>(
       API_CONFIG.ENDPOINTS.ADMIN_DATA_QUERY_PREVIEW,
       body,
     );

@@ -46,6 +46,12 @@ export const DATA_QUERY_KEYS = {
       languageId: params.language_id ?? null,
       includeTest: params.include_test ?? false,
       includeExcluded: params.include_excluded ?? false,
+      page: params.page ?? 1,
+      pageSize: params.page_size ?? 25,
+      sort: params.sort ?? 'record_id',
+      direction: params.direction ?? 'desc',
+      filter: params.filter ?? null,
+      q: params.q ?? null,
     },
   ] as const,
   columns: (tableName: string, showDeletedColumns: boolean = false) =>
@@ -65,11 +71,10 @@ export function useDataTables(showDeletedTables: boolean = false) {
 }
 
 export function useDataRows(params: IDataRowsParams) {
-  const { table_name, user_id, exclude_deleted, language_id, include_test, include_excluded } = params;
   return useQuery<IDataRowsResponse>({
     queryKey: DATA_QUERY_KEYS.rows(params),
-    queryFn: () => AdminDataApi.getDataRows({ table_name, user_id, exclude_deleted, language_id, include_test, include_excluded }),
-    enabled: !!table_name,
+    queryFn: () => AdminDataApi.getDataRows(params),
+    enabled: !!params.table_name,
     // REAL_TIME refetches on every open (F472). That also covers an erasure on
     // the Users page that empties these rows while this table was not on screen.
     ...REACT_QUERY_CONFIG.CACHE_TIERS.REAL_TIME,

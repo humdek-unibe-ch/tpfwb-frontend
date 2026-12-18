@@ -4,13 +4,13 @@ SPDX-License-Identifier: MPL-2.0
 */
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   getCoreRowModel,
-  getSortedRowModel,
   getFilteredRowModel,
   useReactTable,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from '@tanstack/react-table';
 import {
@@ -19,18 +19,25 @@ import {
   Card,
   Group,
   LoadingOverlay,
+  Menu,
+  Select,
   Switch,
   TextInput,
   Text,
   Title,
   Tooltip,
 } from '@mantine/core';
+import { useDebouncedValue } from '@mantine/hooks';
 import { ModalWrapper } from '../../../shared/common/CustomModal/CustomModal';
 import { EmptyState } from '../../../shared/common/EmptyState';
 import { AdminDataTable, SortHeader, adminTableClasses as tableStyles } from '../../shared/admin-table';
 import { useAdminColumnVisibility } from '../../../../store/adminTableColumns.store';
 import { IconEdit, IconTrash, IconDatabaseOff, IconSearch, IconRefresh, IconDownload, IconFileZip, IconHistory, IconEraser, IconFilterOff, IconFilter } from '@tabler/icons-react';
 import { AdminDataHistoryModal } from '../modals/AdminDataHistoryModal';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
+import { useAuthUser } from '../../../../../hooks/useUserData';
+import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
+import { dataColumnHistoryId } from '../../../../../utils/revision-history.utils';
 import {
   useDataRows,
   useDeleteRecord,
@@ -64,6 +71,8 @@ import { formatContentRef } from '../../../../../utils/content-ref.utils';
 
 /** Characters after which a cell may need more than three lines at its column width. */
 const LONG_CELL_TEXT = 80;
+const DEFAULT_PAGE_SIZE = 25;
+const PAGE_SIZES = ['25', '50', '100'];
 
 interface ISingleDataTableProps {
   formId: number;
@@ -113,13 +122,39 @@ export default function SingleDataTable({
   const [exclusionModal, setExclusionModal] = useState<null | { recordId: number; label: string; mode: 'exclude' | 'include' }>(null);
   const [includeTest, setIncludeTest] = useState(false);
   const [includeExcluded, setIncludeExcluded] = useState(false);
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'record_id', desc: true }]);
   const [globalFilter, setGlobalFilter] = useState('');
+  const [debouncedSearch] = useDebouncedValue(globalFilter.trim(), 300);
+  const serverSearch = debouncedSearch.length >= 2 ? debouncedSearch.slice(0, 100) : undefined;
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const [tableHistoryOpen, setTableHistoryOpen] = useState(false);
+  const [columnHistory, setColumnHistory] = useState<{ id: string; label: string } | null>(null);
+  const { permissionChecker } = useAuthUser();
+  const canReadHistory = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_DATA_READ) ?? false;
 
   useEffect(() => {
-    setSorting([]);
+    setSorting([{ id: 'record_id', desc: true }]);
     setGlobalFilter('');
+    setPage(1);
   }, [tableName, selectedUserId, showDeletedRows, selectedLanguageId, includeTest, includeExcluded]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [serverSearch]);
+
+  const handleSortingChange = useCallback<OnChangeFn<SortingState>>((updaterOrValue) => {
+    setSorting((prev) => (typeof updaterOrValue === 'function' ? updaterOrValue(prev) : updaterOrValue));
+  }, []);
+
+  const handlePageSizeChange = useCallback((value: string | null) => {
+    if (!value) return;
+    setPageSize(parseInt(value, 10));
+    setPage(1);
+  }, []);
+
+  const sortKey = sorting[0]?.id ?? 'record_id';
+  const sortDirection: 'asc' | 'desc' = sorting[0]?.desc === false ? 'asc' : 'desc';
   const deleteRecord = useDeleteRecord();
   const deleteTable = useDeleteTable();
   const eraseTable = useEraseDataTable();
@@ -152,6 +187,11 @@ export default function SingleDataTable({
     language_id: selectedLanguageId,
     include_test: includeTest || undefined,
     include_excluded: includeExcluded || undefined,
+    page,
+    page_size: pageSize,
+    sort: sortKey,
+    direction: sortDirection,
+    q: serverSearch,
   });
   const { data: columnsResp } = useTableColumns(tableName);
   const { languages } = usePublicLanguages();
@@ -212,7 +252,29 @@ export default function SingleDataTable({
         // and must be read as an opaque literal, never as a nested path.
         id: key,
         accessorFn: (row) => getDataCellDisplayValue(key, row, optionLabelMaps),
-        header: ({ column }) => <SortHeader label={labelByKey[key] ?? key} column={column} />,
+        header: ({ column }) => {
+          const source = (columnsResp?.columns ?? []).find((col) => col.fieldKey === key);
+          const label = labelByKey[key] ?? key;
+          return (
+            <Group gap={4} wrap="nowrap">
+              <SortHeader label={label} column={column} />
+              {canReadHistory && source?.id != null && (
+                <Menu position="bottom-end" withinPortal>
+                  <Menu.Target>
+                    <ActionIcon variant="subtle" color="gray" size="xs" aria-label={`Column menu for ${label}`}>
+                      <IconHistory size={14} />
+                    </ActionIcon>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item onClick={() => setColumnHistory({ id: dataColumnHistoryId(formId, source.id as number), label })}>
+                      History
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              )}
+            </Group>
+          );
+        },
         meta: { label: labelByKey[key] ?? key, pinned: key === allKeys[0] },
         enableHiding: key !== allKeys[0],
         cell: ({ row }) => {
@@ -332,7 +394,7 @@ export default function SingleDataTable({
         },
       },
     ];
-  }, [displayName, labelByKey, optionLabelMaps, columnsResp?.columns, fileColumnKeys, canManageExclusion]);
+  }, [displayName, labelByKey, optionLabelMaps, columnsResp?.columns, fileColumnKeys, canManageExclusion, canReadHistory, formId]);
 
   // Each data table keeps its own column choice; the content version starts hidden.
   const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility(`data:${tableName}`, ['content_ref']);
@@ -341,20 +403,22 @@ export default function SingleDataTable({
     data: rows,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter,
+    manualSorting: true,
+    manualPagination: true,
+    enableSortingRemoval: false,
+    onSortingChange: handleSortingChange,
     onColumnVisibilityChange,
     initialState: { columnVisibility: defaultColumnVisibility },
     state: {
       sorting,
-      globalFilter,
       columnVisibility,
     },
   });
-  // All rows are loaded at once and searched here, so the table is one page.
+  // The server returns one page of the search.
   const shownRowCount = table.getRowModel().rows.length;
+  const totalCount = data?.pagination?.total ?? rows.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   // Rows the admin currently sees (after search) that hold uploads.
   const shownRecordIdsWithFiles = getRecordIdsWithFiles(table.getFilteredRowModel().rows.map((row) => row.original), fileColumnKeys);
 
@@ -374,6 +438,9 @@ export default function SingleDataTable({
             </Tooltip>
           )}
           <Text c="dimmed">({tableName})</Text>
+          {canReadHistory && (
+            <HistoryActionIcon itemLabel={displayName} onOpen={() => setTableHistoryOpen(true)} />
+          )}
         </Group>
         <Group gap="xs">
           <Tooltip label="Export table">
@@ -433,12 +500,22 @@ export default function SingleDataTable({
 
       <Group mb="sm" gap="md" align="center">
         <TextInput aria-label="Search table data"
-          placeholder="Search table data..."
+          placeholder="Search all records (2+ characters)..."
           leftSection={<IconSearch size={16} />}
           value={globalFilter}
           onChange={(event) => setGlobalFilter(event.currentTarget.value)}
           w={300}
           size="sm"
+        />
+        <Select
+          label="Rows per page"
+          aria-label="Rows per page"
+          value={String(pageSize)}
+          onChange={handlePageSizeChange}
+          data={PAGE_SIZES.map((value) => ({ value, label: value }))}
+          withCheckIcon={false}
+          allowDeselect={false}
+          w={110}
         />
         <Switch
           label="Include test participants"
@@ -466,7 +543,7 @@ export default function SingleDataTable({
         pagination={
           isLoading
             ? undefined
-            : { page: 1, pageSize: Math.max(1, shownRowCount), totalPages: 1, totalCount: shownRowCount, onPageChange: () => {} }
+            : { page, pageSize, totalPages, totalCount, onPageChange: setPage }
         }
         rowStyle={(row) => (isRecordExcluded(row) ? DELETED_ROW_STYLE : undefined)}
       />
@@ -555,6 +632,25 @@ export default function SingleDataTable({
             }
             setExclusionModal(null);
           }}
+        />
+      )}
+
+      {tableHistoryOpen && (
+        <RevisionHistoryModal
+          opened
+          onClose={() => setTableHistoryOpen(false)}
+          kind="data_table"
+          itemId={formId}
+          title={`History · table ${displayName}`}
+        />
+      )}
+      {columnHistory && (
+        <RevisionHistoryModal
+          opened
+          onClose={() => setColumnHistory(null)}
+          kind="data_column"
+          itemId={columnHistory.id}
+          title={`History · column ${columnHistory.label}`}
         />
       )}
 
