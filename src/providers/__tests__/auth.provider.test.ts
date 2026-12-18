@@ -26,6 +26,7 @@ vi.mock('../query-client', () => ({
     getQueryClient: () => ({
         fetchQuery: (options: { queryFn: () => unknown }) => options.queryFn(),
         removeQueries: vi.fn(),
+        clear: vi.fn(),
     }),
 }));
 

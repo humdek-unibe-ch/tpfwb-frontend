@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-07.
+Last verified: 2026-12-17.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 This document explains **why** the TPF Workbench frontend is structured the
@@ -347,7 +347,7 @@ or local state.** Never duplicate server data into Zustand.
   `useAclVersionWatcher`.
 - Admin page / section mutation → `['admin-pages']` + any relevant
   `['page-details', ...]` / `['section-details', ...]`.
-- Login / logout → evict `['user-data']`.
+- Login / logout (including a sibling tab) → `queryClient.clear()` (the whole cache). Impersonation reloads the page, which empties every cache.
 
 Do not write a global `queryClient.invalidateQueries()` — it is almost
 always wrong and it will defeat the tiered caches.

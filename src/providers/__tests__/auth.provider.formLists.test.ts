@@ -50,7 +50,7 @@ function seedLists(client: QueryClient): void {
 function expectNoListsLeft(client: QueryClient): void {
     expect(client.getQueriesData({ queryKey: FORM_LIST_ALL })).toEqual([]);
     expect(client.getQueriesData({ queryKey: FORM_LIST_HISTORY_ALL })).toEqual([]);
-    expect(client.getQueryData(['unrelated'])).toBe('keep');
+    expect(client.getQueryData(['unrelated'])).toBeUndefined();
 }
 
 describe('the entry lists across a change of person', () => {
