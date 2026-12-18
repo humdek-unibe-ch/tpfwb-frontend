@@ -20,7 +20,6 @@ export { SegmentedControlField } from './SegmentedControlField';
 export { UnknownField } from './UnknownField';
 export { ConditionBuilderField } from './ConditionBuilderField';
 export { DataConfigField } from './DataConfigField';
-export { EntryFilterField } from './EntryFilterField';
 export { DataTableColumnSelectField } from './DataTableColumnSelectField';
 export { useResolvedDataTableName } from './useResolvedDataTableName';
 export { ColorPickerField } from './color-picker/ColorPickerField';

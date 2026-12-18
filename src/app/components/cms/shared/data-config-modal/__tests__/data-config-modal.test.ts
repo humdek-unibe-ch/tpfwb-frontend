@@ -21,7 +21,10 @@ describe('normalizeDataSource', () => {
             scope: 'entries',
             table: '@section:contacts-form',
             retrieve: 'all',
-            filter: '',
+            filter: null,
+            time_range: null,
+            sort: [{ column: 'entry_date', direction: 'desc' }],
+            limit: 100,
             fields: [],
             map_fields: [],
         });

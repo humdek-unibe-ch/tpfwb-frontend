@@ -188,31 +188,30 @@ export const PageSection = forwardRef<HTMLDivElement, IPageSectionProps>(({
      * Saves one of the two inline settings. A setting is a field like the others (`condition` and `data_config`
      * are properties of the section), and a save names a field by id: the ids come with the section's details.
      */
-    const saveSetting = (name: 'condition' | 'data_config', value: string | null) => {
-        void (async () => {
-            try {
-                const details = await queryClient.fetchQuery({
-                    queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.SECTION_DETAILS(pageId, section.id),
-                    queryFn: () => AdminSectionApi.getSectionDetails(pageId, section.id),
-                    staleTime: REACT_QUERY_CONFIG.CACHE_TIERS.DEFAULT.staleTime,
-                });
-                const field = details.fields.find((candidate) => candidate.name === name);
-                if (!field) {
-                    throw new Error(`The setting "${name}" is not available for this section`);
-                }
-                updateSettingMutation.mutate({
-                    pageId,
-                    sectionId: section.id,
-                    sectionData: { contentFields: [], propertyFields: [{ fieldId: field.id, value }] },
-                });
-            } catch (error) {
-                notifications.show({
-                    title: 'Update Failed',
-                    message: error instanceof Error ? error.message : 'Failed to update section. Please try again.',
-                    color: 'red',
-                });
+    const saveSetting = async (name: 'condition' | 'data_config', value: string | null) => {
+        try {
+            const details = await queryClient.fetchQuery({
+                queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.SECTION_DETAILS(pageId, section.id),
+                queryFn: () => AdminSectionApi.getSectionDetails(pageId, section.id),
+                staleTime: REACT_QUERY_CONFIG.CACHE_TIERS.DEFAULT.staleTime,
+            });
+            const field = details.fields.find((candidate) => candidate.name === name);
+            if (!field) {
+                throw new Error(`The setting "${name}" is not available for this section`);
             }
-        })();
+            await updateSettingMutation.mutateAsync({
+                pageId,
+                sectionId: section.id,
+                sectionData: { contentFields: [], propertyFields: [{ fieldId: field.id, value }] },
+            });
+        } catch (error) {
+            notifications.show({
+                title: 'Update Failed',
+                message: error instanceof Error ? error.message : 'Failed to update section. Please try again.',
+                color: 'red',
+            });
+            throw error;
+        }
     };
 
     const openConditionModal = (e: React.MouseEvent) => {
@@ -228,13 +227,12 @@ export const PageSection = forwardRef<HTMLDivElement, IPageSectionProps>(({
     };
 
     const handleConditionSave = (jsonLogic: string | null) => {
-        saveSetting('condition', jsonLogic);
-        setConditionModalOpened(false);
+        void saveSetting('condition', jsonLogic).then(() => setConditionModalOpened(false)).catch(() => undefined);
     };
 
-    const handleDataConfigSave = (dataConfig: IDataSource[]) => {
+    const handleDataConfigSave = async (dataConfig: IDataSource[]) => {
         const serialized = dataConfig.length > 0 ? JSON.stringify(dataConfig) : null;
-        saveSetting('data_config', serialized);
+        await saveSetting('data_config', serialized);
         setDataConfigModalOpened(false);
     };
 

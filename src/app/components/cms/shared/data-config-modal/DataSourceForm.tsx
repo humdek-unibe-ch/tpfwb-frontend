@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
     Stack,
     Group,
@@ -12,18 +12,32 @@ import {
     Switch,
     Button,
     ActionIcon,
-    Card,
     Text,
     TextInput,
     Divider,
-    Alert
+    Alert,
+    NumberInput,
+    Code,
 } from '@mantine/core';
-import { IconPlus, IconTrash, IconFilter, IconAlertCircle, IconLock, IconLockOpen } from '@tabler/icons-react';
-import { FilterBuilderInline } from './FilterBuilderInline';
-import { normalizeDataSource, type IDataSource } from './DataConfigModal';
+import { IconPlus, IconTrash, IconAlertCircle } from '@tabler/icons-react';
+import type { IDataConfigSort, TDataConfigRetrieve, TDataConfigTimeRange, IQueryPreviewRequest } from '@tpfwb/shared';
+import { DataFilterBuilder, type IDataColumnOption, type IVariableOption } from './DataFilterBuilder';
+import { COMPLETE_RETRIEVES, normalizeDataSource, type IDataSource } from './DataConfigModal';
 import { StructureTextInput, useStructureTexts } from '../text-entry/StructureTextInput';
+import { useDataTables, useTableColumns } from '../../../../../hooks/useData';
+import { useQueryPreview } from '../../../../../hooks/useQueryPreview';
+import { TextInputWithMentions } from '../field-components/TextInputWithMentions';
+import classes from './DataConfigModal.module.css';
 
-/** The data sources of a stored `data_config` value; nothing when it is empty or not a list. */
+const TIME_RANGE_OPTIONS: Array<{ value: string; label: string }> = [
+    { value: '', label: 'No limit' },
+    { value: 'last_hour', label: 'Last hour' },
+    { value: 'last_day', label: 'Last day' },
+    { value: 'last_week', label: 'Last week' },
+    { value: 'last_month', label: 'Last month' },
+    { value: 'last_year', label: 'Last year' },
+];
+
 function savedDataSources(raw: string | null | undefined): IDataSource[] {
     try {
         const parsed: unknown = JSON.parse(raw ?? '');
@@ -32,19 +46,14 @@ function savedDataSources(raw: string | null | undefined): IDataSource[] {
         return [];
     }
 }
-import { useDataTables, useTableColumns } from '../../../../../hooks/useData';
-import { TextInputWithMentions } from '../field-components/TextInputWithMentions';
-import { MonacoEditorField } from '../field-components';
-import classes from './DataConfigModal.module.css';
 
 interface IDataSourceFormProps {
     dataSource: IDataSource;
     onChange: (dataSource: IDataSource) => void;
     index: number;
     dataVariables?: Record<string, string>;
+    fieldErrors?: Record<string, string>;
 }
-
-// Real table/column data will be pulled from hooks; no mocks
 
 const RETRIEVE_OPTIONS = [
     { value: 'first', label: 'First Record' },
@@ -54,23 +63,36 @@ const RETRIEVE_OPTIONS = [
     { value: 'JSON', label: 'JSON Format' }
 ];
 
-export function DataSourceForm({ dataSource, onChange, index, dataVariables }: IDataSourceFormProps) {
-    const [filterOpened, setFilterOpened] = useState(false);
-    // The raw SQL is normally produced by the builder, so it defaults to locked
-    // (read-only) to prevent accidental edits; unlock it for manual tweaks
-    // (issue #56 data-config SQL).
-    const [sqlLocked, setSqlLocked] = useState(true);
+function tableNameOf(table: number | string, tables: Array<{ id: number; name: string }>): string {
+    if (typeof table === 'number') {
+        return tables.find((item) => item.id === table)?.name ?? String(table);
+    }
+    const asId = Number.parseInt(table, 10);
+    if (String(asId) === table) {
+        return tables.find((item) => item.id === asId)?.name ?? table;
+    }
+    return table;
+}
 
-    // Load tables and columns
+function tableIdOf(table: number | string, tables: Array<{ id: number; name: string }>): number | undefined {
+    if (typeof table === 'number') {
+        return table;
+    }
+    const byName = tables.find((item) => item.name === table);
+    if (byName) {
+        return byName.id;
+    }
+    const asId = Number.parseInt(table, 10);
+    return Number.isFinite(asId) && asId > 0 ? asId : undefined;
+}
+
+export function DataSourceForm({ dataSource, onChange, index, dataVariables, fieldErrors }: IDataSourceFormProps) {
     const { data: tablesResp, isLoading: isTablesLoading } = useDataTables();
-    const _selectedTableId = useMemo(() => {
-        if (!tablesResp?.dataTables || !dataSource.table) return undefined;
-        const found = tablesResp.dataTables.find((t) => t.name === dataSource.table);
-        return found?.id;
-    }, [tablesResp, dataSource.table]);
-    const { data: columnsResp, isLoading: isColumnsLoading } = useTableColumns(dataSource.table);
+    const tables = useMemo(() => tablesResp?.dataTables ?? [], [tablesResp?.dataTables]);
+    const selectedTableName = tableNameOf(dataSource.table, tables);
+    const selectedTableId = tableIdOf(dataSource.table, tables);
+    const { data: columnsResp, isLoading: isColumnsLoading } = useTableColumns(selectedTableName || undefined);
 
-    // A saved scope and the saved field holders of that scope name stored texts: they are read-only
     const structureTexts = useStructureTexts();
     const savedConfig = structureTexts?.savedValues.data_config;
     const { scopeSaved, savedHolders } = useMemo(() => {
@@ -82,15 +104,12 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
     }, [savedConfig, dataSource.scope]);
 
     const tableOptions = useMemo(() => {
-        const tables = tablesResp?.dataTables || [];
         return tables.map((t) => ({ value: t.name, label: t.displayName ? `${t.displayName} (${t.name})` : t.name }));
-    }, [tablesResp]);
+    }, [tables]);
 
-    // The selected value is the immutable field_key (what the data resolver
-    // stores/looks up); the label shows the human display_name when curated.
-    const columnOptions = useMemo(() => {
+    const columnOptions = useMemo((): IDataColumnOption[] => {
         const seen = new Set<string>();
-        const options: { value: string; label: string }[] = [];
+        const options: IDataColumnOption[] = [];
         for (const col of columnsResp?.columns ?? []) {
             if (!col.fieldKey || seen.has(col.fieldKey)) {
                 continue;
@@ -99,48 +118,66 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
             options.push({
                 value: col.fieldKey,
                 label: col.displayName && col.displayName !== '' ? `${col.displayName} (${col.fieldKey})` : col.fieldKey,
+                type: col.isFile ? 'file' : col.fieldKey === 'entry_date' ? 'datetime' : 'text',
             });
+        }
+        if (!seen.has('entry_date')) {
+            options.push({ value: 'entry_date', label: 'Entry date', type: 'datetime' });
         }
         return options;
     }, [columnsResp?.columns]);
 
+    const variableOptions = useMemo((): IVariableOption[] => {
+        return Object.entries(dataVariables ?? {}).map(([value, label]) => ({ value, label }));
+    }, [dataVariables]);
+
+    const complete = COMPLETE_RETRIEVES.includes(dataSource.retrieve);
+    const sortRows = dataSource.sort ?? [];
+
+    const dataSourceRef = useRef(dataSource);
+    useEffect(() => {
+        dataSourceRef.current = dataSource;
+    }, [dataSource]);
+
     const handleFieldChange = useCallback(<K extends keyof IDataSource>(field: K, value: IDataSource[K]) => {
-        const updatedSource = { ...dataSource, [field]: value };
-        onChange(updatedSource);
-    }, [dataSource, onChange]);
+        onChange({ ...dataSourceRef.current, [field]: value });
+    }, [onChange]);
+
+    const handleRetrieveChange = useCallback((value: string | null) => {
+        const current = dataSourceRef.current;
+        const retrieve = (value ?? 'first') as TDataConfigRetrieve;
+        const next: IDataSource = { ...current, retrieve };
+        if (COMPLETE_RETRIEVES.includes(retrieve)) {
+            if (typeof next.limit !== 'number') {
+                next.limit = 100;
+            }
+            if (!next.sort || next.sort.length === 0) {
+                next.sort = [{ column: 'entry_date', direction: 'desc' }];
+            }
+        }
+        onChange(next);
+    }, [onChange]);
 
     const handleAddField = useCallback(() => {
-        const newField = {
-            field_name: '',
-            field_holder: '',
-        };
-        const updatedFields = [...dataSource.fields, newField];
-        handleFieldChange('fields', updatedFields);
+        handleFieldChange('fields', [...dataSource.fields, { field_name: '', field_holder: '' }] as IDataSource['fields']);
     }, [dataSource.fields, handleFieldChange]);
 
     const handleRemoveField = useCallback((fieldIndex: number) => {
-        const updatedFields = dataSource.fields.filter((_, i) => i !== fieldIndex);
-        handleFieldChange('fields', updatedFields);
+        handleFieldChange('fields', dataSource.fields.filter((_, i) => i !== fieldIndex) as IDataSource['fields']);
     }, [dataSource.fields, handleFieldChange]);
 
-    const handleUpdateField = useCallback((fieldIndex: number, fieldKey: string, value: string) => {
+    const handleUpdateField = useCallback((fieldIndex: number, fieldKey: 'field_name' | 'field_holder', value: string) => {
         const updatedFields = [...dataSource.fields];
         updatedFields[fieldIndex] = { ...updatedFields[fieldIndex], [fieldKey]: value };
-        handleFieldChange('fields', updatedFields);
+        handleFieldChange('fields', updatedFields as IDataSource['fields']);
     }, [dataSource.fields, handleFieldChange]);
 
     const handleAddMapField = useCallback(() => {
-        const newMapField = {
-            field_name: '',
-            field_new_name: ''
-        };
-        const updatedMapFields = [...dataSource.map_fields, newMapField];
-        handleFieldChange('map_fields', updatedMapFields);
+        handleFieldChange('map_fields', [...dataSource.map_fields, { field_name: '', field_new_name: '' }]);
     }, [dataSource.map_fields, handleFieldChange]);
 
     const handleRemoveMapField = useCallback((mapFieldIndex: number) => {
-        const updatedMapFields = dataSource.map_fields.filter((_, i) => i !== mapFieldIndex);
-        handleFieldChange('map_fields', updatedMapFields);
+        handleFieldChange('map_fields', dataSource.map_fields.filter((_, i) => i !== mapFieldIndex));
     }, [dataSource.map_fields, handleFieldChange]);
 
     const handleUpdateMapField = useCallback((mapFieldIndex: number, fieldKey: string, value: string) => {
@@ -149,36 +186,38 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
         handleFieldChange('map_fields', updatedMapFields);
     }, [dataSource.map_fields, handleFieldChange]);
 
-    const handleSaveFilter = useCallback((payload: { sql: string }) => {
-        // Save combined SQL only
-        handleFieldChange('filter', payload.sql);
-    }, [handleFieldChange]);
+    const updateSort = (next: IDataConfigSort[]) => handleFieldChange('sort', next);
 
-    interface IFilterConfig {
-        mode?: 'builder' | 'sql';
-        sql?: string;
-        rules?: unknown;
-        orderBy?: Array<{ field: string; direction: 'ASC' | 'DESC' }>;
-        limit?: number;
-    }
-
-    const _filterSummary = useMemo(() => {
-        const raw = (dataSource.filter || '').trim();
-        if (!raw) return '';
-        try {
-            const parsed = JSON.parse(raw) as IFilterConfig;
-            if (typeof parsed !== 'object') return raw;
-            const whereSql = parsed.sql || '';
-            const orderSql = parsed.orderBy && parsed.orderBy.length > 0
-                ? ` ORDER BY ${parsed.orderBy.map((o) => `${o.field} ${o.direction}`).join(', ')}`
-                : '';
-            const limitSql = typeof parsed.limit === 'number' && parsed.limit > 0 ? ` LIMIT ${parsed.limit}` : '';
-            const combined = `${whereSql}${orderSql}${limitSql}`.trim();
-            return combined || raw;
-        } catch {
-            return raw;
+    const limitFromInput = (value: number | string): number | undefined => {
+        if (value === '' || value === null || value === undefined) {
+            return undefined;
         }
-    }, [dataSource.filter]);
+        const numeric = typeof value === 'number' ? value : Number(value);
+        return Number.isFinite(numeric) ? numeric : undefined;
+    };
+
+    const commitLimitFromInput = (raw: string) => {
+        const next = limitFromInput(raw);
+        if (next !== dataSource.limit) {
+            handleFieldChange('limit', next);
+        }
+    };
+
+    const previewPayload = useMemo((): IQueryPreviewRequest | null => {
+        if (selectedTableId === undefined) {
+            return null;
+        }
+        return {
+            table: selectedTableId,
+            filter: dataSource.filter,
+            time_range: dataSource.time_range ?? null,
+            sort: dataSource.sort ?? null,
+            limit: dataSource.limit,
+            current_user: dataSource.current_user,
+        };
+    }, [selectedTableId, dataSource.filter, dataSource.time_range, dataSource.sort, dataSource.limit, dataSource.current_user]);
+
+    const previewQuery = useQueryPreview(previewPayload, previewPayload !== null);
 
     return (
         <Stack gap="lg">
@@ -186,13 +225,8 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
                 Data Source {index + 1} Configuration
             </Text>
 
-            {/* Basic Configuration */}
             <div className={classes.formGrid}>
                 <div className={classes.gridCol2}>
-                    {/* Scope is a plain identifier — the key the retrieved data is
-                        stored under for interpolation ({{scope.field_key}}) — not
-                        interpolated content itself, so it uses a simple text input
-                        rather than the mention editor. */}
                     <TextInput
                         label="Scope"
                         placeholder="Enter scope name"
@@ -209,7 +243,7 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
                         label="Table Name"
                         placeholder="Select table"
                         data={tableOptions}
-                        value={dataSource.table}
+                        value={selectedTableName || null}
                         onChange={(value) => handleFieldChange('table', value || '')}
                         required
                         searchable
@@ -223,7 +257,7 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
                         label="Return"
                         data={RETRIEVE_OPTIONS}
                         value={dataSource.retrieve}
-                        onChange={(value) => handleFieldChange('retrieve', value as IDataSource['retrieve'])}
+                        onChange={handleRetrieveChange}
                         required
                         description="Return format for the data"
                     />
@@ -251,71 +285,132 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
                 </div>
 
                 <div className={classes.gridCol12}>
-                    <Card withBorder>
-                        <Group justify="space-between" align="center">
-                            <Text fw={500} className='opacity-0'>Filter</Text>
-                            <Button variant="light" size="xs" leftSection={<IconFilter size={14} />} onClick={() => setFilterOpened((v) => !v)}>
-                                {filterOpened ? 'Hide' : 'Show'} builder
-                            </Button>
-                        </Group>
+                    <Text fw={500} mb="xs">Filter</Text>
+                    {fieldErrors?.filter && (
+                        <Text size="sm" c="red" mb="xs">{fieldErrors.filter}</Text>
+                    )}
+                    <DataFilterBuilder
+                        value={dataSource.filter}
+                        onChange={(value) => handleFieldChange('filter', value)}
+                        columns={columnOptions}
+                        dataVariables={variableOptions}
+                    />
+                </div>
 
-                        {filterOpened && (
-                            <div style={{ marginTop: 12 }} onBlurCapture={(_e) => {
-                                // Apply on leaving the builder area
-                                // child will call onSave on its own blur hooks
-                              }}>
-                                <FilterBuilderInline
-                                    tableName={dataSource.table}
-                                    initialSql={dataSource.filter}
-                                    onSave={handleSaveFilter}
-                                    dataVariables={dataVariables}
-                                />
-                            </div>
-                        )}
+                <div className={classes.gridCol4}>
+                    <Select
+                        label="Time range"
+                        data={TIME_RANGE_OPTIONS}
+                        value={dataSource.time_range ?? ''}
+                        onChange={(value) => handleFieldChange('time_range', (value || null) as TDataConfigTimeRange | null)}
+                        allowDeselect={false}
+                        error={fieldErrors?.time_range}
+                    />
+                </div>
 
-                        <div style={{ marginTop: 12 }}>
-                            <Group justify="space-between" align="center" mb={4}>
-                                <Text size="sm" fw={500}>Filter (SQL only)</Text>
-                                <Group gap="sm" align="center">
-                                    <Text size="xs" c="dimmed">Type <Text span ff="monospace">{'{{'}</Text> to insert a variable</Text>
-                                    <Button
-                                        size="compact-xs"
-                                        variant={sqlLocked ? 'light' : 'filled'}
-                                        color={sqlLocked ? 'gray' : 'blue'}
-                                        leftSection={sqlLocked ? <IconLock size={14} /> : <IconLockOpen size={14} />}
-                                        onClick={() => setSqlLocked((v) => !v)}
-                                    >
-                                        {sqlLocked ? 'Locked' : 'Unlocked'}
-                                    </Button>
-                                </Group>
-                            </Group>
-                            <Text size="xs" c="dimmed" mb={6}>
-                                Combined WHERE/ORDER/LIMIT. If a WHERE clause is present it must start with AND ...
-                            </Text>
-                            {/* Raw SQL is a code field: Monaco gives full free-text
-                                editing plus the `{{` interpolation completion, matching
-                                the CSS/JSON code-field pattern (issue #56 v2). It
-                                defaults to locked because the builder usually owns the
-                                SQL; unlock to edit by hand (issue #56 data-config SQL). */}
-                            <MonacoEditorField
-                                fieldId={index}
-                                value={dataSource.filter || ''}
-                                onChange={(val) => handleFieldChange('filter', val)}
-                                language="sql"
-                                height={120}
-                                disabled={sqlLocked}
-                                dataVariables={dataVariables}
-                            />
-                        </div>
-                    </Card>
+                <div className={classes.gridCol4}>
+                    <NumberInput
+                        label="Limit"
+                        value={dataSource.limit ?? ''}
+                        onChange={(value) => handleFieldChange('limit', limitFromInput(value))}
+                        onBlur={(event) => commitLimitFromInput(event.currentTarget.value)}
+                        min={1}
+                        max={1000}
+                        required={complete}
+                        error={fieldErrors?.limit}
+                        description={complete ? 'Required for a complete read' : 'Used when the read returns every matching row'}
+                    />
                 </div>
             </div>
 
-            {/* Fields Configuration - Only show if all_fields is false */}
+            <Stack gap="xs">
+                <Group justify="space-between">
+                    <Text fw={500}>Sort</Text>
+                    <Button
+                        size="xs"
+                        variant="light"
+                        leftSection={<IconPlus size={14} />}
+                        disabled={sortRows.length >= 3}
+                        onClick={() => updateSort([...sortRows, { column: 'entry_date', direction: 'desc' }])}
+                    >
+                        Add sort
+                    </Button>
+                </Group>
+                {fieldErrors?.sort && (
+                    <Text size="sm" c="red">{fieldErrors.sort}</Text>
+                )}
+                {sortRows.map((item, sortIndex) => (
+                    <Group key={sortIndex} gap="sm" align="flex-end">
+                        <Select
+                            label={sortIndex === 0 ? 'Column' : undefined}
+                            data={columnOptions.map((option) => ({ value: option.value, label: option.label }))}
+                            value={item.column || null}
+                            onChange={(value) => {
+                                const next = [...sortRows];
+                                next[sortIndex] = { ...item, column: value ?? '' };
+                                updateSort(next);
+                            }}
+                            searchable
+                            style={{ flex: 1 }}
+                        />
+                        <Select
+                            label={sortIndex === 0 ? 'Direction' : undefined}
+                            data={[
+                                { value: 'asc', label: 'Ascending' },
+                                { value: 'desc', label: 'Descending' },
+                            ]}
+                            value={item.direction}
+                            onChange={(value) => {
+                                const next = [...sortRows];
+                                next[sortIndex] = { ...item, direction: value === 'asc' ? 'asc' : 'desc' };
+                                updateSort(next);
+                            }}
+                            allowDeselect={false}
+                        />
+                        <ActionIcon
+                            color="red"
+                            variant="subtle"
+                            aria-label={`Remove sort ${sortIndex + 1}`}
+                            onClick={() => updateSort(sortRows.filter((_, i) => i !== sortIndex))}
+                        >
+                            <IconTrash size={14} />
+                        </ActionIcon>
+                    </Group>
+                ))}
+                {complete && sortRows.length === 0 && (
+                    <Text size="xs" c="dimmed">A complete read needs at least one sort. The default is entry date, newest first.</Text>
+                )}
+            </Stack>
+
+            {previewPayload !== null && (
+                <Stack gap="xs">
+                    <Text size="sm" fw={500}>Preview</Text>
+                    {previewQuery.isFetching && (
+                        <Text size="xs" c="dimmed">Preparing preview...</Text>
+                    )}
+                    {previewQuery.data?.errors.map((message: string) => (
+                        <Alert key={message} color="red" variant="light" title="Filter error">
+                            {message}
+                        </Alert>
+                    ))}
+                    {previewQuery.data?.warnings.map((message: string) => (
+                        <Alert key={message} color="yellow" variant="light" title="Preview warning">
+                            {message}
+                        </Alert>
+                    ))}
+                    {previewQuery.data && (
+                        <Code block>{JSON.stringify({
+                            filter: previewQuery.data.prepared_filter,
+                            errors: previewQuery.data.errors,
+                        }, null, 2)}</Code>
+                    )}
+                </Stack>
+            )}
+
             {!dataSource.all_fields && (
                 <>
                     <Divider label="Fields Configuration" labelPosition="center" />
-                    
+
                     <div className={classes.fieldArray}>
                         <div className={classes.fieldArrayHeader}>
                             <Text fw={500}>Fields</Text>
@@ -348,14 +443,14 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
                                                 <IconTrash size={14} />
                                             </ActionIcon>
                                         </Group>
-                                        
+
                                         <div className={classes.formGrid}>
                                             <div className={classes.gridCol4}>
                                                 <Select
                                                     label="Field Name"
                                                     placeholder="Select field"
-                                                    data={columnOptions}
-                                                    value={field.field_name}
+                                                    data={columnOptions.map((option) => ({ value: option.value, label: option.label }))}
+                                                    value={field.field_name ?? ''}
                                                     onChange={(value) => handleUpdateField(fieldIndex, 'field_name', value || '')}
                                                     searchable
                                                     required
@@ -376,7 +471,7 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
                                                         fieldId={index * 100 + fieldIndex * 10 + 2}
                                                         label="Field Holder"
                                                         placeholder="var_name"
-                                                        value={field.field_holder}
+                                                        value={field.field_holder ?? ''}
                                                         onChange={(value) => handleUpdateField(fieldIndex, 'field_holder', value)}
                                                         required
                                                         description="Variable name to use in templates ({{var_name}})"
@@ -387,10 +482,10 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
                                             <div className={classes.gridCol4}>
                                                 {structureTexts === null ? (
                                                     <Text size="xs" c="dimmed">The text shown when the field is not found is edited in the section inspector.</Text>
-                                                ) : dataSource.scope.trim() !== '' && field.field_holder.trim() !== '' ? (
+                                                ) : dataSource.scope.trim() !== '' && (field.field_holder ?? '').trim() !== '' ? (
                                                     <StructureTextInput
                                                         fieldName="data_config"
-                                                        slot={{ itemId: dataSource.scope, childId: field.field_holder, part: 'not_found_text' }}
+                                                        slot={{ itemId: dataSource.scope, childId: field.field_holder ?? '', part: 'not_found_text' }}
                                                         title="Not Found Text"
                                                         help="Text to show if field is not found"
                                                     />
@@ -407,11 +502,10 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
                 </>
             )}
 
-            {/* Map Fields Configuration - Only show if retrieve is 'JSON' */}
             {dataSource.retrieve === 'JSON' && (
                 <>
                     <Divider label="Map Fields Configuration" labelPosition="center" />
-                    
+
                     <div className={classes.fieldArray}>
                         <div className={classes.fieldArrayHeader}>
                             <Text fw={500}>Map Fields</Text>
@@ -444,13 +538,13 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
                                                 <IconTrash size={14} />
                                             </ActionIcon>
                                         </Group>
-                                        
+
                                         <div className={classes.formGrid}>
                                             <div className={classes.gridCol6}>
                                                 <Select
                                                     label="Field Name"
                                                     placeholder="Select source field"
-                                                    data={columnOptions}
+                                                    data={columnOptions.map((option) => ({ value: option.value, label: option.label }))}
                                                     value={mapField.field_name}
                                                     onChange={(value) => handleUpdateMapField(mapFieldIndex, 'field_name', value || '')}
                                                     searchable
@@ -479,8 +573,6 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables }: I
                     </div>
                 </>
             )}
-
-            {/* Inline Builder (no modal) handled above in card */}
         </Stack>
     );
 }

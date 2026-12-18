@@ -3,7 +3,7 @@
 Audience: Frontend developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-08.
+Last verified: 2026-12-17.
 Source of truth: Frontend source code, configuration, and tests in this repository.
 
 Technical documentation for the Next.js frontend. See [../README.md](../README.md) for the whole-repo docs map.
@@ -29,6 +29,7 @@ Technical documentation for the Next.js frontend. See [../README.md](../README.m
 - [asset-management.md](asset-management.md) - Admin assets: uuid identity, edit/replace, default alt, and per-asset group access.
 - [live-sync.md](live-sync.md) - Live sync: one stream per browser (visitors too), the tag map to query invalidations, the access stamp, `valid_until`, keep-typed-input notices and page views.
 - [form-lists.md](form-lists.md) - The `entry-form-list` and `data-view` styles: server-rendered first paint, URL state, cache identity, writes, unsaved input, history and the visual list editors.
+- [data-config-builder.md](data-config-builder.md) - The section data-config modal: structured entry, filter group, sort, limit, time range, preview, no SQL.
 
 ## Testing
 
