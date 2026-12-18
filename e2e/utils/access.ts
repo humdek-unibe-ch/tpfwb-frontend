@@ -451,12 +451,37 @@ export function matchWriteControls(
 }
 
 /**
- * Collect the visible, enabled buttons, links and menu items of the screen
+ * Controls that stay drawn and disabled for a reason other than a missing right
+ * (the page is locked, nothing is selected, a save is running). A disabled control
+ * whose name matches is left out of the scan; an enabled one of the same name is kept.
+ * Each entry carries the reason in a comment. Patterns are case-insensitive:
+ * the scan keeps the accessible name as the person reads it.
+ */
+export const DISABLED_FOR_ANOTHER_REASON: readonly { name: RegExp; reason: string }[] = [
+    // Translations: nothing is selected, so bulk publish stays drawn and disabled.
+    { name: /^publish selected\b/i, reason: 'nothing is selected' },
+    // Translations: the page is locked by another editor, or a publish is running.
+    { name: /^publish$/i, reason: 'the page is locked or a publish is running' },
+    // Global values: Add stays drawn and disabled while the new name is empty or invalid.
+    { name: /^add$/i, reason: 'the name field is empty or invalid' },
+    // Page inspector: the page is locked (view grant only), so these stay drawn and disabled.
+    { name: /^add to menu$/i, reason: 'the page is locked or not eligible for a menu' },
+    { name: /^delete route$/i, reason: 'the page is locked' },
+    { name: /^add route$/i, reason: 'the page is locked' },
+    { name: /^clear formatting$/i, reason: 'the page is locked' },
+    { name: /^remove link$/i, reason: 'the page is locked' },
+];
+
+/**
+ * Collect the visible buttons, links and menu items of the screen
  * content (`main`, `aside`), or of `scope` (one table row, one card) when given.
+ * Disabled controls are included: a write control without its right is a failure
+ * whether it is drawn enabled or greyed out (D333).
  */
 export async function collectControls(page: Page, scope?: Locator): Promise<IControl[]> {
     const handle = scope ? await scope.elementHandle() : null;
-    return page.evaluate((scopeElement) => {
+    const exceptions = DISABLED_FOR_ANOTHER_REASON.map((entry) => ({ source: entry.name.source, flags: entry.name.flags }));
+    return page.evaluate(({ scopeElement, exceptions: listed }) => {
         const scope = scopeElement ? [scopeElement] : Array.from(document.querySelectorAll('main, aside'));
         const selector = 'button, a[href], [role="button"], [role="menuitem"], input[type="submit"], input[type="button"]';
         const out: Array<{ name: string; kind: string }> = [];
@@ -479,23 +504,24 @@ export async function collectControls(page: Page, scope?: Locator): Promise<ICon
             const title = el.getAttribute('title') ?? el.querySelector('title')?.textContent ?? '';
             return title;
         };
+        const disabled = (el: Element): boolean =>
+            el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('data-disabled');
         for (const root of scope) {
             for (const el of Array.from(root.querySelectorAll(selector))) {
                 if (seen.has(el)) continue;
                 seen.add(el);
                 if (el.getClientRects().length === 0) continue;
                 if (getComputedStyle(el).visibility === 'hidden') continue;
-                if (el.matches(':disabled')) continue;
-                if (el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('data-disabled')) continue;
                 const name = nameOf(el).trim();
                 if (!name) continue;
+                if (disabled(el) && listed.some((entry) => new RegExp(entry.source, entry.flags).test(name))) continue;
                 const role = el.getAttribute('role');
                 const kind = role === 'menuitem' ? 'menuitem' : el.tagName === 'A' ? 'link' : 'button';
                 out.push({ name, kind });
             }
         }
         return out;
-    }, handle);
+    }, { scopeElement: handle, exceptions });
 }
 
 /**
@@ -506,13 +532,16 @@ export async function collectControls(page: Page, scope?: Locator): Promise<ICon
  */
 export async function collectMenuItems(page: Page, max = 3, scope?: Locator): Promise<IControl[]> {
     const triggers: Locator = scope
-        ? scope.locator('[aria-haspopup="menu"]:not(:disabled)')
-        : page.locator('main [aria-haspopup="menu"]:not(:disabled), aside [aria-haspopup="menu"]:not(:disabled)');
+        ? scope.locator('[aria-haspopup="menu"]')
+        : page.locator('main [aria-haspopup="menu"], aside [aria-haspopup="menu"]');
     const total = Math.min(await triggers.count(), max);
     const items: IControl[] = [];
     for (let i = 0; i < total; i += 1) {
         const trigger = triggers.nth(i);
         if (!(await trigger.isVisible())) continue;
+        // A disabled trigger cannot open its menu; Playwright would wait until the test timeout.
+        // Disabled items inside an open menu are still collected below.
+        if (!(await trigger.isEnabled())) continue;
         await trigger.click();
         const menu = page.getByRole('menu').first();
         try {
@@ -521,11 +550,17 @@ export async function collectMenuItems(page: Page, max = 3, scope?: Locator): Pr
             continue;
         }
         const names = await menu.getByRole('menuitem').evaluateAll((els) =>
-            els
-                .filter((el) => !el.matches(':disabled') && el.getAttribute('aria-disabled') !== 'true' && !el.hasAttribute('data-disabled'))
-                .map((el) => ((el as HTMLElement).innerText ?? el.textContent ?? '').trim()),
+            els.map((el) => {
+                const name = ((el as HTMLElement).innerText ?? el.textContent ?? '').trim();
+                const disabled = el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('data-disabled');
+                return { name, disabled };
+            }),
         );
-        for (const name of names) if (name) items.push({ name, kind: 'menuitem' });
+        for (const item of names) {
+            if (!item.name) continue;
+            if (item.disabled && DISABLED_FOR_ANOTHER_REASON.some((entry) => entry.name.test(item.name))) continue;
+            items.push({ name: item.name, kind: 'menuitem' });
+        }
         await page.keyboard.press('Escape');
         await menu.waitFor({ state: 'hidden', timeout: 2_000 }).catch(() => undefined);
     }
