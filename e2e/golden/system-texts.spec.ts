@@ -272,6 +272,8 @@ test.describe('golden: system texts', () => {
     });
 
     test('the Translations screen lists every kind and a restricted editor sees only system and global units', async ({ page, browser }) => {
+        // Two sign-ins, every kind of unit and pictures at two sizes: about 60 s on a Windows run.
+        test.setTimeout(150_000);
         const shots = pageShots(page);
         await signInAdmin(page);
         await page.goto('/admin/translations');

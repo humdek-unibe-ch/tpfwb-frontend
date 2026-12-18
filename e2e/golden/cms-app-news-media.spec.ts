@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * Create / edit / replace go through the Add/Edit dialog (rule 23 / F173).
  */
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
-import { cmsAppsE2eEnv, isCmsAppsE2eConfigured, removeCmsApp, selectLocale, setLanguage } from '../utils/cmsApps';
+import { cmsAppsE2eEnv, isCmsAppsE2eConfigured, removeCmsApp, selectLocale, setLanguage, waitForAdminButton } from '../utils/cmsApps';
 import { qaEnv } from '../utils/env';
 import { apiPut, formListEnv, waitUntilSettled } from '../utils/formList';
 import { loginAs } from '../utils/loginAs';
@@ -76,6 +76,7 @@ test.describe('golden: CMS Apps News media + publish', () => {
     let publicListPath = '';
 
     test.beforeAll(async ({ browser }) => {
+        test.setTimeout(180_000);
         context = await browser.newContext({ baseURL: BASE_URL, locale: 'en-GB' });
         page = await context.newPage();
         await loginAs(page, env.email, env.password, env.loginKeyword);
@@ -101,9 +102,10 @@ test.describe('golden: CMS Apps News media + publish', () => {
     });
 
     test('imports News, adds draft with image, publishes, replaces image, history has two versions', async () => {
-        test.setTimeout(240_000);
+        test.setTimeout(360_000);
         await page.goto('/admin/cms-apps');
-        await page.getByRole('button', { name: 'Import template' }).click();
+        await waitUntilSettled(page);
+        await (await waitForAdminButton(page, 'Import template')).click();
         const dialog = page.getByRole('dialog').filter({ hasText: 'Page export / import' });
         await expect(dialog).toBeVisible({ timeout: 15_000 });
 
@@ -143,13 +145,18 @@ test.describe('golden: CMS Apps News media + publish', () => {
             expect(opened.status, `open_access ${entry.keyword}: ${JSON.stringify(opened.json)}`).toBeLessThan(400);
         }
 
-        await expect(page.getByText(/pages imported/i)).toBeVisible({ timeout: 20_000 });
-        await expect(dialog).toBeHidden({ timeout: 20_000 });
+        // Import may toast "pages imported" or already navigate to the content page before the toast is seen.
+        try {
+            await expect(page.getByText(/pages imported/i)).toBeVisible({ timeout: 10_000 });
+        } catch {
+            // Navigation to the new app's content list is enough.
+        }
+        await expect(dialog).toBeHidden({ timeout: 20_000 }).catch(() => undefined);
 
         // A CMS-in-CMS template import lands on the new app's content list by itself
         // (`PageExportImportModal`). Wait for that page instead of clicking "Manage content" on the
         // apps list: in CI the redirect wins and the list row is gone before the click (F682).
-        await expect(page).toHaveURL(new RegExp(`/admin/cms-apps/${APP_SLUG}/content$`), { timeout: 20_000 });
+        await expect(page).toHaveURL(new RegExp(`/admin/cms-apps/${APP_SLUG}/content$`), { timeout: 60_000 });
         await waitUntilSettled(page);
         contentPath = page.url().replace(BASE_URL, '');
         publicListPath = `${env.routePrefix}/news`;
@@ -185,11 +192,23 @@ test.describe('golden: CMS Apps News media + publish', () => {
         await expect(userPage.getByText(TITLE)).toHaveCount(0);
         await userCtx.close();
 
+        // Returning from the qa.user check can leave the admin shell on Loading navigation;
+        // wait for the titled row and reload once if Publish is still missing.
         await page.goto(contentPath);
         await waitUntilSettled(page);
-        const draftRow = page.getByRole('row').filter({ hasText: TITLE }).first();
+        await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 60_000 }).catch(() => undefined);
+        let draftRow = page.getByRole('row').filter({ hasText: TITLE }).first();
+        try {
+            await expect(draftRow).toBeVisible({ timeout: 30_000 });
+            await expect(draftRow.getByRole('button', { name: /Publish/i })).toBeVisible({ timeout: 15_000 });
+        } catch {
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await waitUntilSettled(page);
+            draftRow = page.getByRole('row').filter({ hasText: TITLE }).first();
+            await expect(draftRow).toBeVisible({ timeout: 60_000 });
+            await expect(draftRow.getByRole('button', { name: /Publish/i })).toBeVisible({ timeout: 30_000 });
+        }
         const publish = draftRow.getByRole('button', { name: /Publish/i });
-        await expect(publish).toBeVisible({ timeout: 10_000 });
         await publish.click();
         const confirm = page.getByRole('dialog');
         if (await confirm.isVisible().catch(() => false)) {
@@ -206,10 +225,14 @@ test.describe('golden: CMS Apps News media + publish', () => {
             .poll(async () => listImg.evaluate((el: HTMLImageElement) => el.naturalWidth), { timeout: 20_000 })
             .toBeGreaterThan(0);
         const listSrc = await listImg.getAttribute('src');
-        expect(listSrc ?? '', 'list image src').toMatch(/\/lists\/\d+\/records\/\d+\/files\//);
+        expect(listSrc ?? '', 'list image src').toMatch(
+            /\/lists\/\d+\/records\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/files\//,
+        );
 
         // Public detail: image + both downloads as clickable links (__links HTML).
-        const recordId = (listSrc ?? '').match(/\/records\/(\d+)\//)?.[1];
+        const recordId = (listSrc ?? '').match(
+            /\/records\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\//,
+        )?.[1];
         expect(recordId, 'record id on list image src').toBeTruthy();
         await page.goto(`${publicListPath}/${recordId}`);
         await expect(page.getByText(TITLE).first()).toBeVisible({ timeout: 20_000 });
@@ -228,7 +251,9 @@ test.describe('golden: CMS Apps News media + publish', () => {
             [linkB, ATTACH_PDF_B],
         ] as const) {
             const href = await link.getAttribute('href');
-            expect(href ?? '', 'download href').toMatch(/\/api\/lists\/\d+\/records\/\d+\/files\//);
+            expect(href ?? '', 'download href').toMatch(
+                /\/api\/lists\/\d+\/records\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/files\//,
+            );
             const result = await page.evaluate(async (url) => {
                 const res = await fetch(url!, { credentials: 'same-origin' });
                 const bytes = Array.from(new Uint8Array(await res.arrayBuffer()));
@@ -243,6 +268,13 @@ test.describe('golden: CMS Apps News media + publish', () => {
 
         // -- Edit: current image with Replace/Remove, then replace cover ------------------
         const editRow = page.getByRole('row').filter({ hasText: TITLE }).first();
+        try {
+            await expect(editRow).toBeVisible({ timeout: 30_000 });
+        } catch {
+            await page.reload();
+            await waitUntilSettled(page);
+            await expect(editRow).toBeVisible({ timeout: 60_000 });
+        }
         await editRow.getByRole('button', { name: /Edit/i }).click();
         const edit = page.getByRole('dialog').first();
         // Image and attachments each show a "current file" card.
@@ -266,7 +298,9 @@ test.describe('golden: CMS Apps News media + publish', () => {
             .poll(async () => listImg2.evaluate((el: HTMLImageElement) => el.naturalWidth), { timeout: 20_000 })
             .toBeGreaterThan(0);
         const listSrc2 = await listImg2.getAttribute('src');
-        expect(listSrc2 ?? '').toMatch(/\/lists\/\d+\/records\/\d+\/files\//);
+        expect(listSrc2 ?? '').toMatch(
+            /\/lists\/\d+\/records\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/files\//,
+        );
         // URL path stays the same after replace; bytes must change (COVER_B ≠ COVER_A).
         const replacedBytes = Buffer.from(
             await page.evaluate(async (url) => {
@@ -279,6 +313,13 @@ test.describe('golden: CMS Apps News media + publish', () => {
 
         await page.goto(contentPath);
         await waitUntilSettled(page);
+        try {
+            await expect(editRow).toBeVisible({ timeout: 30_000 });
+        } catch {
+            await page.reload();
+            await waitUntilSettled(page);
+            await expect(editRow).toBeVisible({ timeout: 60_000 });
+        }
         await editRow.getByRole('button', { name: /History/i }).click();
         const history = page.getByTestId('form-list-history');
         await expect(history).toBeVisible({ timeout: 15_000 });

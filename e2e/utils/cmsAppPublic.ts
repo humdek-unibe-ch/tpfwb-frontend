@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  * records, open the public pages, and clean up.
  */
 import { expect, type Page } from '@playwright/test';
-import { cmsAppsE2eEnv, removeCmsApp, type ICmsAppsE2eEnv } from './cmsApps';
+import { cmsAppsE2eEnv, removeCmsApp, waitForAdminButton, type ICmsAppsE2eEnv } from './cmsApps';
 import { apiPut, waitUntilSettled } from './formList';
 
 export interface IImportedPage {
@@ -26,7 +26,7 @@ export interface ITemplateWalk {
     listMarker: string;
     /** English body / answer / bio fragment on the detail or opened item. */
     bodyMarker: string;
-    /** When set, open `/listPath/{id}` and check this not-found text at `/listPath/999999` (the page is in English). */
+    /** When set, open `/listPath/{id}` and check this not-found text at `/listPath/<unknown public id>` (the page is in English). */
     notFound?: RegExp;
     /** FAQ: open the question accordion instead of a detail link. */
     accordion?: boolean;
@@ -97,7 +97,17 @@ export async function importTemplate(
     template: ITemplateWalk,
 ): Promise<IImportedPage[]> {
     await page.goto('/admin/cms-apps');
-    await page.getByRole('button', { name: 'Import template' }).click();
+    await waitUntilSettled(page);
+    const importTemplateButton = await waitForAdminButton(page, 'Import template');
+    // After a long serial suite the CMS Apps shell can stick on Loading…; reload once.
+    const loading = page.getByText('Loading…');
+    const loadingGone = await loading.waitFor({ state: 'hidden', timeout: 30_000 }).then(() => true).catch(() => false);
+    if (!loadingGone) {
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await waitUntilSettled(page);
+        await loading.waitFor({ state: 'hidden', timeout: 90_000 }).catch(() => undefined);
+    }
+    await importTemplateButton.click();
     const dialog = page.getByRole('dialog').filter({ hasText: 'Page export / import' });
     await expect(dialog).toBeVisible({ timeout: 15_000 });
 

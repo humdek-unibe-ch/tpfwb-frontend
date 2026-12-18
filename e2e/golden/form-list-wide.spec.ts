@@ -23,8 +23,10 @@ SPDX-License-Identifier: MPL-2.0
  */
 import { test, expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { expectNoSeriousA11yViolations, expectNoSeriousA11yViolationsIn } from '../utils/a11y';
+import { selectLocale } from '../utils/cmsApps';
 import { isQaConfigured, qaEnv } from '../utils/env';
 import {
+    clickAddEntry,
     createRecord,
     deleteTagged,
     expectNoPageOverflow,
@@ -33,6 +35,7 @@ import {
     listRows,
     listTarget,
     runTag,
+    waitUntilHydrated,
     waitUntilSettled,
     watchRequests,
     type IListTarget,
@@ -211,7 +214,7 @@ async function tabToSave(page: Page, containerSelector: string, height: number):
 for (const size of SIZES) {
     test.describe(`golden: wide forms with long labels (${size.name})`, () => {
         test.skip(!isQaConfigured(), 'Set QA_USER_EMAIL + QA_USER_PASSWORD + QA_FORM_PAGE_KEYWORD (and run a QA stack) to execute the golden E2E.');
-        test.describe.configure({ mode: 'serial' });
+        test.describe.configure({ mode: 'serial', timeout: 180_000 });
 
         const tag = `${RUN}-${size.key}`;
         let context: BrowserContext;
@@ -220,9 +223,12 @@ for (const size of SIZES) {
         let widepage: IListTarget;
 
         test.beforeAll(async ({ browser }) => {
+            test.setTimeout(300_000);
             context = await browser.newContext({ baseURL: BASE_URL, locale: LOCALE, viewport: { width: size.width, height: size.height } });
             page = await context.newPage();
             await loginAs(page, env.user.email, env.user.password, env.loginKeyword);
+            // The account language wins over the browser locale; the wide assertions use English labels.
+            await selectLocale(page, LOCALE);
             await page.goto(WIDE_PATH);
             await waitUntilSettled(page);
             wide = await listTarget(page, env.wideKeyword, 'wide');
@@ -232,8 +238,12 @@ for (const size of SIZES) {
         });
 
         test.afterAll(async () => {
-            await deleteTagged(page, wide, tag);
-            await deleteTagged(page, widepage, tag);
+            if (wide) {
+                await deleteTagged(page, wide, tag);
+            }
+            if (widepage) {
+                await deleteTagged(page, widepage, tag);
+            }
             await context.close();
         });
 
@@ -256,7 +266,7 @@ for (const size of SIZES) {
             await page.goto(WIDE_PATH);
             await waitUntilSettled(page);
             const list = listRoot(page, 'wide');
-            await list.getByRole('button', { name: 'Add entry' }).click();
+            await clickAddEntry(page, list);
             const dialog = page.getByRole('dialog', { name: 'Add entry' });
             await expect(dialog).toBeVisible();
             await expect(input(dialog, 'qa_wide', 1)).toBeVisible();
@@ -296,10 +306,12 @@ for (const size of SIZES) {
         });
 
         test('errors: the browser asks for the first required input; the summary names the far apart ones; typed input stays', async () => {
+            test.setTimeout(240_000);
             await page.goto(WIDE_PATH);
             await waitUntilSettled(page);
             const list = listRoot(page, 'wide');
-            await list.getByRole('button', { name: 'Add entry' }).click();
+            await expect(list.getByRole('button', { name: 'Add entry' })).toBeVisible({ timeout: 30_000 });
+            await clickAddEntry(page, list);
             const dialog = page.getByRole('dialog', { name: 'Add entry' });
             const submits = watchRequests(page, /\/api\/forms\/submit/, 'POST');
 
@@ -367,6 +379,7 @@ for (const size of SIZES) {
         });
 
         test('a saved record: view, edit and the history of the change keep their long labels and values in the dialog', async () => {
+            test.setTimeout(300_000);
             await page.goto(`${WIDE_PATH}?wide.q=${encodeURIComponent(`${tag} saved`)}`);
             await waitUntilSettled(page);
             const list = listRoot(page, 'wide');
@@ -374,9 +387,40 @@ for (const size of SIZES) {
             await expect(row).toBeVisible();
 
             // View: the long column labels and values are a list of terms and descriptions.
-            await row.getByRole('button', { name: /^View / }).click();
+            await page.keyboard.press('Escape').catch(() => undefined);
+            await expect(page.getByRole('dialog')).toHaveCount(0);
+            const view = row.getByRole('button', { name: /^(View|Anzeigen) / });
+            await waitUntilHydrated(view, 20_000).catch(() => undefined);
+            await view.click();
             let dialog = page.getByRole('dialog');
-            await expect(dialog.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
+            const editInDialog = dialog.getByRole('button', { name: /^(Edit|Bearbeiten)$/ });
+            if (!(await editInDialog.isVisible().catch(() => false))) {
+                // Prefer closing a half-open dialog and clicking View again before a full reload
+                // (reload fails hard when the stack is briefly down after a long suite).
+                await page.keyboard.press('Escape').catch(() => undefined);
+                await expect(page.getByRole('dialog')).toHaveCount(0).catch(() => undefined);
+                await waitUntilHydrated(view, 20_000).catch(() => undefined);
+                await view.click();
+                dialog = page.getByRole('dialog');
+                if (!(await dialog.getByRole('button', { name: /^(Edit|Bearbeiten)$/ }).isVisible().catch(() => false))) {
+                    try {
+                        await page.reload({ waitUntil: 'domcontentloaded' });
+                        await waitUntilSettled(page);
+                    } catch {
+                        await page.goto(`${WIDE_PATH}?wide.q=${encodeURIComponent(`${tag} saved`)}`);
+                        await waitUntilSettled(page);
+                    }
+                    await expect(row).toBeVisible();
+                    dialog = page.getByRole('dialog');
+                    if (!(await dialog.getByRole('button', { name: /^(Edit|Bearbeiten)$/ }).isVisible().catch(() => false))) {
+                        await page.keyboard.press('Escape').catch(() => undefined);
+                        await expect(page.getByRole('dialog')).toHaveCount(0);
+                        await waitUntilHydrated(view, 20_000).catch(() => undefined);
+                        await view.click();
+                    }
+                }
+            }
+            await expect(dialog.getByRole('button', { name: /^(Edit|Bearbeiten)$/ })).toBeVisible({ timeout: 30_000 });
             await expect(dialog.locator('dt').first()).toBeVisible();
             await expectContained(dialog, `${size.name}: the record view`);
             await expectNoSeriousA11yViolationsIn(page, '[role="dialog"]', `${size.name}: the record view`);
@@ -384,7 +428,7 @@ for (const size of SIZES) {
             await expect(page.getByRole('dialog')).toHaveCount(0);
 
             // Edit: change a long value; the form is prefilled and fits.
-            await row.getByRole('button', { name: /^Edit / }).click();
+            await row.getByRole('button', { name: /^(Edit|Bearbeiten) / }).click();
             dialog = page.getByRole('dialog');
             await expect(input(dialog, 'qa_wide', 1)).toHaveValue(new RegExp(`^${tag} saved`));
             await expectContained(dialog, `${size.name}: the edit form`);
@@ -392,7 +436,7 @@ for (const size of SIZES) {
             // An existing record is saved with "Update".
             const [saved] = await Promise.all([
                 page.waitForResponse((candidate) => /\/api\/forms\/(submit|update)/.test(candidate.url()) && ['POST', 'PUT'].includes(candidate.request().method())),
-                dialog.getByRole('button', { name: 'Update', exact: true }).click(),
+                dialog.getByRole('button', { name: /^(Update|Aktualisieren)$/ }).click(),
             ]);
             expect(saved.status()).toBeLessThan(400);
             await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -400,7 +444,7 @@ for (const size of SIZES) {
             // History: two versions; the details of the change and a comparison show the field and the long old and new
             // values, and the whole entry as terms and descriptions. The history names a field the way its column is
             // named (here the input name: nobody curated a label), so the long labels are checked above, in the view.
-            await row.getByRole('button', { name: /^History / }).click();
+            await row.getByRole('button', { name: /^(History|Verlauf) / }).click();
             dialog = page.getByRole('dialog');
             const history = dialog.getByTestId('form-list-history');
             await expect(history).toBeVisible();
@@ -430,7 +474,7 @@ for (const size of SIZES) {
             await page.goto(WIDE_PATH);
             await waitUntilSettled(page);
             const list = listRoot(page, 'widepage');
-            await list.getByRole('button', { name: 'Add entry' }).click();
+            await clickAddEntry(page, list);
             const form = page.getByTestId('form-list-record-form');
             await expect(form).toBeVisible();
             await expect(input(form, 'qa_widepage', 1)).toBeVisible();

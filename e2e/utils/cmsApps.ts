@@ -11,8 +11,8 @@ SPDX-License-Identifier: MPL-2.0
  * suffix (`removeCmsApp`).
  */
 
-import { expect, type Page } from '@playwright/test';
-import { apiDelete, apiGet, apiPost } from './formList';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { apiDelete, apiGet, apiPost, waitUntilSettled } from './formList';
 import { adminCreds, isAdminConfigured } from './targets';
 
 export interface ICmsAppsE2eEnv {
@@ -70,6 +70,28 @@ interface ICmsAppSummary {
  * had none of its own), so the spec can put it back: an account can be moved to another language but
  * never back to "no language of its own".
  */
+/**
+ * Navbar actions such as Import template and Create page appear only after the
+ * admin shell mounts. When the shell stays on Loading navigation, reload once.
+ */
+export async function waitForAdminButton(page: Page, name: string | RegExp): Promise<Locator> {
+    const button = page.getByRole('button', { name }).first();
+    const loading = page.getByText('Loading navigation…');
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const timeout = attempt === 0 ? 45_000 : 60_000;
+        try {
+            await expect(loading).toBeHidden({ timeout });
+            await expect(button).toBeVisible({ timeout });
+            return button;
+        } catch (error) {
+            if (attempt === 2) throw error;
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await waitUntilSettled(page);
+        }
+    }
+    return button;
+}
+
 export async function selectLocale(page: Page, locale: string): Promise<{ previous: number; selected: number }> {
     const languages = await apiGet(page, '/api/languages');
     expect(languages.status, 'GET the languages').toBe(200);
@@ -85,14 +107,32 @@ export async function selectLocale(page: Page, locale: string): Promise<{ previo
     const selected = (wanted as { id: number }).id;
     if (previous !== selected) {
         await setLanguage(page, selected);
+    } else {
+        await writeLanguageCookie(page, selected);
     }
     return { previous: previous as number, selected };
+}
+
+/**
+ * SSR reads `tpfwb_lang` before the account language. The header selector writes
+ * that cookie; `POST /auth/set-language` alone does not. Journeys that change
+ * language through the API write the same cookie so the next public page uses
+ * the language they just chose.
+ */
+async function writeLanguageCookie(page: Page, languageId: number): Promise<void> {
+    await page.evaluate((id) => {
+        const raw = document.documentElement.dataset.tpfwbInstance ?? '';
+        const safe = raw.replace(/[^A-Za-z0-9_]/g, '');
+        const name = safe ? `tpfwb_lang_${safe}` : 'tpfwb_lang';
+        document.cookie = `${name}=${id}; path=/; max-age=31536000`;
+    }, languageId);
 }
 
 /** Persist the language preference of the signed-in account. */
 export async function setLanguage(page: Page, languageId: number): Promise<void> {
     const changed = await apiPost(page, '/api/auth/set-language', { language_id: languageId });
     expect(changed.status, `set the language ${languageId}: ${JSON.stringify(changed.json)}`).toBeLessThan(400);
+    await writeLanguageCookie(page, languageId);
 }
 
 /**

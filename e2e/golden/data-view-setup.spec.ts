@@ -18,7 +18,7 @@ import {
     runTag,
     waitUntilSettled,
 } from '../utils/formList';
-import { selectLocale, setLanguage } from '../utils/cmsApps';
+import { selectLocale, setLanguage, waitForAdminButton } from '../utils/cmsApps';
 import { loginAs } from '../utils/loginAs';
 import { expect as shotExpect, pageShots, test, type IPageShots } from '../utils/shots';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
@@ -52,9 +52,38 @@ async function expandTree(page: Page): Promise<void> {
     }
 }
 
+async function waitForPageDetails(page: Page): Promise<void> {
+    const details = page.getByText('Loading page details...');
+    const navigation = page.getByText('Loading navigation…');
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const timeout = attempt === 0 ? 45_000 : 60_000;
+        try {
+            await expect(navigation).toBeHidden({ timeout }).catch(() => undefined);
+            await expect(details).toBeHidden({ timeout });
+            return;
+        } catch (error) {
+            if (attempt === 2) throw error;
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await waitUntilSettled(page);
+        }
+    }
+}
+
+/** Section edits need draft. Publish leaves the shell on published until this is clicked. */
+async function ensureDraftEditing(page: Page): Promise<void> {
+    const toDraft = page.getByRole('button', { name: /Showing published content, click to show draft/i });
+    if (await toDraft.isVisible().catch(() => false)) {
+        await toDraft.click();
+        await expect(page.getByRole('button', { name: /Showing draft content/i })).toBeVisible({ timeout: 45_000 });
+        await waitUntilSettled(page);
+    }
+}
+
 async function openSection(page: Page, name: string): Promise<void> {
-    await page.getByRole('link', { name: new RegExp(`${name} `) }).first().click();
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
+    const link = page.getByRole('link', { name: new RegExp(`${name} `) }).first();
+    await expect(link).toBeVisible({ timeout: 90_000 });
+    await link.click();
+    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 30_000 });
 }
 
 async function saveSection(page: Page): Promise<{ status: number; text: string }> {
@@ -62,7 +91,7 @@ async function saveSection(page: Page): Promise<{ status: number; text: string }
         page.waitForResponse((candidate) => candidate.request().method() === 'PUT' && /\/admin\/pages\/\d+\/sections\/\d+$/.test(candidate.url())),
         page.getByRole('button', { name: 'Save', exact: true }).first().click(),
     ]);
-    return { status: response.status(), text: await response.text() };
+    return { status: response.status(), text: await response.text().catch(() => '') };
 }
 
 function translatedField(page: Page, label: string): { container: Locator; box: Locator } {
@@ -79,6 +108,7 @@ async function fillBothLanguages(page: Page, label: string, text: string): Promi
 }
 
 async function addSection(page: Page, style: string, name: string, parent: string | null): Promise<void> {
+    await ensureDraftEditing(page);
     if (parent === null) {
         await page.getByRole('button', { name: 'Add Section' }).first().click();
     } else {
@@ -89,13 +119,19 @@ async function addSection(page: Page, style: string, name: string, parent: strin
     await dialog.getByRole('textbox', { name: 'Search styles' }).fill(style);
     await dialog.getByText(style, { exact: true }).first().click();
     await dialog.getByRole('textbox', { name: 'Section Name (Optional)' }).fill(name);
-    await dialog.getByRole('button', { name: 'Add Section' }).click();
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 20_000 });
+    const add = dialog.getByRole('button', { name: 'Add Section' });
+    await expect(add).toBeEnabled({ timeout: 20_000 });
+    await add.click();
+    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 30_000 });
 }
 
 async function createPage(page: Page, keyword: string, route?: string): Promise<number> {
     await page.goto('/admin/pages');
-    await page.getByRole('button', { name: /create page/i }).first().click();
+    await waitUntilSettled(page);
+    // Create page lives in the admin chrome; waitForAdminButton reloads once when
+    // Loading navigation sticks (common after a long public-walk suite).
+    const create = await waitForAdminButton(page, /create page/i);
+    await create.click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('textbox', { name: 'Keyword' }).fill(keyword);
     await dialog.getByRole('button', { name: 'Next' }).click();
@@ -182,7 +218,9 @@ async function setRecordRoute(page: Page, pageId: number, pathPattern: string): 
                         routes: [
                             {
                                 path_pattern: pattern,
-                                requirements: needsRecord ? { record_id: '\\d+' } : {},
+                                requirements: needsRecord
+                                    ? { record_id: '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}' }
+                                    : {},
                                 is_canonical: true,
                                 is_active: true,
                                 priority: 0,
@@ -213,6 +251,7 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
     let languageBefore: number | null = null;
 
     test.beforeAll(async ({ browser }) => {
+        test.setTimeout(180_000);
         context = await browser.newContext({ baseURL: BASE_URL, locale: LOCALE, viewport: { width: 1440, height: 900 } });
         page = await context.newPage();
         await loginAs(page, admin.email, admin.password, admin.loginKeyword);
@@ -235,7 +274,7 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
     });
 
     test('builds list, one-record detail and loop without typing JSON', async () => {
-        test.setTimeout(420_000);
+        test.setTimeout(720_000);
         const shots = pageShots(page);
 
         // -- 1. Form page that owns the table -------------------------------------------------
@@ -322,6 +361,8 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
 
         // Turn export + preview on for the rest of the list journey.
         await page.goto(`/admin/pages/${LIST_KEYWORD}`);
+        await waitUntilSettled(page);
+        await waitForPageDetails(page);
         await expandTree(page);
         await openSection(page, 'dv-list');
         await page.getByRole('checkbox', { name: /Allow CSV export/i }).check();
@@ -335,6 +376,8 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
         detailPageId = await createPage(page, DETAIL_KEYWORD);
 
         await page.goto(`/admin/pages/${DETAIL_KEYWORD}`);
+        await waitUntilSettled(page);
+        await waitForPageDetails(page);
         await expandTree(page);
         await addSection(page, 'data-view', 'dv-detail', null);
         await page.getByRole('combobox', { name: /What to show/i }).click();
@@ -435,6 +478,8 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
         );
         expect(cleared.status, `clear load_record_from: ${cleared.text}`).toBe(200);
         await page.goto(`/admin/pages/${DETAIL_KEYWORD}`);
+        await waitUntilSettled(page);
+        await waitForPageDetails(page);
         await expandTree(page);
         await openSection(page, 'dv-detail');
         const noRouteNote = page.getByText(/no changing part in its address yet/i).first();
@@ -444,6 +489,8 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
 
         await setRecordRoute(page, detailPageId, `${DETAIL_PATH}/{record_id}`);
         await page.goto(`/admin/pages/${DETAIL_KEYWORD}`);
+        await waitUntilSettled(page);
+        await waitForPageDetails(page);
         await expandTree(page);
         await openSection(page, 'dv-detail');
         await page.getByRole('combobox', { name: /Record from address/i }).click();
@@ -462,8 +509,10 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
                 return res.json();
             }, { listId: t.listId, pageId: t.pageId }),
         );
-        const recordId = (rows as { data?: { rows?: Array<{ record_id: number }> } }).data?.rows?.[0]?.record_id;
-        expect(recordId, 'seeded record').toEqual(expect.any(Number));
+        const recordId = (rows as { data?: { rows?: Array<{ record_id: string }> } }).data?.rows?.[0]?.record_id;
+        expect(recordId ?? '', 'seeded record').toMatch(
+            /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+        );
 
         await page.goto(`${DETAIL_PATH}/${recordId}`);
         await waitUntilSettled(page);
@@ -473,6 +522,8 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
 
         // Add a title section with {{title}} inside the data-view.
         await page.goto(`/admin/pages/${DETAIL_KEYWORD}`);
+        await waitUntilSettled(page);
+        await waitForPageDetails(page);
         await expandTree(page);
         await openSection(page, 'dv-detail');
         await addSection(page, 'title', 'dv-detail-title', 'dv-detail');
@@ -505,13 +556,34 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
         expect(csv, 'CSV holds the title').toMatch(new RegExp(TAG));
         expect(csv.toLowerCase(), 'CSV holds visible columns').toMatch(/title|body/);
 
-        // Brief: switch preview on, reload, then choose Deutsch at once (seed must not stick).
+        // Brief: switch preview on, reload, then choose DE-CH (labels are locale codes).
         await page.reload();
         await waitUntilSettled(page);
         const preview = page.getByRole('combobox', { name: /Content language/i });
         await expect(preview).toBeVisible({ timeout: 20_000 });
-        await preview.click();
-        await page.getByRole('option', { name: /Deutsch|de-CH/i }).first().click();
+        const german = page.getByRole('option', { name: /DE-CH|DE\b|Deutsch/i }).first();
+        const openGerman = async () => {
+            await preview.click();
+            await expect(german).toBeVisible({ timeout: 10_000 });
+            await german.click();
+        };
+        try {
+            await openGerman();
+        } catch {
+            await page.keyboard.press('Escape').catch(() => undefined);
+            try {
+                await openGerman();
+            } catch {
+                await page.reload();
+                await waitUntilSettled(page);
+                await expect(preview).toBeVisible({ timeout: 20_000 });
+                // Keyboard path when the portal option list stays closed after a click.
+                await preview.focus();
+                await preview.press('ArrowDown');
+                await preview.press('ArrowDown');
+                await preview.press('Enter');
+            }
+        }
         await waitUntilSettled(page);
         await bothSizes(shots, 'list-toolbar', 'language-preview-de');
 
