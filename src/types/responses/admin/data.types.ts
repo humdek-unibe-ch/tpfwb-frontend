@@ -78,6 +78,8 @@ export interface IDataTableColumn {
    * file links only for these columns and never guesses from a cell's value.
    */
   isFile: boolean;
+  /** The type of the column's values; the server decides it. */
+  valueType: 'text' | 'number' | 'date' | 'datetime' | 'boolean' | 'file';
   deleted_at?: string | null;
 }
 

@@ -17,16 +17,15 @@ import {
     Divider,
     Alert,
     NumberInput,
-    Code,
 } from '@mantine/core';
 import { IconPlus, IconTrash, IconAlertCircle } from '@tabler/icons-react';
-import type { IDataConfigSort, TDataConfigRetrieve, TDataConfigTimeRange, IQueryPreviewRequest } from '@tpfwb/shared';
+import type { IDataConfigSort, TDataConfigRetrieve, TDataConfigTimeRange } from '@tpfwb/shared';
 import { DataFilterBuilder, type IDataColumnOption, type IVariableOption } from './DataFilterBuilder';
 import { COMPLETE_RETRIEVES, normalizeDataSource, type IDataSource } from './DataConfigModal';
 import { StructureTextInput, useStructureTexts } from '../text-entry/StructureTextInput';
 import { useDataTables, useTableColumns } from '../../../../../hooks/useData';
-import { useQueryPreview } from '../../../../../hooks/useQueryPreview';
 import { TextInputWithMentions } from '../field-components/TextInputWithMentions';
+import { DataSourcePreview } from './DataSourcePreview';
 import classes from './DataConfigModal.module.css';
 
 const TIME_RANGE_OPTIONS: Array<{ value: string; label: string }> = [
@@ -118,7 +117,7 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables, fie
             options.push({
                 value: col.fieldKey,
                 label: col.displayName && col.displayName !== '' ? `${col.displayName} (${col.fieldKey})` : col.fieldKey,
-                type: col.isFile ? 'file' : col.fieldKey === 'entry_date' ? 'datetime' : 'text',
+                type: col.valueType,
             });
         }
         if (!seen.has('entry_date')) {
@@ -202,22 +201,6 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables, fie
             handleFieldChange('limit', next);
         }
     };
-
-    const previewPayload = useMemo((): IQueryPreviewRequest | null => {
-        if (selectedTableId === undefined) {
-            return null;
-        }
-        return {
-            table: selectedTableId,
-            filter: dataSource.filter,
-            time_range: dataSource.time_range ?? null,
-            sort: dataSource.sort ?? null,
-            limit: dataSource.limit,
-            current_user: dataSource.current_user,
-        };
-    }, [selectedTableId, dataSource.filter, dataSource.time_range, dataSource.sort, dataSource.limit, dataSource.current_user]);
-
-    const previewQuery = useQueryPreview(previewPayload, previewPayload !== null);
 
     return (
         <Stack gap="lg">
@@ -382,29 +365,8 @@ export function DataSourceForm({ dataSource, onChange, index, dataVariables, fie
                 )}
             </Stack>
 
-            {previewPayload !== null && (
-                <Stack gap="xs">
-                    <Text size="sm" fw={500}>Preview</Text>
-                    {previewQuery.isFetching && (
-                        <Text size="xs" c="dimmed">Preparing preview...</Text>
-                    )}
-                    {previewQuery.data?.errors.map((message: string) => (
-                        <Alert key={message} color="red" variant="light" title="Filter error">
-                            {message}
-                        </Alert>
-                    ))}
-                    {previewQuery.data?.warnings.map((message: string) => (
-                        <Alert key={message} color="yellow" variant="light" title="Preview warning">
-                            {message}
-                        </Alert>
-                    ))}
-                    {previewQuery.data && (
-                        <Code block>{JSON.stringify({
-                            filter: previewQuery.data.prepared_filter,
-                            errors: previewQuery.data.errors,
-                        }, null, 2)}</Code>
-                    )}
-                </Stack>
+            {selectedTableId !== undefined && (
+                <DataSourcePreview tableId={selectedTableId} dataSource={dataSource} columns={columnOptions} />
             )}
 
             {!dataSource.all_fields && (

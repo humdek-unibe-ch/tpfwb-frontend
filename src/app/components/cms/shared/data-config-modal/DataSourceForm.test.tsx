@@ -20,9 +20,9 @@ vi.mock('../../../../../hooks/useData', () => ({
     useTableColumns: () => ({
         data: {
             columns: [
-                { id: 1, fieldKey: 'status', displayName: 'Status', locked: false, isFile: false },
-                { id: 2, fieldKey: 'event_date', displayName: 'Event date', locked: false, isFile: false },
-                { id: null, fieldKey: 'entry_date', displayName: 'Entry date', locked: false, standard: true, isFile: false },
+                { id: 1, fieldKey: 'status', displayName: 'Status', locked: false, isFile: false, valueType: 'text' },
+                { id: 2, fieldKey: 'event_date', displayName: 'Event date', locked: false, isFile: false, valueType: 'date' },
+                { id: null, fieldKey: 'entry_date', displayName: 'Entry date', locked: false, standard: true, isFile: false, valueType: 'datetime' },
             ],
         },
         isLoading: false,
@@ -65,6 +65,7 @@ function renderModal(onSave: (dataConfig: IDataSource[]) => void | Promise<void>
 describe('DataSourceForm', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        Element.prototype.scrollIntoView = vi.fn();
     });
 
     it('saves a group', async () => {
@@ -173,5 +174,28 @@ describe('DataSourceForm', () => {
         expect(screen.queryByRole('code')).not.toBeInTheDocument();
         expect(document.querySelector('.monaco-editor')).toBeNull();
         expect(screen.queryByText(/Filter \(SQL/i)).not.toBeInTheDocument();
+    });
+
+    it('a date column compares', async () => {
+        const user = userEvent.setup();
+        renderModal(vi.fn());
+
+        await user.click(screen.getByRole('button', { name: 'Condition' }));
+        await user.click(screen.getByRole('combobox', { name: 'Filter, condition 1: field' }));
+        await user.click(await screen.findByRole('option', { name: /Event date \(event_date\)/, hidden: true }));
+        await user.click(screen.getByRole('combobox', { name: 'Filter, condition 1: operator' }));
+
+        expect(await screen.findByRole('option', { name: 'is at least', hidden: true })).toBeInTheDocument();
+        expect(screen.getByRole('option', { name: 'is at most', hidden: true })).toBeInTheDocument();
+        expect(screen.getByRole('option', { name: 'is between', hidden: true })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: 'contains', hidden: true })).not.toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+        await user.click(screen.getByRole('combobox', { name: 'Filter, condition 1: field' }));
+        await user.click(await screen.findByRole('option', { name: /Status \(status\)/, hidden: true }));
+        await user.click(screen.getByRole('combobox', { name: 'Filter, condition 1: operator' }));
+
+        expect(await screen.findByRole('option', { name: 'contains', hidden: true })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: 'is at least', hidden: true })).not.toBeInTheDocument();
     });
 });

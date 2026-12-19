@@ -42,7 +42,7 @@ vi.mock('../../modals/ConfirmDeleteTableModal', () => ({ ConfirmDeleteTableModal
 import SingleDataTable from '../SingleDataTable';
 
 function column(fieldKey: string, isFile: boolean): IDataTableColumn {
-    return { id: 1, fieldKey, displayName: fieldKey, locked: false, standard: false, isFile };
+    return { id: 1, fieldKey, displayName: fieldKey, locked: false, standard: false, isFile, valueType: isFile ? 'file' : 'text' };
 }
 
 function renderTable() {
