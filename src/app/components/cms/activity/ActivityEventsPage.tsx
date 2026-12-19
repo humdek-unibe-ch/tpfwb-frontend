@@ -6,7 +6,6 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useMemo, useState } from 'react';
 import {
-    Anchor,
     Button,
     Checkbox,
     Group,
@@ -20,9 +19,27 @@ import {
 import { IconDownload } from '@tabler/icons-react';
 import { PageHeader } from '../../shared/common/PageHeader';
 import { EmptyState } from '../../shared/common/EmptyState';
+import { AdminDateTime } from '../shared/admin-date-time';
 import { AdminActivityApi } from '../../../../api/admin/activity.api';
 import { useActivityEvents } from '../../../../hooks/useActivitySettings';
 import type { IAdminActivityEventsQuery, TActivityClientType, TActivityKind } from '../../../../shared';
+
+const KIND_LABELS: Record<TActivityKind, string> = {
+    page_view: 'Page view',
+    click: 'Click',
+};
+
+const CLIENT_LABELS: Record<TActivityClientType, string> = {
+    web: 'Web',
+    mobile: 'Mobile',
+};
+
+function visibleTime(ms: number | null): string {
+    if (ms === null) {
+        return '—';
+    }
+    return `${(ms / 1000).toFixed(1)} s`;
+}
 
 export function ActivityEventsPage() {
     const [draft, setDraft] = useState<IAdminActivityEventsQuery>({
@@ -36,7 +53,9 @@ export function ActivityEventsPage() {
     const exportHref = useMemo(() => AdminActivityApi.exportUrl(applied), [applied]);
 
     const events = data?.events ?? [];
-    const total = data?.pagination.total ?? 0;
+    const total = data?.pagination.totalCount ?? 0;
+    const page = data?.pagination.page ?? applied.page ?? 1;
+    const totalPages = data?.pagination.totalPages ?? 1;
 
     return (
         <Stack gap="md" style={{ position: 'relative' }}>
@@ -84,8 +103,8 @@ export function ActivityEventsPage() {
                     label="Kind"
                     clearable
                     data={[
-                        { value: 'page_view', label: 'Page view' },
-                        { value: 'click', label: 'Click' },
+                        { value: 'page_view', label: KIND_LABELS.page_view },
+                        { value: 'click', label: KIND_LABELS.click },
                     ]}
                     value={draft.kind ?? null}
                     onChange={(v) => setDraft((d) => ({ ...d, kind: (v as TActivityKind | null) ?? undefined }))}
@@ -95,8 +114,8 @@ export function ActivityEventsPage() {
                     label="Client"
                     clearable
                     data={[
-                        { value: 'web', label: 'Web' },
-                        { value: 'mobile', label: 'Mobile' },
+                        { value: 'web', label: CLIENT_LABELS.web },
+                        { value: 'mobile', label: CLIENT_LABELS.mobile },
                     ]}
                     value={draft.client_type ?? null}
                     onChange={(v) =>
@@ -138,7 +157,7 @@ export function ActivityEventsPage() {
                 <EmptyState title="No activity events" description="Try different filters or wait for participants." />
             ) : (
                 <>
-                    <Text size="sm" c="dimmed">{total} event(s)</Text>
+                    <Text size="sm" c="dimmed">{total === 1 ? '1 event' : `${total} events`}</Text>
                     <Table highlightOnHover verticalSpacing="sm">
                         <Table.Thead>
                             <Table.Tr>
@@ -148,33 +167,33 @@ export function ActivityEventsPage() {
                                 <Table.Th>Page</Table.Th>
                                 <Table.Th>Section</Table.Th>
                                 <Table.Th>Started</Table.Th>
-                                <Table.Th>Visible ms</Table.Th>
+                                <Table.Th>Visible time</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {events.map((ev) => (
                                 <Table.Tr key={ev.id}>
                                     <Table.Td>
-                                        <Text size="sm">{ev.user.label}</Text>
+                                        <Text size="sm">{`#${ev.user.id} ${ev.user.label}`}</Text>
                                         <Text size="xs" c="dimmed" ff="monospace">{ev.user.public_id}</Text>
                                     </Table.Td>
                                     <Table.Td>
-                                        <Text size="sm">{ev.kind}</Text>
+                                        <Text size="sm">{KIND_LABELS[ev.kind]}</Text>
                                     </Table.Td>
                                     <Table.Td>
-                                        <Text size="sm">{ev.client_type}</Text>
+                                        <Text size="sm">{CLIENT_LABELS[ev.client_type]}</Text>
                                     </Table.Td>
                                     <Table.Td>
-                                        <Text size="sm" ff="monospace">{ev.page.keyword}</Text>
+                                        <Text size="sm">{`#${ev.page.id} ${ev.page.keyword}`}</Text>
                                     </Table.Td>
                                     <Table.Td>
-                                        <Text size="sm">{ev.section_id ?? '—'}</Text>
+                                        <Text size="sm">{ev.section_id == null ? '—' : `#${ev.section_id}`}</Text>
                                     </Table.Td>
                                     <Table.Td>
-                                        <Text size="sm">{ev.started_at}</Text>
+                                        <AdminDateTime value={ev.started_at} zoneless="utc" />
                                     </Table.Td>
                                     <Table.Td>
-                                        <Text size="sm">{ev.visible_ms ?? '—'}</Text>
+                                        <Text size="sm">{visibleTime(ev.visible_ms)}</Text>
                                     </Table.Td>
                                 </Table.Tr>
                             ))}
@@ -183,22 +202,19 @@ export function ActivityEventsPage() {
                     <Group>
                         <Button
                             variant="default"
-                            disabled={(applied.page ?? 1) <= 1}
+                            disabled={!data?.pagination.hasPrevious}
                             onClick={() => setApplied((a) => ({ ...a, page: Math.max(1, (a.page ?? 1) - 1) }))}
                         >
                             Previous
                         </Button>
-                        <Text size="sm">Page {applied.page ?? 1}</Text>
+                        <Text size="sm">{`Page ${page} of ${totalPages}`}</Text>
                         <Button
                             variant="default"
-                            disabled={events.length < (applied.page_size ?? 50)}
+                            disabled={!data?.pagination.hasNext}
                             onClick={() => setApplied((a) => ({ ...a, page: (a.page ?? 1) + 1 }))}
                         >
                             Next
                         </Button>
-                        <Anchor href={exportHref} size="sm">
-                            Export CSV
-                        </Anchor>
                     </Group>
                 </>
             )}
