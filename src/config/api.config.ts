@@ -1390,6 +1390,10 @@ export const API_CONFIG = {
             route: strip(SHARED_ENDPOINTS.ADMIN_ACTIVITY.SETTINGS),
             permissions: [PERMISSIONS.ADMIN_ACTIVITY_UPDATE],
         },
+        ADMIN_ACTIVITY_SETTINGS_HISTORY: {
+            route: strip(SHARED_ENDPOINTS.ADMIN_HISTORY.ACTIVITY_SETTINGS),
+            permissions: [PERMISSIONS.ADMIN_ACTIVITY_READ],
+        },
         ADMIN_ACTIVITY_EVENTS_LIST: {
             route: strip(SHARED_ENDPOINTS.ADMIN_ACTIVITY.EVENTS),
             permissions: [PERMISSIONS.ADMIN_ACTIVITY_READ],

@@ -5,6 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
     Alert,
     Button,
@@ -31,6 +32,8 @@ import type {
 } from '../../../../shared';
 import { useActivitySettings, useSaveActivitySettings } from '../../../../hooks/useActivitySettings';
 import { ActivityPagesTable } from './ActivityPagesTable';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../shared/history';
+import { REACT_QUERY_CONFIG } from '../../../../config/react-query.config';
 
 type TDraft = Omit<IActivitySettings, 'pages'>;
 
@@ -49,11 +52,14 @@ function toDraft(settings: IActivitySettings): TDraft {
 
 export function ActivitySetupPage() {
     const { permissionChecker } = useAuthUser();
+    const canRead = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_ACTIVITY_READ) ?? false;
     const canUpdate = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_ACTIVITY_UPDATE) ?? false;
     const { data, isLoading, error } = useActivitySettings();
     const save = useSaveActivitySettings();
+    const queryClient = useQueryClient();
     const [draft, setDraft] = useState<TDraft | null>(null);
     const [draftSource, setDraftSource] = useState<IActivitySettings | null>(null);
+    const [historyOpen, setHistoryOpen] = useState(false);
 
     // Adjust local draft when the server settings load or refresh (React "adjusting state during render").
     if (data && data !== draftSource) {
@@ -73,6 +79,7 @@ export function ActivitySetupPage() {
         if (!draft || readOnly) return;
         try {
             await save.mutateAsync(draft);
+            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.REVISION_HISTORY_ALL });
             notifications.show({ color: 'green', message: 'Activity settings saved' });
         } catch (err) {
             notifications.show({
@@ -93,6 +100,9 @@ export function ActivitySetupPage() {
                 title="Participant activity"
                 subtitle="What is recorded when participants use the site and the app."
             >
+                {canRead && (
+                    <HistoryActionIcon itemLabel="activity settings" onOpen={() => setHistoryOpen(true)} />
+                )}
                 {canUpdate && (
                     <Button onClick={() => void handleSave()} loading={save.isPending} disabled={!draft}>
                         Save
@@ -215,6 +225,15 @@ export function ActivitySetupPage() {
                         </Group>
                     )}
                 </Stack>
+            )}
+            {canRead && (
+                <RevisionHistoryModal
+                    opened={historyOpen}
+                    onClose={() => setHistoryOpen(false)}
+                    kind="activity_settings"
+                    itemId={null}
+                    title="History · activity settings"
+                />
             )}
         </Stack>
     );

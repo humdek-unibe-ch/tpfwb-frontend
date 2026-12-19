@@ -10,6 +10,7 @@ const SINGLE_RECORD_KINDS: ReadonlySet<TRevisionHistoryKind> = new Set([
     'global_values',
     'system_texts',
     'scheduler_settings',
+    'activity_settings',
 ]);
 
 /** Item id of a column history: the table id and the column id, joined so one modal id names both. */

@@ -102,4 +102,14 @@ describe('ActivitySetupPage', () => {
         expect(screen.getByRole('checkbox', { name: /Record participant activity/i })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Tick all shown' })).toBeDisabled();
     });
+
+    it('a reader has the history and no Save', () => {
+        permissionChecker.hasPermission.mockImplementation(
+            (p: string) => p === PERMISSIONS.ADMIN_ACTIVITY_READ,
+        );
+        renderWithProviders(<ActivitySetupPage />);
+
+        expect(screen.getByRole('button', { name: 'History of activity settings' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /^Save$/i })).not.toBeInTheDocument();
+    });
 });
