@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.4.
-Last verified: 2026-12-18.
+Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.5.
+Last verified: 2026-12-18 (activity settings history, preview rows, column `valueType`).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 > **Routing.** All endpoints are reached by the browser through the
@@ -91,8 +91,8 @@ Browse and manage form-submission data per table under **Data Management** in th
 |--------|----------|-------------|
 | GET    | `/admin/data/tables` | List data tables the current user can access. |
 | GET    | `/admin/data` | Get one page of rows for a table. Query: `table_name` (required), `user_id`, `exclude_deleted`, `language_id`, `include_test`, `include_excluded`, `page` (default 1), `page_size` (default 25, 1–100), `sort` (default `record_id`), `direction` (`asc` or `desc`, default `desc`), optional `filter` (JSON group `{ mode, children }`), optional `q` (2–100 characters, case-insensitive substring over the first 20 live columns by `field_key`; combines with `filter`; `400 request_invalid` outside the length). Answer includes `pagination: { page, page_size, total }`. Admin record ids stay integers. |
-| POST   | `/admin/data/query-preview` | Preview a data-config read. Body: `{ table, filter, time_range, sort, limit, current_user }` (`table` is the integer table id). |
-| GET    | `/admin/data/tables/{name}/columns` | List columns (`{ id, name }`) for a table. |
+| POST   | `/admin/data/query-preview` | Preview a data-config read. Body: `{ table, filter, time_range, sort, limit, current_user, retrieve?, route_params? }` (`table` is the integer table id). Answer includes `rows`: the first records the page would read, at most 25, or `null` when a value is missing. |
+| GET    | `/admin/data/tables/{name}/columns` | List columns for a table. Each column includes `valueType` (`text`, `number`, `date`, `datetime`, `boolean`, `file`). |
 | GET    | `/admin/data/tables/{name}/column-names` | List column names only. |
 | DELETE | `/admin/data/records/{recordId}` | Delete one row. **Requires** `?table_name=<name>`. |
 | DELETE | `/admin/data/tables/{name}/columns` | Delete columns. Body: `{ columns: string[] }`. |
@@ -155,6 +155,13 @@ Added with the December-2026 revision wave. The exact permission of each route i
 | GET    | `/admin/ai/section-prompt-template`          | Returns the master prompt template (markdown, `Content-Type: text/markdown`) used by the "Copy AI prompt" button in the import-sections UI. The frontend sends `Accept: text/markdown` to opt into the markdown body. Mapped from `API_CONFIG.ENDPOINTS.ADMIN_AI_SECTION_PROMPT_TEMPLATE`. |
 | POST   | `/admin/pages/{keyword}/sections/import`     | Import sections under a page from a JSON payload produced by the export flow. 422 responses are decomposed by `parseImportValidationErrors()` so the UI can highlight per-section / per-field problems. |
 | POST   | `/admin/sections/{id}/sections/import`       | Import sections as children of an existing section. Same payload + error decomposition as the page-level variant. |
+
+## Participant activity
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/admin/activity/settings/history` | History of the participant-activity settings. Permission `admin.activity.read`. Query `page`, `page_size`. Same answer shape as the other history routes. |
+| GET | `/admin/activity/events` | Activity log. Pagination uses `pageSize`, `totalCount`, `totalPages`, `hasNext`, `hasPrevious`. |
 
 ## Lookup Data
 

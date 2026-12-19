@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: researchers and study operators who set up tracking in the CMS.
 Status: active.
 Applies to: TPF Workbench frontend Host Admin (`/admin/activity`, `/admin/activity/events`).
-Last verified: 2026-12-18.
+Last verified: 2026-12-18 (activity settings history, activity log).
 Source of truth: `/admin/activity` UI, section setting `track_clicks`, profile switch, `POST /activity/events`.
 
 ## Set it up before your study starts
@@ -19,7 +19,7 @@ Turn tracking on and choose who and what to record **before** participants start
 
 ## The five layers
 
-Open **Users → Participant activity** (`/admin/activity`). The red warning at the top cannot be dismissed.
+Open **Users → Participant activity** (`/admin/activity`). The red warning at the top cannot be dismissed. Anyone who may read the screen can open **History of activity settings** from the header; Save stays with the update right.
 
 1. **On / off** — Record participant activity. While this is off, nothing is stored.
 2. **Record** — Time on pages and/or Clicks on marked sections (each has its own checkbox).
@@ -52,7 +52,7 @@ When personal choice is **opt-in** or **opt-out**, the profile page shows a swit
 
 ## Activity log and CSV
 
-**Users → Activity log** (`/admin/activity/events`) lists events with filters (user, group, page, kind, client, from, to, include test users). **Export CSV** downloads the same filters.
+**Users → Activity log** (`/admin/activity/events`) lists events with filters (user, group, page, kind, client, from, to, include test users). The heading count is the server's total (`1 event` or `<n> events`). Kind and client are shown as words (`Page view`, `Click`, `Web`, `Mobile`). Started uses the admin date format. Visible time is in seconds with one decimal (`15.9 s`). User, page and section cells start with the number the **User id** and **Page id** filters take (`#38`, `#102`). **Export CSV** in the header downloads the same filters.
 
 CSV header:
 
