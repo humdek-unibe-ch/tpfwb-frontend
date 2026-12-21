@@ -100,3 +100,20 @@ export function formatAdminDateTimeFull(value: string | Date | null | undefined,
         timeZoneName: 'short',
     }).format(date);
 }
+
+/**
+ * A moment in the language and time zone of the person who reads it.
+ * A fixed locale and zone give the same text on the server and in the browser.
+ */
+export function formatVisitorDate(
+    value: string | null | undefined,
+    options: { locale: string | null; timeZone: string | null; withTime: boolean },
+): string | null {
+    const date = parseBackendDateTime(value, 'utc');
+    if (!date) return null;
+    return new Intl.DateTimeFormat(options.locale ?? 'en-GB', {
+        timeZone: options.timeZone ?? 'UTC',
+        dateStyle: 'medium',
+        ...(options.withTime ? { timeStyle: 'short' } : {}),
+    }).format(date);
+}

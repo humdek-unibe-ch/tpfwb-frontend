@@ -59,6 +59,10 @@ export interface IAuthUser {
     timezoneLookupCode: string | null;
     /** User's timezone display value */
     timezoneLookupValue: string | null;
+    /** When the account was created, UTC (ISO 8601 with Z), or null when missing. */
+    createdAt: string | null;
+    /** The last completed sign-in, UTC, or null when there was none. */
+    lastLogin: string | null;
     /** Participant activity policy from user-data (D321). */
     activity: IUserActivity | null;
 }

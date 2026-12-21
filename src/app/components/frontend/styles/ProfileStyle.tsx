@@ -35,6 +35,7 @@ import { useLookupsByType } from '../../../../hooks/useLookups';
 import { type IProfileStyle } from '../../../../types/common/styles.types';
 import { sanitizeHtmlForInline } from '../../../../utils/html-sanitizer.utils';
 import { getApiErrorText } from '../../../../utils/mutation-error-handler';
+import { formatVisitorDate } from '../../../../utils/date-time.utils';
 
 /**
  * Helper component to render HTML content safely
@@ -255,16 +256,6 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
 
     // Backend envelope `error` only — never HTTP reason phrases in `message`.
     const getBackendErrorMessage = (error: unknown) => getApiErrorText(error);
-
-    // Format date helper
-    const formatDate = (dateString: string | undefined) => {
-        if (!dateString) return 'Never';
-        try {
-            return new Date(dateString).toLocaleDateString();
-        } catch {
-            return 'Unknown';
-        }
-    };
 
     // Name change handlers
     const handleNameChange = async (e: React.FormEvent) => {
@@ -496,7 +487,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
                 </Group>
                 <Group>
                     <Text fw={500} w={120}>{labelUsername}:</Text>
-                    <Text>{user.user_name || 'Not set'}</Text>
+                    <Text>{user.user_name || '—'}</Text>
                 </Group>
                 <Group>
                     <Text fw={500} w={120}>{labelName}:</Text>
@@ -504,15 +495,15 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
                 </Group>
                 <Group>
                     <Text fw={500} w={120}>{labelCreated}:</Text>
-                    <Text>{formatDate('')}</Text> {/* TODO: Add created_at to user data */}
+                    <Text>{formatVisitorDate(user.createdAt, { locale: user.languageLocale, timeZone: user.timezoneLookupCode, withTime: false }) ?? '—'}</Text>
                 </Group>
                 <Group>
                     <Text fw={500} w={120}>{labelLastLogin}:</Text>
-                    <Text>{formatDate('')}</Text> {/* TODO: Add last_login to user data */}
+                    <Text>{formatVisitorDate(user.lastLogin, { locale: user.languageLocale, timeZone: user.timezoneLookupCode, withTime: true }) ?? '—'}</Text>
                 </Group>
                 <Group>
                     <Text fw={500} w={120}>{labelTimezone}:</Text>
-                    <Text>{user.timezoneLookupValue || 'Not set'}</Text>
+                    <Text>{user.timezoneLookupValue || '—'}</Text>
                 </Group>
             </Stack>
         </Card>

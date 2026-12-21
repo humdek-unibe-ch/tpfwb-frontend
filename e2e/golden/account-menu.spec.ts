@@ -79,4 +79,13 @@ test.describe('golden: account menu in the site header', () => {
         await takeOpenMenu(page, 'desktop');
         await takeOpenMenu(page, 'phone');
     });
+
+    test('the profile shows real dates', async ({ page }) => {
+        const shots = pageShots(page);
+        await signIn(page);
+        await page.goto('/profile');
+        await waitUntilSettled(page);
+        await expect(page.getByText('Never', { exact: true })).toHaveCount(0);
+        await takeBoth(shots, 'profile');
+    });
 });
