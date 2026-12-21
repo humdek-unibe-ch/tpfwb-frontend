@@ -942,6 +942,8 @@ describe('the draft of the page', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Mark done Write report' }));
         await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Mark done' }));
         await waitFor(() => expect(api.runQuickAction).toHaveBeenCalledWith(21, RECORD_1, 'done', { page_id: 11, expected_version: 1, preview: true }));
+        // The quick action's dialog plays its closing transition with an empty label; the delete question comes after it.
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
         await userEvent.click(screen.getByRole('button', { name: 'Delete Write report' }));
         await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
