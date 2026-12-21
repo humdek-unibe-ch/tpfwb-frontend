@@ -29,6 +29,7 @@ import { type TStyle } from '../../types/common/styles.types';
 import { PageContextProvider } from '../components/contexts/PageContext';
 import { PageModalProvider } from '../components/contexts/PageModalContext';
 import { PageContentRenderer } from '../components';
+import { AdminEditCornerButton } from '../components/shared/auth/AdminEditCornerButton';
 import { BranchNavigation } from '../components/frontend/navigation/BranchNavigation';
 import {
     resolveHolderRedirectPath,
@@ -290,6 +291,8 @@ export default function DynamicPageClient({
         </PageModalProvider>
     );
 
+    const editButton = <AdminEditCornerButton page={isPlaceholderData ? null : pageContent} />;
+
     // `open_in_modal`: render the page content inside a STANDARDIZED modal
     // overlay (same header for every page modal). The author controls only the
     // box size via `modal_width` / `modal_height` (default 80%, capped at 90%
@@ -297,30 +300,41 @@ export default function DynamicPageClient({
     // return to the previous page. Web-only — mobile renders a normal screen.
     if (isModal) {
         return (
-            <PageModal
-                title={stripHtmlTags(pageContent.title ?? '')}
-                width={pageContent.modal_width}
-                height={pageContent.modal_height}
-                onClose={closeModal}
-                dataLanguageChanging={isLanguageChanging}
-            >
-                {rendered}
-            </PageModal>
+            <>
+                <PageModal
+                    title={stripHtmlTags(pageContent.title ?? '')}
+                    width={pageContent.modal_width}
+                    height={pageContent.modal_height}
+                    onClose={closeModal}
+                    dataLanguageChanging={isLanguageChanging}
+                >
+                    {rendered}
+                </PageModal>
+                {editButton}
+            </>
         );
     }
 
     if (isHeadless) {
         return (
-            <div
-                className={`min-h-screen w-full page-content-transition ${
-                    isContentUpdating ? 'page-content-loading' : ''
-                }`}
-                data-language-changing={isLanguageChanging}
-            >
-                {rendered}
-            </div>
+            <>
+                <div
+                    className={`min-h-screen w-full page-content-transition ${
+                        isContentUpdating ? 'page-content-loading' : ''
+                    }`}
+                    data-language-changing={isLanguageChanging}
+                >
+                    {rendered}
+                </div>
+                {editButton}
+            </>
         );
     }
 
-    return <div data-language-changing={isLanguageChanging}>{rendered}</div>;
+    return (
+        <>
+            <div data-language-changing={isLanguageChanging}>{rendered}</div>
+            {editButton}
+        </>
+    );
 }

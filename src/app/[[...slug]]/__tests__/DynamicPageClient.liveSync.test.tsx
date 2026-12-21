@@ -30,7 +30,9 @@ const page = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
 }));
-vi.mock('../../../hooks/useAuth', () => ({ useAuth: () => ({ isAuthenticated: true }) }));
+vi.mock('../../../hooks/useAuth', () => ({
+    useAuth: () => ({ isAuthenticated: true, hasAdminAccess: () => true }),
+}));
 vi.mock('../../../hooks/useAppNavigation', () => ({ useAppNavigation: () => ({ navigation: null }) }));
 vi.mock('../../../hooks/usePageContentByPath', () => ({
     usePageContentByPath: () => ({
@@ -182,5 +184,17 @@ describe('DynamicPageClient under live sync', () => {
         rerender(<DynamicPageClient keyword="survey" initialPageId={12} path="/survey" />);
         expect(screen.queryByTestId('form-vanished-notice')).toBeNull();
         expect((screen.getByTestId('answer-2') as HTMLInputElement).value).toBe('kept');
+    });
+
+    it('the edit button follows the page answer', () => {
+        page.state.content = { ...payload([1]), can_edit: true };
+        const { rerender } = mount();
+
+        const link = screen.getByRole('link', { name: 'Edit this page in Admin' });
+        expect(link).toHaveAttribute('href', '/admin/pages/survey');
+
+        page.state.isPlaceholderData = true;
+        rerender(<DynamicPageClient keyword="survey" initialPageId={12} path="/survey" />);
+        expect(screen.queryByRole('link', { name: 'Edit this page in Admin' })).toBeNull();
     });
 });

@@ -16,7 +16,6 @@ import '@mantine/tiptap/styles.css';
 import { AppShell } from '@mantine/core';
 import { isDoubleWebHeaderPreset, resolveWebHeaderPreset } from '@tpfwb/shared';
 import { DebugMenu } from '../../components/shared/common/debug';
-import { AdminEditCornerButton } from '../../components/shared/auth/AdminEditCornerButton';
 import { PreviewModeIndicator } from '../../components/shared/common/PreviewModeIndicator';
 import { WebStartupRedirect } from '../../components/frontend/navigation/WebStartupRedirect';
 import { usePreviewMode } from '../../components/contexts/PreviewModeContext';
@@ -108,7 +107,6 @@ export default function SlugShell({
             </AppShell.Main>
 
             <DebugMenu />
-            <AdminEditCornerButton />
         </AppShell>
     );
 }
