@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The floating "Edit page" button is drawn only when the page answer says `can_edit`, and opens that page's keyword (F279)
+- The profile shows the account created day and the last login in the person's language and time zone (F724)
+- A reader of Participant activity has the page search and no "Tick all shown" / "Untick all shown" (F726)
 - Data source preview shows the first rows the page would read and asks for sample route values (D332); filters follow the column `valueType` (F721, F722)
 - Participant activity has its settings history; the activity log shows the server count, words for kind and client, and visible time in seconds (F716, F717)
 - Admin controls a person has no right to use are not drawn (D333)

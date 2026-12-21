@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.5.
-Last verified: 2026-12-18 (activity settings history, preview rows, column `valueType`).
+Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.6.
+Last verified: 2026-12-19 (`can_edit` on the page answer; `created_at` and `last_login` on user-data); 2026-12-18 (activity settings history, preview rows, column `valueType`).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 > **Routing.** All endpoints are reached by the browser through the
@@ -21,7 +21,7 @@ Source of truth: Controllers, JSON schemas, route definitions, and exported type
 
 | Method | Endpoint (Symfony)        | BFF route (browser-facing)              | Description                                            |
 |--------|---------------------------|-----------------------------------------|--------------------------------------------------------|
-| POST   | `/auth/login`             | `/api/auth/login`                       | User login with credentials. BFF sets `tpfwb_auth` + `tpfwb_refresh` httpOnly cookies; tokens are scrubbed from the response body. The login answer's `user.id` is the person's public id (UUID v4). `GET /auth/user-data` `id` is the same public id. |
+| POST   | `/auth/login`             | `/api/auth/login`                       | User login with credentials. BFF sets `tpfwb_auth` + `tpfwb_refresh` httpOnly cookies; tokens are scrubbed from the response body. The login answer's `user.id` is the person's public id (UUID v4). `GET /auth/user-data` `id` is the same public id. `created_at` is when the account was created (UTC, ISO 8601 with `Z`); `last_login` is the last completed sign-in in the same form, or `null` when there was none. Both are read fresh, not cached. |
 | POST   | `/auth/two-factor-verify` | `/api/auth/two-factor-verify`           | Verify 2FA. Body `{ challenge, code }`. The challenge is the opaque UUID from the login answer (`sessionStorage` `tpfwb.2fa.challenge`, query `?challenge=`). |
 | POST   | `/auth/reset-password`    | `/api/auth/reset-password`              | Set a new password. Body `{ token, password }`. The page is `/reset/{token}` (token only). |
 | GET    | `/validate/{token}`       | `/api/validate/{token}`                 | Read a validation token. The page is `/validate/{token}` (token only). |
@@ -35,7 +35,7 @@ Source of truth: Controllers, JSON schemas, route definitions, and exported type
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/pages/{keyword}` | Get public page content |
+| GET | `/pages/{keyword}` | Get public page content. `GET /pages/by-keyword/{keyword}` and `GET /pages/resolve` carry `can_edit` on `page`: whether this caller may edit the page in the admin (`admin.page.update` plus the update grant; `false` for a guest). |
 | GET | `/admin/pages` | Get all admin pages |
 | POST | `/admin/pages` | Create new page |
 | PUT | `/admin/pages/{keyword}` | Update page |
