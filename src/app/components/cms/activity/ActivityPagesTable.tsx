@@ -62,16 +62,17 @@ export function ActivityPagesTable({
                     value={search}
                     onChange={(e) => setSearch(e.currentTarget.value)}
                     style={{ minWidth: 240, flex: 1 }}
-                    disabled={readOnly}
                 />
-                <Group gap="xs">
-                    <Button size="xs" variant="light" onClick={tickShown} disabled={readOnly || shown.length === 0}>
-                        Tick all shown
-                    </Button>
-                    <Button size="xs" variant="default" onClick={untickShown} disabled={readOnly || shown.length === 0}>
-                        Untick all shown
-                    </Button>
-                </Group>
+                {!readOnly && (
+                    <Group gap="xs">
+                        <Button size="xs" variant="light" onClick={tickShown} disabled={shown.length === 0}>
+                            Tick all shown
+                        </Button>
+                        <Button size="xs" variant="default" onClick={untickShown} disabled={shown.length === 0}>
+                            Untick all shown
+                        </Button>
+                    </Group>
+                )}
             </Group>
             <Text size="sm" c="dimmed">{selectedIds.length} page(s) ticked</Text>
             <Table highlightOnHover verticalSpacing="xs">

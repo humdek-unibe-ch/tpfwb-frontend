@@ -283,6 +283,8 @@ export const WRITE_VERBS = [
     'assign',
     'duplicate',
     'move',
+    'tick',
+    'untick',
 ] as const;
 
 export type TWriteVerb = (typeof WRITE_VERBS)[number];
@@ -410,6 +412,12 @@ export const WRITE_CONTROL_RIGHTS: readonly IWriteControlRight[] = [
         pattern: /^publish( selected)?/,
         permission: 'admin.page_version.publish',
         reason: 'Publish on the Translations screen calls the existing page publish route',
+    },
+    {
+        screen: 'activity',
+        pattern: /^(tick all shown|untick all shown)$/,
+        permission: 'admin.activity.update',
+        reason: 'bulk tick of the participant-activity pages needs admin.activity.update',
     },
 ];
 

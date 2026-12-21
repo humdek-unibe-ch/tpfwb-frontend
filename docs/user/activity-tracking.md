@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: researchers and study operators who set up tracking in the CMS.
 Status: active.
 Applies to: TPF Workbench frontend Host Admin (`/admin/activity`, `/admin/activity/events`).
-Last verified: 2026-12-18 (activity settings history, activity log).
+Last verified: 2026-12-19 (a reader has the search and no tick buttons); 2026-12-18 (activity settings history, activity log).
 Source of truth: `/admin/activity` UI, section setting `track_clicks`, profile switch, `POST /activity/events`.
 
 ## Set it up before your study starts
@@ -25,7 +25,7 @@ Open **Users → Participant activity** (`/admin/activity`). The red warning at 
 2. **Record** — Time on pages and/or Clicks on marked sections (each has its own checkbox).
 3. **Who** — All signed-in users, or only members of groups marked **Track activity of members**.
 4. **Personal choice** — Always on (no switch), they switch it on (opt-in), or they switch it off (opt-out).
-5. **Pages** — All pages except the ones ticked, or only the ticked pages. Search by keyword or title, use **Tick all shown** / **Untick all shown**, then **Save**.
+5. **Pages** — All pages except the ones ticked, or only the ticked pages. A person with the update right searches by keyword or title, uses **Tick all shown** / **Untick all shown**, then **Save**. A reader sees the settings, the search and the history; the tick buttons are not drawn, and the page checkboxes stay visible and disabled.
 
 **Keep data for** sets retention in days (`0` = forever). Older events are removed by the daily retention job.
 

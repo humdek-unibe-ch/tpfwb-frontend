@@ -99,8 +99,10 @@ describe('ActivitySetupPage', () => {
         renderWithProviders(<ActivitySetupPage />);
 
         expect(screen.queryByRole('button', { name: /^Save$/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Tick all shown' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Untick all shown' })).not.toBeInTheDocument();
+        expect(screen.getByLabelText(/Search pages/i)).toBeEnabled();
         expect(screen.getByRole('checkbox', { name: /Record participant activity/i })).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Tick all shown' })).toBeDisabled();
     });
 
     it('a reader has the history and no Save', () => {
