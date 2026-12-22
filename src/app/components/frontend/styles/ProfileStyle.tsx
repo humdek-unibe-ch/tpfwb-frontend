@@ -481,7 +481,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
             shadow={cardShadow}
         >
             {!useAccordion && (
-            <Title order={3} mb="md">{accountInfoTitle}</Title>
+            <Title order={3} mb="md" style={{ overflowWrap: 'anywhere', hyphens: 'auto' }}>{accountInfoTitle}</Title>
             )}
             <Stack gap="sm">
                 <Group>
@@ -521,7 +521,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
             shadow={cardShadow}
         >
             {!useAccordion && (
-            <Title order={3} mb="sm">{nameChangeTitle}</Title>
+            <Title order={3} mb="sm" style={{ overflowWrap: 'anywhere', hyphens: 'auto' }}>{nameChangeTitle}</Title>
             )}
             <HtmlContent html={nameChangeDescription} className="mb-md text-dimmed" />
 
@@ -563,7 +563,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
             shadow={cardShadow}
         >
             {!useAccordion && (
-            <Title order={3} mb="sm">{passwordResetTitle}</Title>
+            <Title order={3} mb="sm" style={{ overflowWrap: 'anywhere', hyphens: 'auto' }}>{passwordResetTitle}</Title>
             )}
             <HtmlContent html={passwordResetDescription} className="mb-md text-dimmed" />
 
@@ -626,7 +626,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
             shadow={cardShadow}
         >
             {!useAccordion && (
-            <Title order={3} mb="sm">{timezoneChangeTitle}</Title>
+            <Title order={3} mb="sm" style={{ overflowWrap: 'anywhere', hyphens: 'auto' }}>{timezoneChangeTitle}</Title>
             )}
             <HtmlContent html={timezoneChangeDescription} className="mb-md text-dimmed" />
 
@@ -674,7 +674,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
             shadow={cardShadow}
         >
             {!useAccordion && (
-            <Title order={3} mb="sm">{communicationTitle}</Title>
+            <Title order={3} mb="sm" style={{ overflowWrap: 'anywhere', hyphens: 'auto' }}>{communicationTitle}</Title>
             )}
             <HtmlContent html={communicationDescription} className="mb-md text-dimmed" />
 
@@ -781,7 +781,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
             shadow={cardShadow}
         >
             {!useAccordion && (
-            <Title order={3} mb="sm" c="red">{deleteTitle}</Title>
+            <Title order={3} mb="sm" c="red" style={{ overflowWrap: 'anywhere', hyphens: 'auto' }}>{deleteTitle}</Title>
             )}
             <HtmlContent html={deleteDescription} className="mb-md text-dimmed" />
 
@@ -836,7 +836,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
             <Paper p="lg" radius="md" withBorder>
                 <Group>
                     <IconUser size={32} />
-                        <Title order={2}>{profileTitle}</Title>
+                        <Title order={2} style={{ overflowWrap: 'anywhere', hyphens: 'auto' }}>{profileTitle}</Title>
                     </Group>
                 </Paper>
             )}
@@ -921,6 +921,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
             <Modal
                 opened={deleteModalOpen}
                 onClose={() => setDeleteModalOpen(false)}
+                closeButtonProps={{ 'aria-label': t('web.form_list.close') }}
                 title={deleteTitle}
                 centered
             >

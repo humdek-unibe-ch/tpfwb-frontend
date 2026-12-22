@@ -14,8 +14,9 @@ SPDX-License-Identifier: MPL-2.0
 import type { Page } from '@playwright/test';
 import { PARTICIPANT_EMAIL, personaPassword } from '../utils/access';
 import { qaEnv } from '../utils/env';
-import { waitUntilSettled } from '../utils/formList';
+import { apiGet, waitUntilSettled } from '../utils/formList';
 import { loginAs } from '../utils/loginAs';
+import { setLanguage } from '../utils/cmsApps';
 import { expect, pageShots, test } from '../utils/shots';
 
 async function chooseGerman(page: Page): Promise<void> {
@@ -29,6 +30,10 @@ test.describe('golden: the profile cards on a phone and on desktop', () => {
         test.setTimeout(180_000);
         const shots = pageShots(page);
         await loginAs(page, PARTICIPANT_EMAIL, personaPassword(), qaEnv().loginKeyword);
+        const account = await apiGet(page, '/api/auth/user-data');
+        expect(account.status, 'GET the participant account').toBe(200);
+        const previousLanguage = (account.json as { data?: { language?: { id?: number } } } | null)?.data?.language?.id;
+        expect(previousLanguage, 'the account data names its language').toEqual(expect.any(Number));
         await page.goto('/profile');
         await waitUntilSettled(page);
         await chooseGerman(page);
@@ -49,6 +54,14 @@ test.describe('golden: the profile cards on a phone and on desktop', () => {
             const box = await cards.nth(index).boundingBox();
             expect(box, `card ${index} is on screen at phone width`).not.toBeNull();
             phoneBoxes.push(box as { x: number; y: number });
+            const heading = cards.nth(index).getByRole('heading').first();
+            if ((await heading.count()) > 0) {
+                const widths = await heading.evaluate((element) => ({
+                    scrollWidth: element.scrollWidth,
+                    clientWidth: element.clientWidth,
+                }));
+                expect(widths.scrollWidth, `card ${index} heading fits its box`).toBeLessThanOrEqual(widths.clientWidth);
+            }
         }
         const phoneX = phoneBoxes[0].x;
         for (const box of phoneBoxes) {
@@ -65,5 +78,6 @@ test.describe('golden: the profile cards on a phone and on desktop', () => {
         expect(Math.abs((first as { y: number }).y - (second as { y: number }).y), 'two cards share a row on desktop').toBeLessThan(8);
         expect((second as { x: number }).x, 'the second card sits to the right of the first').toBeGreaterThan((first as { x: number }).x + 20);
         await shots.take('profile', 'desktop', 'two-column-setting');
+        await setLanguage(page, previousLanguage as number);
     });
 });
