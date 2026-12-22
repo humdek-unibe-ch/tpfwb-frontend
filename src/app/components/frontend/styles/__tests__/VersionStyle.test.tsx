@@ -126,7 +126,7 @@ describe('VersionStyle', () => {
         expect(screen.getByRole('tab', { name: 'Frameworks (2)' })).toBeInTheDocument();
     });
 
-    it('draws nothing without a heading when the field is empty, and nothing without about', () => {
+    it('draws the system text when a field is empty, and nothing without about', () => {
         const { rerender } = renderWithProviders(
             <VersionStyle
                 style={makeStyle({
@@ -138,9 +138,9 @@ describe('VersionStyle', () => {
                 cssClass=""
             />,
         );
-        expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
-        expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-        expect(screen.getByRole('tab', { name: '(2)' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'About this platform' })).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Filter' })).toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: 'Frameworks (2)' })).toBeInTheDocument();
 
         rerender(<VersionStyle style={makeStyle({ about: undefined })} cssClass="" />);
         expect(screen.queryByText(PRODUCT_LINE)).not.toBeInTheDocument();

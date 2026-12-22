@@ -61,7 +61,7 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
     const open_in_new_tab = style.open_in_new_tab?.content;    const label_cancel = style.label_cancel?.content;
     const confirmation_title = style.confirmation_title?.content;
     const confirmation_continue = style.confirmation_continue?.content;
-    const confirmation_message = parse(DOMPurify.sanitize((style as { confirmation_message?: { content?: string } }).confirmation_message?.content as string));
+    const confirmation_message = parse(DOMPurify.sanitize((style as { confirmation_message?: { content?: string } }).confirmation_message?.content || t('web.button.confirmation_message')));
 
     // Modal state
     const [confirmationOpened, setConfirmationOpened] = useState(false);
@@ -170,6 +170,7 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
             <Modal
                 opened={confirmationOpened}
                 onClose={() => setConfirmationOpened(false)}
+                closeButtonProps={{ 'aria-label': t('web.form_list.close') }}
                 title={confirmation_title ? renderRichInline(confirmation_title) : confirmation_title}
                 centered
                 size="md"

@@ -147,8 +147,9 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
 
     // Extract button configuration (btn_update_label/btn_update_color are record-only)
     const saveLabel = style.btn_save_label?.content || t('web.form_style.save');
-    const updateLabel = recordStyle.btn_update_label?.content || saveLabel || t('web.form_style.update');
-    const cancelLabel = style.btn_cancel_label?.content;
+    const updateLabel = recordStyle.btn_update_label?.content || style.btn_save_label?.content || t('web.form_style.update');
+    // Every form offers Cancel; an empty label takes the system text.
+    const cancelLabel = style.btn_cancel_label?.content || t('web.form_style.cancel');
     const cancelUrl = style.btn_cancel_url?.content;
 
     // Extract button styling
@@ -725,7 +726,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             }
 
             // The envelope's `message` when it is a text of its own, never a bare HTTP reason phrase.
-            const errorMessage = getApiErrorText(error) ?? alertError ?? t('web.form_style.submit_failed');
+            const errorMessage = getApiErrorText(error) ?? (alertError || t('web.form_style.submit_failed'));
 
             setSubmitError(errorMessage);
         } finally {
@@ -778,8 +779,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
 
     // Helper function to render buttons in correct order
     const renderButtons = useCallback(() => {
-        // A form inside a list always offers Cancel: it is how a person leaves the dialog.
-        const cancelButton = (cancelLabel || cancelUrl || insideList) ? (
+        const cancelButton = (
             <Button
                 key="cancel"
                 type="button"
@@ -790,9 +790,9 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                 color={cancelColor}
                 disabled={isSubmitting}
             >
-                {cancelLabel || t('web.form_style.cancel')}
+                {cancelLabel}
             </Button>
-        ) : null;
+        );
 
         const saveButton = (
             <Button
@@ -813,11 +813,11 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
         const ordered = buttonsOrder === 'cancel-save'
             ? [cancelButton, saveButton]
             : [saveButton, cancelButton];
-        return ordered.filter(Boolean);
+        return ordered;
     }, [
         buttonSize, buttonRadius, buttonVariant, cancelColor, saveColor, updateColor,
-        isSubmitting, pageId, effectiveIsUpdate, insideList, handleCancel, cancelLabel, cancelUrl,
-        updateLabel, saveLabel, buttonsOrder, t,
+        isSubmitting, pageId, effectiveIsUpdate, handleCancel, cancelLabel,
+        updateLabel, saveLabel, buttonsOrder,
     ]);
 
     // Function to get field value from existing form data
@@ -1039,6 +1039,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             <Modal
                 opened={confirmOpen}
                 onClose={() => setConfirmOpen(false)}
+                closeButtonProps={{ 'aria-label': t('web.form_list.close') }}
                 centered
                 size="sm"
                 title={formTitle ? parse(sanitizeHtmlForInline(formTitle)) : undefined}
@@ -1047,7 +1048,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                     <Text>{stripHtmlTags(confirmMessage)}</Text>
                     <Group justify="flex-end">
                         <Button variant="default" onClick={() => setConfirmOpen(false)}>
-                            {cancelLabel || t('web.form_style.cancel')}
+                            {cancelLabel}
                         </Button>
                         <Button
                             color={effectiveIsUpdate ? updateColor : saveColor}

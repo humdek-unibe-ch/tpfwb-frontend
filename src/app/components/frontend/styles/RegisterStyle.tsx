@@ -59,10 +59,10 @@ const RegisterStyle: React.FC<IRegisterStyleProps> = ({ style, styleProps, cssCl
     // CMS-managed labels for the previously hardcoded registration UI text.
     // The `fields` bag is dynamically typed (IContentField<unknown>), so the
     // fallback is narrowed to a string like the other content reads.
-    const labelCode = style.label_code?.content ?? (style.fields?.label_code?.content as string | undefined) ?? t('web.register.validation_code');
-    const codePlaceholder = style.code_placeholder?.content ?? (style.fields?.code_placeholder?.content as string | undefined) ?? t('web.register.enter_code');
-    const labelGoHome = style.label_go_home?.content ?? (style.fields?.label_go_home?.content as string | undefined) ?? t('web.register.go_home');
-    const labelGoToLogin = style.label_go_to_login?.content ?? (style.fields?.label_go_to_login?.content as string | undefined) ?? t('web.register.go_login');
+    const labelCode = style.label_code?.content || (style.fields?.label_code?.content as string | undefined) || t('web.register.validation_code');
+    const codePlaceholder = style.code_placeholder?.content || (style.fields?.code_placeholder?.content as string | undefined) || t('web.register.enter_code');
+    const labelGoHome = style.label_go_home?.content || (style.fields?.label_go_home?.content as string | undefined) || t('web.register.go_home');
+    const labelGoToLogin = style.label_go_to_login?.content || (style.fields?.label_go_to_login?.content as string | undefined) || t('web.register.go_login');
 
     // Backend is source of truth: open_registration === '1' => open registration
     // (no code). '0' or missing => a validation code is required.

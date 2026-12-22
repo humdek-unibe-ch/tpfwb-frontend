@@ -25,14 +25,14 @@ const TwoFactorAuthStyle: React.FC<ITwoFactorAuthStyleProps> = ({ style, stylePr
     const alertFail = style.alert_fail?.content || t('web.two_factor_auth.invalid_verification_code');
     const titleRaw = style.title?.content;
     const title = titleRaw ? renderRichInline(titleRaw) : t('web.login_style.two_factor_title');
-    const textMd = style.text_md?.content;
+    const textMd = style.text_md?.content || t('web.two_factor_auth.text');
     const labelExpiration2fa = style.label_expiration_2fa?.content;
     const labelCode = style.label_code?.content;
 
     const {
         code, timer, isLoading, errorMessage, inputsRef,
         handleInputChange, handleKeyDown, handlePaste, submitCode, goToLogin,
-    } = useTwoFactorAuth({ fallbackErrorMessage: alertFail, rateLimitMessage: style.alert_rate_limited?.content });
+    } = useTwoFactorAuth({ fallbackErrorMessage: alertFail, rateLimitMessage: style.alert_rate_limited?.content || t('web.login_style.alert_rate_limited', { minutes: '{minutes}' }) });
 
     const allFilled = code.every(d => d);
 

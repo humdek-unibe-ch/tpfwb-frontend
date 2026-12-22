@@ -55,29 +55,29 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
     const completeValidationMutation = useCompleteValidationMutation();
 
     // Extract form configuration from style
-    const title = style.title?.content;
-    const subtitle = style.subtitle?.content;
+    const title = style.title?.content || t('web.validate.title');
+    const subtitle = style.subtitle?.content || t('web.validate.subtitle');
     const labelName = style.label_name?.content || t('web.validate.name');
     const labelPw = style.label_pw?.content || t('web.login_style.label_password');
     const labelPwConfirm = style.label_pw_confirm?.content || t('web.validate.confirm_password');
     const labelActivate = style.label_activate?.content || t('web.validate.activate');
     const alertFail = style.alert_fail?.content || t('web.validate.validation_failed');
     const alertSuccess = style.alert_success?.content || t('web.validate.validation_successful');
-    const namePlaceholder = style.name_placeholder?.content;
+    const namePlaceholder = style.name_placeholder?.content || t('web.validate.name_placeholder');
     const nameDescription = style.name_description?.content;
-    const pwPlaceholder = style.pw_placeholder?.content;
-    const anonymousUserNameDescription = style.anonymous_user_name_description?.content;
+    const pwPlaceholder = style.pw_placeholder?.content || t('web.validate.password_placeholder');
+    const anonymousUserNameDescription = style.anonymous_user_name_description?.content || t('web.validate.name_visible');
 
     // Activation lifecycle status text users see after the registration email
     // (CMS-managed; fall back to the previous hardcoded English copy). The
     // dynamically typed `fields` bag fallback is narrowed to a string.
-    const loadingTitle = style.loading_title?.content ?? (style.fields?.loading_title?.content as string | undefined) ?? t('web.validate.validating_link');
-    const loadingText = style.loading_text?.content ?? (style.fields?.loading_text?.content as string | undefined) ?? t('web.validate.please_wait_while_we');
-    const errorTitle = style.error_title?.content ?? (style.fields?.error_title?.content as string | undefined) ?? t('web.validate.invalid_validation_link');
-    const errorHeading = style.error_heading?.content ?? (style.fields?.error_heading?.content as string | undefined) ?? t('web.validate.account_validation_failed');
-    const errorText = style.error_text?.content ?? (style.fields?.error_text?.content as string | undefined) ?? t('web.validate.validation_link_invalid_has');
-    const successTitle = style.success_title?.content ?? (style.fields?.success_title?.content as string | undefined) ?? t('web.form_style.alert_success_title');
-    const redirectText = style.redirect_text?.content ?? (style.fields?.redirect_text?.content as string | undefined) ?? t('web.validate.redirecting_login_s', { seconds: redirectCountdown });
+    const loadingTitle = style.loading_title?.content || (style.fields?.loading_title?.content as string | undefined) || t('web.validate.validating_link');
+    const loadingText = style.loading_text?.content || (style.fields?.loading_text?.content as string | undefined) || t('web.validate.please_wait_while_we');
+    const errorTitle = style.error_title?.content || (style.fields?.error_title?.content as string | undefined) || t('web.validate.invalid_validation_link');
+    const errorHeading = style.error_heading?.content || (style.fields?.error_heading?.content as string | undefined) || t('web.validate.account_validation_failed');
+    const errorText = style.error_text?.content || (style.fields?.error_text?.content as string | undefined) || t('web.validate.validation_link_invalid_has');
+    const successTitle = style.success_title?.content || (style.fields?.success_title?.content as string | undefined) || t('web.form_style.alert_success_title');
+    const redirectText = style.redirect_text?.content || (style.fields?.redirect_text?.content as string | undefined) || t('web.validate.redirecting_login_s', { seconds: redirectCountdown });
 
     // Form configuration fields
     const _formName = style.name?.content || 'validate_form';

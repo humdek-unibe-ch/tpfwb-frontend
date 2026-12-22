@@ -145,7 +145,7 @@ const ResetPasswordStyle: React.FC<IResetPasswordStyleProps> = ({ style, stylePr
             // so showing it reveals nothing; any other error stays generic.
             const retryAfter = getRateLimitRetryAfter(err);
             if (retryAfter !== null) {
-                setLockoutMessage(formatRateLimitMessage(style.alert_rate_limited?.content, retryAfter));
+                setLockoutMessage(formatRateLimitMessage(style.alert_rate_limited?.content || t('web.reset_password_style.alert_rate_limited', { minutes: '{minutes}' }), retryAfter));
             } else {
                 setIsSubmitted(true);
             }
