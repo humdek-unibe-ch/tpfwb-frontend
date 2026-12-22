@@ -392,7 +392,7 @@ export function HeaderSearch({
                 <ActionIcon variant="subtle" aria-label={t('web.form_list.search')} onClick={open}>
                     <IconSearch size={18} />
                 </ActionIcon>
-                <Modal opened={opened} onClose={close} title={t('web.form_list.search')} centered size="md">
+                <Modal opened={opened} onClose={close} closeButtonProps={{ 'aria-label': t('web.form_list.close') }} title={t('web.form_list.search')} centered size="md">
                     <Stack gap="sm">
                         <HeaderSearchField
                             query={query}

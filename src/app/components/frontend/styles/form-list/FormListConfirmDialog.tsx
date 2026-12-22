@@ -6,6 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import type { ReactNode } from 'react';
 import { Button, Group, Modal, Stack } from '@mantine/core';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 interface IFormListConfirmDialogProps {
     opened: boolean;
@@ -43,10 +44,12 @@ export function FormListConfirmDialog({
     onConfirm,
     onCancel,
 }: IFormListConfirmDialogProps) {
+    const t = useSystemText();
     return (
         <Modal
             opened={opened}
             onClose={busy ? () => undefined : onCancel}
+            closeButtonProps={{ 'aria-label': t('web.form_list.close') }}
             title={title}
             centered
             size="sm"

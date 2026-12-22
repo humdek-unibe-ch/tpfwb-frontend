@@ -130,6 +130,7 @@ export function BurgerMenuClient({ initialHeaderMenu = null }: IBurgerMenuClient
             <Drawer
                 opened={opened}
                 onClose={close}
+                closeButtonProps={{ 'aria-label': t('web.form_list.close') }}
                 title={t('web.burger_menu_client.menu')}
                 position="right"
                 size="xs"
