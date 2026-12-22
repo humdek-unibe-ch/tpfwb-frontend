@@ -7,7 +7,8 @@
 # plugin-runtime-check.yml, which owns tsc + build + host-singleton).
 # On every PR to main it runs:
 #   1. License headers.
-#   2. Vitest unit/component tests (jsdom + Testing Library + MSW). MSW is
+#   2. Type check (`npm run tsc`) and lint (`npm run lint -- --max-warnings=0`).
+#   3. Vitest unit/component tests (jsdom + Testing Library + MSW). MSW is
 #      configured with onUnhandledRequest: 'error', so any real outbound
 #      request fails the run (canonical Testing Rule 30). It includes the
 #      route contract test, which reads the backend's generated route table
@@ -52,6 +53,12 @@ jobs:
 
       - name: License headers
         run: npm run headers:check
+
+      - name: Type check
+        run: npm run tsc
+
+      - name: Lint
+        run: npm run lint -- --max-warnings=0
 
       # The route contract test (src/config/__tests__/api-route-contract.test.ts,
       # F239) compares api.config.ts with the backend's generated route table.
