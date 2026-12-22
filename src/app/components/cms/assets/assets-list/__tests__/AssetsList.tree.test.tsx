@@ -7,6 +7,7 @@ import { openFilterCards } from '../../../../../../test-utils/openFilterCards';
 import { screen, within, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
+import { NO_MENU_TRANSITIONS } from '../../../../../../test-utils/mantineTestTheme';
 import { PERMISSIONS } from '../../../../../../types/auth/jwt-payload.types';
 import type { IAssetFolder, IAssetsListParams } from '../../../../../../api/admin/asset.api';
 
@@ -113,7 +114,7 @@ const openMenu = async (name: string) => {
     await userEvent.click(screen.getByRole('button', { name: `Actions for folder ${name}` }));
 };
 // jsdom has no layout and Mantine's menu stays `display: none` while it fades in, so menu items are found as hidden.
-const menuItem = (name: string) => screen.findByRole('menuitem', { name, hidden: true });
+const menuItem = (name: string) => screen.getByRole('menuitem', { name, hidden: true });
 const menuItemNames = () => screen.queryAllByRole('menuitem', { hidden: true }).map((item) => item.textContent);
 /** A server refusal, shaped like the one axios rejects with. */
 /** A refusal in the error contract: a code in `error`, the sentence for a person in `message`. */
@@ -135,7 +136,7 @@ describe('AssetsList folder tree', () => {
 
     describe('opening folders', () => {
         it('lists the top-level folders with what they hold, then the assets in no folder', () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             expect(screen.getByText('Team')).toBeInTheDocument();
             expect(screen.getByText('1 folder · 3 assets')).toBeInTheDocument();
@@ -148,7 +149,7 @@ describe('AssetsList folder tree', () => {
         });
 
         it('asks for the assets of a folder only when it is first opened, and opens several folders at once', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
             expect(requestedFolders()).not.toContain(10);
             expect(toggle('Team')).toHaveAttribute('aria-expanded', 'false');
 
@@ -168,7 +169,7 @@ describe('AssetsList folder tree', () => {
         });
 
         it('opens and closes with the keyboard and with a click on the row', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             toggle('Team').focus();
             await userEvent.keyboard('{Enter}');
@@ -184,7 +185,7 @@ describe('AssetsList folder tree', () => {
         });
 
         it('says an empty folder is empty', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await userEvent.click(toggle('Courses'));
 
@@ -192,7 +193,7 @@ describe('AssetsList folder tree', () => {
         });
 
         it('shows 50 assets of a folder at a time and a "Show more" row for the rest', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
             await userEvent.click(toggle('Team'));
             expect(screen.queryByText('qa-in-team-3')).not.toBeInTheDocument();
 
@@ -205,7 +206,7 @@ describe('AssetsList folder tree', () => {
 
     describe('searching', () => {
         it('shows flat results from every folder, and the folder link leaves the search and opens the path', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             fireEvent.change(screen.getByRole('textbox', { name: 'Search assets' }), { target: { value: 'found' } });
             fireEvent.click(screen.getByRole('button', { name: /Apply/ }));
@@ -222,7 +223,7 @@ describe('AssetsList folder tree', () => {
         });
 
         it('counts every asset in the header', () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             expect(screen.getByLabelText('42 assets')).toHaveTextContent('42');
         });
@@ -230,10 +231,10 @@ describe('AssetsList folder tree', () => {
 
     describe('renaming a folder in place', () => {
         it('saves the new name with Enter', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Team');
-            await userEvent.click(await menuItem('Rename'));
+            await userEvent.click(menuItem('Rename'));
             const input = screen.getByRole('textbox', { name: 'Name of folder Team' });
             await userEvent.clear(input);
             await userEvent.type(input, 'Staff{Enter}');
@@ -244,10 +245,10 @@ describe('AssetsList folder tree', () => {
 
         it('keeps the input open and shows the server message when a sibling has the name', async () => {
             mocks.saveFolder.mockRejectedValue(refusal(409, 'A folder named "Courses" already exists here.'));
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Team');
-            await userEvent.click(await menuItem('Rename'));
+            await userEvent.click(menuItem('Rename'));
             const input = screen.getByRole('textbox', { name: 'Name of folder Team' });
             await userEvent.clear(input);
             await userEvent.type(input, 'courses{Enter}');
@@ -257,10 +258,10 @@ describe('AssetsList folder tree', () => {
         });
 
         it('cancels with Escape without saving', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Team');
-            await userEvent.click(await menuItem('Rename'));
+            await userEvent.click(menuItem('Rename'));
             await userEvent.type(screen.getByRole('textbox', { name: 'Name of folder Team' }), 'x{Escape}');
 
             expect(screen.queryByRole('textbox', { name: /Name of folder/ })).not.toBeInTheDocument();
@@ -270,7 +271,7 @@ describe('AssetsList folder tree', () => {
 
     describe('creating folders', () => {
         it('"New folder" names a top-level folder in a row of the table', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await userEvent.click(screen.getByRole('button', { name: 'New folder' }));
             await userEvent.type(screen.getByRole('textbox', { name: 'Name of the new folder' }), 'Archive{Enter}');
@@ -279,10 +280,10 @@ describe('AssetsList folder tree', () => {
         });
 
         it('"New subfolder" opens the folder and names the subfolder inside it', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Courses');
-            await userEvent.click(await menuItem('New subfolder'));
+            await userEvent.click(menuItem('New subfolder'));
             await userEvent.type(screen.getByRole('textbox', { name: 'Name of the new folder' }), 'Week 1{Enter}');
 
             await waitFor(() => expect(mocks.saveFolder).toHaveBeenCalledWith({ folder: { name: 'Week 1', parent_id: 12 } }));
@@ -291,10 +292,10 @@ describe('AssetsList folder tree', () => {
 
         it('"Upload here" asks the page to open the upload form on that folder', async () => {
             const onUploadToFolder = vi.fn();
-            renderWithProviders(<AssetsList onUploadToFolder={onUploadToFolder} />);
+            renderWithProviders(<AssetsList onUploadToFolder={onUploadToFolder} />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Team');
-            await userEvent.click(await menuItem('Upload here'));
+            await userEvent.click(menuItem('Upload here'));
 
             expect(onUploadToFolder).toHaveBeenCalledWith(10);
         });
@@ -302,10 +303,10 @@ describe('AssetsList folder tree', () => {
 
     describe('moving', () => {
         it('moves a folder to the folder picked and does not offer the folder or its subfolders', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Team');
-            await userEvent.click(await menuItem('Move to...'));
+            await userEvent.click(menuItem('Move to...'));
             const dialog = await screen.findByRole('dialog');
             const picker = within(dialog).getByLabelText('Move to');
             await userEvent.click(picker);
@@ -320,12 +321,12 @@ describe('AssetsList folder tree', () => {
         });
 
         it('moves a folder to the top level with "No folder"', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Photos').catch(() => undefined);
             await userEvent.click(toggle('Team'));
             await openMenu('Photos');
-            await userEvent.click(await menuItem('Move to...'));
+            await userEvent.click(menuItem('Move to...'));
             const dialog = await screen.findByRole('dialog');
             const picker = within(dialog).getByLabelText('Move to');
             await userEvent.click(picker);
@@ -337,7 +338,7 @@ describe('AssetsList folder tree', () => {
         });
 
         it('still moves the selected assets from the bulk bar, to the folder picked', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await userEvent.click(screen.getByRole('checkbox', { name: 'Select qa-loose' }));
             await userEvent.click(within(screen.getByRole('region', { name: 'Bulk actions' })).getByRole('button', { name: /Move to folder/ }));
@@ -354,11 +355,11 @@ describe('AssetsList folder tree', () => {
 
     describe('deleting a folder', () => {
         it('cannot delete a folder with content and says why', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Team');
 
-            const item = await menuItem('Delete');
+            const item = menuItem('Delete');
             expect(item).toHaveAttribute('data-disabled', 'true');
             await userEvent.click(item);
             expect(mocks.deleteFolder).not.toHaveBeenCalled();
@@ -367,10 +368,10 @@ describe('AssetsList folder tree', () => {
         });
 
         it('deletes an empty folder after confirming', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Courses');
-            const item = await menuItem('Delete');
+            const item = menuItem('Delete');
             expect(item).not.toHaveAttribute('data-disabled');
             await userEvent.click(item);
             const dialog = await screen.findByRole('dialog');
@@ -382,10 +383,10 @@ describe('AssetsList folder tree', () => {
 
         it('shows the server message when it refuses (the folder holds assets this user cannot see)', async () => {
             mocks.deleteFolder.mockRejectedValue(refusal(409, 'The folder is not empty.'));
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Courses');
-            await userEvent.click(await menuItem('Delete'));
+            await userEvent.click(menuItem('Delete'));
             const dialog = await screen.findByRole('dialog');
             await userEvent.click(within(dialog).getByRole('button', { name: 'Delete folder' }));
 
@@ -396,27 +397,27 @@ describe('AssetsList folder tree', () => {
     describe('permissions', () => {
         it('shows only the folder actions the caller may use', async () => {
             hasPermission.mockImplementation((permission: string) => permission === PERMISSIONS.ADMIN_ASSET_UPDATE);
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             expect(screen.queryByRole('button', { name: 'New folder' })).not.toBeInTheDocument();
             await openMenu('Courses');
 
-            await menuItem('Rename');
+            menuItem('Rename');
             expect(menuItemNames()).toEqual(['Rename', 'Move to...', 'Set access...']);
         });
 
         it('shows History in the folder menu for a reader', async () => {
             hasPermission.mockImplementation((permission: string) => permission === PERMISSIONS.ADMIN_ASSET_READ);
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             await openMenu('Courses');
-            await menuItem('History');
+            menuItem('History');
             expect(menuItemNames()).toEqual(['History']);
         });
 
         it('has no folder menu when the caller holds no asset rights', () => {
             hasPermission.mockReturnValue(false);
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
 
             expect(screen.queryByRole('button', { name: /Actions for folder/ })).not.toBeInTheDocument();
         });
@@ -424,7 +425,7 @@ describe('AssetsList folder tree', () => {
 
     describe('bulk actions across open folders', () => {
         it('works the bulk rights out from every selected asset, whichever folder it is in', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
             await userEvent.click(toggle('Team'));
 
             await userEvent.click(screen.getByRole('checkbox', { name: 'Select qa-loose' }));
@@ -440,7 +441,7 @@ describe('AssetsList folder tree', () => {
         });
 
         it('deletes the selected assets after confirming', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
             await userEvent.click(toggle('Team'));
 
             await userEvent.click(screen.getByRole('checkbox', { name: 'Select qa-in-team' }));
@@ -455,7 +456,7 @@ describe('AssetsList folder tree', () => {
         // The selection keeps the assets as they were when ticked, so after a group
         // change the bulk bar must not go on offering what those old copies say.
         it('clears the selection after groups were added, so nothing is offered from the old groups', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
             await userEvent.click(screen.getByRole('checkbox', { name: 'Select qa-loose' }));
             await userEvent.click(within(screen.getByRole('region', { name: 'Bulk actions' })).getByRole('button', { name: 'Add groups' }));
 
@@ -472,7 +473,7 @@ describe('AssetsList folder tree', () => {
 
         it('keeps the selection when the group change fails', async () => {
             mocks.bulkGroups.mockRejectedValue(refusal(403, 'Not allowed'));
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
             await userEvent.click(screen.getByRole('checkbox', { name: 'Select qa-loose' }));
             await userEvent.click(within(screen.getByRole('region', { name: 'Bulk actions' })).getByRole('button', { name: 'Add groups' }));
 
@@ -487,7 +488,7 @@ describe('AssetsList folder tree', () => {
         });
 
         it('clears the selection when the filters change', async () => {
-            renderWithProviders(<AssetsList />);
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
             await userEvent.click(screen.getByRole('checkbox', { name: 'Select qa-loose' }));
             expect(screen.getByRole('region', { name: 'Bulk actions' })).toBeInTheDocument();
 
