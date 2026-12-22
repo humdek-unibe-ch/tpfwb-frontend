@@ -19,7 +19,8 @@ import {
     Card,
     Modal,
     Accordion,
-    Switch
+    Switch,
+    SimpleGrid
 } from '@mantine/core';
 import { IconUser, IconKey, IconTrash, IconAlertTriangle, IconCheck, IconX, IconClock, IconBell } from '@tabler/icons-react';
 import { useAuthUser } from '../../../../hooks/useUserData';
@@ -36,6 +37,7 @@ import { type IProfileStyle } from '../../../../types/common/styles.types';
 import { sanitizeHtmlForInline } from '../../../../utils/html-sanitizer.utils';
 import { getApiErrorText } from '../../../../utils/mutation-error-handler';
 import { formatVisitorDate } from '../../../../utils/date-time.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 /**
  * Helper component to render HTML content safely
@@ -67,9 +69,10 @@ interface IProfileStyleProps {
  * with sections for user information display, name change (the username cannot be changed), password reset, and account deletion
  */
 const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     const { user, isLoading: userLoading } = useAuthUser();
 
-    // Timezone lookups
+    // Zone lookups
     const timezoneLookups = useLookupsByType('timezones');
 
     // Mutations
@@ -140,95 +143,95 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
     const receivesEmailsValue = communicationPending.receivesEmails ?? user?.receivesEmails ?? true;
 
     // Extract field values
-    const profileTitle = style.profile_title?.content || 'My Profile';
+    const profileTitle = style.profile_title?.content || t('web.profile.my_profile');
 
     // User info labels
-    const accountInfoTitle = style.profile_account_info_title?.content || 'Account Information';
-    const labelEmail = style.profile_label_email?.content || 'Email';
-    const labelUsername = style.profile_label_username?.content || 'Username';
-    const labelName = style.profile_label_name?.content || 'Full Name';
-    const labelCreated = style.profile_label_created?.content || 'Account Created';
-    const labelLastLogin = style.profile_label_last_login?.content || 'Last Login';
-    const labelTimezone = style.profile_label_timezone?.content || 'Timezone';
+    const accountInfoTitle = style.profile_account_info_title?.content || t('web.profile.account_information');
+    const labelEmail = style.profile_label_email?.content || t('web.profile.email');
+    const labelUsername = style.profile_label_username?.content || t('web.profile.username');
+    const labelName = style.profile_label_name?.content || t('web.profile.full_name');
+    const labelCreated = style.profile_label_created?.content || t('web.profile.account_created');
+    const labelLastLogin = style.profile_label_last_login?.content || t('web.profile.last_login');
+    const labelTimezone = style.profile_label_timezone?.content || t('web.profile.timezone');
 
     // Name change fields
-    const nameChangeTitle = style.profile_name_change_title?.content || 'Change Display Name';
-    const nameChangeDescription = style.profile_name_change_description?.content || '<p>Update your display name. This will be visible to other users.</p>';
-    const nameChangeLabel = style.profile_name_change_label?.content || 'New Display Name';
-    const nameChangePlaceholder = style.profile_name_change_placeholder?.content || 'Enter new display name';
-    const nameChangeButton = style.profile_name_change_button?.content || 'Update Display Name';
+    const nameChangeTitle = style.profile_name_change_title?.content || t('web.profile.change_display_name');
+    const nameChangeDescription = style.profile_name_change_description?.content || t('web.profile.p_update_display_name');
+    const nameChangeLabel = style.profile_name_change_label?.content || t('web.profile.new_display_name');
+    const nameChangePlaceholder = style.profile_name_change_placeholder?.content || t('web.profile.enter_new_display_name');
+    const nameChangeButton = style.profile_name_change_button?.content || t('web.profile.update_display_name');
 
     // Name change messages
-    const nameSuccess = style.profile_name_change_success?.content || 'Display name updated successfully!';
-    const nameErrorRequired = style.profile_name_change_error_required?.content || 'Display name is required';
+    const nameSuccess = style.profile_name_change_success?.content || t('web.profile.display_name_updated_successfully');
+    const nameErrorRequired = style.profile_name_change_error_required?.content || t('web.profile.display_name_required');
     const _nameErrorInvalid = style.profile_name_change_error_invalid?.content || 'Display name contains invalid characters';
-    const nameErrorGeneral = style.profile_name_change_error_general?.content || 'Failed to update display name. Please try again.';
+    const nameErrorGeneral = style.profile_name_change_error_general?.content || t('web.profile.failed_update_display_name');
 
     // Password reset fields
-    const passwordResetTitle = style.profile_password_reset_title?.content || 'Change Password';
-    const passwordResetDescription = style.profile_password_reset_description?.content || '<p>Set a new password for your account. Make sure it is strong and secure.</p>';
-    const passwordResetLabelCurrent = style.profile_password_reset_label_current?.content || 'Current Password';
-    const passwordResetLabelNew = style.profile_password_reset_label_new?.content || 'New Password';
-    const passwordResetLabelConfirm = style.profile_password_reset_label_confirm?.content || 'Confirm New Password';
-    const passwordResetPlaceholderCurrent = style.profile_password_reset_placeholder_current?.content || 'Enter current password';
-    const passwordResetPlaceholderNew = style.profile_password_reset_placeholder_new?.content || 'Enter new password';
-    const passwordResetPlaceholderConfirm = style.profile_password_reset_placeholder_confirm?.content || 'Confirm new password';
-    const passwordResetButton = style.profile_password_reset_button?.content || 'Update Password';
+    const passwordResetTitle = style.profile_password_reset_title?.content || t('web.profile.change_password');
+    const passwordResetDescription = style.profile_password_reset_description?.content || t('web.profile.p_set_new_password');
+    const passwordResetLabelCurrent = style.profile_password_reset_label_current?.content || t('web.profile.current_password');
+    const passwordResetLabelNew = style.profile_password_reset_label_new?.content || t('web.profile.new_password');
+    const passwordResetLabelConfirm = style.profile_password_reset_label_confirm?.content || t('web.profile.confirm_new_password');
+    const passwordResetPlaceholderCurrent = style.profile_password_reset_placeholder_current?.content || t('web.profile.enter_current_password');
+    const passwordResetPlaceholderNew = style.profile_password_reset_placeholder_new?.content || t('web.profile.enter_new_password');
+    const passwordResetPlaceholderConfirm = style.profile_password_reset_placeholder_confirm?.content || t('web.reset_password_style.reset_label_pw_confirm');
+    const passwordResetButton = style.profile_password_reset_button?.content || t('web.profile.update_password');
 
     // Password reset messages
-    const passwordSuccess = style.profile_password_reset_success?.content || 'Password updated successfully!';
-    const passwordErrorCurrentRequired = style.profile_password_reset_error_current_required?.content || 'Current password is required';
-    const passwordErrorCurrentWrong = style.profile_password_reset_error_current_wrong?.content || 'Current password is incorrect';
-    const passwordErrorNewRequired = style.profile_password_reset_error_new_required?.content || 'New password is required';
-    const passwordErrorConfirmRequired = style.profile_password_reset_error_confirm_required?.content || 'Password confirmation is required';
-    const passwordErrorMismatch = style.profile_password_reset_error_mismatch?.content || 'New passwords do not match';
-    const passwordErrorWeak = style.profile_password_reset_error_weak?.content || 'Password is too weak. Please choose a stronger password.';
-    const passwordErrorGeneral = style.profile_password_reset_error_general?.content || 'Failed to update password. Please try again.';
+    const passwordSuccess = style.profile_password_reset_success?.content || t('web.profile.password_updated_successfully');
+    const passwordErrorCurrentRequired = style.profile_password_reset_error_current_required?.content || t('web.profile.current_password_required');
+    const passwordErrorCurrentWrong = style.profile_password_reset_error_current_wrong?.content || t('web.profile.current_password_incorrect');
+    const passwordErrorNewRequired = style.profile_password_reset_error_new_required?.content || t('web.profile.new_password_required');
+    const passwordErrorConfirmRequired = style.profile_password_reset_error_confirm_required?.content || t('web.profile.password_confirmation_required');
+    const passwordErrorMismatch = style.profile_password_reset_error_mismatch?.content || t('web.profile.new_passwords_do_not');
+    const passwordErrorWeak = style.profile_password_reset_error_weak?.content || t('web.profile.password_too_weak_please');
+    const passwordErrorGeneral = style.profile_password_reset_error_general?.content || t('web.profile.failed_update_password_please');
 
-    // Timezone change fields
-    const timezoneChangeTitle = style.profile_timezone_change_title?.content || 'Change Timezone';
-    const timezoneChangeDescription = style.profile_timezone_change_description?.content || '<p>Select your preferred timezone. This will affect how dates and times are displayed.</p>';
-    const timezoneChangeLabel = style.profile_timezone_change_label?.content || 'Timezone';
-    const timezoneChangePlaceholder = style.profile_timezone_change_placeholder?.content || 'Select a timezone';
-    const timezoneChangeButton = style.profile_timezone_change_button?.content || 'Update Timezone';
+    // Zone change fields
+    const timezoneChangeTitle = style.profile_timezone_change_title?.content || t('web.profile.change_timezone');
+    const timezoneChangeDescription = style.profile_timezone_change_description?.content || t('web.profile.p_select_preferred_timezone');
+    const timezoneChangeLabel = style.profile_timezone_change_label?.content || t('web.profile.timezone');
+    const timezoneChangePlaceholder = style.profile_timezone_change_placeholder?.content || t('web.profile.select_timezone');
+    const timezoneChangeButton = style.profile_timezone_change_button?.content || t('web.profile.update_timezone');
 
-    // Timezone change messages
-    const timezoneSuccess = style.profile_timezone_change_success?.content || 'Timezone updated successfully!';
-    const timezoneErrorRequired = style.profile_timezone_change_error_required?.content || 'Timezone is required';
-    const timezoneErrorGeneral = style.profile_timezone_change_error_general?.content || 'Failed to update timezone. Please try again.';
+    // Zone change messages
+    const timezoneSuccess = style.profile_timezone_change_success?.content || t('web.profile.timezone_updated_successfully');
+    const timezoneErrorRequired = style.profile_timezone_change_error_required?.content || t('web.profile.timezone_required');
+    const timezoneErrorGeneral = style.profile_timezone_change_error_general?.content || t('web.profile.failed_update_timezone_please');
 
     // Communication preferences fields (issue #29)
-    const communicationTitle = style.profile_communication_preferences_title?.content || 'Communication Preferences';
-    const communicationDescription = style.profile_communication_preferences_description?.content || '<p>Choose which messages TPF Workbench may send you. Account and security messages are always delivered.</p>';
-    const receiveNotificationsLabel = style.profile_receive_notifications_label?.content || 'Receive notifications';
-    const receiveNotificationsDescription = style.profile_receive_notifications_description?.content || 'Allow scheduled push notifications from TPF Workbench.';
-    const receiveEmailsLabel = style.profile_receive_emails_label?.content || 'Receive emails';
-    const receiveEmailsDescription = style.profile_receive_emails_description?.content || 'Allow scheduled (non-essential) emails from TPF Workbench.';
-    const communicationButton = style.profile_communication_preferences_button?.content || 'Update Preferences';
-    const communicationSuccess = style.profile_communication_preferences_success?.content || 'Communication preferences updated successfully!';
-    const communicationErrorGeneral = style.profile_communication_preferences_error_general?.content || 'Failed to update communication preferences. Please try again.';
+    const communicationTitle = style.profile_communication_preferences_title?.content || t('web.profile.communication_preferences');
+    const communicationDescription = style.profile_communication_preferences_description?.content || t('web.profile.p_choose_which_messages');
+    const receiveNotificationsLabel = style.profile_receive_notifications_label?.content || t('web.profile.receive_notifications');
+    const receiveNotificationsDescription = style.profile_receive_notifications_description?.content || t('web.profile.allow_scheduled_push_notifications');
+    const receiveEmailsLabel = style.profile_receive_emails_label?.content || t('web.profile.receive_emails');
+    const receiveEmailsDescription = style.profile_receive_emails_description?.content || t('web.profile.allow_scheduled_non_essential');
+    const communicationButton = style.profile_communication_preferences_button?.content || t('web.profile.update_preferences');
+    const communicationSuccess = style.profile_communication_preferences_success?.content || t('web.profile.communication_preferences_updated_successfully');
+    const communicationErrorGeneral = style.profile_communication_preferences_error_general?.content || t('web.profile.failed_update_communication_preferences');
 
-    const activityShareLabel = style.activity_share_label?.content || 'Share my activity';
+    const activityShareLabel = style.activity_share_label?.content || t('web.profile.share_my_activity');
     const activityShareDescription = style.activity_share_description?.content
-        || 'Allow researchers to see which pages you open and how long you spend on them.';
+        || t('web.profile.allow_researchers_see_which');
     const activityChoice = user?.activity?.choice;
     const showActivitySwitch = activityChoice === 'opt_in' || activityChoice === 'opt_out';
     const activityShareOn = user?.activity?.share === true;
 
     // Account deletion fields
-    const deleteTitle = style.profile_delete_title?.content || 'Delete Account';
-    const deleteDescription = style.profile_delete_description?.content || '<p>Permanently delete your account and all associated data. This action cannot be undone.</p>';
-    const deleteAlertText = style.profile_delete_alert_text?.content || 'This action cannot be undone. All your data will be permanently deleted.';
-    const deleteModalWarning = style.profile_delete_modal_warning?.content || '<p>Deleting your account will permanently remove all your data, including profile information, preferences, and any content you have created.</p>';
-    const deleteLabelEmail = style.profile_delete_label_email?.content || 'Confirm Email';
-    const deletePlaceholderEmail = style.profile_delete_placeholder_email?.content || 'Enter your email to confirm';
-    const deleteButton = style.profile_delete_button?.content || 'Delete Account';
+    const deleteTitle = style.profile_delete_title?.content || t('web.profile.delete_account');
+    const deleteDescription = style.profile_delete_description?.content || t('web.profile.p_permanently_delete_account');
+    const deleteAlertText = style.profile_delete_alert_text?.content || t('web.profile.action_cannot_undone_all');
+    const deleteModalWarning = style.profile_delete_modal_warning?.content || t('web.profile.p_deleting_account_will');
+    const deleteLabelEmail = style.profile_delete_label_email?.content || t('web.profile.confirm_email');
+    const deletePlaceholderEmail = style.profile_delete_placeholder_email?.content || t('web.profile.enter_email_confirm');
+    const deleteButton = style.profile_delete_button?.content || t('web.profile.delete_account');
 
     // Account deletion messages
-    const deleteSuccess = style.profile_delete_success?.content || 'Account deleted successfully.';
-    const deleteErrorEmailRequired = style.profile_delete_error_email_required?.content || 'Email confirmation is required';
-    const deleteErrorEmailMismatch = style.profile_delete_error_email_mismatch?.content || 'Email does not match your account email';
-    const deleteErrorGeneral = style.profile_delete_error_general?.content || 'Failed to delete account. Please try again.';
+    const deleteSuccess = style.profile_delete_success?.content || t('web.profile.account_deleted_successfully');
+    const deleteErrorEmailRequired = style.profile_delete_error_email_required?.content || t('web.profile.email_confirmation_required');
+    const deleteErrorEmailMismatch = style.profile_delete_error_email_mismatch?.content || t('web.profile.email_does_not_match');
+    const deleteErrorGeneral = style.profile_delete_error_general?.content || t('web.profile.failed_delete_account_please');
 
     // UI Configuration
     const gap = style.profile_gap?.content || 'md';
@@ -352,7 +355,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
         );
     };
 
-    // Timezone change handlers
+    // Zone change handlers
     const handleTimezoneChange = async (e: React.FormEvent) => {
         e.preventDefault();
         setTimezoneForm(prev => ({ ...prev, error: '', success: '' }));
@@ -457,13 +460,13 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
     };
 
     if (userLoading) {
-        return <div>Loading...</div>;
+        return <div>{t('web.profile.loading')}</div>;
     }
 
     if (!user) {
         return (
-            <Alert color="red" title="Authentication Required">
-                You must be logged in to view your profile.
+            <Alert color="red" title={t('web.profile.authentication_required')}>
+                {t('web.profile.must_logged_view_profile')}
             </Alert>
         );
     }
@@ -751,7 +754,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
                                 {
                                     onError: (err: unknown) => {
                                         setActivityShareError(
-                                            getApiErrorText(err) ?? 'Could not update activity preference',
+                                            getApiErrorText(err) ?? t('web.profile.could_not_update_activity'),
                                         );
                                     },
                                 },
@@ -816,18 +819,11 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
             return <Stack gap={gap}>{cards}</Stack>;
         }
 
-        // For multi-column layout, group cards
-        const rows = [];
-        for (let i = 0; i < cards.length; i += columns) {
-            const rowCards = cards.slice(i, i + columns);
-            rows.push(
-                <Group key={`row-${i}`} gap={gap} grow align="stretch">
-                    {rowCards}
-                </Group>
-            );
-        }
-
-        return <Stack gap={gap}>{rows}</Stack>;
+        return (
+            <SimpleGrid cols={{ base: 1, sm: columns }} spacing={gap}>
+                {cards}
+            </SimpleGrid>
+        );
     };
 
     return (
@@ -921,7 +917,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
                 renderGridLayout()
             )}
 
-            {/* Delete Account Modal */}
+            {/* Account removal dialog */}
             <Modal
                 opened={deleteModalOpen}
                 onClose={() => setDeleteModalOpen(false)}
@@ -930,7 +926,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
             >
                 <Stack gap="md">
                     <Alert color="red" icon={<IconAlertTriangle size={16} />}>
-                        <Text fw={500}>Warning: This action cannot be undone!</Text>
+                        <Text fw={500}>{t('web.profile.warning_action_cannot_undone')}</Text>
                         <HtmlContent html={deleteModalWarning} className="mb-md text-dimmed" />
                     </Alert>
 
@@ -961,7 +957,7 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
                             variant="light"
                             onClick={() => setDeleteModalOpen(false)}
                         >
-                            Cancel
+                            {t('web.form_list.cancel')}
                         </Button>
                     </Group>
                 </Stack>
