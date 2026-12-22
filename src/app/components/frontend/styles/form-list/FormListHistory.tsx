@@ -39,7 +39,7 @@ import {
 } from '../../../../../hooks/useFormList';
 import { formatEntryDate } from '../../../../../utils/form-list.utils';
 import { formatContentRef } from '../../../../../utils/content-ref.utils';
-import { describeRevision } from '../../../../../utils/revision-words';
+import { describeVisitorRevision } from '../../../../../utils/revision-words';
 import { FormListChanges } from './FormListChanges';
 import { FormListConfirmDialog } from './FormListConfirmDialog';
 import { useSystemText } from '../../../../../hooks/useSystemText';
@@ -138,7 +138,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                                 {isCurrent && <Badge size="xs">{t('web.form_list.history_current')}</Badge>}
                                                 {revision.is_checkpoint && <Badge size="xs" variant="outline">{t('web.form_list.checkpoint')}</Badge>}
                                             </Group>
-                                            <Text size="sm" className={styles.changeValue} data-testid="revision-description">{describeRevision({
+                                            <Text size="sm" className={styles.changeValue} data-testid="revision-description">{describeVisitorRevision({
                                                 operation: revision.operation,
                                                 source: revision.source,
                                                 actor_kind: revision.actor_kind,
@@ -147,13 +147,13 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                                     : { id: 0, name: revision.actor.is_self ? (revision.actor.name ?? t('web.form_list.you')) : revision.actor.name },
                                                 impersonated_by: null,
                                                 restored_from_version: revision.restored_from_version,
-                                            })}</Text>
+                                            }, t)}</Text>
                                             <Text size="xs" c="dimmed" data-testid="content-ref-revision">
                                                 {t('web.form_list.content_version')} {formatContentRef(revision.content_ref)}
                                             </Text>
                                             <Text size="xs" c="dimmed">
                                                 {formatEntryDate(revision.created_at)} UTC
-                                                {revision.changed_fields > 0 ? t('web.form_list.field_changed', { plural: revision.changed_fields === 1 ? '' : 's', count: revision.changed_fields }) : ''}
+                                                {revision.changed_fields > 0 ? (revision.changed_fields === 1 ? t('web.form_list.fields_changed_one') : t('web.form_list.fields_changed_many', { count: revision.changed_fields })) : ''}
                                             </Text>
                                         </div>
                                     </Group>
@@ -237,7 +237,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                             <Text component="dd" size="sm" style={{ margin: 0 }} className={styles.changeValue}>
                                                 {field.kind === 'file'
                                                     ? (field.files.length === 0 ? '-' : field.files.map((file) => file.name).join(', '))
-                                                    : (field.value ?? '-')}
+                                                    : (field.value_label ?? field.value ?? '-')}
                                             </Text>
                                         </div>
                                     ))}
@@ -309,6 +309,23 @@ function RestoreDialog({ pageId, sectionId, recordId, version, currentVersion, o
     }, [runPreview, recordId, version]);
 
     const previewData: IFormListRestorePreview | null = preview.data && preview.data.dry_run ? preview.data : null;
+    const restoreWords = {
+        before: t('web.form_list.before'),
+        after: t('web.form_list.after'),
+        empty: t('web.form_list.empty_2'),
+        set: t('web.form_list.restore_set'),
+        remove: t('web.form_list.restore_remove'),
+        noFile: t('web.form_list.no_file'),
+        language: t('web.form_list.language'),
+        fileUnavailable: t('web.form_list.history_available_no'),
+        blockedTitle: t('web.form_list.history_blocked_title'),
+        reasons: {
+            field_missing: t('web.form_list.restore_field_missing'),
+            language_missing: t('web.form_list.restore_language_missing'),
+            file_unavailable: t('web.form_list.restore_file_unavailable'),
+            invalid_value: t('web.form_list.restore_invalid_value'),
+        },
+    };
     const blockers = blockedByServer ?? previewData?.blockers ?? [];
     const allowedFields = previewData ? restorableFieldKeys(previewData.changes, blockers) : [];
     const partial = blockers.length > 0 && allowedFields.length > 0;
@@ -364,7 +381,7 @@ function RestoreDialog({ pageId, sectionId, recordId, version, currentVersion, o
             notice={
                 <>
                     {notice !== null && <Alert color="orange">{notice}</Alert>}
-                    <RestoreBlockers blockers={blockers} />
+                    <RestoreBlockers blockers={blockers} words={restoreWords} />
                 </>
             }
         >
@@ -374,7 +391,7 @@ function RestoreDialog({ pageId, sectionId, recordId, version, currentVersion, o
             {previewData !== null && previewData.changes.length > 0 && (
                 <Stack gap="xs">
                     <Text fw={600} size="sm">{t('web.form_list.history_restore_preview')}</Text>
-                    <RestoreChanges changes={previewData.changes} data-testid="form-list-restore-changes" />
+                    <RestoreChanges changes={previewData.changes} words={restoreWords} data-testid="form-list-restore-changes" />
                 </Stack>
             )}
         </FormListConfirmDialog>

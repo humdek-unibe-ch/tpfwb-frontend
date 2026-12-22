@@ -125,10 +125,10 @@ export function FormListChanges({ changes, fileHref }: IFormListChangesProps) {
                     ) : (
                         <Stack gap={2} mt={4}>
                             <Text size="sm" className={styles.changeValue}>
-                                {t('web.form_list.before')} {change.before === null ? <Text span c="dimmed">{t('web.form_list.empty_2')}</Text> : change.before}
+                                {t('web.form_list.before')} {change.before === null ? <Text span c="dimmed">{t('web.form_list.empty_2')}</Text> : (change.before_label ?? change.before)}
                             </Text>
                             <Text size="sm" className={styles.changeValue}>
-                                {t('web.form_list.after')} {change.after === null ? <Text span c="dimmed">{t('web.form_list.empty_2')}</Text> : change.after}
+                                {t('web.form_list.after')} {change.after === null ? <Text span c="dimmed">{t('web.form_list.empty_2')}</Text> : (change.after_label ?? change.after)}
                             </Text>
                             {change.truncated && <Text size="xs" c="dimmed">{t('web.form_list.value_shown_shortened')}</Text>}
                         </Stack>

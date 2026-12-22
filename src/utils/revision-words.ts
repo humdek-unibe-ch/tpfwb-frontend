@@ -13,6 +13,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * @module utils/revision-words
  */
+import type { TWebSystemTextKey } from '@tpfwb/shared';
 import type { IRevisionActorRef, TRevisionActorKind } from '../shared';
 
 /** The parts of a revision header the words need. Record, group, role, asset and action histories all have them. */
@@ -123,4 +124,59 @@ export function describeRevision(revision: IRevisionHeaderLike): string {
             ? ` from version ${revision.restored_from_version}`
             : '';
     return `${revisionOperationWord(revision.operation)}${restored} ${revisionActorPhrase(revision)} via ${revisionSourceWord(revision.source)}`;
+}
+
+/** `t(key, params)` of the visitor's language, as `useSystemText()` returns it. */
+export type TRevisionText = (key: TWebSystemTextKey, params?: Record<string, string | number>) => string;
+
+const VISITOR_OPERATION_KEYS: Readonly<Record<string, TWebSystemTextKey>> = {
+    create: 'web.form_list.history_op_create',
+    update: 'web.form_list.history_op_update',
+    delete: 'web.form_list.history_op_delete',
+    restore: 'web.form_list.history_op_restore',
+    baseline: 'web.form_list.history_op_baseline',
+    exclude: 'web.form_list.history_op_exclude',
+    include: 'web.form_list.history_op_include',
+};
+
+const VISITOR_DOOR_KEYS: Readonly<Record<string, TWebSystemTextKey>> = {
+    form: 'web.form_list.history_door_form',
+    admin: 'web.form_list.history_door_admin',
+    quick_action: 'web.form_list.history_door_quick_action',
+    job: 'web.form_list.history_door_job',
+    import: 'web.form_list.history_door_import',
+    system: 'web.form_list.history_door_system',
+    plugin: 'web.form_list.history_door_plugin',
+};
+
+/**
+ * The same line as `describeRevision`, from the visitor's system texts.
+ * A code without a key falls back to the English words the admin still uses.
+ */
+export function describeVisitorRevision(revision: IRevisionHeaderLike, t: TRevisionText): string {
+    const operationKey = VISITOR_OPERATION_KEYS[revision.operation];
+    const operation = operationKey !== undefined ? t(operationKey) : revisionOperationWord(revision.operation);
+    const doorKey = VISITOR_DOOR_KEYS[revision.source];
+    const source = doorKey !== undefined ? t(doorKey) : revisionSourceWord(revision.source);
+    const kind = revision.actor_kind ?? 'user';
+    let who: string;
+    switch (kind) {
+        case 'job':
+            who = t('web.form_list.history_actor_job');
+            break;
+        case 'system':
+            who = t('web.form_list.history_actor_system');
+            break;
+        case 'visitor':
+            who = t('web.form_list.history_actor_visitor');
+            break;
+        default:
+            who = revision.actor?.name ?? t('web.form_list.history_unknown_actor');
+    }
+    const by = kind === 'on_behalf' ? t('web.form_list.history_on_behalf_by') : t('web.form_list.history_by');
+    const restored =
+        revision.operation === 'restore' && revision.restored_from_version !== null && revision.restored_from_version !== undefined
+            ? ` ${t('web.form_list.history_from_version', { version: revision.restored_from_version })}`
+            : '';
+    return `${operation}${restored} ${by} ${who} ${t('web.form_list.history_via')} ${source}`;
 }
