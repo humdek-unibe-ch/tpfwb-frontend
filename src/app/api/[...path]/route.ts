@@ -25,6 +25,7 @@ import {
     buildUpstreamUrl,
     cloneUpstreamResponse,
     clearAuthCookies,
+    requestCarriesSession,
     refreshInternal,
     setAuthCookies,
     stripTokensFromBody,
@@ -169,9 +170,10 @@ async function handleInner(req: NextRequest, context: { params: Promise<{ path: 
         }
 
         // Refresh genuinely failed (`invalid`) — session is dead. Clear cookies
-        // and surface the original 401 payload so the client can react.
+        // only when this request carried a session cookie, so a late guest
+        // user-data 401 cannot delete a login that arrived after it (F564).
         const response = cloneUpstreamResponse(upstream);
-        clearAuthCookies(response);
+        if (requestCarriesSession(req)) clearAuthCookies(response);
         return response;
     }
 

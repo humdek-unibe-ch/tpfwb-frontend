@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-17.
+Last verified: 2026-12-21.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 This document explains **why** the TPF Workbench frontend is structured the
@@ -142,6 +142,11 @@ The motivation is **security** and **simplicity**:
   forwards it to Symfony with the current bearer, and if Symfony
   replies 401 with `logged_in: true`, refreshes the tokens and replays
   the exact same request. The client sees a single successful response.
+  When the refresh fails (`invalid`), `src/app/api/[...path]/route.ts`
+  clears `tpfwb_auth` and `tpfwb_refresh` only if `requestCarriesSession`
+  (`src/app/api/_lib/proxy.ts`) is true: the request carried one of those
+  cookies. A late guest `GET /api/auth/user-data` that left before a login
+  therefore cannot delete the cookie the login just set.
 - **Same-origin.** `/api/*` is on `localhost:3000` (or the production
   host), so cookies just work — no CORS, no cross-site cookie quirks.
 - **CSRF double-submit.** Unsafe methods carry an `X-CSRF-Token` header

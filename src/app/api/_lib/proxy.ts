@@ -199,6 +199,11 @@ export function clearImpersonationCookies(res: NextResponse): void {
     res.cookies.set(IMPERSONATE_TARGET_EMAIL_COOKIE, '', { ...COOKIE_COMMON, httpOnly: false, maxAge: 0 });
 }
 
+/** True when this request already carried a session cookie (F564). */
+export function requestCarriesSession(req: NextRequest): boolean {
+    return req.cookies.has(AUTH_COOKIE) || req.cookies.has(REFRESH_COOKIE);
+}
+
 export function clearAuthCookies(res: NextResponse): void {
     res.cookies.set(AUTH_COOKIE, '', { ...COOKIE_COMMON, httpOnly: true, maxAge: 0 });
     res.cookies.set(REFRESH_COOKIE, '', { ...COOKIE_COMMON, httpOnly: true, maxAge: 0 });
