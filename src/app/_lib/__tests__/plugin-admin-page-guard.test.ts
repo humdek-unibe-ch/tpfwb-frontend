@@ -9,14 +9,21 @@ vi.mock('../server-fetch', () => ({
 }));
 vi.mock('../admin-guard', () => ({
     requireAdminPermission: vi.fn(),
+    requireAdminAccessSSR: vi.fn(),
+}));
+vi.mock('next/navigation', () => ({
+    redirect: vi.fn(),
 }));
 
 import { getPluginManifestSSR } from '../server-fetch';
-import { requireAdminPermission } from '../admin-guard';
+import { requireAdminAccessSSR, requireAdminPermission } from '../admin-guard';
+import { redirect } from 'next/navigation';
 import { findPluginAdminPagePermission, requirePluginAdminPageAccess } from '../plugin-admin-page-guard';
 
 const manifestMock = vi.mocked(getPluginManifestSSR);
 const guardMock = vi.mocked(requireAdminPermission);
+const accessMock = vi.mocked(requireAdminAccessSSR);
+const redirectMock = vi.mocked(redirect);
 
 const manifest = {
     data: {
@@ -68,5 +75,19 @@ describe('requirePluginAdminPageAccess', () => {
         manifestMock.mockResolvedValue(manifest);
         await requirePluginAdminPageAccess('acme', 'missing');
         expect(guardMock).toHaveBeenCalledWith(undefined);
+    });
+
+    it('redirects to no-access when the manifest cannot be read but the session was', async () => {
+        manifestMock.mockResolvedValue(null);
+        accessMock.mockResolvedValue(['admin.access']);
+        await requirePluginAdminPageAccess('acme', 'reports');
+        expect(redirectMock).toHaveBeenCalledWith('/no-access');
+    });
+
+    it('keeps the outage fail-open', async () => {
+        manifestMock.mockResolvedValue(null);
+        accessMock.mockResolvedValue([]);
+        await expect(requirePluginAdminPageAccess('acme', 'reports')).resolves.toBeUndefined();
+        expect(redirectMock).not.toHaveBeenCalled();
     });
 });

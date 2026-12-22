@@ -13,11 +13,14 @@ SPDX-License-Identifier: MPL-2.0
  * - Page found: `admin.access` plus the page's permission, else no-access.
  * - Manifest read but no such plugin / slug: only the `admin.access`
  *   baseline; the host route shows its "page not available" state.
- * - Manifest unreachable (`null`): same baseline, matching the other admin
- *   guards that fail open while the backend restarts. Plugin API routes
- *   check their own permissions.
+ * - Manifest unreachable (`null`): if the session was read (the backend
+ *   answered user-data), we cannot know the page's permission, so no page.
+ *   During a backend outage (`requireAdminAccessSSR` returns `[]`) the page
+ *   keeps the decided fail-open of the other admin guards.
  */
-import { requireAdminPermission } from './admin-guard';
+import { redirect } from 'next/navigation';
+import { ROUTES } from '../../config/routes.config';
+import { requireAdminAccessSSR, requireAdminPermission } from './admin-guard';
 import { getPluginManifestSSR } from './server-fetch';
 
 interface IManifestAdminPage {
@@ -53,6 +56,14 @@ export function findPluginAdminPagePermission(
 
 /** Require admin access plus the permission the plugin declares for this admin page. */
 export async function requirePluginAdminPageAccess(pluginId: string, slug: string): Promise<void> {
-    const permission = findPluginAdminPagePermission(await getPluginManifestSSR(), pluginId, slug);
+    const manifest = await getPluginManifestSSR();
+    if (manifest === null) {
+        // The manifest could not be read. Backend down: the decided fail-open of every admin guard
+        // (`requireAdminAccessSSR` returns [] then). Session read: we cannot know the page's permission, so no page.
+        const permissions = await requireAdminAccessSSR();
+        if (permissions.length > 0) redirect(ROUTES.NO_ACCESS);
+        return;
+    }
+    const permission = findPluginAdminPagePermission(manifest, pluginId, slug);
     await requireAdminPermission(permission ?? undefined);
 }
