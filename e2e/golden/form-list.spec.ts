@@ -52,6 +52,7 @@ import {
     type IListTarget,
 } from '../utils/formList';
 import { loginAs } from '../utils/loginAs';
+import { selectLocale } from '../utils/cmsApps';
 import { pageShots } from '../utils/shots';
 import { adminCreds } from '../utils/targets';
 
@@ -64,8 +65,8 @@ const env = formListEnv();
 const TAG = runTag();
 /**
  * Contexts made by hand (`browser.newContext`) do not inherit the project's options: they need the `baseURL`
- * and a locale. Without an `Accept-Language` the site answers in its first language (German), and the
- * labels these specs read are the English ones.
+ * and a locale. An account without a language of its own gets the install default, German. The built-in
+ * texts ship in both languages; these specs choose English after signing in.
  */
 const BASE_URL = qaEnv().baseUrl;
 const LOCALE = 'en-GB';
@@ -80,6 +81,7 @@ async function signedIn(
     const context = await browser.newContext({ baseURL: BASE_URL, locale: LOCALE, ...(viewport ? { viewport } : {}) });
     const page = await context.newPage();
     await loginAs(page, persona.email, persona.password, env.loginKeyword);
+    await selectLocale(page, LOCALE);
     // The first page after signing in is drawn twice (see waitUntilSettled); get that over with
     // before a test starts typing into a form.
     await page.goto(ENTRIES_PATH);
@@ -92,8 +94,9 @@ function searchParam(page: Page, name: string): string | null {
 }
 
 /**
- * German overrides of built-in labels the list draws itself (the install ships them in English only); reset after the
- * test. "Add entry" and "Search" are not among them: the server fills the list's own labels with defaults.
+ * German overrides of built-in labels the list draws itself. The built-in texts ship in both languages;
+ * an account without a language of its own gets the install default, German. Reset after the test.
+ * "Add entry" and "Search" are not among them: the server fills the list's own labels with defaults.
  */
 const GERMAN_LIST_TEXTS = {
     'web.form_list.reset_filters': 'Suche und Filter zurücksetzen',

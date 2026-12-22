@@ -68,6 +68,7 @@ import {
     type TWriteVerb,
 } from '../utils/access';
 import { loginAs } from '../utils/loginAs';
+import { selectLocale } from '../utils/cmsApps';
 import { qaEnv } from '../utils/env';
 import { ARMS_HIDDEN_EXPLANATION, ARMS_HIDDEN_TEXT } from '../../src/utils/api-error-texts';
 
@@ -981,6 +982,7 @@ test.describe('least privilege: December interviewer (on behalf, no admin menu)'
         recorder.attach(page);
         recorder.screen = 'sign-in';
         await loginAs(page, INTERVIEWER_EMAIL, personaPassword(), qaEnv().loginKeyword);
+        await selectLocale(page, 'en-GB');
 
         // Probe /admin without treating the expected 403s as walk failures (no admin.access).
         recorder.screen = 'admin gate';

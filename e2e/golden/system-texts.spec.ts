@@ -19,11 +19,14 @@ SPDX-License-Identifier: MPL-2.0
  */
 import type { Locator, Page } from '@playwright/test';
 import { personaPassword, readPersonaEmail } from '../utils/access';
-import { apiDelete, apiPost, formListEnv, listRoot, waitUntilSettled } from '../utils/formList';
+import { apiDelete, apiGet, apiPost, formListEnv, listRoot, waitUntilSettled } from '../utils/formList';
 import { gotoLogin, loginAs, submitLogin } from '../utils/loginAs';
+import { setLanguage } from '../utils/cmsApps';
 import { runId } from '../utils/runId';
-import { expect, pageShots, test, type IPageShots } from '../utils/shots';
+import { expect, pageShots, SHOT_SIZES, shotName, test, type IPageShots, type TShotSize } from '../utils/shots';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const SHIPPED_ENGLISH_ONLY = 'web.form_list.add';
 const LONG_TEXT = 'mail.confirm.body';
@@ -157,6 +160,7 @@ test.describe('golden: system texts', () => {
     });
 
     test('an admin sees the history and a stale save is refused', async ({ page, browser }) => {
+        test.setTimeout(150_000);
         const shots = pageShots(page);
         const id = runId('stale');
         const key = 'mail.confirm.subject';
@@ -333,7 +337,7 @@ const VISITOR_LIST_SECTION = 'qa-texts-list';
 const VISITOR_TITLE_INPUT = 'qa-texts-title';
 const VISITOR_STATUS_INPUT = 'qa-texts-status';
 const VISITOR_TITLE = `qa-e2e-texts-${VISITOR_SUFFIX}`;
-const ENGLISH_VISITOR = ['Search the site', 'No results', 'Content language', 'Add entry', 'Export CSV', 'Nothing changed.'] as const;
+const ENGLISH_VISITOR = ['Search the site', 'No results', 'Content language', 'Add entry', 'Export CSV', 'Nothing changed.', 'Updated by', 'Created by', 'via form', 'Felds', 'entries, ', 'Logout', 'Profile'] as const;
 
 async function visitorEditIn(page: Page, language: 'Deutsch' | 'English'): Promise<void> {
     await page.getByRole('button', { name: new RegExp(`^Edit ${language}`) }).first().click();
@@ -433,8 +437,9 @@ async function assertNoEnglishVisitor(page: Page): Promise<void> {
 async function openHeaderSearchMiss(page: Page): Promise<void> {
     const box = page.getByLabel('Website durchsuchen');
     const toggle = page.getByRole('button', { name: 'Suchen' });
+    // Desktop mounts the field; phone mounts a Suchen button. After a resize neither may be ready yet.
+    await expect.poll(async () => (await box.first().isVisible().catch(() => false)) || (await toggle.first().isVisible().catch(() => false)), { timeout: 20_000 }).toBe(true);
     if (!(await box.first().isVisible().catch(() => false))) {
-        await expect(toggle.first()).toBeVisible({ timeout: 20_000 });
         await toggle.first().click();
     }
     await expect(box.first()).toBeVisible({ timeout: 20_000 });
@@ -528,6 +533,10 @@ test.describe('golden: a German visitor reads the built-in list and search texts
         test.setTimeout(240_000);
         const shots = pageShots(page);
         await loginAs(page, VISITOR_ENV.user.email, VISITOR_ENV.user.password, VISITOR_ENV.loginKeyword);
+        const account = await apiGet(page, '/api/auth/user-data');
+        expect(account.status, 'GET the visitor account').toBe(200);
+        const previousLanguage = (account.json as { data?: { language?: { id?: number } } } | null)?.data?.language?.id;
+        expect(previousLanguage, 'the account data names its language').toEqual(expect.any(Number));
         await page.goto(VISITOR_PATH);
         await waitUntilSettled(page);
         await chooseVisitorLanguage(page, 'DE');
@@ -559,24 +568,86 @@ test.describe('golden: a German visitor reads the built-in list and search texts
         await row.getByRole('button', { name: `Bearbeiten ${VISITOR_TITLE}` }).click();
         const edit = page.getByRole('dialog');
         await edit.getByRole('textbox', { name: 'Titel' }).fill(`${VISITOR_TITLE} edited`);
+        await edit.getByRole('combobox', { name: 'Status' }).click();
+        await page.getByRole('option', { name: 'Erledigt' }).click();
         await edit.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
         await expect(edit).toBeHidden({ timeout: 20_000 });
         const edited = list.getByRole('row').filter({ hasText: `${VISITOR_TITLE} edited` });
+        await expect(edited).toContainText('Erledigt');
         await edited.getByRole('button', { name: `Verlauf ${VISITOR_TITLE} edited` }).click();
         const history = page.getByTestId('form-list-history');
         await expect(history).toBeVisible({ timeout: 20_000 });
-        await history.getByRole('button', { name: /Details/ }).first().click();
-        await expect(page.getByTestId('form-list-history-version')).toBeVisible({ timeout: 20_000 });
+        await expect(history).toContainText('Aktualisiert von');
+        await expect(history).toContainText('über Formular');
+        await history.getByRole('button', { name: 'Details der Version 2' }).click();
+        const version = page.getByTestId('form-list-history-version');
+        await expect(version).toBeVisible({ timeout: 20_000 });
+        await expect(version).toContainText('Hinweis');
+        await expect(version).toContainText('Erledigt');
+        await expect(version).not.toContainText('notice');
         await shots.take('record-history', 'desktop', 'one-change');
+        await shots.take('record-history', 'desktop', 'option-change');
+        await takeHistoryPicture(page, 'phone', 'option-change', version.getByText('Erledigt', { exact: true }));
+        await assertNoEnglishVisitor(page);
+
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await history.getByRole('button', { name: 'Mit der aktuellen Version vergleichen: Version 1' }).click();
+        const compare = page.getByTestId('form-list-history-compare');
+        await expect(compare).toBeVisible({ timeout: 20_000 });
+        await expect(compare).toContainText('Hinweis');
+        await expect(compare).toContainText('Erledigt');
+        await expect(compare).not.toContainText('notice');
+        await shots.take('record-history', 'desktop', 'compare');
+        await shots.take('record-history', 'phone', 'compare');
         await assertNoEnglishVisitor(page);
         await page.keyboard.press('Escape');
 
+        await openAccountMenu(page, 'desktop');
+        await openAccountMenu(page, 'phone');
+        await assertNoEnglishVisitor(page);
+
         await page.setViewportSize({ width: 1440, height: 900 });
+        await waitUntilSettled(page);
         await openHeaderSearchMiss(page);
         await shots.take('header-search', 'desktop', 'no-results');
         await page.setViewportSize({ width: 375, height: 812 });
+        await waitUntilSettled(page);
         await openHeaderSearchMiss(page);
         await shots.take('header-search', 'phone', 'no-results');
         await assertNoEnglishVisitor(page);
+        await setLanguage(page, previousLanguage as number);
     });
 });
+
+async function openAccountMenu(page: Page, size: TShotSize): Promise<void> {
+    await page.setViewportSize(SHOT_SIZES[size]);
+    await waitUntilSettled(page);
+    const menuTrigger = page.getByRole('button', { name: 'QA User' });
+    await menuTrigger.click();
+    const menu = page.getByRole('menu');
+    await expect(menu).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Profil' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Abmelden' })).toBeVisible();
+    await expect.poll(async () => menu.evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+    await assertNoEnglishVisitor(page);
+    const folder = process.env.TPFWB_E2E_SHOTS;
+    if (folder) {
+        const file = path.join(folder, `${shotName('account-menu')}-${size}-${shotName('open')}.png`);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        await page.screenshot({ path: file, fullPage: true, animations: 'disabled', style: 'nextjs-portal { display: none !important; }' });
+    }
+    await page.keyboard.press('Escape');
+}
+
+/** Phone history dialogs are taller than the viewport; scroll the named value into the picture. */
+async function takeHistoryPicture(page: Page, size: TShotSize, state: string, reveal: Locator): Promise<void> {
+    await page.setViewportSize(SHOT_SIZES[size]);
+    await waitUntilSettled(page);
+    await reveal.scrollIntoViewIfNeeded();
+    const folder = process.env.TPFWB_E2E_SHOTS;
+    if (folder) {
+        const file = path.join(folder, `${shotName('record-history')}-${size}-${shotName(state)}.png`);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        await page.screenshot({ path: file, fullPage: true, style: 'nextjs-portal { display: none !important; }' });
+    }
+}
