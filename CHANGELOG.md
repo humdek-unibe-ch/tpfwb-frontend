@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Pins `@tpfwb/shared` 0.1.9; every text field an editor left empty takes a system text (forms, sign-in, code page, activation, about card)
+- The history of a list entry is drawn from system texts and labels and is cached per language (D341); the header account button and the form toasts are system texts
+- The profile is one column on a phone (F727)
 - The floating "Edit page" button is drawn only when the page answer says `can_edit`, and opens that page's keyword (F279)
 - The profile shows the account created day and the last login in the person's language and time zone (F724)
 - A reader of Participant activity has the page search and no "Tick all shown" / "Untick all shown" (F726)
