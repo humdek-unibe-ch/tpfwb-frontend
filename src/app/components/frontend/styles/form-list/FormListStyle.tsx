@@ -29,7 +29,7 @@ import { useFormListUrlState } from '../../../../../hooks/useFormListUrlState';
 import { usePageContentValue } from '../../../../../hooks/usePageContentValue';
 import { useUnsavedChangesGuard } from '../../../../../hooks/useUnsavedChangesGuard';
 import { renderRichInline, stripHtmlTags } from '../../../../../utils/html-sanitizer.utils';
-import { ownListQuery, rowLabel } from '../../../../../utils/form-list.utils';
+import { ownListQuery, rowLabel, type IListCellWords } from '../../../../../utils/form-list.utils';
 import type { IDataViewStyle, IEntryFormListStyle, TStyle } from '../../../../../types/common/styles.types';
 import { useLanguageContext } from '../../../contexts/LanguageContext';
 import { usePreviewMode } from '../../../contexts/PreviewModeContext';
@@ -509,7 +509,14 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
     const to = from === 0 ? 0 : from + state.rows.length - 1;
     const resultsText = pagination.total === 0
         ? t('web.form_list_style.no_entries')
-        : t('web.form_list.page', { unit: pagination.total === 1 ? 'entry' : 'entries', total: pagination.total, page: pagination.page, pages: pagination.total_pages });
+        : pagination.total === 1
+            ? t('web.form_list.results_one', { page: pagination.page, pages: pagination.total_pages })
+            : t('web.form_list.results_many', { total: pagination.total, page: pagination.page, pages: pagination.total_pages });
+    const cellWords: IListCellWords = {
+        yes: t('web.form_list.yes'),
+        no: t('web.form_list.no'),
+        entry: (id) => t('web.form_list.entry_fallback', { id }),
+    };
     const hasActions = state.rows.some((row) => rowHasActions(row, isEntryList ? 'entry-form-list' : 'data-view'));
     const busy = listMounted && list.isFetching;
     const isOneRecord = state.list.view_mode === 'record';
@@ -547,9 +554,9 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
             case 'create':
                 return addLabel;
             case 'edit':
-                return `${t('web.form_list.edit_title')}: ${rowLabel(panel.selected, state.columns)}`;
+                return `${t('web.form_list.edit_title')}: ${rowLabel(panel.selected, state.columns, cellWords)}`;
             case 'view':
-                return rowLabel(panel.selected, state.columns);
+                return rowLabel(panel.selected, state.columns, cellWords);
             default:
                 return t('web.form_list.entry');
         }
@@ -577,7 +584,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
                     setDeleteTarget({
                         recordId: panel.selected.record_id,
                         version: panel.selected.version,
-                        label: rowLabel(panel.selected, state.columns),
+                        label: rowLabel(panel.selected, state.columns, cellWords),
                     });
                 }
             }}
@@ -716,6 +723,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
                 <Modal
                     opened={panel !== null}
                     onClose={requestClose}
+                    closeButtonProps={{ 'aria-label': t('web.form_list.close') }}
                     title={recordTitle}
                     size="lg"
                     centered={!compact}

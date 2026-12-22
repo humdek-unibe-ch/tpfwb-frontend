@@ -95,7 +95,11 @@ export function FormListTable({ state, renderActions, hasActions, busy, onSort, 
                 </Table.Thead>
                 <Table.Tbody>
                     {state.rows.map((row) => {
-                        const label = rowLabel(row, state.columns);
+                        const label = rowLabel(row, state.columns, {
+                            yes: t('web.form_list.yes'),
+                            no: t('web.form_list.no'),
+                            entry: (id) => t('web.form_list.entry_fallback', { id }),
+                        });
                         return (
                             <Table.Tr key={row.record_id} data-record-id={row.record_id}>
                                 {state.columns.map((column) => (
@@ -145,10 +149,16 @@ export function FormListCustom({ state, busy }: Pick<IRowsBaseProps, 'state' | '
 
 /** The rows as cards: one card per record, label above value. */
 export function FormListCards({ state, renderActions, hasActions, busy }: IRowsBaseProps) {
+    const t = useSystemText();
+    const words = {
+        yes: t('web.form_list.yes'),
+        no: t('web.form_list.no'),
+        entry: (id: string) => t('web.form_list.entry_fallback', { id }),
+    };
     return (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="sm" aria-busy={busy} data-testid="form-list-cards">
             {state.rows.map((row) => {
-                const label = rowLabel(row, state.columns);
+                const label = rowLabel(row, state.columns, words);
                 return (
                     <Card key={row.record_id} withBorder padding="sm" data-record-id={row.record_id}>
                         <Stack gap="xs">

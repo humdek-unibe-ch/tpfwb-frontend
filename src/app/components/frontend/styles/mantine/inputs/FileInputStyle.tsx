@@ -436,7 +436,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                     {keptExisting.length > 0 && (
                         <Paper withBorder p="md" data-testid="file-input-existing">
                             <Group justify="space-between" mb="sm">
-                                <Text size="sm" fw={500}>{t('web.file_input.current_file')}{keptExisting.length === 1 ? '' : 's'} ({keptExisting.length})</Text>
+                                <Text size="sm" fw={500}>{keptExisting.length === 1 ? t('web.file_input.current_file') : t('web.file_input.current_files')} ({keptExisting.length})</Text>
                                 <Button
                                     variant="subtle"
                                     size="xs"
@@ -598,7 +598,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                 {keptExisting.length > 0 && (
                         <Paper withBorder p="md" data-testid="file-input-existing">
                             <Group justify="space-between" mb="sm">
-                                <Text size="sm" fw={500}>{t('web.file_input.current_file')}{keptExisting.length === 1 ? '' : 's'} ({keptExisting.length})</Text>
+                                <Text size="sm" fw={500}>{keptExisting.length === 1 ? t('web.file_input.current_file') : t('web.file_input.current_files')} ({keptExisting.length})</Text>
                                 <Button
                                     variant="subtle"
                                     size="xs"

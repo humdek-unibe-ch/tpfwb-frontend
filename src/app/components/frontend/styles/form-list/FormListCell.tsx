@@ -21,6 +21,12 @@ interface IFormListCellProps {
  * link is the server's download route, never a storage path.
  */
 export function FormListCell({ value, column }: IFormListCellProps) {
+    const t = useSystemText();
+    const words = {
+        yes: t('web.form_list.yes'),
+        no: t('web.form_list.no'),
+        entry: (id: string) => t('web.form_list.entry_fallback', { id }),
+    };
     if (isFileCell(value)) {
         const files = value.files;
         if (files.length === 0) {
@@ -56,7 +62,7 @@ export function FormListCell({ value, column }: IFormListCellProps) {
         );
     }
 
-    const text = formatListCell(value, column.format);
+    const text = formatListCell(value, column.format, words);
     if (text === '') {
         return <EmptyCell />;
     }

@@ -186,6 +186,20 @@ describe('what a refused write tells the person', () => {
         expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({ title: 'Check your input', message: 'Enter a valid email address.' }));
     });
 
+    it('names a failed submit from the texts', async () => {
+        submitForm.mockRejectedValueOnce({ response: { status: 500, data: {} } });
+        const { result } = renderHook(() => useSubmitFormMutation(), { wrapper });
+
+        await act(async () => {
+            await result.current.mutateAsync({ section_id: 1, page_id: 2, form_data: { email: 'x' } }).catch(() => undefined);
+        });
+
+        expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({
+            title: 'Submission Failed',
+            message: 'Failed to submit form. Please try again.',
+        }));
+    });
+
     it('keeps the record and reads the page again when a delete was based on an old version', async () => {
         deleteForm.mockRejectedValueOnce(staleVersionError());
         const invalidate = vi.spyOn(queryClient, 'invalidateQueries');

@@ -385,6 +385,24 @@ describe('first paint', () => {
         expect(screen.getByRole('button', { name: 'Add entry' })).toBeInTheDocument();
     });
 
+    it('says one entry and many entries', () => {
+        const { unmount } = renderList({
+            seed: listState({
+                rows: [row(RECORD_1, 'Write report', 'open')],
+                pagination: { page: 1, page_size: 25, total: 1, total_pages: 1 },
+            }),
+        });
+        expect(screen.getByTestId('form-list-status')).toHaveTextContent('1 entry, page 1 of 1.');
+        unmount();
+
+        renderList({
+            seed: listState({
+                pagination: { page: 1, page_size: 25, total: 12, total_pages: 2 },
+            }),
+        });
+        expect(screen.getByTestId('form-list-status')).toHaveTextContent('12 entries, page 1 of 2.');
+    });
+
     it('shows no add button to a visitor who may not create', () => {
         renderList({ seed: listState({ capabilities: { create: false, search: true, history: false, quick_actions: [], export: false, language_preview: false } }) });
 

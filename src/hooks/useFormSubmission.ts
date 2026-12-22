@@ -15,6 +15,7 @@ import { notifications } from '@mantine/notifications';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
 import { usePreviewMode } from '../app/components/contexts/PreviewModeContext';
 import { withPreview, withPreviewFormData } from '../utils/form-write.utils';
+import { useSystemText } from './useSystemText';
 
 /** A write body, as a form sends it: JSON, or multipart when files travel with it. */
 function withPreviewBody<T extends object>(data: T | FormData, preview: boolean): T | FormData {
@@ -42,6 +43,7 @@ export function useSubmitFormMutation({ refreshPageContent = true }: IFormMutati
     const queryClient = useQueryClient();
     // The write acts on the page version the person looks at (the draft only in preview mode).
     const { isPreviewMode } = usePreviewMode();
+    const t = useSystemText();
 
     return useMutation({
         mutationFn: (data: IFormSubmitRequest | FormData) =>
@@ -64,10 +66,10 @@ export function useSubmitFormMutation({ refreshPageContent = true }: IFormMutati
             // and sends again (the message names the field; nothing was stored).
             const invalid = getFormInvalidData(error);
             notifications.show({
-                title: invalid !== null ? 'Check your input' : 'Submission Failed',
+                title: invalid !== null ? t('web.form_submission.check_input') : t('web.form_submission.submit_failed_title'),
                 message: invalid !== null
                     ? invalid.errors.map((entry) => entry.message).join(' ')
-                    : 'Failed to submit form. Please try again.',
+                    : t('web.form_submission.submit_failed'),
                 color: 'red',
             });
         },
@@ -80,6 +82,7 @@ export function useSubmitFormMutation({ refreshPageContent = true }: IFormMutati
 export function useUpdateFormMutation({ refreshPageContent = true }: IFormMutationOptions = {}) {
     const queryClient = useQueryClient();
     const { isPreviewMode } = usePreviewMode();
+    const t = useSystemText();
 
     return useMutation({
         mutationFn: (data: IFormUpdateRequest | FormData) =>
@@ -105,10 +108,10 @@ export function useUpdateFormMutation({ refreshPageContent = true }: IFormMutati
 
             const invalid = getFormInvalidData(error);
             notifications.show({
-                title: invalid !== null ? 'Check your input' : 'Update Failed',
+                title: invalid !== null ? t('web.form_submission.check_input') : t('web.form_submission.update_failed_title'),
                 message: invalid !== null
                     ? invalid.errors.map((entry) => entry.message).join(' ')
-                    : 'Failed to update form. Please try again.',
+                    : t('web.form_submission.update_failed'),
                 color: 'red',
             });
         },

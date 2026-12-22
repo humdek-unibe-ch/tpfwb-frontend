@@ -1,0 +1,52 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+import { MantineProvider } from '@mantine/core';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { NO_MENU_TRANSITIONS } from '../../../../test-utils/mantineTestTheme';
+
+const auth = vi.hoisted(() => ({ isAuthenticated: false }));
+
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+}));
+vi.mock('@refinedev/core', () => ({
+    useLogout: () => ({ mutate: vi.fn() }),
+}));
+vi.mock('../../../../hooks/useUserData', () => ({
+    useAuthStatus: () => ({ isAuthenticated: auth.isAuthenticated, isLoading: false }),
+    useAuthUser: () => ({ user: auth.isAuthenticated ? { name: 'QA User', email: 'qa.user@tpfwb.test' } : null }),
+}));
+vi.mock('../common/ThemeToggle', () => ({ ThemeToggle: () => null }));
+vi.mock('../../../../hooks/useSystemText', () => ({
+    useSystemText: () => (key: string) => key,
+}));
+
+import { AuthButton } from './AuthButton';
+
+describe('AuthButton texts', () => {
+    it('names Login, Profile and Logout from the system texts', async () => {
+        auth.isAuthenticated = false;
+        const { unmount } = render(
+            <MantineProvider theme={NO_MENU_TRANSITIONS}>
+                <AuthButton />
+            </MantineProvider>,
+        );
+        expect(screen.getByRole('button', { name: 'web.account_menu.login' })).toBeInTheDocument();
+        unmount();
+
+        auth.isAuthenticated = true;
+        const user = userEvent.setup();
+        render(
+            <MantineProvider theme={NO_MENU_TRANSITIONS}>
+                <AuthButton />
+            </MantineProvider>,
+        );
+        await user.click(screen.getByRole('button', { name: 'QA User' }));
+        expect(await screen.findByRole('menuitem', { name: 'web.account_menu.profile' })).toBeInTheDocument();
+        expect(screen.getByRole('menuitem', { name: 'web.account_menu.logout' })).toBeInTheDocument();
+    });
+});

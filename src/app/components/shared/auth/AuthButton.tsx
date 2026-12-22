@@ -16,6 +16,7 @@ import {
     isPreviewInternalPath,
     usePreviewNavigation,
 } from '../../cms/live-preview/PreviewNavigationContext';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 interface IAuthButtonProps {
     /** `'navbar'` renders inside the admin sidebar footer with ThemeToggle pinned to the right. */
@@ -23,6 +24,7 @@ interface IAuthButtonProps {
 }
 
 export function AuthButton({ variant }: IAuthButtonProps = {}) {
+    const t = useSystemText();
     // Derive auth state from the SSR-hydrated `['user-data']` cache rather
     // than Refine's `useIsAuthenticated`. The latter has its own internal
     // `useQuery` that always starts with `isLoading: true` and resolves
@@ -84,8 +86,8 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
             return (
                 <Stack gap={6} align="center">
                     <ThemeToggle />
-                    <Tooltip label="Login" position="right" withArrow>
-                        <ActionIcon variant="subtle" size="lg" aria-label="Login" onClick={handleLogin}>
+                    <Tooltip label={t('web.account_menu.login')} position="right" withArrow>
+                        <ActionIcon variant="subtle" size="lg" aria-label={t('web.account_menu.login')} onClick={handleLogin}>
                             <IconLogin size={18} />
                         </ActionIcon>
                     </Tooltip>
@@ -102,7 +104,7 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
                             variant="subtle"
                             style={{ flex: 1 }}
                         >
-                            Login
+                            {t('web.account_menu.login')}
                         </Button>
                         <ThemeToggle />
                     </Group>
@@ -111,12 +113,12 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
         }
         return (
             <Button onClick={handleLogin} leftSection={<IconLogin size={14} />} variant="subtle">
-                Login
+                {t('web.account_menu.login')}
             </Button>
         );
     }
 
-    const triggerLabel = user?.name || 'Open user menu';
+    const triggerLabel = user?.name || t('web.account_menu.open');
 
     const trigger = (
         <UnstyledButton aria-label={triggerLabel} style={variant === 'navbar' ? { flex: 1, minWidth: 0 } : undefined}>
@@ -126,7 +128,7 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
                 </Avatar>
                 <Box style={{ flex: 1, minWidth: 0 }} visibleFrom="sm">
                     <Text size="sm" fw={500} lh={1.2} truncate>
-                        {user?.name || 'Profile'}
+                        {user?.name || t('web.account_menu.profile')}
                     </Text>
                     {user?.email && (
                         <Text size="xs" c="dimmed" lh={1.2} truncate>
@@ -145,7 +147,7 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
                 leftSection={<IconSettings size={14} />}
                 onClick={() => goToPage(ROUTES.PROFILE)}
             >
-                Profile
+                {t('web.account_menu.profile')}
             </Menu.Item>
             <Menu.Divider />
             <Menu.Item
@@ -154,7 +156,7 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
                 onClick={handleLogout}
                 disabled={isLoggingOut}
             >
-                {isLoggingOut ? 'Logging out...' : 'Logout'}
+                {isLoggingOut ? t('web.account_menu.logging_out') : t('web.account_menu.logout')}
             </Menu.Item>
         </Menu.Dropdown>
     );

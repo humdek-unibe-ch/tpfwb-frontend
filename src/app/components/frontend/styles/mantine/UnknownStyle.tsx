@@ -58,7 +58,9 @@ const UnknownStyle: React.FC<IUnknownStyleProps> = ({ style }) => {
             {/* Render children if any exist */}
             {style.children && Array.isArray(style.children) && style.children.length > 0 && (
                 <Text size="xs" mt="sm" fw={500}>
-                    {t('web.unknown.style_has')} {style.children.length} {t('web.unknown.child_component')}{style.children.length !== 1 ? 's' : ''} {t('web.unknown.may_also_affected')}
+                    {style.children.length === 1
+                        ? t('web.unknown.children_one')
+                        : t('web.unknown.children_many', { count: style.children.length })}
                 </Text>
             )}
         </Alert>

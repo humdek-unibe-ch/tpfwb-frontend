@@ -134,6 +134,18 @@ describe('a short name for a record', () => {
     it('falls back to the record number', () => {
         expect(rowLabel({ record_id: '7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63', values: {} }, [text])).toBe('Entry 7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63');
     });
+
+    it('uses the given words', () => {
+        const words = {
+            yes: 'Ja',
+            no: 'Nein',
+            entry: (id: string) => `Eintrag ${id}`,
+        };
+        expect(formatListCell('1', 'boolean', words)).toBe('Ja');
+        expect(rowLabel({ record_id: '7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63', values: {} }, [text], words)).toBe(
+            'Eintrag 7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63',
+        );
+    });
 });
 
 describe('server rendering', () => {
