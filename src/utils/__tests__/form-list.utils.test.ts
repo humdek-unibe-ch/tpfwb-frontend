@@ -106,8 +106,16 @@ describe('a cell is drawn from the text the server sent, in the same way on serv
     });
 
     it('reads a value by the field of its column, never by a label', () => {
-        expect(cellOf({ title: 'Write report', Title: 'wrong' }, text)).toBe('Write report');
-        expect(cellOf({}, text)).toBeUndefined();
+        expect(cellOf({ values: { title: 'Write report', Title: 'wrong' } }, text)).toBe('Write report');
+        expect(cellOf({ values: {} }, text)).toBeUndefined();
+    });
+
+    it('cellOf draws the label when present', () => {
+        expect(cellOf({ values: { c: 'notice' }, labels: { c: 'Hinweis' } }, { ...text, field: 'c' })).toBe('Hinweis');
+    });
+
+    it('cellOf falls back to the value', () => {
+        expect(cellOf({ values: { c: 'notice' }, labels: {} }, { ...text, field: 'c' })).toBe('notice');
     });
 });
 

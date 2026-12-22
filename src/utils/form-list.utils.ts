@@ -148,11 +148,15 @@ export function formatEntryDate(entryDate: string): string {
 }
 
 /**
- * The field a column is read by in `values`. The server sends `values` keyed by
- * the column's `field`, so a renderer never guesses a key from a label.
+ * The field a column is read by. The server sends `values` keyed by the
+ * column's `field`. Option fields also carry the label in the visitor's
+ * language in `labels`; draw that when present (D339).
  */
-export function cellOf(values: Record<string, TFormListCellValue>, column: IFormListColumn): TFormListCellValue | undefined {
-    return values[column.field];
+export function cellOf(
+    row: { values: Record<string, TFormListCellValue>; labels?: Record<string, string> },
+    column: IFormListColumn,
+): TFormListCellValue | undefined {
+    return row.labels?.[column.field] ?? row.values[column.field];
 }
 
 /**
@@ -160,11 +164,11 @@ export function cellOf(values: Record<string, TFormListCellValue>, column: IForm
  * first column that has text, cut to 60 characters, else `Entry <id>`.
  */
 export function rowLabel(
-    row: { record_id: string; values: Record<string, TFormListCellValue> },
+    row: { record_id: string; values: Record<string, TFormListCellValue>; labels?: Record<string, string> },
     columns: readonly IFormListColumn[],
 ): string {
     for (const column of columns) {
-        const text = formatListCell(cellOf(row.values, column), column.format).trim();
+        const text = formatListCell(cellOf(row, column), column.format).trim();
         if (text !== '') {
             return text.length > 60 ? `${text.slice(0, 57)}...` : text;
         }

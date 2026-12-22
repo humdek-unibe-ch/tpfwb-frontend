@@ -88,7 +88,7 @@ export function FormListTable({ state, renderActions, hasActions, busy, onSort, 
                         })}
                         {hasActions && (
                             <Table.Th>
-                                <VisuallyHidden>Actions</VisuallyHidden>
+                                <VisuallyHidden>{t('web.entry_table_style.actions')}</VisuallyHidden>
                             </Table.Th>
                         )}
                     </Table.Tr>
@@ -100,7 +100,7 @@ export function FormListTable({ state, renderActions, hasActions, busy, onSort, 
                             <Table.Tr key={row.record_id} data-record-id={row.record_id}>
                                 {state.columns.map((column) => (
                                     <Table.Td key={column.field} className={styles.cell}>
-                                        <FormListCell value={cellOf(row.values, column)} column={column} />
+                                        <FormListCell value={cellOf(row, column)} column={column} />
                                     </Table.Td>
                                 ))}
                                 {hasActions && (
@@ -156,7 +156,7 @@ export function FormListCards({ state, renderActions, hasActions, busy }: IRowsB
                                 <div key={column.field}>
                                     <Text size="xs" c="dimmed" className={styles.cardLabel}>{column.label}</Text>
                                     <Text size="sm" className={styles.cell} component="div">
-                                        <FormListCell value={cellOf(row.values, column)} column={column} />
+                                        <FormListCell value={cellOf(row, column)} column={column} />
                                     </Text>
                                 </div>
                             ))}
