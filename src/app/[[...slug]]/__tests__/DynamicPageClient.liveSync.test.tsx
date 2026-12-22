@@ -8,8 +8,13 @@ import type { ReactNode, SyntheticEvent } from 'react';
 import { renderWithProviders } from '../../../test-utils/renderWithProviders';
 import { typeLikeAPerson } from '../../../test-utils/trusted-input';
 import DynamicPageClient from '../DynamicPageClient';
-import { LIVE_SYNC_NOTICE_TEXT } from '../LiveSyncNotices';
+import { liveSyncNoticeText } from '../LiveSyncNotices';
+import { resolveSystemText, type TWebSystemTextKey } from '@tpfwb/shared';
 import { claimPageView, resetPageViewForTests } from '../../../utils/page-view.utils';
+
+const noticeText = liveSyncNoticeText((key, params) =>
+    resolveSystemText(undefined, key as TWebSystemTextKey, params),
+);
 
 /**
  * The page on screen under live sync (P4-A4, P4-A7, C6, C7):
@@ -146,7 +151,7 @@ describe('DynamicPageClient under live sync', () => {
         page.state.error = { response: { status } };
         mount();
 
-        expect(screen.getByTestId('page-lost-notice').textContent).toContain(LIVE_SYNC_NOTICE_TEXT.lost);
+        expect(screen.getByTestId('page-lost-notice').textContent).toContain(noticeText.lost);
         expect(screen.getByTestId('form-1')).toBeTruthy();
     });
 
@@ -167,7 +172,7 @@ describe('DynamicPageClient under live sync', () => {
         page.state.content = payload([2]);
         rerender(<DynamicPageClient keyword="survey" initialPageId={12} path="/survey" />);
 
-        expect(screen.getByTestId('form-vanished-notice').textContent).toContain(LIVE_SYNC_NOTICE_TEXT.vanished);
+        expect(screen.getByTestId('form-vanished-notice').textContent).toContain(noticeText.vanished);
         expect(screen.getByTestId('form-2')).toBeTruthy();
     });
 

@@ -12,7 +12,7 @@ import LanguageTabsWrapper from '../../shared/LanguageTabsWrapper';
 import { getSpacingProps } from '../../BasicStyle';
 import DOMPurify from 'isomorphic-dompurify';
 import parse from "html-react-parser";
-import { sanitizeHtmlForInline } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForInline } from '../../../../../../utils/html-sanitizer.utils';
 
 
 /**
@@ -86,7 +86,7 @@ const TextInputStyle: React.FC<ITextInputStyleProps> = ({ style, styleProps, css
                 placeholder={placeholder}
                 required={required}
                 value={currentValue}
-                label={translatable ? undefined : parse(sanitizeHtmlForInline(DOMPurify.sanitize(label || '')))}
+                label={translatable ? undefined : (label ? renderRichInline(label) : label)}
                 description={translatable ? undefined : parse(sanitizeHtmlForInline(DOMPurify.sanitize(description || '')))}
                 name={translatable ? undefined : name} // Don't set name for translatable fields - handled by wrapper
                 onChange={handleChange}
@@ -113,7 +113,7 @@ const TextInputStyle: React.FC<ITextInputStyleProps> = ({ style, styleProps, css
             name={name || ''}
             value={value}
             onChange={handleValueChange}
-            label={translatable ? parse(sanitizeHtmlForInline(DOMPurify.sanitize(label || ''))) : undefined}
+            label={translatable ? (label ? renderRichInline(label) : undefined) : undefined}
             description={translatable && description
                 ? parse(sanitizeHtmlForInline(DOMPurify.sanitize(description)))
                 : undefined}

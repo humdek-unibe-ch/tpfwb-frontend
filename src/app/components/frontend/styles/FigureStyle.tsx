@@ -40,7 +40,7 @@ const FigureStyle: React.FC<IFigureStyleProps> = ({ style }) => {
                 <Text component="figcaption" size="sm" c="dimmed" mt="xs">
                     {captionTitle && <Text component="strong">{renderRichInline(captionTitle)}</Text>}
                     {captionTitle && caption && ': '}
-                    {caption}
+                    {caption ? renderRichInline(caption) : caption}
                 </Text>
             )}
         </Box>

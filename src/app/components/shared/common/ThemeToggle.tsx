@@ -6,6 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { ActionIcon, Menu, useMantineColorScheme } from '@mantine/core';
 import { IconSun, IconMoon, IconDeviceDesktop } from '@tabler/icons-react';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 type ColorSchemeType = 'light' | 'dark' | 'auto';
 
@@ -15,11 +16,6 @@ const ICONS: Record<ColorSchemeType, React.JSX.Element> = {
     auto: <IconDeviceDesktop size="1.2rem" stroke={1.5} />,
 };
 
-const LABELS: Record<ColorSchemeType, string> = {
-    light: 'Light',
-    dark: 'Dark',
-    auto: 'Auto (System)',
-};
 
 /**
  * Color-scheme toggle.
@@ -45,15 +41,21 @@ const LABELS: Record<ColorSchemeType, string> = {
  * so the UI intent stays stable.
  */
 export function ThemeToggle(): React.JSX.Element {
+    const t = useSystemText();
     const { setColorScheme, colorScheme } = useMantineColorScheme();
 
+    const labels: Record<ColorSchemeType, string> = {
+        light: t('web.theme_toggle.light'),
+        dark: t('web.theme_toggle.dark'),
+        auto: t('web.theme_toggle.auto_system'),
+    };
     const activeIcon = ICONS[colorScheme as ColorSchemeType] ?? ICONS.auto;
-    const activeLabel = LABELS[colorScheme as ColorSchemeType] ?? LABELS.auto;
+    const activeLabel = labels[colorScheme as ColorSchemeType] ?? labels.auto;
 
     return (
         <Menu shadow="md" width={200} position="bottom-end">
             <Menu.Target>
-                <ActionIcon variant="default" size="lg" aria-label={`Color scheme: ${activeLabel}`}>
+                <ActionIcon variant="default" size="lg" aria-label={t('web.theme_toggle.color_scheme', { scheme: activeLabel })}>
                     <span suppressHydrationWarning style={{ display: 'inline-flex' }}>
                         {activeIcon}
                     </span>
@@ -61,15 +63,15 @@ export function ThemeToggle(): React.JSX.Element {
             </Menu.Target>
 
             <Menu.Dropdown>
-                <Menu.Label>Color Scheme</Menu.Label>
+                <Menu.Label>{t('web.theme_toggle.color_scheme_2')}</Menu.Label>
                 <Menu.Item leftSection={ICONS.light} onClick={() => setColorScheme('light')}>
-                    Light
+                    {t('web.theme_toggle.light')}
                 </Menu.Item>
                 <Menu.Item leftSection={ICONS.dark} onClick={() => setColorScheme('dark')}>
-                    Dark
+                    {t('web.theme_toggle.dark')}
                 </Menu.Item>
                 <Menu.Item leftSection={ICONS.auto} onClick={() => setColorScheme('auto')}>
-                    Auto (System)
+                    {t('web.theme_toggle.auto_system')}
                 </Menu.Item>
             </Menu.Dropdown>
         </Menu>

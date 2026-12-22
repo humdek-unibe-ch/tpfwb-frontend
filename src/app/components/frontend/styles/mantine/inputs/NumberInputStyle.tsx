@@ -2,12 +2,14 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useContext } from 'react';
 import { NumberInput } from '@mantine/core';
 import { type INumberInputStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import DOMPurify from 'isomorphic-dompurify';
 import { renderRichInline } from '../../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../../hooks/useSystemText';
 
 /**
  * Props interface for NumberInputStyle component
@@ -37,6 +39,7 @@ interface INumberInputStyleProps {
  * @returns {JSX.Element} Rendered Mantine NumberInput with styled configuration
  */
 const NumberInputStyle: React.FC<INumberInputStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure
     const placeholder = DOMPurify.sanitize(style.placeholder?.content ?? '');
     const label = style.label?.content;
@@ -88,7 +91,7 @@ const NumberInputStyle: React.FC<INumberInputStyleProps> = ({ style, styleProps,
     // NumberInput component
     const numberInputComponent = (
         <NumberInput
-            placeholder={ DOMPurify.sanitize(placeholder || 'Enter a number', { ALLOWED_TAGS: [] })}
+            placeholder={ DOMPurify.sanitize(placeholder || t('web.number_input.enter_number'), { ALLOWED_TAGS: [] })}
             value={selectedValue ? parseFloat(selectedValue) : undefined}
             onChange={handleValueChange}
             min={min ? parseFloat(min) : undefined}

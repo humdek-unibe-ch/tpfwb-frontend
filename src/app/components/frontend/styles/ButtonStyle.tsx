@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useMemo, useState } from 'react';
 import { Button, Modal, Group } from '@mantine/core';
 import { useRouter } from 'next/navigation';
@@ -15,6 +16,7 @@ import parse from "html-react-parser";
 import DOMPurify from 'isomorphic-dompurify';
 import { resolveButtonHref } from '../../cms/cms-apps/cmsAppPages.utils';
 import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 /**
  * Props interface for ButtonStyle component
@@ -38,6 +40,7 @@ interface IButtonStyleProps {
  * @returns {JSX.Element} Rendered button with specified styling and action
  */
 const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     const router = useRouter();
     // Non-null only inside the CMS Live Preview web pane.
     const previewNav = usePreviewNavigation();
@@ -177,7 +180,7 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
                         variant="default"
                         onClick={() => setConfirmationOpened(false)}
                     >
-                        {label_cancel ? renderRichInline(label_cancel) : 'Cancel'}
+                        {label_cancel ? renderRichInline(label_cancel) : t('web.form_list.cancel')}
                     </Button>
                     <Button
                         onClick={() => {
@@ -185,7 +188,7 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
                             executeAction();
                         }}
                     >
-                        {confirmation_continue ? renderRichInline(confirmation_continue) : 'Continue'}
+                        {confirmation_continue ? renderRichInline(confirmation_continue) : t('web.button.continue')}
                     </Button>
                 </Group>
             </Modal>

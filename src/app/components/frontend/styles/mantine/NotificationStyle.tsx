@@ -2,11 +2,13 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState } from 'react';
 import { Notification } from '@mantine/core';
 import IconComponent from '../../../shared/common/IconComponent';
 import { type INotificationStyle } from '../../../../../types/common/styles.types';
 import { renderRichInline } from '../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 /**
  * Props interface for NotificationStyle component
@@ -29,12 +31,13 @@ interface INotificationStyleProps {
  * @returns {JSX.Element} Rendered Mantine Notification with styled configuration
  */
 const NotificationStyle: React.FC<INotificationStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // State to control notification visibility
     const [isVisible, setIsVisible] = useState(true);
 
     // Extract field values using the new unified field structure
     const title = style.title?.content;
-    const message = style.content?.content || 'Notification message';
+    const message = style.content?.content || t('web.notification.notification_message');
     const color = style.color?.content || 'blue';
     const loading = style.web_notification_loading?.content === '1';
     const withCloseButton = style.with_close_button?.content === '1';

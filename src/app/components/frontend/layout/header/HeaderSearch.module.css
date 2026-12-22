@@ -56,6 +56,13 @@ SPDX-License-Identifier: MPL-2.0
   box-shadow: var(--mantine-shadow-md);
 }
 
+/* The phone search sits in a modal that clips overflow; keep the panel in flow. */
+.rootBlock .panel {
+  position: static;
+  top: auto;
+  margin-top: -1px;
+}
+
 .panelHeader {
   display: flex;
   align-items: center;

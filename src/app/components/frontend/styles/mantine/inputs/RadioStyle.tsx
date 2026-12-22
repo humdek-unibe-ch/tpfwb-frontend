@@ -7,7 +7,7 @@ import { Radio, Tooltip, Group, Text, Input } from '@mantine/core';
 import { type IRadioStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForParsing, sanitizeHtmlForInline } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForParsing, sanitizeHtmlForInline } from '../../../../../../utils/html-sanitizer.utils';
 import { castMantineSize } from '../../../../../../utils/style-field-extractor';
 import { resolveOptions } from '@tpfwb/shared';
 
@@ -55,7 +55,8 @@ type TRadioProps = { style?: React.CSSProperties;[key: string]: unknown };
  */
 const RadioStyle: React.FC<IRadioStyleProps> = ({ style, styleProps, cssClass }) => {
     // Extract field values using the new unified field structure
-    const label = style.label?.content;
+    const labelRaw = style.label?.content;
+    const label = labelRaw ? renderRichInline(labelRaw) : labelRaw;
     const name = style.name?.content;
     const value = style.value?.content;
     const description = style.description?.content || '';
@@ -183,7 +184,7 @@ const RadioStyle: React.FC<IRadioStyleProps> = ({ style, styleProps, cssClass })
     };
 
     // Helper function to create radio with label positioning (only for non-card mode)
-    const createRadioWithLabel = (radioProps: TRadioProps, radioLabel?: string, isCard: boolean = false, option?: IRadioOption) => {
+    const createRadioWithLabel = (radioProps: TRadioProps, radioLabel?: React.ReactNode, isCard: boolean = false, option?: IRadioOption) => {
         if (isCard || !radioLabel) return createRadioComponent(radioProps, isCard, option);
 
         const radioComponent = createRadioComponent(radioProps, false, option);

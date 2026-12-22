@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { type INoAccessStyle } from '../../../../shared';
 import { ROUTES } from '../../../../config/routes.config';
 import { stripHtmlTags } from '../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 interface INoAccessStyleProps {
     style: Partial<INoAccessStyle>;
@@ -18,12 +19,13 @@ interface INoAccessStyleProps {
 }
 
 const NoAccessStyle: React.FC<INoAccessStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     const router = useRouter();
 
-    const title = style.title?.content || 'Access denied';
-    const message = style.message?.content || 'Your account does not have permission to view this page. If you think this is a mistake, please contact the research team or your administrator.';
-    const buttonLabel = stripHtmlTags(style.button_label?.content || 'Back to home');
-    const loginLabel = stripHtmlTags(style.login_label?.content || 'Sign in');
+    const title = style.title?.content || t('web.no_access.access_denied');
+    const message = style.message?.content || t('web.no_access.account_does_not_have');
+    const buttonLabel = stripHtmlTags(style.button_label?.content || t('web.not_found_style.button_label'));
+    const loginLabel = stripHtmlTags(style.login_label?.content || t('web.login_style.label_login'));
     const showLogin = style.show_login?.content === '1';
     const color = style.color?.content || 'red';
     const radius = style.radius?.content || 'md';

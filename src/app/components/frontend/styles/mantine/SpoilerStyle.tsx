@@ -2,11 +2,13 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React from 'react';
 import { Spoiler } from '@mantine/core';
 import { type ISpoilerStyle } from '../../../../../types/common/styles.types';
 import BasicStyle from '../BasicStyle';
 import { renderRichInline } from '../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 /**
  * Props interface for SpoilerStyle component
@@ -29,6 +31,7 @@ interface ISpoilerStyleProps {
  * @returns {JSX.Element} Rendered Mantine Spoiler with child content
  */
 const SpoilerStyle: React.FC<ISpoilerStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Ensure children is an array before mapping
     const children = Array.isArray(style.children) ? style.children : [];
 
@@ -36,8 +39,8 @@ const SpoilerStyle: React.FC<ISpoilerStyleProps> = ({ style, styleProps, cssClas
     const maxHeight = parseInt(style.web_height?.content || '100', 10) || 100;
     const showLabelRaw = style.spoiler_show_label?.content;
     const hideLabelRaw = style.spoiler_hide_label?.content;
-    const showLabel = showLabelRaw ? renderRichInline(showLabelRaw) : 'Show more';
-    const hideLabel = hideLabelRaw ? renderRichInline(hideLabelRaw) : 'Hide';
+    const showLabel = showLabelRaw ? renderRichInline(showLabelRaw) : t('web.spoiler.show_more');
+    const hideLabel = hideLabelRaw ? renderRichInline(hideLabelRaw) : t('web.spoiler.hide');
     const color = style.color?.content || undefined;
 
     // Build style object

@@ -8,6 +8,7 @@ import { Anchor, Badge, Group, Text, VisuallyHidden } from '@mantine/core';
 import type { IFormListColumn, TFormListCellValue } from '../../../../../shared';
 import { FormListApi } from '../../../../../api/frontend/form-list.api';
 import { formatListCell, isFileCell } from '../../../../../utils/form-list.utils';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 interface IFormListCellProps {
     value: TFormListCellValue | undefined;
@@ -66,10 +67,11 @@ export function FormListCell({ value, column }: IFormListCellProps) {
 }
 
 function EmptyCell() {
+    const t = useSystemText();
     return (
         <>
             <Text span c="dimmed" aria-hidden="true">&mdash;</Text>
-            <VisuallyHidden>Empty</VisuallyHidden>
+            <VisuallyHidden>{t('web.form_list_cell.empty')}</VisuallyHidden>
         </>
     );
 }

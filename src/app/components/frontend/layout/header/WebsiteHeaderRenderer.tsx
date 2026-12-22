@@ -36,6 +36,7 @@ import { InternalLink } from '../../../shared';
 import { IconComponent } from '../../../shared/common';
 import { HeaderNavOverflow } from './HeaderNavOverflow';
 import classes from './WebsiteHeaderRenderer.module.css';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 interface IWebsiteHeaderRendererProps {
     menu: INavigationMenu | null | undefined;
@@ -426,6 +427,7 @@ function TopRowLink({ item }: { item: INavigationMenuItem }) {
 }
 
 function TopRow({ items, utilitySlot }: { items: INavigationMenuItem[]; utilitySlot?: ReactNode }) {
+    const t = useSystemText();
     if (items.length === 0 && !utilitySlot) {
         return null;
     }
@@ -453,7 +455,7 @@ function TopRow({ items, utilitySlot }: { items: INavigationMenuItem[]; utilityS
                                 gap={2}
                                 wrap="nowrap"
                                 component="nav"
-                                aria-label="Secondary navigation"
+                                aria-label={t('web.website_header_renderer.secondary_navigation')}
                                 style={{ minWidth: 0 }}
                             >
                                 {visibleItems.map((item) => (
@@ -517,6 +519,7 @@ function renderInnerPreset(
  * appended) without touching the stored layer assignments.
  */
 export function WebsiteHeaderRenderer({ menu, utilitySlot }: IWebsiteHeaderRendererProps) {
+    const t = useSystemText();
     const maxDepth = resolveMenuMaxDepth(menu?.max_depth);
     const items = useMemo(
         () => clampMenuItemsAtDepth(menu?.items ?? [], maxDepth),
@@ -540,7 +543,7 @@ export function WebsiteHeaderRenderer({ menu, utilitySlot }: IWebsiteHeaderRende
     if (!isDouble) {
         const mainNav = renderInnerPreset(innerPreset, mergeHeaderLayers(items), atDepthLimit);
         return (
-            <nav aria-label="Main navigation" style={{ flex: '1 1 0', minWidth: 0, width: '100%', display: 'flex' }}>
+            <nav aria-label={t('web.website_header_renderer.main_navigation')} style={{ flex: '1 1 0', minWidth: 0, width: '100%', display: 'flex' }}>
                 {mainNav}
             </nav>
         );
@@ -554,7 +557,7 @@ export function WebsiteHeaderRenderer({ menu, utilitySlot }: IWebsiteHeaderRende
             <TopRow items={top} utilitySlot={utilitySlot} />
             <Divider className={classes.doubleRowDivider} />
             <nav
-                aria-label="Main navigation"
+                aria-label={t('web.website_header_renderer.main_navigation')}
                 className={classes.mainRow}
                 style={{ minWidth: 0, width: '100%', display: 'flex' }}
             >

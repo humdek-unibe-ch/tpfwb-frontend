@@ -2,12 +2,14 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React from 'react';
 import { Avatar } from '@mantine/core';
 import { type IAvatarStyle } from '../../../../../types/common/styles.types';
 import { type TMantineAvatarVariant, type TMantineSize } from '../../../../../types/mantine/common.types';
 import { getAssetUrl } from '../../../../../utils/asset-url.utils';
 import IconComponent from '../../../shared/common/IconComponent';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 /**
  * Props interface for AvatarStyle component
@@ -30,9 +32,10 @@ interface IAvatarStyleProps {
  * @returns {JSX.Element} Rendered Mantine Avatar with styled configuration
  */
 const AvatarStyle: React.FC<IAvatarStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure
     const src = style.img_src?.content;
-    const alt = style.alt?.content || 'Avatar';
+    const alt = style.alt?.content || t('web.avatar.avatar');
     const iconName = style.web_left_icon?.content;
     const name = style.name?.content?.trim();
     const customInitials = style.web_avatar_initials?.content || 'U';

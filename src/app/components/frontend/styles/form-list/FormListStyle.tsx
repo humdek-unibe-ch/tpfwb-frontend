@@ -84,7 +84,7 @@ interface IQuickTarget {
 }
 
 /**
- * `entry-form-list` and `data-view`: a server-rendered list of records of the
+ * `entry-form-list` and `data-view`: a server-rendered list holding records from the
  * generic data store.
  *
  * The server decides, this draws: rows, columns, controls, capabilities and
@@ -492,11 +492,16 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
     }
 
     const labels = state.list.labels;
-    const addLabel = labels.add ?? t('web.form_list.add');
-    const searchLabel = labels.search ?? t('web.form_list.search');
-    const emptyLabel = labels.empty ?? t('web.form_list.empty');
-    const notFoundLabel = labels.not_found ?? t('web.form_list.empty');
-    const deleteQuestion = labels.confirm_delete ?? t('web.form_list.confirm_delete');
+    const addRaw = labels.add ?? '';
+    const addLabel = addRaw !== '' ? addRaw : t('web.form_list.add');
+    const searchRaw = labels.search ?? '';
+    const searchLabel = searchRaw !== '' ? searchRaw : t('web.form_list.search');
+    const emptyRaw = labels.empty ?? '';
+    const emptyLabel = emptyRaw !== '' ? emptyRaw : t(isEntryList ? 'web.form_list.empty' : 'web.data_view.empty');
+    const notFoundRaw = labels.not_found ?? '';
+    const notFoundLabel = notFoundRaw !== '' ? notFoundRaw : t(isEntryList ? 'web.form_list.not_found' : 'web.data_view.not_found');
+    const deleteRaw = labels.confirm_delete ?? '';
+    const deleteQuestion = deleteRaw !== '' ? deleteRaw : t('web.form_list.confirm_delete');
     const canCreate = isEntryList && state.capabilities.create;
     const narrowed = urlState.q !== null || Object.keys(urlState.filters).length > 0;
     const pagination = state.pagination;
@@ -504,7 +509,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
     const to = from === 0 ? 0 : from + state.rows.length - 1;
     const resultsText = pagination.total === 0
         ? t('web.form_list_style.no_entries')
-        : `${pagination.total} ${pagination.total === 1 ? 'entry' : 'entries'}, page ${pagination.page} of ${pagination.total_pages}.`;
+        : t('web.form_list.page', { unit: pagination.total === 1 ? 'entry' : 'entries', total: pagination.total, page: pagination.page, pages: pagination.total_pages });
     const hasActions = state.rows.some((row) => rowHasActions(row, isEntryList ? 'entry-form-list' : 'data-view'));
     const busy = listMounted && list.isFetching;
     const isOneRecord = state.list.view_mode === 'record';
@@ -686,7 +691,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
 
                     {pagination.total_pages > 1 && (
                         <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-                            <Text size="sm" c="dimmed">{from}-{to} of {pagination.total}</Text>
+                            <Text size="sm" c="dimmed">{from}-{to} {t('web.form_list.of')} {pagination.total}</Text>
                             <Pagination
                                 total={pagination.total_pages}
                                 value={pagination.page}

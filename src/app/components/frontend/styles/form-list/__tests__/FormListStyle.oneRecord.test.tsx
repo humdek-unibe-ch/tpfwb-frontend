@@ -75,6 +75,7 @@ function row(overrides: Partial<IFormListRow> = {}): IFormListRow {
         entry_date: '2026-03-01 09:00:00',
         version: 1,
         values: { title: 'Opening day', city: 'Bern' },
+        labels: {},
         is_own: false,
         can_update: false,
         can_delete: false,

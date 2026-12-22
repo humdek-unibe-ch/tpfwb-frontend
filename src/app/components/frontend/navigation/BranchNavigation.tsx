@@ -25,6 +25,7 @@ import {
 import { InternalLink } from '../../shared';
 import { IconComponent } from '../../shared/common';
 import classes from './BranchNavigation.module.css';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 interface IBranchNavigationProps {
     navigation: INavigationPayload | null | undefined;
@@ -67,16 +68,17 @@ function BranchBreadcrumbs({ breadcrumbs }: { breadcrumbs: IBreadcrumbEntry[] })
 
 /** Prev/next neighbour pager: arrow + neighbour page title (already language-resolved). */
 function BranchPager({ pager }: { pager: IBranchNavContext['pager'] }) {
+    const t = useSystemText();
     if (!pager.prev && !pager.next) {
         return null;
     }
     return (
         <Group justify="space-between" mt="xl" wrap="nowrap" gap="md" className={classes.pagerRow}>
             {pager.prev ? (
-                <InternalLink href={segmentHref(pager.prev)} className={classes.pagerCard} aria-label={`Previous: ${pager.prev.label}`}>
+                <InternalLink href={segmentHref(pager.prev)} className={classes.pagerCard} aria-label={t('web.branch_navigation.previous', { label: pager.prev.label })}>
                     <IconArrowLeft size={18} stroke={1.75} style={{ flexShrink: 0, opacity: 0.7 }} />
                     <Stack gap={1} style={{ minWidth: 0 }}>
-                        <Text size="xs" c="dimmed">Previous</Text>
+                        <Text size="xs" c="dimmed">{t('web.form_list.previous')}</Text>
                         <Text size="sm" fw={500} lineClamp={1}>
                             {pager.prev.label}
                         </Text>
@@ -89,11 +91,11 @@ function BranchPager({ pager }: { pager: IBranchNavContext['pager'] }) {
                 <InternalLink
                     href={segmentHref(pager.next)}
                     className={classes.pagerCard}
-                    aria-label={`Next: ${pager.next.label}`}
+                    aria-label={t('web.branch_navigation.next', { label: pager.next.label })}
                     style={{ marginLeft: 'auto', justifyContent: 'flex-end' }}
                 >
                     <Stack gap={1} align="flex-end" style={{ minWidth: 0 }}>
-                        <Text size="xs" c="dimmed">Next</Text>
+                        <Text size="xs" c="dimmed">{t('web.form_list.next')}</Text>
                         <Text size="sm" fw={500} lineClamp={1}>
                             {pager.next.label}
                         </Text>

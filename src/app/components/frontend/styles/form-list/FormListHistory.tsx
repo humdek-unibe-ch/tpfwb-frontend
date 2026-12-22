@@ -129,14 +129,14 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                         <Checkbox
                                             checked={picked.includes(revision.version)}
                                             onChange={() => togglePick(revision.version)}
-                                            aria-label={`${t('web.form_list.history_checks')}: version ${revision.version}`}
+                                            aria-label={t('web.form_list.version', { version: revision.version, checks: t('web.form_list.history_checks') })}
                                             mt={2}
                                         />
                                         <div>
                                             <Group gap="xs" wrap="wrap">
-                                                <Text fw={600}>Version {revision.version}</Text>
+                                                <Text fw={600}>{t('web.form_list.version_2')} {revision.version}</Text>
                                                 {isCurrent && <Badge size="xs">{t('web.form_list.history_current')}</Badge>}
-                                                {revision.is_checkpoint && <Badge size="xs" variant="outline">checkpoint</Badge>}
+                                                {revision.is_checkpoint && <Badge size="xs" variant="outline">{t('web.form_list.checkpoint')}</Badge>}
                                             </Group>
                                             <Text size="sm" className={styles.changeValue} data-testid="revision-description">{describeRevision({
                                                 operation: revision.operation,
@@ -144,16 +144,16 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                                 actor_kind: revision.actor_kind,
                                                 actor: revision.actor === null
                                                     ? null
-                                                    : { id: 0, name: revision.actor.is_self ? (revision.actor.name ?? 'you') : revision.actor.name },
+                                                    : { id: 0, name: revision.actor.is_self ? (revision.actor.name ?? t('web.form_list.you')) : revision.actor.name },
                                                 impersonated_by: null,
                                                 restored_from_version: revision.restored_from_version,
                                             })}</Text>
                                             <Text size="xs" c="dimmed" data-testid="content-ref-revision">
-                                                Content version: {formatContentRef(revision.content_ref)}
+                                                {t('web.form_list.content_version')} {formatContentRef(revision.content_ref)}
                                             </Text>
                                             <Text size="xs" c="dimmed">
                                                 {formatEntryDate(revision.created_at)} UTC
-                                                {revision.changed_fields > 0 ? `, ${revision.changed_fields} field${revision.changed_fields === 1 ? '' : 's'} changed` : ''}
+                                                {revision.changed_fields > 0 ? t('web.form_list.field_changed', { plural: revision.changed_fields === 1 ? '' : 's', count: revision.changed_fields }) : ''}
                                             </Text>
                                         </div>
                                     </Group>
@@ -162,7 +162,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                             size="compact-xs"
                                             variant="light"
                                             onClick={() => { setCompare(null); setDetail(revision.version); }}
-                                            aria-label={`${t('web.form_list.details')} of version ${revision.version}`}
+                                            aria-label={t('web.form_list.version_3', { version: revision.version, details: t('web.form_list.details') })}
                                         >
                                             {t('web.form_list.details')}
                                         </Button>
@@ -171,7 +171,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                                 size="compact-xs"
                                                 variant="light"
                                                 onClick={() => { setDetail(null); setCompare({ from: revision.version, to: currentVersion }); }}
-                                                aria-label={`${t('web.form_list.history_compare_current')}: version ${revision.version}`}
+                                                aria-label={t('web.form_list.version_4', { version: revision.version, compare: t('web.form_list.history_compare_current') })}
                                             >
                                                 {t('web.form_list.history_compare_current')}
                                             </Button>
@@ -182,7 +182,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                                 variant="light"
                                                 color="orange"
                                                 onClick={() => setRestoreOf(revision.version)}
-                                                aria-label={`${t('web.form_list.history_restore')}: version ${revision.version}`}
+                                                aria-label={t('web.form_list.version_5', { version: revision.version, restore: t('web.form_list.history_restore') })}
                                             >
                                                 {t('web.form_list.history_restore')}
                                             </Button>
@@ -215,13 +215,13 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
 
             {detail !== null && (
                 <Paper withBorder p="md" aria-live="polite" data-testid="form-list-history-version">
-                    <Title order={5} mb="xs">Version {detail}</Title>
+                    <Title order={5} mb="xs">{t('web.form_list.version_2')} {detail}</Title>
                     {version.isLoading && <Loader size="sm" aria-label={t('web.form_list.loading')} />}
                     {version.error ? <Alert color="red">{t('web.form_list.load_failed')}</Alert> : null}
                     {version.data && (
                         <Stack gap="md">
                             <div>
-                                <Text fw={600} size="sm" mb={4}>What this version changed</Text>
+                                <Text fw={600} size="sm" mb={4}>{t('web.form_list.what_version_changed')}</Text>
                                 <FormListChanges
                                     changes={version.data.revision.changes}
                                     // The Before side of a version is the version before it (F390).
@@ -229,7 +229,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                 />
                             </div>
                             <div>
-                                <Text fw={600} size="sm" mb={4}>The entry after this version</Text>
+                                <Text fw={600} size="sm" mb={4}>{t('web.form_list.entry_after_version')}</Text>
                                 <Stack gap={4} component="dl" style={{ margin: 0 }}>
                                     {version.data.state.fields.map((field) => (
                                         <div key={`${field.field_key}-${field.language_id}`}>
@@ -250,7 +250,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
 
             {compare !== null && (
                 <Paper withBorder p="md" aria-live="polite" data-testid="form-list-history-compare">
-                    <Title order={5} mb="xs">Version {compare.from} compared with version {compare.to}</Title>
+                    <Title order={5} mb="xs">{t('web.form_list.version_compared_version', { from: compare.from, to: compare.to })}</Title>
                     {comparison.isLoading && <Loader size="sm" aria-label={t('web.form_list.loading')} />}
                     {comparison.error ? <Alert color="red">{t('web.form_list.load_failed')}</Alert> : null}
                     {comparison.data && (

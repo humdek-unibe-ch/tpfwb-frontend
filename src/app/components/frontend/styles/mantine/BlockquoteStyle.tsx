@@ -2,11 +2,13 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React from 'react';
 import { Blockquote } from '@mantine/core';
 import IconComponent from '../../../shared/common/IconComponent';
 import { type IBlockquoteStyle } from '../../../../../types/common/styles.types';
 import { renderRichBlock } from '../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 /**
  * Props interface for BlockquoteStyle component
@@ -29,11 +31,12 @@ interface IBlockquoteStyleProps {
  * @returns {JSX.Element} Rendered Mantine Blockquote with styled configuration
  */
 const BlockquoteStyle: React.FC<IBlockquoteStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Rich-text (`textarea`) field — render the full block structure (headings,
     // lists, paragraphs, alignment) the author applied. Mantine `<Blockquote>` is
     // itself a block element, so nested block HTML is valid (issue #56).
     const content = renderRichBlock(
-        style.blockquote_content?.content || 'This is a blockquote with some quoted text content.'
+        style.blockquote_content?.content || t('web.blockquote.blockquote_some_quoted_text')
     );
     const cite = style.cite?.content;
     const iconName = style.web_left_icon?.content || 'icon-quote';

@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useContext } from 'react';
 import { Chip, Tooltip } from '@mantine/core';
 import { type IChipStyle } from '../../../../../../types/common/styles.types';
@@ -9,7 +10,8 @@ import IconComponent from '../../../../shared/common/IconComponent';
 import { FormFieldValueContext } from '../../FormStyle';
 import DOMPurify from 'isomorphic-dompurify';
 import parse from "html-react-parser";
-import { stripHtmlTags } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline } from '../../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../../hooks/useSystemText';
 /**
  * Props interface for ChipStyle component
  */
@@ -38,8 +40,10 @@ interface IChipStyleProps {
  * @returns {JSX.Element} Rendered Mantine Chip with styled configuration
  */
 const ChipStyle: React.FC<IChipStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure
-    const label = stripHtmlTags(style.label?.content || '') || 'Chip';
+    const labelRaw = style.label?.content || '';
+    const label = labelRaw ? renderRichInline(labelRaw) : t('web.chip.chip');
     const variant = style.chip_variant?.content || 'filled';
     const size = style.size?.content || 'sm';
     const radius = style.radius?.content || 'sm';

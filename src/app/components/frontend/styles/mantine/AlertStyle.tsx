@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState } from 'react';
 import { Alert } from '@mantine/core';
 import parse from 'html-react-parser';
@@ -10,6 +11,7 @@ import { type IAlertStyle } from '../../../../../types/common/styles.types';
 import IconComponent from '../../../shared/common/IconComponent';
 import { castMantineRadius } from '../../../../../utils/style-field-extractor';
 import { sanitizeHtmlForParsing } from '../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 /**
  * Props interface for AlertStyle component
@@ -28,6 +30,7 @@ interface IAlertStyleProps {
  * Supports different variants, colors, and close button functionality
  */
 const AlertStyle: React.FC<IAlertStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure
     const message = style.content?.content;
     // Render the body as sanitized HTML (XSS- + hydration-safe via the shared
@@ -54,14 +57,14 @@ const AlertStyle: React.FC<IAlertStyleProps> = ({ style, styleProps, cssClass })
     // Ensure children is an array before mapping
     const children = Array.isArray(style.children) ? style.children : [];
 
-    // Handler for closing the notification
+    // Handler for hiding the notification
     const handleClose = () => {
         setIsVisible(false);
     };
 
     const [isVisible, setIsVisible] = useState(true);
 
-    // Don't render anything if notification is closed
+    // Don't render anything if the notification is hidden
     if (!isVisible) {
         return null;
     }
@@ -73,7 +76,7 @@ const AlertStyle: React.FC<IAlertStyleProps> = ({ style, styleProps, cssClass })
             title={title}
             icon={icon}
             withCloseButton={withCloseButton}
-            closeButtonLabel="Close"
+            closeButtonLabel={t('web.form_list.close')}
             {...styleProps} className={cssClass}
             radius={radius === 'none' ? 0 : radius}
             onClose={withCloseButton ? handleClose : undefined}

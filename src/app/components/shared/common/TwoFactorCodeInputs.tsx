@@ -4,9 +4,10 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import React from 'react';
+import React, { type ReactNode } from 'react';
 import { Text } from '@mantine/core';
 import { formatTime } from '../../../../hooks/useTwoFactorAuth';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 interface ITwoFactorCodeInputsProps {
     code: string[];
@@ -22,11 +23,11 @@ interface ITwoFactorCodeInputsProps {
      * Kept independent of the countdown so admin authors can write a full
      * sentence without the timer being appended to it.
      */
-    expirationLabel?: string;
+    expirationLabel?: ReactNode;
     /**
      * CMS-authored accessible name for the 6-digit code input group
      * (`two-factor-auth.label_code`). Translatable; falls back to the English
-     * "Verification code" when the style does not author it.
+     * t('web.two_factor_code_inputs.verification_code') when the style does not author it.
      */
     codeLabel?: string;
 }
@@ -59,13 +60,14 @@ export const TwoFactorCodeInputs: React.FC<ITwoFactorCodeInputsProps> = ({
     expirationLabel,
     codeLabel,
 }) => {
+    const t = useSystemText();
     const disabled = timer === 0 || isLoading;
 
     return (
         <>
             <div
                 role="group"
-                aria-label={codeLabel || 'Verification code'}
+                aria-label={codeLabel || t('web.two_factor_code_inputs.verification_code')}
                 style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 16 }}
             >
                 {code.map((digit, i) => (
@@ -83,7 +85,7 @@ export const TwoFactorCodeInputs: React.FC<ITwoFactorCodeInputsProps> = ({
                         disabled={disabled}
                         style={timer === 0 ? { ...inputBaseStyle, ...inputDisabledStyle } : inputBaseStyle}
                         autoFocus={i === 0}
-                        aria-label={`Digit ${i + 1}`}
+                        aria-label={t('web.two_factor_code_inputs.digit', { n: i + 1 })}
                     />
                 ))}
             </div>
@@ -96,10 +98,10 @@ export const TwoFactorCodeInputs: React.FC<ITwoFactorCodeInputsProps> = ({
 
             <Text size="sm" c="dimmed" ta="center" mb="lg" role="status" aria-live="polite">
                 {timer > 0 ? (
-                    <>Code expires in {formatTime(timer)}</>
+                    <>{t('web.two_factor_code_inputs.code_expires')} {formatTime(timer)}</>
                 ) : (
                     <span style={{ color: 'var(--mantine-color-red-6)' }}>
-                        Expired. Please request a new code.
+                        {t('web.two_factor_code_inputs.expired_please_request_new')}
                     </span>
                 )}
             </Text>

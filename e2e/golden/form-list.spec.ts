@@ -125,7 +125,7 @@ async function systemTextHashes(adminPage: Page, keys: readonly string[], langua
  * language chooses it, and does not rely on what an earlier run left on `qa.user`.
  */
 async function chooseLanguage(page: Page, prefix: 'DE' | 'EN'): Promise<void> {
-    await page.getByRole('button', { name: /^Select language \(current: / }).first().click();
+    await page.getByRole('button', { name: /^(Select language \(current: |Sprache wählen \(aktuell: )/ }).first().click();
     await page.getByRole('menuitem', { name: new RegExp(`^${prefix}`) }).first().click();
     await waitUntilSettled(page);
 }

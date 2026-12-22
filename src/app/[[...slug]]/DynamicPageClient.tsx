@@ -39,6 +39,7 @@ import {
 import { activityPageJob, useActivitySessionReady } from '../../providers/ActivityProvider';
 import { getActivitySession } from '../../utils/activity/activitySession';
 import type { TPageWithActivity } from '../../api/page.api';
+import { useSystemText } from '../../hooks/useSystemText';
 
 interface IDynamicPageClientProps {
     keyword: string;
@@ -82,6 +83,7 @@ export default function DynamicPageClient({
     routeParams,
     initialNavigation = null,
 }: IDynamicPageClientProps) {
+    const t = useSystemText();
     const { currentLanguageId } = useLanguageContext();
     const { isPreviewMode } = usePreviewMode();
     const router = useRouter();
@@ -246,7 +248,7 @@ export default function DynamicPageClient({
             <Container size="md">
                 <Center h="50vh">
                     <Text size="lg" c="dimmed">
-                        No content found
+                        {t('web.dynamic_page_client.no_content_found')}
                     </Text>
                 </Center>
             </Container>

@@ -2,12 +2,14 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useContext } from 'react';
 import { ColorInput } from '@mantine/core';
 import { type IColorInputStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import DOMPurify from 'isomorphic-dompurify';
 import { renderRichInline } from '../../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../../hooks/useSystemText';
 
 /**
  * Props interface for ColorInputStyle component
@@ -36,11 +38,12 @@ interface IColorInputStyleProps {
  * @returns {JSX.Element} Rendered Mantine ColorInput with styled configuration
  */
 const ColorInputStyle: React.FC<IColorInputStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure
     const placeholder =
        DOMPurify.sanitize(style.placeholder?.content ?? "", {
          ALLOWED_TAGS: [],
-       }) || "Pick a color";
+       }) || t('web.color_input.pick_color');
     const format = style.web_color_format?.content || 'hex';
     const size = style.size?.content || 'sm';
     const radius = style.radius?.content || 'sm';

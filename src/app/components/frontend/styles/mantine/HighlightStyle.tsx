@@ -2,10 +2,12 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React from 'react';
 import { Highlight } from '@mantine/core';
 import { type IHighlightStyle } from '../../../../../types/common/styles.types';
 import { stripHtmlTags } from '../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 /**
  * Props interface for HighlightStyle component
@@ -28,14 +30,15 @@ interface IHighlightStyleProps {
  * @returns {JSX.Element} Rendered Mantine Highlight with styled configuration
  */
 const HighlightStyle: React.FC<IHighlightStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure.
     // `text` is a `markdown-inline` field, so the editor may store a `<p>` wrapper
     // or inline tags (Ctrl+B). Mantine `<Highlight>` renders its child as a plain
     // string (it matches a substring to wrap in `<mark>`), so any HTML would show
     // as literal tags. Strip it to readable text first — this mirrors the mobile
     // renderer, which also shows plain text plus the highlight mark.
-    const content = stripHtmlTags(style.text?.content || 'Highlight some text in this content');
-    const highlightText = style.highlight_highlight?.content || 'highlight';
+    const content = stripHtmlTags(style.text?.content || t('web.highlight.highlight_some_text_content'));
+    const highlightText = style.highlight_highlight?.content || t('web.highlight.highlight');
     const color = style.color?.content || 'yellow';
     // Handle CSS field - use direct property from API response
 

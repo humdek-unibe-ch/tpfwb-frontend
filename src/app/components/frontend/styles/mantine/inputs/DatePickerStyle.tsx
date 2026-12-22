@@ -16,7 +16,7 @@ import dayjs from 'dayjs';
 import { type IDatePickerStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
 import { castMantineRadius, castMantineSize } from '../../../../../../utils/style-field-extractor';
 
 // Set dayjs locale if specified
@@ -48,7 +48,8 @@ interface IDatePickerStyleProps {
 
 const DatePickerStyle: React.FC<IDatePickerStyleProps> = ({ style, styleProps, cssClass }) => {
     // Extract field values using the new unified field structure
-    const label = style.label?.content;
+    const labelRaw = style.label?.content;
+    const label = labelRaw ? renderRichInline(labelRaw) : labelRaw;
     const name = style.name?.content || `section-${style.id}`;
     const value = style.value?.content;
     const isRequired = style.is_required?.content === '1';

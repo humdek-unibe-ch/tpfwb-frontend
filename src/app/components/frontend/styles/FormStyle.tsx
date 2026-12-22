@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import BasicStyle from './BasicStyle';
 import { Button, Alert, LoadingOverlay, Group, Modal, Stack, Text, Title } from '@mantine/core';
@@ -407,7 +408,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
         emailFields.forEach((field) => {
             const input = field as HTMLInputElement;
             if (input.value && !input.checkValidity()) {
-                const label = input.getAttribute('placeholder') || input.name || 'Email';
+                const label = input.getAttribute('placeholder') || input.name || t('web.form_style.email');
                 invalidEmails.push(label);
             }
         });
@@ -693,7 +694,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             }
 
         } catch (error) {
-            // Someone else changed the record since it was opened: nothing was
+            // A concurrent change refused the save: nothing was
             // written. The list shows the conflict; the draft stays in the form.
             const stale = getFormStaleVersion(error);
             if (stale !== null && listForm) {
@@ -945,7 +946,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             {staleConflict && (
                 <Alert
                     icon={<IconAlertCircle size={16} />}
-                    title="This entry was changed"
+                    title={t('web.form_style.entry_was_changed')}
                     color="yellow"
                     mb="md"
                     role="alert"
@@ -955,12 +956,11 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                 >
                     <Stack gap="xs">
                         <Text size="sm">
-                            Someone else changed this entry after you opened it, so your changes were not saved. What you typed is
-                            still in the form. Copy it if you want to keep it, then reload the page to see the current version.
+                            {t('web.form_style.someone_else_changed_entry')} {t('web.form_style.still_form_copy_want')}
                         </Text>
                         <Group>
                             <Button size="xs" variant="light" color="yellow" type="button" onClick={() => window.location.reload()}>
-                                Reload the page
+                                {t('web.form_style.reload_page')}
                             </Button>
                         </Group>
                     </Stack>

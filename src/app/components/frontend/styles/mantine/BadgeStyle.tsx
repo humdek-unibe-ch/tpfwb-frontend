@@ -2,12 +2,14 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React from 'react';
 import { Badge } from '@mantine/core';
 import IconComponent from '../../../shared/common/IconComponent';
 import { type IBadgeStyle } from '../../../../../types/common/styles.types';
 import { castMantineSize, castMantineRadius } from '../../../../../utils/style-field-extractor';
-import { stripHtmlTags } from '../../../../../utils/html-sanitizer.utils';
+import { renderRichInline } from '../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 /**
  * Props interface for BadgeStyle component
@@ -30,10 +32,8 @@ interface IBadgeStyleProps {
  * @returns {JSX.Element} Rendered Mantine Badge with styled configuration
  */
 const BadgeStyle: React.FC<IBadgeStyleProps> = ({ style, styleProps, cssClass }) => {
-    // Extract field values using the new unified field structure. The badge is a
-    // plain-text leaf slot, so strip any HTML the label may carry (e.g. markdown
-    // processed to `<p class="…">…</p>`) instead of rendering literal tags.
-    const label = stripHtmlTags(style.label?.content || 'Badge');
+    const t = useSystemText();
+    const label = renderRichInline(style.label?.content || t('web.badge.badge'));
     // Web-only `web_variant` overrides the cross-platform `variant`.
     const variant = style.web_variant?.content || style.variant?.content || 'filled';
     const size = castMantineSize(style.size?.content);

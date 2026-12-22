@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import type { ComponentProps, ReactElement } from 'react';
-import { Progress, Tabs } from '@mantine/core';
+import { Accordion, Progress, Tabs } from '@mantine/core';
 import { renderWithProviders } from '../../../../../test-utils/renderWithProviders';
 import type { IPlatformAbout } from '../../../../../shared';
 import ButtonStyle from '../ButtonStyle';
@@ -25,13 +25,31 @@ import KbdStyle from '../mantine/KbdStyle';
 import NotificationStyle from '../mantine/NotificationStyle';
 import SpoilerStyle from '../mantine/SpoilerStyle';
 import TimelineStyle from '../mantine/TimelineStyle';
+import BadgeStyle from '../mantine/BadgeStyle';
+import AccordionItemStyle from '../mantine/accordion/AccordionItemStyle';
+import SelectStyle from '../SelectStyle';
 import ColorInputStyle from '../mantine/inputs/ColorInputStyle';
+import ColorPickerStyle from '../mantine/inputs/ColorPickerStyle';
+import ComboboxStyle from '../mantine/inputs/ComboboxStyle';
+import CheckboxStyle from '../mantine/inputs/CheckboxStyle';
+import ChipStyle from '../mantine/inputs/ChipStyle';
+import DatePickerStyle from '../mantine/inputs/DatePickerStyle';
 import FileInputStyle from '../mantine/inputs/FileInputStyle';
 import NumberInputStyle from '../mantine/inputs/NumberInputStyle';
+import RadioStyle from '../mantine/inputs/RadioStyle';
+import RangeSliderStyle from '../mantine/inputs/RangeSliderStyle';
+import RatingStyle from '../mantine/inputs/RatingStyle';
+import RichTextEditorStyle from '../mantine/inputs/rich-text-editor/RichTextEditorStyle';
+import SegmentedControlStyle from '../mantine/inputs/SegmentedControlStyle';
+import SliderStyle from '../mantine/inputs/SliderStyle';
+import SwitchStyle from '../mantine/inputs/SwitchStyle';
+import TextareaStyle from '../mantine/inputs/TextareaStyle';
+import TextInputStyle from '../mantine/inputs/TextInputStyle';
 import ProgressSectionStyle from '../mantine/progress/ProgressSectionStyle';
 import TabStyle from '../mantine/tabs/TabStyle';
 
 const MARKUP = '<p class="single-line-paragraph">Click A</p>';
+const QA_MARKUP = '<p class="single-line-paragraph">QA one line</p>';
 const TOKEN_OK = vi.hoisted(() => ({
   data: { data: { token_valid: true, name: 'Ada' } },
   isLoading: false,
@@ -85,6 +103,9 @@ vi.mock('../../../contexts/LanguageContext', () => ({
 vi.mock('../../../../../hooks/useUserData', () => ({
   useAuthUser: () => ({ user: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' } }),
 }));
+vi.mock('../../../../../hooks/useLanguages', () => ({
+  usePublicLanguages: () => ({ languages: [], isLoading: false }),
+}));
 vi.mock('../../../../../api/frontend/form-list.api', () => ({
   FormListApi: {
     getState: vi.fn().mockResolvedValue(null),
@@ -120,6 +141,11 @@ function assertPlainLabel(visible: string | null = 'Click A') {
   }
   expect(document.body.textContent).not.toContain('<p');
   expect(document.body.textContent).not.toContain('single-line-paragraph');
+}
+
+function assertQaOneLine() {
+  expect(document.body.textContent).toContain('QA one line');
+  expect(document.body.textContent).not.toContain('<p');
 }
 
 describe('public styles draw a label without markup', () => {
@@ -486,5 +512,293 @@ describe('public styles draw a label without markup', () => {
     );
     expect(screen.getByText('Click A')).toBeInTheDocument();
     assertPlainLabel();
+  });
+
+  it('FigureStyle caption', () => {
+    renderWithProviders(
+      <FigureStyle
+        style={styleOf<ComponentProps<typeof FigureStyle>['style']>({
+          style_name: 'figure',
+          caption: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('TwoFactorAuthStyle expiration', () => {
+    renderWithProviders(
+      <TwoFactorAuthStyle
+        style={styleOf<ComponentProps<typeof TwoFactorAuthStyle>['style']>({
+          style_name: 'two-factor-auth',
+          label_expiration_2fa: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('ValidateStyle name description', () => {
+    renderWithProviders(
+      <ValidateStyle
+        style={styleOf<ComponentProps<typeof ValidateStyle>['style']>({
+          style_name: 'validate',
+          name_description: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('ComboboxStyle', () => {
+    renderWithProviders(
+      <ComboboxStyle
+        style={styleOf<ComponentProps<typeof ComboboxStyle>['style']>({
+          style_name: 'combobox',
+          label: { content: QA_MARKUP },
+          combobox_options: { content: '[{"value":"a","label":"A"}]' },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('ColorPickerStyle', () => {
+    renderWithProviders(
+      <ColorPickerStyle
+        style={styleOf<ComponentProps<typeof ColorPickerStyle>['style']>({
+          style_name: 'color-picker',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('RangeSliderStyle', () => {
+    renderWithProviders(
+      <RangeSliderStyle
+        style={styleOf<ComponentProps<typeof RangeSliderStyle>['style']>({
+          style_name: 'range-slider',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('SwitchStyle', () => {
+    renderWithProviders(
+      <SwitchStyle
+        style={styleOf<ComponentProps<typeof SwitchStyle>['style']>({
+          style_name: 'switch',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('CheckboxStyle', () => {
+    renderWithProviders(
+      <CheckboxStyle
+        style={styleOf<ComponentProps<typeof CheckboxStyle>['style']>({
+          style_name: 'checkbox',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('RadioStyle', () => {
+    renderWithProviders(
+      <RadioStyle
+        style={styleOf<ComponentProps<typeof RadioStyle>['style']>({
+          style_name: 'radio',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('DatePickerStyle', () => {
+    renderWithProviders(
+      <DatePickerStyle
+        style={styleOf<ComponentProps<typeof DatePickerStyle>['style']>({
+          style_name: 'datepicker',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('RatingStyle', () => {
+    renderWithProviders(
+      <RatingStyle
+        style={styleOf<ComponentProps<typeof RatingStyle>['style']>({
+          style_name: 'rating',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('SegmentedControlStyle', () => {
+    renderWithProviders(
+      <SegmentedControlStyle
+        style={styleOf<ComponentProps<typeof SegmentedControlStyle>['style']>({
+          style_name: 'segmented-control',
+          label: { content: QA_MARKUP },
+          options: { content: '[{"value":"a","label":"A"}]' },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('SliderStyle', () => {
+    renderWithProviders(
+      <SliderStyle
+        style={styleOf<ComponentProps<typeof SliderStyle>['style']>({
+          style_name: 'slider',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('TextareaStyle', () => {
+    renderWithProviders(
+      <TextareaStyle
+        style={styleOf<ComponentProps<typeof TextareaStyle>['style']>({
+          style_name: 'textarea',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('TextInputStyle', () => {
+    renderWithProviders(
+      <TextInputStyle
+        style={styleOf<ComponentProps<typeof TextInputStyle>['style']>({
+          style_name: 'text-input',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('SelectStyle', () => {
+    renderWithProviders(
+      <SelectStyle
+        style={styleOf<ComponentProps<typeof SelectStyle>['style']>({
+          style_name: 'select',
+          label: { content: QA_MARKUP },
+          options: { content: '[{"value":"a","label":"A"}]' },
+        })}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('ChipStyle', () => {
+    renderWithProviders(
+      <ChipStyle
+        style={styleOf<ComponentProps<typeof ChipStyle>['style']>({
+          style_name: 'chip',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('BadgeStyle', () => {
+    renderWithProviders(
+      <BadgeStyle
+        style={styleOf<ComponentProps<typeof BadgeStyle>['style']>({
+          style_name: 'badge',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    assertQaOneLine();
+  });
+
+  it('AccordionItemStyle', () => {
+    renderWithProviders(
+      <Accordion>
+        <AccordionItemStyle
+          style={styleOf<ComponentProps<typeof AccordionItemStyle>['style']>({
+            style_name: 'accordion-item',
+            label: { content: QA_MARKUP },
+            children: [],
+          })}
+          styleProps={{}}
+          cssClass="section-1"
+        />
+      </Accordion>,
+    );
+    assertQaOneLine();
+  });
+
+  it('RichTextEditorStyle', async () => {
+    renderWithProviders(
+      <RichTextEditorStyle
+        style={styleOf<ComponentProps<typeof RichTextEditorStyle>['style']>({
+          style_name: 'rich-text-editor',
+          label: { content: QA_MARKUP },
+        })}
+        styleProps={{}}
+        cssClass="section-1"
+      />,
+    );
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('QA one line');
+    });
+    assertQaOneLine();
   });
 });

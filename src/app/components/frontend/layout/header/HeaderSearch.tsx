@@ -31,6 +31,7 @@ import { useLanguageContext } from '../../../contexts/LanguageContext';
 import { useAppNavigation } from '../../../../../hooks/useAppNavigation';
 import type { IBaseApiResponse, INavigationPayload } from '../../../../../shared';
 import styles from './HeaderSearch.module.css';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 interface ISearchHit {
     page_id?: number;
@@ -44,7 +45,7 @@ interface ISearchResponse {
     results: ISearchHit[];
 }
 
-/** Result row backed by a search hit; `value` is the unique keyword. */
+/** Hit row backed by a query match; `value` is the unique keyword. */
 interface ISearchOption {
     value: string;
     label: string;
@@ -71,7 +72,7 @@ function hitHref(hit: ISearchHit): string | null {
 /**
  * Dedupe hits into options keyed by the page keyword (unique per page), so
  * two pages sharing a visible title ("Impressum" in header + footer) can
- * never produce duplicate result rows.
+ * never produce duplicate hit rows.
  */
 function buildSearchOptions(hits: ISearchHit[]): ISearchOption[] {
     const seen = new Set<string>();
@@ -102,7 +103,7 @@ interface IHeaderSearchFieldProps {
     compact?: boolean;
 }
 
-/** Search field + docked results panel, matching the admin `NavigationSearch`. */
+/** Query field + docked hits panel, matching the admin `NavigationSearch`. */
 function HeaderSearchField({
     query,
     onQueryChange,
@@ -112,9 +113,10 @@ function HeaderSearchField({
     belowMinChars,
     compact = false,
 }: IHeaderSearchFieldProps): React.ReactElement {
+    const t = useSystemText();
     // Tracked separately from the query so dismissing keeps what was typed.
     const [isPanelOpen, setIsPanelOpen] = useState(false);
-    // Keyboard-highlighted result (-1 = none); reset whenever the results change.
+    // Keyboard-highlighted hit (-1 = none); reset whenever the hit list changes.
     const [activeIndex, setActiveIndex] = useState(-1);
     const [prevOptions, setPrevOptions] = useState(options);
     if (prevOptions !== options) {
@@ -133,10 +135,10 @@ function HeaderSearchField({
     const status = !query || belowMinChars
         ? ''
         : loading
-            ? 'Searching…'
+            ? t('web.header_search.searching')
             : options.length === 0
-                ? 'No results'
-                : `${options.length} ${options.length === 1 ? 'result' : 'results'}`;
+                ? t('web.header_search.no_results')
+                : `${options.length} ${options.length === 1 ? t('web.header_search.result') : t('web.header_search.results')}`;
 
     const clearSearch = () => {
         onQueryChange('');
@@ -153,16 +155,16 @@ function HeaderSearchField({
             <VisuallyHidden role="status" aria-live="polite">
                 {status}
             </VisuallyHidden>
-            <TextInput aria-label="Search the site"
+            <TextInput aria-label={t('web.header_search.search_site')}
                 ref={inputRef}
-                placeholder="Search"
+                placeholder={t('web.form_list.search')}
                 value={query}
                 onChange={(event) => {
                     onQueryChange(event.currentTarget.value);
                     setIsPanelOpen(true);
                 }}
                 onFocus={() => setIsPanelOpen(true)}
-                // Escape keeps focus here, so a click must reopen the results.
+                // Escape keeps focus here, so a click must reopen the hits panel.
                 onClick={() => setIsPanelOpen(true)}
                 onKeyDown={(event) => {
                     if (event.key === 'Escape' && isPanelVisible) {
@@ -202,7 +204,7 @@ function HeaderSearchField({
                             color="gray"
                             size="sm"
                             onClick={clearSearch}
-                            aria-label="Clear search"
+                            aria-label={t('web.form_list.clear_search')}
                         >
                             <IconX size={14} />
                         </ActionIcon>
@@ -220,7 +222,7 @@ function HeaderSearchField({
                         <>
                             <Box className={styles.panelHeader}>
                                 <Text component="span" className={styles.panelHeaderLabel}>
-                                    Results
+                                    {t('web.header_search.results_2')}
                                 </Text>
                                 <Text component="span" className={styles.panelHeaderCount}>
                                     {options.length}
@@ -228,7 +230,7 @@ function HeaderSearchField({
                             </Box>
 
                             <ScrollArea.Autosize mah={280} type="hover">
-                                <Stack gap={2} className={styles.panelList} id={listboxId} role="listbox" aria-label="Search results">
+                                <Stack gap={2} className={styles.panelList} id={listboxId} role="listbox" aria-label={t('web.header_search.search_results')}>
                                     {options.map((option, index) => (
                                         <UnstyledButton
                                             key={option.value}
@@ -279,10 +281,10 @@ function HeaderSearchField({
                         <Box className={styles.emptyState}>
                             <IconSearch size={20} stroke={1.5} className={styles.emptyStateIcon} />
                             <Text size="sm" fw={500}>
-                                No results
+                                {t('web.header_search.no_results')}
                             </Text>
                             <Text size="xs" c="dimmed" lineClamp={1}>
-                                Nothing matches &quot;{query}&quot;
+                                {t('web.header_search.nothing_matches', { query })}
                             </Text>
                         </Box>
                     )}
@@ -308,6 +310,7 @@ export function HeaderSearch({
     initialNavigation = null,
     surface = 'desktop',
 }: IHeaderSearchProps): React.ReactElement | null {
+    const t = useSystemText();
     const router = useRouter();
     const { currentLanguageId } = useLanguageContext();
     const { navigation: liveNavigation } = useAppNavigation();
@@ -386,10 +389,10 @@ export function HeaderSearch({
     if (compact) {
         return (
             <>
-                <ActionIcon variant="subtle" aria-label="Search" onClick={open}>
+                <ActionIcon variant="subtle" aria-label={t('web.form_list.search')} onClick={open}>
                     <IconSearch size={18} />
                 </ActionIcon>
-                <Modal opened={opened} onClose={close} title="Search" centered size="md">
+                <Modal opened={opened} onClose={close} title={t('web.form_list.search')} centered size="md">
                     <Stack gap="sm">
                         <HeaderSearchField
                             query={query}

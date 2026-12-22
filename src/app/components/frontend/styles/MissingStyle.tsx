@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { type IMissingStyle } from '../../../../shared';
 import { ROUTES } from '../../../../config/routes.config';
 import { stripHtmlTags } from '../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 interface IMissingStyleProps {
     style: Partial<IMissingStyle>;
@@ -18,11 +19,12 @@ interface IMissingStyleProps {
 }
 
 const MissingStyle: React.FC<IMissingStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     const router = useRouter();
 
-    const title = style.title?.content || 'Page not found';
-    const message = style.message?.content || 'The page you are looking for does not exist or has been moved. Please check the URL or head back to the home page.';
-    const buttonLabel = stripHtmlTags(style.button_label?.content || 'Back to home');
+    const title = style.title?.content || t('web.not_found_style.title');
+    const message = style.message?.content || t('web.missing.page_looking_does_not');
+    const buttonLabel = stripHtmlTags(style.button_label?.content || t('web.not_found_style.button_label'));
     const color = style.color?.content || 'gray';
     const radius = style.radius?.content || 'md';
     const shadow = style.web_shadow?.content || undefined;

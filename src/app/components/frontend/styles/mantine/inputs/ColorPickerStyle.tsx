@@ -2,12 +2,14 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useContext } from 'react';
 import { ColorPicker, Input } from '@mantine/core';
 import { type IColorPickerStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../../hooks/useSystemText';
 
 /**
  * Props interface for ColorPickerStyle component
@@ -37,6 +39,7 @@ interface IColorPickerStyleProps {
  * @returns {JSX.Element} Rendered Mantine ColorPicker with styled configuration
  */
 const ColorPickerStyle: React.FC<IColorPickerStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
 
     // Extract field values using the new unified field structure
     const format = style.web_color_format?.content || 'hex';
@@ -45,13 +48,14 @@ const ColorPickerStyle: React.FC<IColorPickerStyleProps> = ({ style, styleProps,
 
     // New field values
     const swatchesJson = style.web_color_picker_swatches?.content;        
-    const saturationLabel = style.color_picker_saturation_label?.content || 'Saturation';
-    const hueLabel = style.color_picker_hue_label?.content || 'Hue';
-    const alphaLabel = style.color_picker_alpha_label?.content || 'Alpha';
+    const saturationLabel = style.color_picker_saturation_label?.content || t('web.color_picker.saturation');
+    const hueLabel = style.color_picker_hue_label?.content || t('web.color_picker.hue');
+    const alphaLabel = style.color_picker_alpha_label?.content || t('web.color_picker.alpha');
     const fullWidth = style.full_width?.content === '1';
 
     // Form configuration fields (similar to ChipStyle)
-    const label = style.label?.content;
+    const labelRaw = style.label?.content;
+    const label = labelRaw ? renderRichInline(labelRaw) : labelRaw;
     const description = style.description?.content || '';
     const name = style.name?.content || `section-${style.id}`;
     const defaultValue = style.value?.content || '';

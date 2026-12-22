@@ -15,6 +15,7 @@ import { useAuth } from '../../../../hooks/useAuth';
 import { ROUTES } from '../../../../config/routes.config';
 import { parseApiError } from '../../../../utils/mutation-error-handler';
 import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 /**
  * Props interface for RegisterStyle component
@@ -36,6 +37,7 @@ interface IRegisterStyleProps {
  * mode, but the frontend still hides the field and sends nothing to match.
  */
 const RegisterStyle: React.FC<IRegisterStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     const router = useRouter();
     const pageContext = usePageContext();
     const register = useRegisterMutation();
@@ -46,21 +48,21 @@ const RegisterStyle: React.FC<IRegisterStyleProps> = ({ style, styleProps, cssCl
 
     // Extract field values from style props
     const titleRaw = style.title?.content;
-    const title = titleRaw ? renderRichInline(titleRaw) : 'Registration';
-    const labelUser = style.label_user?.content || 'Email';
-    const labelSubmit = style.label_submit?.content || 'Register';
-    const alertFail = style.alert_fail?.content || 'Invalid email or validation code.';
-    const alertSuccess = style.alert_success?.content || 'Registration successful! Please check your email for activation link.';
+    const title = titleRaw ? renderRichInline(titleRaw) : t('web.register.registration');
+    const labelUser = style.label_user?.content || t('web.register.email');
+    const labelSubmit = style.label_submit?.content || t('web.register.register');
+    const alertFail = style.alert_fail?.content || t('web.register.invalid_email_validation_code');
+    const alertSuccess = style.alert_success?.content || t('web.register.registration_successful_please_check');
     const mantineColor = ((style as { color?: { content?: string } }).color?.content as string | undefined) || 'blue';
     const formType = style.fields?.type?.content || 'success';
 
     // CMS-managed labels for the previously hardcoded registration UI text.
     // The `fields` bag is dynamically typed (IContentField<unknown>), so the
     // fallback is narrowed to a string like the other content reads.
-    const labelCode = style.label_code?.content ?? (style.fields?.label_code?.content as string | undefined) ?? 'Validation Code';
-    const codePlaceholder = style.code_placeholder?.content ?? (style.fields?.code_placeholder?.content as string | undefined) ?? 'Enter your code';
-    const labelGoHome = style.label_go_home?.content ?? (style.fields?.label_go_home?.content as string | undefined) ?? 'Go Home';
-    const labelGoToLogin = style.label_go_to_login?.content ?? (style.fields?.label_go_to_login?.content as string | undefined) ?? 'Go to Login';
+    const labelCode = style.label_code?.content ?? (style.fields?.label_code?.content as string | undefined) ?? t('web.register.validation_code');
+    const codePlaceholder = style.code_placeholder?.content ?? (style.fields?.code_placeholder?.content as string | undefined) ?? t('web.register.enter_code');
+    const labelGoHome = style.label_go_home?.content ?? (style.fields?.label_go_home?.content as string | undefined) ?? t('web.register.go_home');
+    const labelGoToLogin = style.label_go_to_login?.content ?? (style.fields?.label_go_to_login?.content as string | undefined) ?? t('web.register.go_login');
 
     // Backend is source of truth: open_registration === '1' => open registration
     // (no code). '0' or missing => a validation code is required.

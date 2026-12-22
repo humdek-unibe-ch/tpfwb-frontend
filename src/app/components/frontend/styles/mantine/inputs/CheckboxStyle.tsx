@@ -8,7 +8,7 @@ import IconComponent from '../../../../shared/common/IconComponent';
 import { type ICheckboxStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
 import { castMantineSize, castMantineRadius } from '../../../../../../utils/style-field-extractor';
 
 /**
@@ -22,7 +22,8 @@ interface ICheckboxStyleProps {
 
 const CheckboxStyle: React.FC<ICheckboxStyleProps> = ({ style, styleProps, cssClass }) => {
     // Extract field values using the new unified field structure
-    const label = style.label?.content;
+    const labelRaw = style.label?.content;
+    const label = labelRaw ? renderRichInline(labelRaw) : labelRaw;
     const name = style.name?.content || `section-${style.id}`;
     const value = style.value?.content;
     const checkboxValue = style.checkbox_value?.content || '1';

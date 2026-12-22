@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useCallback, useContext, useId } from 'react';
 import {
     Combobox,
@@ -21,9 +22,10 @@ import { IconPlus, IconX, IconCheck, IconChevronDown } from '@tabler/icons-react
 import { type IComboboxStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForInline, sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForInline, sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
 import DOMPurify from 'isomorphic-dompurify';
 import { resolveOptions } from '@tpfwb/shared';
+import { useSystemText } from '../../../../../../hooks/useSystemText';
 
 /**
  * Props interface for ComboboxStyle component
@@ -53,15 +55,17 @@ interface IComboboxStyleProps {
  * @returns {JSX.Element} Rendered configurable Combobox with styled configuration
  */
 const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure
     const placeholder =
        DOMPurify.sanitize(style.placeholder?.content ?? "", {
          ALLOWED_TAGS: [],
-       }) || "Select option...";
+       }) || t('web.combobox.select_option');
     const disabled = style.disabled?.content === "1";
 
     // Form configuration fields
-    const label = style.label?.content;
+    const labelRaw = style.label?.content;
+    const label = labelRaw ? renderRichInline(labelRaw) : labelRaw;
     const description = style.description?.content || '';
     const name = style.name?.content || `section-${style.id}`;
     const defaultValue = style.value?.content || '';
@@ -288,7 +292,7 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
                         onClick={() => setShowCreateInput(true)}
                         disabled={disabled}
                     >
-                        Add custom value
+                        {t('web.combobox.add_custom_value')}
                     </Button>
                     {multiSelect && (
                         <Button
@@ -298,26 +302,26 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
                             onClick={() => setShowMultiInput(true)}
                             disabled={disabled}
                         >
-                            Add multiple values
+                            {t('web.combobox.add_multiple_values')}
                         </Button>
                     )}
                 </Group>
             ) : showCreateInput ? (
                 <Group gap="xs">
-                    <TextInput aria-label="Custom value"
-                        placeholder="Enter custom value"
+                    <TextInput aria-label={t('web.combobox.custom_value')}
+                        placeholder={t('web.combobox.enter_custom_value')}
                         value={newValue}
                         onChange={(event) => setNewValue(event.currentTarget.value)}
                         size="xs"
                         style={{ flex: 1 }}
-                        error={newValue && !newValue.trim() ? 'Invalid value' : null}
+                        error={newValue && !newValue.trim() ? t('web.combobox.invalid_value') : null}
                         onKeyDown={(event) => {
                             if (event.key === 'Enter') {
                                 handleCreateValue();
                             }
                         }}
                     />
-                    <ActionIcon aria-label="Add value"
+                    <ActionIcon aria-label={t('web.combobox.add_value')}
                         variant="light"
                         color="green"
                         size="sm"
@@ -326,7 +330,7 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
                     >
                         <IconPlus size={14} />
                     </ActionIcon>
-                    <ActionIcon aria-label="Cancel"
+                    <ActionIcon aria-label={t('web.form_list.cancel')}
                         variant="light"
                         color="gray"
                         size="sm"
@@ -340,14 +344,14 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
                 </Group>
             ) : showMultiInput && multiSelect ? (
                 <Stack gap="xs">
-                    <Textarea aria-label="Custom values"
-                        placeholder="Enter multiple values (one per line or space-separated)"
+                    <Textarea aria-label={t('web.combobox.custom_values')}
+                        placeholder={t('web.combobox.enter_multiple_values_one')}
                         value={multiValues}
                         onChange={(event) => setMultiValues(event.currentTarget.value)}
                         size="xs"
                         minRows={3}
                         maxRows={6}
-                        error={multiValues && !multiValues.trim() ? 'Invalid values' : null}
+                        error={multiValues && !multiValues.trim() ? t('web.combobox.invalid_values') : null}
                         onKeyDown={(event) => {
                             if (event.key === 'Enter' && event.ctrlKey) {
                                 handleCreateMultipleValues();
@@ -362,7 +366,7 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
                             onClick={handleCreateMultipleValues}
                             disabled={!multiValues.trim()}
                         >
-                            Add Values
+                            {t('web.combobox.add_values')}
                         </Button>
                         <Button
                             variant="subtle"
@@ -372,7 +376,7 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
                                 setMultiValues('');
                             }}
                         >
-                            Cancel
+                            {t('web.form_list.cancel')}
                         </Button>
                     </Group>
                 </Stack>
@@ -436,10 +440,10 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
 
                     <Combobox.Dropdown>
                         {searchable && (
-                            <Combobox.Search aria-label="Search options"
+                            <Combobox.Search aria-label={t('web.combobox.search_options')}
                                 value={search}
                                 onChange={(event) => setSearch(event.currentTarget.value)}
-                                placeholder="Search options..."
+                                placeholder={t('web.combobox.search_options_2')}
                             />
                         )}
                         <Combobox.Options>
@@ -463,7 +467,7 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
                                         </Combobox.Option>
                                     ))
                                 ) : (
-                                    <Combobox.Empty>No options found</Combobox.Empty>
+                                    <Combobox.Empty>{t('web.combobox.no_options_found')}</Combobox.Empty>
                                 )}
                             </ScrollArea.Autosize>
                         </Combobox.Options>
@@ -563,10 +567,10 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
 
                 <Combobox.Dropdown>
                     {searchable && (
-                        <Combobox.Search aria-label="Search options"
+                        <Combobox.Search aria-label={t('web.combobox.search_options')}
                             value={search}
                             onChange={(event) => setSearch(event.currentTarget.value)}
-                            placeholder="Search options..."
+                            placeholder={t('web.combobox.search_options_2')}
                         />
                     )}
                     <Combobox.Options>
@@ -590,7 +594,7 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
                                     </Combobox.Option>
                                 ))
                             ) : (
-                                <Combobox.Empty>No options found</Combobox.Empty>
+                                <Combobox.Empty>{t('web.combobox.no_options_found')}</Combobox.Empty>
                             )}
                         </ScrollArea.Autosize>
                     </Combobox.Options>

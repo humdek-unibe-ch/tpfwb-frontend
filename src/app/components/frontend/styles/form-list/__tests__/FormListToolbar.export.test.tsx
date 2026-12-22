@@ -109,6 +109,7 @@ function row(id: string, title: string): IFormListRow {
         entry_date: '2026-01-01 10:00:00',
         version: 1,
         values: { title },
+        labels: {},
         is_own: true,
         can_update: false,
         can_delete: false,
