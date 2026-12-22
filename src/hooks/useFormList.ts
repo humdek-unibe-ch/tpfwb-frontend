@@ -37,6 +37,7 @@ import { ownListQuery } from '../utils/form-list.utils';
 import { applyRecordVersionToFormLists, invalidateFormList } from '../utils/form-list-cache.utils';
 import { useAuthUser } from './useUserData';
 import { usePreviewMode } from '../app/components/contexts/PreviewModeContext';
+import { useOptionalLanguageContext } from '../app/components/contexts/language-context';
 import { withPreview } from '../utils/form-write.utils';
 import {
     formListCacheKey,
@@ -301,9 +302,10 @@ const HISTORY_PAGE_SIZE = 10;
 export function useFormListHistory(target: IHistoryTarget, page: number, enabled = true) {
     const authScope = useFormListAuthScope();
     const { isPreviewMode } = usePreviewMode();
+    const languageId = useOptionalLanguageContext()?.currentLanguageId ?? 0;
     const { pageId, sectionId, recordId } = target;
     return useQuery<IFormListHistoryData, unknown>({
-        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_HISTORY(authScope, sectionId, recordId ?? '', page, isPreviewMode),
+        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_HISTORY(authScope, languageId, sectionId, recordId ?? '', page, isPreviewMode),
         queryFn: () => FormListApi.getHistory(sectionId, recordId as string, withPreview({
             page_id: pageId,
             page,
@@ -321,9 +323,10 @@ export function useFormListHistory(target: IHistoryTarget, page: number, enabled
 export function useFormListVersion(target: IHistoryTarget, version: number | null) {
     const authScope = useFormListAuthScope();
     const { isPreviewMode } = usePreviewMode();
+    const languageId = useOptionalLanguageContext()?.currentLanguageId ?? 0;
     const { pageId, sectionId, recordId } = target;
     return useQuery<IFormListVersionData, unknown>({
-        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_VERSION(authScope, sectionId, recordId ?? '', version ?? 0, isPreviewMode),
+        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_VERSION(authScope, languageId, sectionId, recordId ?? '', version ?? 0, isPreviewMode),
         queryFn: () => FormListApi.getVersion(sectionId, recordId as string, version as number, pageId, isPreviewMode),
         enabled: recordId !== null && version !== null && pageId > 0,
         staleTime: 0,
@@ -336,9 +339,10 @@ export function useFormListVersion(target: IHistoryTarget, version: number | nul
 export function useFormListCompare(target: IHistoryTarget, from: number | null, to: number | null) {
     const authScope = useFormListAuthScope();
     const { isPreviewMode } = usePreviewMode();
+    const languageId = useOptionalLanguageContext()?.currentLanguageId ?? 0;
     const { pageId, sectionId, recordId } = target;
     return useQuery<IFormListCompareData, unknown>({
-        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_COMPARE(authScope, sectionId, recordId ?? '', from ?? 0, to ?? 0, isPreviewMode),
+        queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_COMPARE(authScope, languageId, sectionId, recordId ?? '', from ?? 0, to ?? 0, isPreviewMode),
         queryFn: () => FormListApi.compare(sectionId, recordId as string, withPreview({ page_id: pageId, from: from as number, to: to as number }, isPreviewMode)),
         enabled: recordId !== null && from !== null && to !== null && pageId > 0,
         staleTime: 0,

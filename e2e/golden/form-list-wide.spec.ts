@@ -442,8 +442,8 @@ for (const size of SIZES) {
             await expect(page.getByRole('dialog')).toHaveCount(0);
 
             // History: two versions; the details of the change and a comparison show the field and the long old and new
-            // values, and the whole entry as terms and descriptions. The history names a field the way its column is
-            // named (here the input name: nobody curated a label), so the long labels are checked above, in the view.
+            // values, and the whole entry as terms and descriptions. The history names a field by the list's column label
+            // (D361), so the long labels must fit here too.
             await row.getByRole('button', { name: /^(History|Verlauf) / }).click();
             dialog = page.getByRole('dialog');
             const history = dialog.getByTestId('form-list-history');
@@ -454,7 +454,7 @@ for (const size of SIZES) {
 
             await history.getByRole('button', { name: 'Details of version 2' }).click();
             const version = history.getByTestId('form-list-history-version');
-            await expect(version.getByText('qa_wide_02', { exact: true }).first()).toBeVisible();
+            await expect(version.getByText(/^Column 02: /).first()).toBeVisible();
             await expect(version.getByText(/Before: keep u+/)).toBeVisible();
             await expect(version.getByText(/After: changed value u+/)).toBeVisible();
             expect(await version.locator('dt').count(), 'the entry after the version lists its fields').toBeGreaterThanOrEqual(3);
@@ -463,7 +463,7 @@ for (const size of SIZES) {
 
             await history.getByRole('button', { name: 'Compare with current: version 1' }).click();
             const compared = history.getByTestId('form-list-history-compare');
-            await expect(compared.getByText('qa_wide_02', { exact: true }).first()).toBeVisible();
+            await expect(compared.getByText(/^Column 02: /).first()).toBeVisible();
             await expectContained(dialog, `${size.name}: the comparison of two versions`);
             await expectNoSeriousA11yViolationsIn(page, '[role="dialog"]', `${size.name}: the comparison of two versions`);
             await page.keyboard.press('Escape');
