@@ -13,9 +13,11 @@ SPDX-License-Identifier: MPL-2.0
  *   TPFWB_E2E_SHOTS=<folder> npm run test:dev -- e2e/auth/authenticated-redirects.spec.ts
  */
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import process from 'node:process';
-import { FRONTEND_ROOT, IS_WIN, processState, readState, suiteEnv } from './e2e-stack-shared.mjs';
+import { FRONTEND_ROOT, IS_WIN, STATE_DIR, processState, readState, suiteEnv } from './e2e-stack-shared.mjs';
 
 const requireFromHere = createRequire(import.meta.url);
 
@@ -23,6 +25,12 @@ const args = process.argv.slice(2);
 
 const state = readState();
 if (!state?.frontendUrl || !state?.backendUrl) {
+    try {
+        const failure = JSON.parse(fs.readFileSync(path.join(STATE_DIR, 'failure.json'), 'utf8'));
+        process.stderr.write(`The QA stack ended by itself (${failure.at}): ${failure.reason}\n`);
+    } catch {
+        /* no failure recorded: the stack was never started or was stopped */
+    }
     process.stderr.write('test:dev needs the kept-alive QA stack: start the QA stack: `npm run e2e:up`\n');
     process.exit(1);
 }

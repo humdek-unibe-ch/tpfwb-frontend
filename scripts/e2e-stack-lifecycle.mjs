@@ -18,8 +18,11 @@ SPDX-License-Identifier: MPL-2.0
  * - **Backend snapshot.** `syncBackendSnapshot` copies the backend checkout (without anything a running
  *   stack or a fixture plugin changes) so the kept-alive stack owns its own backend tree, its own Symfony
  *   cache and its own plugin files; the profile runs keep using the checkout, as CI does.
+ * - **The cache of `next dev`.** A damaged one makes Turbopack start `postcss.js` helpers without end (F742:
+ *   1,950 in a minute, until the machine runs out of sockets). `resetNextDevCache` drops it, `watchNextHelpers`
+ *   notices the helpers, `killNextHelpers` ends the ones that outlive their server.
  */
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -233,6 +236,115 @@ export async function stopRecordedStack(info, deps = {}) {
         }
     }
     return { stopped, problems };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The cache and the helpers of `next dev`
+// ---------------------------------------------------------------------------------------------
+
+/** The dev server that uses `devDir` right now (Next writes its `lock` there), described for a message; else `null`. */
+export function nextDevServerIn(devDir, stateOf = processState) {
+    try {
+        const lock = JSON.parse(fs.readFileSync(path.join(devDir, 'lock'), 'utf8'));
+        const alive = lock.pid && stateOf(lock.pid, new Date(lock.startedAt).toISOString()) === 'ours';
+        return alive ? `process ${lock.pid}, port ${lock.port}` : null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Drop `.next/dev` (cache and output; `next dev` builds it again). The caller has checked {@link nextDevServerIn}.
+ * Renamed first, so a folder somebody holds open is kept whole instead of half deleted.
+ *
+ * @param {string} devDir
+ * @returns {Promise<{ result: 'absent' | 'removed' | 'failed', detail?: string }>}
+ */
+export async function resetNextDevCache(devDir) {
+    const parent = path.dirname(devDir);
+    const asidePrefix = `${path.basename(devDir)}-dropped-`;
+    if (!fs.existsSync(devDir)) return { result: 'absent' };
+    try {
+        fs.renameSync(devDir, path.join(parent, `${asidePrefix}${process.pid}-${Date.now()}`));
+    } catch (err) {
+        return { result: 'failed', detail: err.message };
+    }
+    // Also what an earlier start could not finish deleting. A leftover costs disk space, never correctness.
+    for (const name of fs.readdirSync(parent).filter((entry) => entry.startsWith(asidePrefix))) {
+        await fs.promises.rm(path.join(parent, name), { recursive: true, force: true, maxRetries: 5 }).catch(() => undefined);
+    }
+    return { result: 'removed' };
+}
+
+/** PowerShell that lists the node processes running a script of `$env:TPFWB_HELPER_DIR`. */
+const HELPERS_PS = "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | "
+    + 'Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:TPFWB_HELPER_DIR) }';
+
+/** The folder of the helper scripts Turbopack writes and runs, with a closing separator. */
+function helperDir(devDir) {
+    return path.join(devDir, 'build') + path.sep;
+}
+
+/** How many helper processes of the dev server in `devDir` run now; `null` when the system did not say. */
+export function countNextHelpers(devDir) {
+    const dir = helperDir(devDir);
+    const [cmd, args] = IS_WIN
+        ? ['powershell', ['-NoProfile', '-NonInteractive', '-Command', `@(${HELPERS_PS}).Count`]]
+        : ['ps', ['-A', '-o', 'args=']];
+    return new Promise((resolve) => {
+        const options = { env: { ...process.env, TPFWB_HELPER_DIR: dir }, windowsHide: true, timeout: 30_000, maxBuffer: 64 * 1024 * 1024 };
+        execFile(cmd, args, options, (err, stdout) => {
+            if (err) return resolve(null);
+            const count = IS_WIN ? Number(stdout.trim()) : stdout.split('\n').filter((line) => line.includes(dir)).length;
+            return resolve(Number.isInteger(count) ? count : null);
+        });
+    });
+}
+
+/** End the helpers of `devDir` that are still there after their server was stopped (one can start while the tree is killed). */
+export function killNextHelpers(devDir) {
+    const dir = helperDir(devDir);
+    if (IS_WIN) {
+        spawnSync(
+            'powershell',
+            ['-NoProfile', '-NonInteractive', '-Command', `${HELPERS_PS} | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`],
+            { env: { ...process.env, TPFWB_HELPER_DIR: dir }, stdio: 'ignore', windowsHide: true },
+        );
+        return;
+    }
+    const list = spawnSync('ps', ['-A', '-o', 'pid=,args='], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout ?? '';
+    for (const line of list.split('\n').filter((entry) => entry.includes(dir))) {
+        try {
+            process.kill(Number.parseInt(line, 10), 'SIGKILL');
+        } catch {
+            /* already gone */
+        }
+    }
+}
+
+/**
+ * Count again and again; call `onOverload(count)` once when there are more than `limit`. Returns a function that
+ * ends the watch. A count the system did not give (`null`) is no reason to stop anything.
+ *
+ * @param {{ count: () => Promise<number | null>, limit: number, intervalMs?: number, onOverload: (count: number) => void }} options
+ */
+export function watchNextHelpers({ count, limit, intervalMs = 5_000, onOverload }) {
+    let watching = true;
+    void (async () => {
+        while (watching) {
+            const now = await count();
+            if (!watching) return;
+            if (now !== null && now > limit) {
+                watching = false;
+                onOverload(now);
+                return;
+            }
+            await sleep(intervalMs, undefined, { ref: false });
+        }
+    })();
+    return () => {
+        watching = false;
+    };
 }
 
 /** The fixture plugin ids that the lock file of `backendDir` still lists. */

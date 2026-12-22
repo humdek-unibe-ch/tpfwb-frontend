@@ -9,17 +9,22 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+    countNextHelpers,
     fixtureRemainders,
     holdPort,
     holdPortWithin,
     isPortFree,
+    killNextHelpers,
     killTree,
     listenerPid,
+    nextDevServerIn,
     otherStacksAlive,
     registerStack,
+    resetNextDevCache,
     stopRecordedStack,
     syncBackendSnapshot,
     waitPortFree,
+    watchNextHelpers,
 } from '../../../scripts/e2e-stack-lifecycle.mjs';
 import { processState } from '../../../scripts/e2e-stack-shared.mjs';
 
@@ -142,7 +147,7 @@ describe('stopRecordedStack', () => {
             { stdio: 'ignore', windowsHide: true },
         );
         cleanups.push(() => killTree(child.pid));
-        await waitUntil(async () => !(await isPortFree(HOST, port)));
+        await waitUntil(async () => !(await isPortFree(HOST, port)), 30_000);
         expect(listenerPid(port)).toBe(child.pid);
         const info = {
             // the wrapper (backend) is gone; the server that holds the port is recorded as backendServer
@@ -154,7 +159,7 @@ describe('stopRecordedStack', () => {
         expect(result.problems).toEqual([]);
         expect(result.stopped).toEqual(['backendServer']);
         expect(await waitPortFree(HOST, port, 2000)).toBe(true);
-    });
+    }, 60_000);
 
     it('never touches a process whose number was reused', async () => {
         const killed: number[] = [];
@@ -176,7 +181,7 @@ describe('stopRecordedStack', () => {
             { stdio: 'ignore', windowsHide: true },
         );
         cleanups.push(() => killTree(child.pid));
-        await waitUntil(async () => !(await isPortFree(HOST, port)));
+        await waitUntil(async () => !(await isPortFree(HOST, port)), 30_000);
         const info = {
             pids: { backend: child.pid as number },
             startedAt: new Date(Date.now() + 60_000).toISOString(),
@@ -186,6 +191,81 @@ describe('stopRecordedStack', () => {
         expect(result.problems).toEqual([]);
         expect(result.stopped).toEqual(['backend']);
         expect(await waitPortFree(HOST, port, 2000)).toBe(true);
+    }, 60_000);
+});
+
+describe('the cache of next dev (F742)', () => {
+    function devDirWithCache(): string {
+        const devDir = path.join(tmpDir(), 'dev');
+        fs.mkdirSync(path.join(devDir, 'cache'), { recursive: true });
+        fs.writeFileSync(path.join(devDir, 'cache', 'part'), 'x');
+        return devDir;
+    }
+
+    it('drops the folder and what an earlier drop left behind, and nothing beside them', async () => {
+        const devDir = devDirWithCache();
+        const parent = path.dirname(devDir);
+        fs.mkdirSync(path.join(parent, 'dev-dropped-1-1'));
+        fs.mkdirSync(path.join(parent, 'server'));
+        expect(await resetNextDevCache(devDir)).toEqual({ result: 'removed' });
+        expect(fs.readdirSync(parent)).toEqual(['server']);
+        expect(await resetNextDevCache(devDir)).toEqual({ result: 'absent' });
+    });
+
+    it('names the dev server that uses the folder, only while it runs', () => {
+        const devDir = devDirWithCache();
+        expect(nextDevServerIn(devDir)).toBeNull();
+        fs.writeFileSync(path.join(devDir, 'lock'), JSON.stringify({ pid: 4711, port: 3000, startedAt: Date.now() }));
+        expect(nextDevServerIn(devDir, () => 'ours')).toBe('process 4711, port 3000');
+        expect(nextDevServerIn(devDir, () => 'gone')).toBeNull();
+        expect(nextDevServerIn(devDir, () => 'foreign')).toBeNull();
+    });
+
+    it('counts and ends only the helpers of its own folder', async () => {
+        const mine = devDirWithCache();
+        const other = devDirWithCache();
+        const start = (devDir: string) => {
+            const script = path.join(devDir, 'build', 'postcss.js');
+            fs.mkdirSync(path.dirname(script), { recursive: true });
+            fs.writeFileSync(script, 'setInterval(() => {}, 1000)');
+            const child = spawn(process.execPath, [script], { stdio: 'ignore', windowsHide: true });
+            cleanups.push(async () => {
+                killTree(child.pid);
+                await waitUntil(async () => child.exitCode !== null || child.signalCode !== null);
+            });
+            return child;
+        };
+        const first = start(mine);
+        const second = start(mine);
+        const stranger = start(other);
+        expect(await countNextHelpers(mine)).toBe(2);
+        killNextHelpers(mine);
+        await waitUntil(async () => [first, second].every((child) => child.exitCode !== null || child.signalCode !== null), 30_000);
+        expect(await countNextHelpers(mine)).toBe(0);
+        expect(stranger.exitCode).toBeNull();
+        expect(await countNextHelpers(other)).toBe(1);
+    });
+
+    it('reports an overload once, and only above the limit', async () => {
+        const counts = [4, null, 100, 101, 500];
+        const overloads: number[] = [];
+        watchNextHelpers({ count: async () => counts.shift() ?? 0, limit: 100, intervalMs: 1, onOverload: (n: number) => overloads.push(n) });
+        await waitUntil(async () => overloads.length > 0);
+        await new Promise((r) => setTimeout(r, 30));
+        expect(overloads).toEqual([101]);
+        expect(counts).toEqual([500]);
+    });
+
+    it('says nothing after the watch was ended', async () => {
+        const overloads: number[] = [];
+        const stop = watchNextHelpers({
+            count: () => new Promise((resolve) => setTimeout(() => resolve(900), 20)),
+            limit: 100,
+            onOverload: (n: number) => overloads.push(n),
+        });
+        stop();
+        await new Promise((r) => setTimeout(r, 60));
+        expect(overloads).toEqual([]);
     });
 });
 

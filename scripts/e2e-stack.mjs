@@ -98,17 +98,22 @@ import {
     suiteEnv,
 } from './e2e-stack-shared.mjs';
 import {
+    countNextHelpers,
     describePid,
     fixtureRemainders,
     holdPort,
     holdPortWithin,
     isPortFree,
+    killNextHelpers,
     killTree,
     listenerPid,
+    nextDevServerIn,
     otherStacksAlive,
     registerStack,
+    resetNextDevCache,
     stopRecordedStack,
     syncBackendSnapshot,
+    watchNextHelpers,
 } from './e2e-stack-lifecycle.mjs';
 
 const requireFromHere = createRequire(import.meta.url);
@@ -242,6 +247,9 @@ function run(cmd, args, opts = {}) {
             stdio: 'inherit',
             // npm/docker/php need the shell on Windows; Playwright never goes through here (F268).
             shell: IS_WIN,
+            // Without a terminal (the detached runner of `e2e:up`, an agent) Windows opens a window for every
+            // program. In a terminal the child keeps it, so Ctrl-C still reaches it.
+            windowsHide: !process.stdout.isTTY,
         });
         child.on('error', reject);
         child.on('close', (code) =>
@@ -319,6 +327,8 @@ function spawnServer(label, cmd, args, opts = {}) {
         env: { ...process.env, ...opts.env },
         stdio: ['ignore', 'pipe', 'pipe'],
         shell: opts.shell ?? IS_WIN,
+        // The detached runner of `e2e:up` has no console: each server would open a window of its own.
+        windowsHide: true,
         // POSIX: own process group so we can kill the whole tree on cleanup.
         detached: !IS_WIN,
     });
@@ -1009,6 +1019,11 @@ const RUNNER_OWNER_FILE = path.join(STATE_DIR, 'runner.owner.json');
 /** What a start or stop that failed leaves behind: the reason and what still needs a hand (`e2e:up` prints it). */
 const FAILURE_FILE = path.join(STATE_DIR, 'failure.json');
 const RUNNER_LOG = path.join(STATE_DIR, 'up.log');
+const NEXT_DEV_DIR = path.join(FRONTEND_ROOT, '.next', 'dev');
+/** Written only by a proper stop. Without it the next start does not trust the cache of `next dev` and drops it (F742). */
+const CACHE_TRUSTED_FILE = path.join(STATE_DIR, 'next-cache.trusted');
+/** More helper processes of `next dev` than this is the endless start of a damaged cache (F742); a healthy server has about four. */
+const HELPER_LIMIT = Number(envOr('TPFWB_E2E_HELPER_LIMIT', '100')) || 100;
 /** Exit code of a runner that did not get the runner mutex: another runner owns the stack. It changed nothing. */
 const EXIT_NOT_OWNER = 3;
 /** The runner mutex of this process (kept referenced so the port stays held). */
@@ -1270,6 +1285,7 @@ async function cmdDown() {
 
     // The runner first (it holds the mutex and would react to its servers going away), then its servers.
     const stop = await stopRecordedStack(info, { onLog: log, onWarn: warn });
+    if (!nextDevServerIn(NEXT_DEV_DIR)) killNextHelpers(NEXT_DEV_DIR);
     const problems = [...stop.problems];
 
     // Nobody starts a stack while this one is cleaned up.
@@ -1301,6 +1317,10 @@ async function cmdDown() {
     fs.rmSync(RUNNER_FILE, { force: true });
     fs.rmSync(RUNNER_OWNER_FILE, { force: true });
     fs.rmSync(FAILURE_FILE, { force: true });
+    // The stack was alive until this stop, so its cache was in order; after a crash it is not trusted.
+    if (stop.stopped.includes('runner') && stop.stopped.includes('frontendServer')) {
+        fs.writeFileSync(CACHE_TRUSTED_FILE, `${new Date().toISOString()}\n`);
+    }
     if (boolEnv('TPFWB_E2E_STOP_DOCKER')) {
         const others = otherStacksAlive(REGISTRY_DIR, 'quick');
         if (others.length) {
@@ -1326,6 +1346,8 @@ async function cmdUpRunner(args) {
     let supervising = false;
     let finished = false;
     let latest = { pids: {}, fixturePlugins: [] };
+    let stopHelperWatch = () => undefined;
+    let ownsNextDev = false;
     stackKind = 'quick';
     writeJsonAtomic(RUNNER_OWNER_FILE, { pid: process.pid, at: new Date().toISOString() });
     unregisterStack = registerStack(REGISTRY_DIR, stackKind);
@@ -1350,7 +1372,9 @@ async function cmdUpRunner(args) {
         finished = true;
         // Not `e2e:down` (which kills this process first); the runner ends itself only when it fails or
         // is asked to stop by a signal, and cleans up the same way, reporting what it could not undo.
+        stopHelperWatch();
         const problems = await cleanup(stopDocker, activeBackendDir);
+        if (ownsNextDev) killNextHelpers(NEXT_DEV_DIR);
         restoreNextEnvDts();
         if (otherStacksAlive(REGISTRY_DIR, 'quick').length === 0) removeNextDevTypes();
         fs.rmSync(STATE_FILE, { force: true });
@@ -1396,7 +1420,33 @@ async function cmdUpRunner(args) {
         fs.rmSync(FAILURE_FILE, { force: true });
         writeRunner(latest);
 
-        // 3. The stack.
+        // 3. The cache of `next dev`: trusted only after a proper stop of the last stack. Next runs one dev server
+        //    per checkout, so a second one would only fail minutes later.
+        const otherDevServer = nextDevServerIn(NEXT_DEV_DIR);
+        if (otherDevServer) {
+            throw new Error(`Another \`next dev\` of this checkout is running (${otherDevServer}). Stop it, then run \`npm run e2e:up\` again.`);
+        }
+        ownsNextDev = true;
+        const cacheTrusted = fs.existsSync(CACHE_TRUSTED_FILE);
+        fs.rmSync(CACHE_TRUSTED_FILE, { force: true });
+        if (!cacheTrusted) {
+            killNextHelpers(NEXT_DEV_DIR);
+            const dropped = await resetNextDevCache(NEXT_DEV_DIR);
+            if (dropped.result === 'removed') log('The last stack was not stopped properly: dropped the cache of `next dev`, the first page takes longer.');
+            if (dropped.result === 'failed') warn(`Could not drop the cache of \`next dev\` (.next/dev): ${dropped.detail}`);
+        }
+        stopHelperWatch = watchNextHelpers({
+            count: () => countNextHelpers(NEXT_DEV_DIR),
+            limit: HELPER_LIMIT,
+            onOverload: (count) => {
+                const reason = `\`next dev\` started ${count} helper processes (limit ${HELPER_LIMIT}), so its cache is damaged; `
+                    + 'the stack was stopped to protect this computer and the next start drops the cache';
+                fail(reason);
+                void finish(1, reason);
+            },
+        });
+
+        // 4. The stack.
         const stack = await bringUpStack({
             kind: 'quick',
             backendHost: envOr('TPFWB_E2E_BACKEND_HOST', '127.0.0.1'),
