@@ -3,10 +3,12 @@
 Audience: frontend developers.
 Status: active.
 Applies to: frontend with `@tpfwb/shared` 0.1.2 and later.
-Last verified: 2026-12-18.
-Source of truth: `src/app/components/frontend/styles/form-list/`, `src/hooks/useFormList.ts`, `src/hooks/useFormListUrlState.ts`, `src/hooks/useUnsavedChangesGuard.ts`, `src/utils/form-list*.ts`, the list editors under `src/app/components/cms/shared/field-components/form-list/`, and the backend contract in `tpfwb-backend/docs/reference/api/22-form-lists.md`. Applies to `@tpfwb/shared` 0.1.3.
+Last verified: 2026-12-21.
+Source of truth: `src/app/components/frontend/styles/form-list/`, `src/hooks/useFormList.ts`, `src/hooks/useFormListUrlState.ts`, `src/hooks/useUnsavedChangesGuard.ts`, `src/utils/form-list*.ts`, the list editors under `src/app/components/cms/shared/field-components/form-list/`, and the backend contract in `tpfwb-backend/docs/reference/api/22-form-lists.md`. Applies to `@tpfwb/shared` 0.1.7.
 
 The styles `entry-form-list` (create, view, edit, delete over the generic data store) and `data-view` (the same list, read only, or one record from the address) are drawn by one component, `FormListStyle`. The server decides everything a person may see and do (rows, columns, buttons, history, export, language preview); this code draws what the server sent and never evaluates access. Backend concepts: `tpfwb-backend/docs/developer/form-lists.md`, `data-query-engine.md` and `record-history.md`; the person-facing description is `tpfwb-backend/docs/user/entry-lists.md`.
+
+Each list row and the selected record carry `labels: Record<string, string>` beside `values`. `cellOf` in `src/utils/form-list.utils.ts` draws `row.labels[column.field]` when that entry is present, otherwise the stored code in `values`. A list label the editor left empty arrives as `""`. The client draws `label !== '' ? label : t('<key>')`: `web.form_list.add`, `.empty`, `.search`, `.export`, `.confirm_delete` for `entry-form-list`, and `web.data_view.empty`, `.not_found` for `data-view`. The same keys fill the toolbar, the empty state and the not-found text.
 
 ## One-record pages, export and language preview
 
