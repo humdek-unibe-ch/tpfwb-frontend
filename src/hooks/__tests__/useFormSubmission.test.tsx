@@ -20,18 +20,19 @@ import { PreviewModeProvider } from '../../app/components/contexts/PreviewModeCo
  *   - success shows NO notification, and
  *   - the three caches the submission can affect are still invalidated.
  */
-const { submitForm, updateForm, deleteForm, showNotification } = vi.hoisted(() => ({
+const { submitForm, updateForm, deleteForm, showNotification, hideNotification } = vi.hoisted(() => ({
     submitForm: vi.fn(),
     updateForm: vi.fn(),
     deleteForm: vi.fn(),
     showNotification: vi.fn(),
+    hideNotification: vi.fn(),
 }));
 
 vi.mock('../../api/frontend/form-submission.api', () => ({
     FormSubmissionApi: { submitForm, updateForm, deleteForm },
 }));
 vi.mock('@mantine/notifications', () => ({
-    notifications: { show: showNotification },
+    notifications: { show: showNotification, hide: hideNotification },
 }));
 
 import { useDeleteFormMutation, useSubmitFormMutation, useUpdateFormMutation } from '../useFormSubmission';
@@ -89,6 +90,7 @@ beforeEach(() => {
     updateForm.mockReset().mockResolvedValue({ data: null });
     deleteForm.mockReset().mockResolvedValue({ data: { record_id: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52', version: 4 } });
     showNotification.mockReset();
+    hideNotification.mockReset();
 });
 
 describe('useSubmitFormMutation', () => {
@@ -104,6 +106,25 @@ describe('useSubmitFormMutation', () => {
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey });
         }
         expect(showNotification).not.toHaveBeenCalled();
+    });
+});
+
+describe('the failed-save message', () => {
+    it('goes away when the next send works', async () => {
+        submitForm.mockRejectedValueOnce(new Error('Network Error'));
+        const { result } = renderHook(() => useSubmitFormMutation(), { wrapper });
+
+        await act(async () => {
+            await result.current.mutateAsync({ section_id: 1, page_id: 2 } as never).catch(() => undefined);
+        });
+        const shown = showNotification.mock.calls[0]?.[0] as { id?: string };
+        expect(shown.id).toBeTruthy();
+        hideNotification.mockReset();
+
+        await act(async () => {
+            await result.current.mutateAsync({ section_id: 1, page_id: 2 } as never);
+        });
+        expect(hideNotification).toHaveBeenCalledWith(shown.id);
     });
 });
 

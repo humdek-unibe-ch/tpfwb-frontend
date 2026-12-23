@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FormSubmissionApi } from '../api/frontend/form-submission.api';
 import {
     getFormInvalidData,
+    getFormRecordExists,
     getFormStaleVersion,
     type IFormDeleteRequest,
     type IFormSubmitRequest,
@@ -21,6 +22,9 @@ import { useSystemText } from './useSystemText';
 function withPreviewBody<T extends object>(data: T | FormData, preview: boolean): T | FormData {
     return data instanceof FormData ? withPreviewFormData(data, preview) : withPreview(data, preview);
 }
+
+/** One id for the failed-save message of a form, so the next save that works takes it away. */
+const FORM_SAVE_FAILED_ID = 'form-save-failed';
 
 interface IFormMutationOptions {
     /**
@@ -60,12 +64,20 @@ export function useSubmitFormMutation({ refreshPageContent = true }: IFormMutati
             void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.USER_DATA });
             // A new record may belong to any list of this table.
             void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_ALL });
+            notifications.hide(FORM_SAVE_FAILED_ID);
         },
         onError: (error, _variables) => {
+            // A one-record form that already has a record: the form keeps the typed values
+            // and shows its own text. No toast.
+            if (getFormRecordExists(error) !== null) {
+                return;
+            }
             // A value that breaks the rules of the form is told as such: the person fixes the input
             // and sends again (the message names the field; nothing was stored).
             const invalid = getFormInvalidData(error);
+            notifications.hide(FORM_SAVE_FAILED_ID);
             notifications.show({
+                id: FORM_SAVE_FAILED_ID,
                 title: invalid !== null ? t('web.form_submission.check_input') : t('web.form_submission.submit_failed_title'),
                 message: invalid !== null
                     ? invalid.errors.map((entry) => entry.message).join(' ')
@@ -98,6 +110,7 @@ export function useUpdateFormMutation({ refreshPageContent = true }: IFormMutati
             void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.USER_DATA });
             void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_ALL });
             void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_HISTORY_ALL });
+            notifications.hide(FORM_SAVE_FAILED_ID);
         },
         onError: (error, _variables) => {
             // A stale save (409 `stale_version`) is not a failure to retry: the
@@ -107,7 +120,9 @@ export function useUpdateFormMutation({ refreshPageContent = true }: IFormMutati
             }
 
             const invalid = getFormInvalidData(error);
+            notifications.hide(FORM_SAVE_FAILED_ID);
             notifications.show({
+                id: FORM_SAVE_FAILED_ID,
                 title: invalid !== null ? t('web.form_submission.check_input') : t('web.form_submission.update_failed_title'),
                 message: invalid !== null
                     ? invalid.errors.map((entry) => entry.message).join(' ')

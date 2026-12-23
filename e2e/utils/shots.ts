@@ -82,6 +82,19 @@ export const CONSOLE_ALLOWLIST: ReadonlyArray<{ pattern: RegExp; url?: RegExp; w
         why: 'a page or record the person may not see answers 404 on purpose; cms-apps-public asserts the screen',
     },
     {
+        // The form-resend journey lets the first submit reach the server and drops the answer;
+        // the browser logs the aborted fetch. The second Send uses the same submission key.
+        pattern: /Failed to load resource: net::ERR_FAILED/,
+        url: /\/api\/forms\/submit(\?|$)/,
+        why: 'the form-resend journey aborts the first submit answer on purpose',
+    },
+    {
+        // A second tab of a one-record form is refused 409 record_exists; the form keeps the typed values.
+        pattern: /Failed to load resource: the server responded with a status of 409/,
+        url: /\/api\/forms\/submit(\?|$)/,
+        why: 'a second create of a one-record form is refused 409 record_exists on purpose',
+    },
+    {
         // The data-config builder journey clears Limit on a complete read; the editor
         // refuses the save (client text, or the server 400 of the section PUT) and shows
         // the message under Limit (the state under test).

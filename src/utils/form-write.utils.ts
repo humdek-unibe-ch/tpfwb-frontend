@@ -116,6 +116,32 @@ export function withPromptFormData(body: FormData): FormData {
     return copy;
 }
 
+/** Field name of the opened-form id (contract C1). */
+export const SUBMISSION_KEY_FIELD = 'submission_key';
+
+/** Add or replace `submission_key` on a JSON create body. */
+export function withSubmissionKeyJson<T extends object>(
+    body: T,
+    key: string,
+): T & { submission_key: string } {
+    return { ...body, [SUBMISSION_KEY_FIELD]: key };
+}
+
+/**
+ * Add or replace `submission_key` as a multipart text part.
+ * Returns a copy so retries do not stack duplicate fields.
+ */
+export function withSubmissionKeyFormData(body: FormData, key: string): FormData {
+    const copy = new FormData();
+    body.forEach((value, name) => {
+        if (name !== SUBMISSION_KEY_FIELD) {
+            copy.append(name, value);
+        }
+    });
+    copy.append(SUBMISSION_KEY_FIELD, key);
+    return copy;
+}
+
 /**
  * The version of a record a page offers, from a value of the page payload (a number, digits, or a
  * `{ content }` field of a section). `null` when the page offered none: the caller then cannot
