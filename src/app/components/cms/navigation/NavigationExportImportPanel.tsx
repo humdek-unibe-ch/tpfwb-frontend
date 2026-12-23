@@ -592,7 +592,7 @@ export function NavigationExportImportPanel({
                                         ? undefined
                                         : 'Admins always have access — pick groups for embedded pages'
                                 }
-                                description="Groups granted access to pages imported with this bundle. Public pages also keep default subject and researcher read access."
+                                description={'Groups granted access to pages imported with this bundle. Groups marked "add to new pages" get access as well.'}
                                 data={groupOptions}
                                 value={(importOptions.accessGroups ?? []).map(String)}
                                 onChange={(values) => {

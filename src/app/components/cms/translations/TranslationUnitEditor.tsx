@@ -12,8 +12,6 @@ import { TextInputField } from '../shared/field-components/TextInputField';
 import { MonacoEditorField } from '../shared/field-components/MonacoEditorField';
 import classes from './TranslationEntriesTable.module.css';
 
-const MAIL_CONFIG_KEYWORD = 'tpfwb-mail-config';
-
 interface ITranslationUnitEditorProps {
     entry: ITranslationEntry;
     value: string;
@@ -48,10 +46,6 @@ export function TranslationUnitEditor({
     // editor the System texts screen uses: the single-line editor would drop its tags and links.
     const fieldType = entry.kind === 'system' && format === 'html' ? 'textarea' : entry.field_type;
     const fieldId = fieldIdFromUnit(entry.unit_id);
-    const emailStyles =
-        entry.kind === 'page' &&
-        entry.item_label === MAIL_CONFIG_KEYWORD &&
-        fieldType === 'textarea';
 
     // Code is Monaco regardless of format (stored as plain source, format text).
     if (fieldType === 'code') {
@@ -121,7 +115,6 @@ export function TranslationUnitEditor({
                 label={label}
                 dataVariables={dataVariables}
                 maxVisibleRows={6}
-                emailStyles={emailStyles}
             />
         );
     }
