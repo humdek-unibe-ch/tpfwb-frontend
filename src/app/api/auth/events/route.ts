@@ -170,9 +170,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
             return new NextResponse(null, { status: 502 });
         }
         bootstrap = parsed;
-    } catch {
+    } catch (err) {
+        bffDiagLog('auth-events', 'bootstrap fetch threw', {
+            error: String(err),
+            cause: String((err as { cause?: unknown } | null)?.cause),
+        });
         return new NextResponse(null, { status: 503 });
     }
+    bffDiagLog('auth-events', 'hub subscribe start', { hubUrl: bootstrap.hubUrl });
 
     const subscribeUrl =
         `${bootstrap.hubUrl}?` +
@@ -192,7 +197,12 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
             next: { revalidate: 0 },
             signal: req.signal,
         } as RequestInit);
-    } catch {
+    } catch (err) {
+        bffDiagLog('auth-events', 'hub subscribe threw', {
+            error: String(err),
+            cause: String((err as { cause?: unknown } | null)?.cause),
+        });
+        // Hub unreachable. EventSource will surface `error` and reconnect.
         return new NextResponse(null, { status: 503 });
     }
 
