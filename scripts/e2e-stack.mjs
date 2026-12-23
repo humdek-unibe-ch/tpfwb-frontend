@@ -54,7 +54,7 @@ SPDX-License-Identifier: MPL-2.0
  *   TPFWB_E2E_SKIP_DOCKER=1    — don't manage Docker (services already up).
  *   DATABASE_URL                  — the test database. Unset (a developer machine), the
  *                                   harness uses `ci_mysql` of the backend's
- *                                   docker-compose.migration.yml: MySQL 8.0 with a strict
+ *                                   docker-compose.migration.yml: MySQL 8.4 with a strict
  *                                   sql_mode, like CI's service container. A local server
  *                                   with an empty sql_mode accepts what CI refuses (F432).
  *   TPFWB_E2E_SKIP_RESET=1     — don't reset the DB (keep current data).
@@ -120,11 +120,11 @@ const requireFromHere = createRequire(import.meta.url);
 
 /**
  * The local test database when DATABASE_URL is not set: `ci_mysql` of the backend's
- * docker-compose.migration.yml (MySQL 8.0, strict sql_mode, port 3320, in memory), the
+ * docker-compose.migration.yml (MySQL 8.4, strict sql_mode, port 3320, in memory), the
  * same server `concepts/tools/ci-env.py` uses. Symfony appends `_test` (doctrine
  * `dbname_suffix`), so the walk runs in `tpfwb_e2e_test`.
  */
-const CI_LIKE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e?serverVersion=8.0&charset=utf8mb4';
+const CI_LIKE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e?serverVersion=8.4&charset=utf8mb4';
 
 /**
  * Every stack owns its own mutable resources, so a profile run and the kept-alive stack run side by side and
@@ -133,7 +133,7 @@ const CI_LIKE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e?serverV
  * kept-alive stack keeps the schema it always had and gets its own backend copy, Redis database and Mercure
  * topic prefix. With `DATABASE_URL` set (CI) the profile uses that URL, as before.
  */
-const PROFILE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e_gate?serverVersion=8.0&charset=utf8mb4';
+const PROFILE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e_gate?serverVersion=8.4&charset=utf8mb4';
 const QUICK_DATABASE_URL = CI_LIKE_DATABASE_URL;
 /** Database index on the test Redis (docker-compose.test.yml, host port 6380); the integration shards use 1 to 4. */
 const QUICK_REDIS_URL = envOr('TPFWB_E2E_QUICK_REDIS_URL', 'redis://127.0.0.1:6380/5');
@@ -638,7 +638,7 @@ function buildBackendEnv(backendDir, kind = 'profile') {
         // Let the built-in server handle the login/home page's parallel
         // API calls concurrently (POSIX fork only — ignored on Windows).
         ...(IS_WIN ? {} : { PHP_CLI_SERVER_WORKERS: '4' }),
-        // CI sets DATABASE_URL to its MySQL 8.0 service. Locally the same strict
+        // CI sets DATABASE_URL to its MySQL 8.4 service. Locally the same strict
         // server is used instead of whatever `.env.test.local` names (F432); each kind has its own schema.
         ...(process.env.DATABASE_URL ? {} : { DATABASE_URL: quick ? QUICK_DATABASE_URL : PROFILE_DATABASE_URL }),
         ...(quick ? { REDIS_URL: QUICK_REDIS_URL, MERCURE_TOPIC_PREFIX: QUICK_TOPIC_PREFIX } : {}),
@@ -736,7 +736,7 @@ async function bringUpStack(o) {
         }
 
         if (!process.env.DATABASE_URL && !boolEnv('TPFWB_E2E_SKIP_DOCKER')) {
-            log('Starting the CI-like MySQL 8.0 (docker compose -f docker-compose.migration.yml up -d --wait ci_mysql)…');
+            log('Starting the CI-like MySQL 8.4 (docker compose -f docker-compose.migration.yml up -d --wait ci_mysql)…');
             await run('docker', ['compose', '-f', 'docker-compose.migration.yml', 'up', '-d', '--wait', 'ci_mysql'], {
                 cwd: checkoutDir,
             });

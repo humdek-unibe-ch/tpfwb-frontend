@@ -350,7 +350,7 @@ export const getPluginManifestSSR = cache(async (): Promise<unknown> => {
  *
  * Authenticated-only — anonymous SSR requests get a `null` envelope.
  * Was `getAdminLookupsSSR()` calling `/admin/lookups` until the route
- * was demoted to `/lookups` in Symfony migration Version20260508160000.
+ * was demoted to `/lookups`.
  */
 export async function getSystemLookupsSSR(): Promise<unknown> {
     return fetchJson(`/lookups`);

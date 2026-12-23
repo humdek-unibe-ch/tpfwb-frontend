@@ -174,8 +174,7 @@ export const API_CONFIG = {
         // categories). Authenticated-only — anonymous callers get 401 from
         // the JWT firewall — but NOT admin-gated, because public frontend
         // styles such as ProfileStyle consume the timezone list. Was
-        // `ADMIN_LOOKUPS` at `/admin/lookups` until Doctrine migration
-        // Version20260508160000.
+        // `ADMIN_LOOKUPS` at `/admin/lookups` before.
         SYSTEM_LOOKUPS: {
             route: '/lookups',
             permissions: []
