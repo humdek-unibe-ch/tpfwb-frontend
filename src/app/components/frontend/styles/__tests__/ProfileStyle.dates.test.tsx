@@ -12,6 +12,15 @@ const authUser = vi.hoisted(() => ({
     lastLogin: '2026-12-19T08:31:02Z' as string | null,
 }));
 
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
+}));
+vi.mock('@refinedev/core', () => ({
+    useLogout: () => ({ mutate: vi.fn(), mutateAsync: vi.fn() }),
+}));
+vi.mock('@mantine/notifications', () => ({
+    notifications: { show: vi.fn() },
+}));
 vi.mock('../../../../../hooks/useUserData', () => ({
     useAuthUser: () => ({
         user: {

@@ -6,6 +6,15 @@ import { describe, it, expect, vi } from 'vitest';
 import type { ComponentProps } from 'react';
 import { renderWithProviders } from '../../../../../test-utils/renderWithProviders';
 
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
+}));
+vi.mock('@refinedev/core', () => ({
+    useLogout: () => ({ mutate: vi.fn(), mutateAsync: vi.fn() }),
+}));
+vi.mock('@mantine/notifications', () => ({
+    notifications: { show: vi.fn() },
+}));
 vi.mock('../../../../../hooks/useUserData', () => ({
     useAuthUser: () => ({
         user: {

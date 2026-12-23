@@ -23,6 +23,10 @@ import {
     SimpleGrid
 } from '@mantine/core';
 import { IconUser, IconKey, IconTrash, IconAlertTriangle, IconCheck, IconX, IconClock, IconBell } from '@tabler/icons-react';
+import { useRouter } from 'next/navigation';
+import { useLogout } from '@refinedev/core';
+import { notifications } from '@mantine/notifications';
+import { ROUTES } from '../../../../config/routes.config';
 import { useAuthUser } from '../../../../hooks/useUserData';
 import {
     useUpdateNameMutation,
@@ -70,6 +74,8 @@ interface IProfileStyleProps {
  */
 const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClass }) => {
     const t = useSystemText();
+    const router = useRouter();
+    const { mutateAsync: signOut } = useLogout();
     const { user, isLoading: userLoading } = useAuthUser();
 
     // Zone lookups
@@ -179,7 +185,6 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
     const passwordResetButton = style.profile_password_reset_button?.content || t('web.profile.update_password');
 
     // Password reset messages
-    const passwordSuccess = style.profile_password_reset_success?.content || t('web.profile.password_updated_successfully');
     const passwordErrorCurrentRequired = style.profile_password_reset_error_current_required?.content || t('web.profile.current_password_required');
     const passwordErrorCurrentWrong = style.profile_password_reset_error_current_wrong?.content || t('web.profile.current_password_incorrect');
     const passwordErrorNewRequired = style.profile_password_reset_error_new_required?.content || t('web.profile.new_password_required');
@@ -327,12 +332,22 @@ const ProfileStyle: React.FC<IProfileStyleProps> = ({ style, styleProps, cssClas
                 onSuccess: () => {
                     setPasswordForm(prev => ({
                         ...prev,
-                        success: passwordSuccess,
+                        success: '',
                         currentPassword: '',
                         newPassword: '',
                         confirmPassword: '',
                         isSubmitting: false
                     }));
+                    // The server ended every session. Sign out on this client too,
+                    // then the sign-in page, with the text that says why.
+                    void (async () => {
+                        await signOut();
+                        notifications.show({
+                            message: t('web.profile.password_changed_sign_in'),
+                            color: 'green',
+                        });
+                        router.push(ROUTES.LOGIN);
+                    })();
                 },
                 onError: (error: unknown) => {
                     let errorMessage = passwordErrorGeneral;
