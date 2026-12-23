@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- F789: Needs attention links to a person only for staff who may open users
 - Changed: a second save of a one-record form shows `409 record_exists` and keeps the typed values; after a password change the site signs out and opens the sign-in page
 - F754: a form keeps one submission key, so a lost answer and a second Send store one record; the failed-save message goes away when the next save works
 - F751: after a password change the client signs out

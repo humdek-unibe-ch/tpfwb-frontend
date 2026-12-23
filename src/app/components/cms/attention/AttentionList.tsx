@@ -42,6 +42,7 @@ const DEFAULT_DRAFT: IFilterDraft = { include_test: false, page_size: DEFAULT_PA
 export function AttentionList() {
   const { permissionChecker } = useAuthUser();
   const canManage = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_SCHEDULED_JOB_MANAGE) ?? false;
+  const canReadUsers = permissionChecker?.canReadUsers() ?? false;
   const [tab, setTab] = useState<TTabStatus>('open');
   const [filterDraft, setFilterDraft] = useState<IFilterDraft>(DEFAULT_DRAFT);
   const [applied, setApplied] = useState<IAttentionListParams>({ status: 'open', page: 1, page_size: DEFAULT_PAGE_SIZE });
@@ -110,9 +111,13 @@ export function AttentionList() {
                 </Text>
               ) : null}
               {item.user_id ? (
-                <Anchor component={Link} href={`/admin/users/${item.user_id}/timeline`} size="xs">
-                  User {item.user_id}
-                </Anchor>
+                canReadUsers ? (
+                  <Anchor component={Link} href={`/admin/users/${item.user_id}/timeline`} size="xs">
+                    User {item.user_id}
+                  </Anchor>
+                ) : (
+                  <Text size="xs">User {item.user_id}</Text>
+                )
               ) : null}
               {item.job_id ? (
                 <Anchor component="button" type="button" size="xs" onClick={() => setJobModalId(item.job_id ?? undefined)}>
@@ -187,7 +192,7 @@ export function AttentionList() {
           ]
         : []),
     ],
-    [tab, canManage],
+    [tab, canManage, canReadUsers],
   );
 
   const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility('attention');
