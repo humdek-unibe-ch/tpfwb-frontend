@@ -145,6 +145,29 @@ describe('ActivityProvider session', () => {
         expect(storage.getItem(ACTIVITY_QUEUE_KEY)).toBeNull();
     });
 
+    it('keeps an event queued during a flush', async () => {
+        const run = async (result: TActivitySendResult): Promise<Array<number | undefined>> => {
+            let settle: ((value: TActivitySendResult) => void) | undefined;
+            const h = session({
+                sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+                send: () => new Promise((resolve) => {
+                    settle = resolve;
+                }),
+            });
+            h.tracker.setPolicy(TRACKED);
+            h.tracker.showPage(PAGE);
+            h.tracker.queueClick(10);
+            const pendingFlush = h.tracker.flush();
+            h.tracker.queueClick(20);
+            settle?.(result);
+            await pendingFlush;
+            return h.tracker.pending().map((event) => event.section_id);
+        };
+
+        expect(await run({ settled: true })).toEqual([20]);
+        expect(await run({ settled: false, retry: true })).toEqual([10, 20]);
+    });
+
     it('ActivityProvider flushes on visibility and mounts in providers', () => {
         const providers = read('providers/providers.tsx');
         expect(providers).toMatch(/ActivityProvider/);

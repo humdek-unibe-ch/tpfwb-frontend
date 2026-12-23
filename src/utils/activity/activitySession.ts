@@ -49,6 +49,7 @@ export function createActivitySession(deps: IActivitySessionDeps) {
     let page: IActivityOpenPage | null = null;
     let view: IOpenView | null = null;
     let appActive = true;
+    let flushing: Promise<void> | null = null;
 
     const iso = (ms: number): string => new Date(ms).toISOString();
 
@@ -163,15 +164,34 @@ export function createActivitySession(deps: IActivitySessionDeps) {
             queue(event);
         },
         async flush(): Promise<void> {
-            const queueNow = prepareQueue(readActivityQueueFromStorage(deps.storage), deps.now());
-            const batch = nextBatch(queueNow);
-            if (batch.length === 0) {
-                writeActivityQueueToStorage(deps.storage, queueNow);
-                return;
+            if (flushing !== null) {
+                return flushing;
             }
-            const result = await deps.send(batch);
-            const remaining = isSettled(result) ? queueNow.slice(batch.length) : queueNow;
-            writeActivityQueueToStorage(deps.storage, remaining);
+            flushing = (async () => {
+                const queueNow = prepareQueue(readActivityQueueFromStorage(deps.storage), deps.now());
+                const batch = nextBatch(queueNow);
+                if (batch.length === 0) {
+                    writeActivityQueueToStorage(deps.storage, queueNow);
+                    return;
+                }
+                const result = await deps.send(batch);
+                // Read the queue again: a click or page view queued during the upload must stay.
+                const after = prepareQueue(readActivityQueueFromStorage(deps.storage), deps.now());
+                if (isSettled(result)) {
+                    const sent = new Set(batch.map((event) => event.client_event_id));
+                    writeActivityQueueToStorage(
+                        deps.storage,
+                        after.filter((event) => !sent.has(event.client_event_id)),
+                    );
+                    return;
+                }
+                writeActivityQueueToStorage(deps.storage, after);
+            })();
+            try {
+                return await flushing;
+            } finally {
+                flushing = null;
+            }
         },
         pending(): IActivityEventInput[] {
             return readActivityQueueFromStorage(deps.storage);
