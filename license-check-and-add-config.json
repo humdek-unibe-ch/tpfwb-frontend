@@ -20,6 +20,7 @@
         "package-lock.json",
         "tsconfig.json",
         "knip.json",
+        ".yarnrc.yml",
         "license-check-and-add-config.json",
         "header.txt",
         "LICENSE",
