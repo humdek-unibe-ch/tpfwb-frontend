@@ -47,6 +47,8 @@ const CACHE_CATEGORIES: { value: TSupportedCacheCategory; label: string }[] = [
 export function CacheManagementCard() {
     const [selectedCategory, setSelectedCategory] = useState<string>('');
     const [selectedUserId, setSelectedUserId] = useState<string>('');
+    const [userSearch, setUserSearch] = useState('');
+    const [selectedUser, setSelectedUser] = useState<{ value: string; label: string } | null>(null);
     const { canClear, canManage } = useCacheControlRights();
 
     const clearAllCachesMutation = useClearAllCachesMutation();
@@ -56,16 +58,24 @@ export function CacheManagementCard() {
     const clearApiRoutesCacheMutation = useClearApiRoutesCacheMutation();
 
     // Fetch users for the user selector
-    const { data: usersResp } = useUsers({ page: 1, pageSize: 1000, sort: 'email', sortDirection: 'asc' });
+    const { data: usersResp } = useUsers(
+        { page: 1, pageSize: 25, search: userSearch, sort: 'email', sortDirection: 'asc' },
+        { enabled: canClear },
+    );
 
     // Create user options for the selector
     const userOptions = useMemo(() => {
         const users = usersResp?.users || [];
-        return users.map((user) => ({
+        const options = users.map((user) => ({
             value: String(user.id),
-            label: `${user.email} (ID: ${user.id})`,
+            // The picker also filters by this label, so it holds the name the server searched.
+            label: `${user.name ? `${user.name}, ` : ''}${user.email} (ID: ${user.id})`,
         }));
-    }, [usersResp]);
+        if (selectedUser && !options.some((option) => option.value === selectedUser.value)) {
+            return [selectedUser, ...options];
+        }
+        return options;
+    }, [usersResp, selectedUser]);
 
     const handleClearAllCaches = () => {
         clearAllCachesMutation.mutate();
@@ -87,6 +97,7 @@ export function CacheManagementCard() {
                 user_id: userIdNumber,
             });
             setSelectedUserId('');
+            setSelectedUser(null);
         }
     };
 
@@ -174,19 +185,28 @@ export function CacheManagementCard() {
                 <Stack gap="xs">
                     <Group>
                         <Select aria-label="User"
-                            placeholder="Select user"
+                            placeholder="Search by email or name"
                             data={userOptions}
                             value={selectedUserId}
-                            onChange={(value) => setSelectedUserId(value || '')}
+                            searchValue={userSearch}
+                            onSearchChange={setUserSearch}
+                            onChange={(value, option) => {
+                                setSelectedUserId(value || '');
+                                setSelectedUser(value && option ? { value, label: option.label } : null);
+                            }}
                             flex={1}
                             searchable
                             clearable
+                            nothingFoundMessage="No users"
                             rightSection={selectedUserId ? (
                                 <ActionIcon aria-label="Clear user"
                                     variant="subtle"
                                     color="gray"
                                     size="sm"
-                                    onClick={() => setSelectedUserId('')}
+                                    onClick={() => {
+                                        setSelectedUserId('');
+                                        setSelectedUser(null);
+                                    }}
                                 >
                                     <IconX size={14} />
                                 </ActionIcon>
