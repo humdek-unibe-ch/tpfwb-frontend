@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-21.
+Last verified: 2026-12-22 (security headers in `next.config.mjs`).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 This document explains **why** the TPF Workbench frontend is structured the
@@ -206,6 +206,10 @@ via `/api/*`. Exceptions:
 
 Do *not* add a new `/api/*` route just to transform the Symfony
 response. Do the transform client-side in the hook.
+
+### 3.4 Security headers
+
+`next.config.mjs` `headers()` sends `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` on every path. Pages (every path that is not `/api/…`) also send `X-Frame-Options: SAMEORIGIN` and `Content-Security-Policy: frame-ancestors 'self'`. There is no other CSP directive: plugins load scripts at run time. Answers of `/api/assets/…` keep their own stricter policy. The mobile preview is framed from the same origin, so it still works.
 
 ---
 
