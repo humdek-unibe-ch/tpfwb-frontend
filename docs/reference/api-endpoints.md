@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.6.
-Last verified: 2026-12-19 (`can_edit` on the page answer; `created_at` and `last_login` on user-data); 2026-12-18 (activity settings history, preview rows, column `valueType`).
+Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.10.
+Last verified: 2026-12-22 (data exports take `spreadsheet_safe` and `without_names`; the files zip takes `record_ids` or `scope=all`); 2026-12-22 (`submission_key` on form submit; `repeated`; `409 record_exists`); 2026-12-19 (`can_edit` on the page answer; `created_at` and `last_login` on user-data); 2026-12-18 (activity settings history, preview rows, column `valueType`).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 > **Routing.** All endpoints are reached by the browser through the
@@ -97,12 +97,23 @@ Browse and manage form-submission data per table under **Data Management** in th
 | DELETE | `/admin/data/records/{recordId}` | Delete one row. **Requires** `?table_name=<name>`. |
 | DELETE | `/admin/data/tables/{name}/columns` | Delete columns. Body: `{ columns: string[] }`. |
 | DELETE | `/admin/data/tables/{name}` | Delete an entire table. |
-| GET    | `/admin/data/tables/{name}/export` | Export one table. Query: `format` (`csv` \| `json`), plus the same `user_id` / `language_id` / `exclude_deleted` filters as the rows endpoint. **Returns a raw blob** (`text/csv` or `application/json`), **not** the standard envelope. |
-| POST   | `/admin/data/tables/bulk-export` | Export several tables as a single ZIP. Body: `{ table_names: string[], format: 'csv' \| 'json', user_id?, language_id?, exclude_deleted? }`. **Returns an `application/zip` blob**, not the envelope. |
+| GET    | `/admin/data/tables/{name}/export` | Export one table. Query: `format` (`csv` \| `xlsx` \| `json`), plus `user_id`, `language_id`, `exclude_deleted`, `include_test`, `include_excluded`, `spreadsheet_safe` (CSV only) and `without_names`. **Returns a raw blob**, **not** the standard envelope. |
+| POST   | `/admin/data/tables/bulk-export` | Export several tables as a single ZIP. Body: `{ table_names: string[], format, user_id?, language_id?, exclude_deleted?, include_test?, include_excluded?, spreadsheet_safe?, without_names? }`. **Returns an `application/zip` blob**, not the envelope. |
+| GET    | `/admin/data/tables/{name}/files` | Files of the shown records (`record_ids=1,2,3`) or of every matching record (`scope=all`, optional `user_id`, `include_test`, `include_excluded`). **Returns a zip blob**. |
 
 Permissions: `admin.data.read`, `admin.data.delete`, `admin.data.delete_columns`. Export endpoints reuse `admin.data.read`.
 
 > **Blob contract:** the two export endpoints (and `/admin/registration-codes/export`) are the data endpoints that bypass the Symfony `{status,message,data,...}` envelope. The browser reads them with axios `responseType: 'blob'` and triggers the download via `downloadBlobFile()` in `src/utils/export-import.utils.ts`. Do not try to unwrap `response.data.data` for these.
+
+## Forms
+
+The browser posts through the BFF. `FormStyle` sends one `submission_key` (UUID v4, lower case) per opened form, as a JSON field or a multipart text part. The same key after a lost answer is the same submit: the answer carries `repeated: true` and the stored `record_id` and `version`. If the person changed values after that lost answer, the client then `PUT`s `/forms/update`. A create of a one-record `form-record` that already has the owner's record answers `409` with `error` `record_exists` and `data` `{ reason, record_id, version }`; the form keeps the typed values and the next save is an update. `409 submission_in_progress` and a missing answer keep the same key.
+
+| Method | Endpoint (Symfony) | Description |
+| --- | --- | --- |
+| POST | `/forms/submit` | Create a record. Optional `submission_key`. Success `data` includes `repeated`. |
+| PUT | `/forms/update` | Change a record. Body names `update_based_on.record_id` and `expected_version`. |
+| DELETE | `/forms/delete` | Delete a record. |
 
 ## Entry Lists and Data Views
 

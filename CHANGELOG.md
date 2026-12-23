@@ -2,7 +2,20 @@
 
 ## Unreleased
 
-- Pins `@tpfwb/shared` 0.1.9; every text field an editor left empty takes a system text (forms, sign-in, code page, activation, about card)
+- Changed: a second save of a one-record form shows `409 record_exists` and keeps the typed values; after a password change the site signs out and opens the sign-in page
+- F754: a form keeps one submission key, so a lost answer and a second Send store one record; the failed-save message goes away when the next save works
+- F751: after a password change the client signs out
+- F762: activity queued during a flush stays
+- F758: pages send nosniff, referrer, frame and `frame-ancestors` headers
+- F709: a plugin listener that throws no longer stops the page refresh
+- F764: choosing one participant exports that person's rows
+- F767: the export dialog starts with the screen's switches and names the ignored search
+- F768: export can leave out names
+- F51: two file buttons, shown records and all records
+- F769: the files zip follows the data screen's group scope
+- F665: Scheduled Jobs starts with the local day
+- F59: the clean-up toast reads `removed` and `detached`
+- Pins `@tpfwb/shared` 0.1.10; every text field an editor left empty takes a system text (forms, sign-in, code page, activation, about card)
 - The history of a list entry is drawn from system texts and labels and is cached per language (D341); the header account button and the form toasts are system texts
 - The profile is one column on a phone (F727)
 - The floating "Edit page" button is drawn only when the page answer says `can_edit`, and opens that page's keyword (F279)
