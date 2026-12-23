@@ -68,6 +68,7 @@ import {
     type TWriteVerb,
 } from '../utils/access';
 import { loginAs } from '../utils/loginAs';
+import { selectLocale } from '../utils/cmsApps';
 import { qaEnv } from '../utils/env';
 import { ARMS_HIDDEN_EXPLANATION, ARMS_HIDDEN_TEXT } from '../../src/utils/api-error-texts';
 
@@ -159,7 +160,7 @@ test.describe('access walk helpers', () => {
         expect(matchWriteControls([{ name: 'Add language', kind: 'button' }], 'groups', [], held)).toHaveLength(1);
     });
 
-    test('the scan sees an enabled write button and a write item inside a row-action menu, not a disabled one', async ({
+    test('the scan sees a write control, enabled or not', async ({
         page,
     }) => {
         await page.setContent(`
@@ -182,9 +183,9 @@ test.describe('access walk helpers', () => {
               });
             </script>`);
         const visible = matchWriteControls(await collectControls(page), 'test').map((c) => c.name);
-        expect(visible.sort()).toEqual(['Add language', 'Edit row']);
+        expect(visible.sort()).toEqual(['Add language', 'Delete language', 'Edit row']);
         const inMenus = matchWriteControls(await collectMenuItems(page), 'test').map((c) => c.name);
-        expect(inMenus).toEqual(['Delete group']);
+        expect(inMenus).toEqual(['Delete group', 'Remove']);
     });
 
     test('the recorder fails on 400, 403 and 5xx of /api/ and ignores everything else', () => {
@@ -594,11 +595,11 @@ test.describe('least privilege: a role editor without the permission catalogue r
         await dialog.getByRole('button', { name: 'Cancel' }).click();
         await dialog.waitFor({ state: 'hidden', timeout: 10_000 });
 
-        // A role it does not hold in full (qa_read_update has every read and update right): no enabled edit (can_update).
+        // A role it does not hold in full (qa_read_update has every read and update right): Edit is not drawn (can_update).
         recorder.screen = 'Roles (qa_read_update)';
         const above = await roleRow('qa_read_update');
-        await expect(above.getByRole('button', { name: /^Edit / })).toBeDisabled();
-        result.walked.push('Roles (qa_read_update, edit disabled)');
+        await expect(above.getByRole('button', { name: /^Edit / })).toHaveCount(0);
+        result.walked.push('Roles (qa_read_update, edit not drawn)');
 
         summarise(ROLE_UPDATE_EMAIL, recorder, result);
         assertNoProblems(problems, recorder);
@@ -797,7 +798,7 @@ test.describe('least privilege: December action reader sees a blinded randomized
         await expect(row, `the seeded action ${BLIND_WALK_ACTION} is listed for the action-read persona`).toHaveCount(1, { timeout: 20_000 });
         await expect(row.getByText(ARMS_HIDDEN_TEXT), 'the content column says that the arms are hidden').toBeVisible();
         const edit = row.getByRole('button', { name: /^Edit / });
-        if ((await edit.count()) > 0) await expect(edit, 'Edit is not usable without admin.action.arms.read').toBeDisabled();
+        await expect(edit, 'Edit is not drawn without admin.action.arms.read').toHaveCount(0);
 
         // Versions: the history of a randomized action is refused (403 arms_hidden). The dialog opens, says so, and
         // offers nothing to compare (the compare control lives in the history it cannot load).
@@ -929,9 +930,9 @@ test.describe('least privilege: December blinded coordinator', () => {
         await recorder.settle(page);
         const userRow = page.getByRole('row', { name: /QA Participant|qa\.participant/i }).first();
         await expect(userRow, 'the participant of the randomized action is listed for the blinded persona').toBeVisible({ timeout: 20_000 });
-        // The web has no read-only user detail: Edit is the only way to a detail, and it is not usable without update.
-        await expect(userRow.getByRole('button', { name: 'Edit user' }), 'Edit user is disabled for a read-only persona').toBeDisabled();
-        await expect(userRow.getByRole('button', { name: /^(un)?block user$/i }), 'Block user is disabled for a read-only persona').toBeDisabled();
+        // The web has no read-only user detail: Edit is the only way to a detail, and it is not drawn without update.
+        await expect(userRow.getByRole('button', { name: 'Edit user' }), 'Edit user is not drawn for a read-only persona').toHaveCount(0);
+        await expect(userRow.getByRole('button', { name: /^(un)?block user$/i }), 'Block user is not drawn for a read-only persona').toHaveCount(0);
         await checkSurface(page, recorder, { label: 'Users (list, user row without usable write controls)', screenId: 'users' }, problems, result, BLINDED_PERMISSIONS, SECRETS_WITHOUT_GROUP);
 
         recorder.screen = 'Users (timeline)';
@@ -961,7 +962,7 @@ test.describe('least privilege: December blinded coordinator', () => {
         await checkSurface(page, recorder, { label: 'Users (membership history)', screenId: 'users', scope: history }, problems, result, BLINDED_PERMISSIONS);
         await closeDialog(page, recorder);
 
-        result.notes.push('Users: the web has no read-only user detail (Edit is disabled without update); the row, timeline and membership history are the user surfaces');
+        result.notes.push('Users: the web has no read-only user detail (Edit is not drawn without update); the row, timeline and membership history are the user surfaces');
         result.notes.push('Users: the table lists the group names of a user the caller may see, the arm group included (limit of C19/F350, decided 2026-11-29); every other name of the randomized action is checked');
         summarise(BLINDED_EMAIL, recorder, result);
         assertNoProblems(problems, recorder);
@@ -981,6 +982,7 @@ test.describe('least privilege: December interviewer (on behalf, no admin menu)'
         recorder.attach(page);
         recorder.screen = 'sign-in';
         await loginAs(page, INTERVIEWER_EMAIL, personaPassword(), qaEnv().loginKeyword);
+        await selectLocale(page, 'en-GB');
 
         // Probe /admin without treating the expected 403s as walk failures (no admin.access).
         recorder.screen = 'admin gate';

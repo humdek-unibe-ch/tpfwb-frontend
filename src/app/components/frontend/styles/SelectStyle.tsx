@@ -2,14 +2,15 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useContext, useMemo } from 'react';
 import { type ISelectStyle } from '../../../../types/common/styles.types';
 import { FormFieldValueContext } from './FormStyle';
 import DOMPurify from 'isomorphic-dompurify';
-import parse from 'html-react-parser';
 import { Select, MultiSelect } from '@mantine/core';
 import { resolveOptions } from '@tpfwb/shared';
-import { sanitizeHtmlForInline } from '../../../../utils/html-sanitizer.utils';
+import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 /**
  * Props interface for SelectStyle component
@@ -25,15 +26,16 @@ interface ISelectStyleProps {
  * Uses Mantine Select / MultiSelect for better UX and form handling
  */
 const SelectStyle: React.FC<ISelectStyleProps> = ({ style, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure
     const placeholder =
         DOMPurify.sanitize(style.placeholder?.content ?? '', {
             ALLOWED_TAGS: [],
-        }) || 'Select an option';
+        }) || t('web.select.select_option');
 
     const name = style.name?.content;
     const labelHtml = style.label?.content;
-    const label = labelHtml ? parse(sanitizeHtmlForInline(DOMPurify.sanitize(labelHtml))) : undefined;
+    const label = labelHtml ? renderRichInline(labelHtml) : undefined;
     const value = style.value?.content;
     const required = style.is_required?.content === '1';
     const isMultiple = style.is_multiple?.content === '1';

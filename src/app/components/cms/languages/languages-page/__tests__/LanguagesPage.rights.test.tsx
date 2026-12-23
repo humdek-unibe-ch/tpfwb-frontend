@@ -44,15 +44,16 @@ describe('LanguagesPage rights', () => {
         state.held = new Set();
     });
 
-    it('is read-only with admin.language.read alone: no Add, no edit, no delete, no Actions column', () => {
+    it('is read-only with admin.language.read alone: History, and no Add, edit or delete', () => {
         state.held = new Set([PERMISSIONS.ADMIN_LANGUAGE_READ]);
         renderWithProviders(<LanguagesPage />);
 
         expect(screen.getByText('Deutsch (Schweiz)')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'History of Deutsch (Schweiz)' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /Add Language/ })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^Delete / })).not.toBeInTheDocument();
-        expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument();
         expect(screen.queryByTestId('show-deleted-switch')).not.toBeInTheDocument();
     });
 

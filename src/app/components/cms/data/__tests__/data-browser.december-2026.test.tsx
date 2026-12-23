@@ -241,7 +241,7 @@ describe('Data browser, December 2026: deleted, erase, exclusion, export, histor
   it('column editor requests deleted=include when Show deleted columns is on', async () => {
     const user = userEvent.setup();
     renderWithProviders(
-      <DataTableEditorModal open onClose={vi.fn()} formId={1} tableName="213" displayName="Diary" />,
+      <DataTableEditorModal open onClose={vi.fn()} formId={1} tableName="213" displayName="Diary" canRenameTable canRenameColumns canDeleteColumns />,
     );
     await waitFor(() => expect(listColumnsMock).toHaveBeenCalledWith('213', undefined));
     await user.click(screen.getByRole('switch', { name: /Show deleted/i }));

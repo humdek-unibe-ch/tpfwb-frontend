@@ -128,7 +128,6 @@ describe('useSystemMaintenance', () => {
         getMaintenance.mockResolvedValue({
             data: {
                 enabled: true,
-                forced_by_env: false,
                 message: 'Upgrade window',
                 since: '2026-06-08T18:00:00+00:00',
                 updated_by: 'user:1',
@@ -147,7 +146,7 @@ describe('useSystemMaintenance', () => {
 describe('useSetMaintenanceMutation', () => {
     it('sends enabled+message without an instance_id and notifies orange when enabling', async () => {
         setMaintenance.mockResolvedValue({
-            data: { enabled: true, forced_by_env: false, message: 'window', since: 's', updated_by: 'user:1', safe_mode: false },
+            data: { enabled: true, message: 'window', since: 's', updated_by: 'user:1', safe_mode: false },
         });
 
         const { result } = renderHook(() => useSetMaintenanceMutation(), { wrapper });

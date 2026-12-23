@@ -6,6 +6,7 @@ import React from 'react';
 import { Text } from '@mantine/core';
 import BasicStyle from './BasicStyle';
 import { type ITimelineItemStyle, type TStyle } from '../../../../types/common/styles.types';
+import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
 
 interface ITimelineItemStyleProps {
     style: ITimelineItemStyle;
@@ -37,7 +38,7 @@ const TimelineItemStyle: React.FC<ITimelineItemStyleProps> = ({ style, cssClass 
             <div style={{ flex: 1 }}>
                 {title ? (
                     <Text fw={700} size="sm" mb={4}>
-                        {title}
+                        {renderRichInline(title)}
                     </Text>
                 ) : null}
                 {children.map((child: TStyle, index: number) =>

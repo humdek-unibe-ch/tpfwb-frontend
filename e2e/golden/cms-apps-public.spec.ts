@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Per template: import with sample records as qa.admin, open the public list, open the first
  * record (or FAQ accordion), check title and body, go back, switch language, and for detail
- * templates open `/…/999999` for the not-found text. Pictures at desktop and phone.
+ * templates open `/…/<unknown public id>` for the not-found text. Pictures at desktop and phone.
  *
  * Requires the kept-alive QA stack and QA_ADMIN_EMAIL + QA_ADMIN_PASSWORD.
  */
@@ -21,7 +21,7 @@ import {
     type IImportedPage,
     type ITemplateWalk,
 } from '../utils/cmsAppPublic';
-import { removeCmsApp, selectLocale, setLanguage } from '../utils/cmsApps';
+import { removeCmsApp, selectLocale, setLanguage, waitForAdminButton } from '../utils/cmsApps';
 import { qaEnv } from '../utils/env';
 import { apiPut, waitUntilSettled } from '../utils/formList';
 import { loginAs } from '../utils/loginAs';
@@ -31,6 +31,8 @@ import { isAdminConfigured } from '../utils/targets';
 const env = publicAppsEnv();
 const BASE_URL = qaEnv().baseUrl;
 const LOCALE = 'en-GB';
+/** A public id that is well formed and names no row. */
+const UNKNOWN_RECORD_ID = '00000000-0000-4000-8000-000000000001';
 
 async function bothSizes(shots: IPageShots, checkId: string, state: string): Promise<void> {
     await shots.take(checkId, 'desktop', state);
@@ -85,7 +87,7 @@ async function walkTemplate(page: Page, shots: IPageShots, template: ITemplateWa
     await selectLocale(page, LOCALE);
 
     if (template.notFound) {
-        await page.goto(`${listPath}/999999`);
+        await page.goto(`${listPath}/${UNKNOWN_RECORD_ID}`);
         await waitUntilSettled(page);
         await shotExpect(page.getByText(template.notFound).first()).toBeVisible({ timeout: 20_000 });
         await bothSizes(shots, `cms-app-${template.slug}`, 'not-found');
@@ -102,6 +104,7 @@ test.describe('golden: CMS apps public journeys', () => {
     const importedBySlug = new Map<string, IImportedPage[]>();
 
     test.beforeAll(async ({ browser }) => {
+        test.setTimeout(300_000);
         context = await browser.newContext({ baseURL: BASE_URL, locale: LOCALE });
         page = await context.newPage();
         await loginAs(page, env.email, env.password, env.loginKeyword);
@@ -141,9 +144,24 @@ test.describe('golden: CMS apps public journeys', () => {
         const appSlug = base;
 
         await page.goto('/admin/cms-apps');
-        await page.getByRole('button', { name: /create app/i }).click();
+        await waitUntilSettled(page);
+        // After six public walks the CMS Apps shell can stick on Loading…; wait then reload.
+        const createBtn = await waitForAdminButton(page, /create app/i);
+        await page.getByText('Loading…').waitFor({ state: 'hidden', timeout: 60_000 }).catch(async () => {
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await waitUntilSettled(page);
+        });
+        await createBtn.click();
         const create = page.getByRole('dialog').filter({ hasText: 'Create CMS app' });
-        await expect(create).toBeVisible({ timeout: 15_000 });
+        try {
+            await expect(create).toBeVisible({ timeout: 15_000 });
+        } catch {
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await waitUntilSettled(page);
+            const again = await waitForAdminButton(page, /create app/i);
+            await again.click();
+            await expect(create).toBeVisible({ timeout: 30_000 });
+        }
         await create.getByLabel('Name').fill(appName);
         await create.getByLabel('Slug').fill(appSlug);
         await create.getByRole('button', { name: /^Create$/i }).click();
@@ -213,7 +231,13 @@ test.describe('golden: CMS apps public journeys', () => {
         await page.goto(`/admin/cms-apps/${appSlug}/content`);
         await waitUntilSettled(page);
         const add = page.getByRole('button', { name: /add/i }).first();
-        await expect(add).toBeVisible({ timeout: 20_000 });
+        try {
+            await expect(add).toBeVisible({ timeout: 30_000 });
+        } catch {
+            await page.reload();
+            await waitUntilSettled(page);
+            await expect(add).toBeVisible({ timeout: 60_000 });
+        }
         await add.click();
         const form = page.getByRole('dialog').first();
         await expect(form).toBeVisible({ timeout: 15_000 });

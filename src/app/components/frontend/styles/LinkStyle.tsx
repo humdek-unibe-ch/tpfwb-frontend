@@ -12,6 +12,7 @@ import {
     previewPathFromHref,
     usePreviewNavigation,
 } from '../../cms/live-preview/PreviewNavigationContext';
+import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for LinkStyle component
@@ -71,7 +72,7 @@ const LinkStyle: React.FC<ILinkStyleProps> = ({ style, styleProps, cssClass }) =
             }
         >
             {leftIcon ? <IconComponent iconName={leftIcon} size={16} /> : null}
-            {label}
+            {label ? renderRichInline(label) : label}
             {rightIcon ? <IconComponent iconName={rightIcon} size={16} /> : null}
         </Anchor>
     );

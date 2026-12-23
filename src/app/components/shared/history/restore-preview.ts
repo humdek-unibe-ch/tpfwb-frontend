@@ -5,6 +5,19 @@ SPDX-License-Identifier: MPL-2.0
 import type { IFormListRestoreBlocker, IFormListRestoreChange } from '../../../../shared';
 
 /** Words of a record restore, shared by the form-list history and the data browser. */
+export interface IRestoreWords {
+    before: string;
+    after: string;
+    empty: string;
+    set: string;
+    remove: string;
+    noFile: string;
+    language: string;
+    fileUnavailable: string;
+    blockedTitle: string;
+    reasons: Record<IFormListRestoreBlocker['reason'], string>;
+}
+
 export const RESTORE_TEXT = {
     preview: 'What a restore would change',
     confirm: 'Restore',
@@ -19,6 +32,20 @@ export const RESTORE_BLOCKER_WORDS: Record<IFormListRestoreBlocker['reason'], st
     language_missing: 'the language no longer exists',
     file_unavailable: 'the file is no longer available',
     invalid_value: 'the value is no longer valid',
+};
+
+/** English words of the admin restore preview; `before` and `after` already end in a colon. */
+export const ENGLISH_RESTORE_WORDS: IRestoreWords = {
+    before: 'Before:',
+    after: 'After:',
+    empty: 'empty',
+    set: 'Set',
+    remove: 'Remove',
+    noFile: 'empty',
+    language: 'language',
+    fileUnavailable: RESTORE_TEXT.fileUnavailable,
+    blockedTitle: RESTORE_TEXT.blockedTitle,
+    reasons: RESTORE_BLOCKER_WORDS,
 };
 
 export function restoreBlockerKey(fieldKey: string, languageId: number): string {

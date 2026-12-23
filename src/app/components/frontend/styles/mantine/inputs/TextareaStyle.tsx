@@ -8,7 +8,7 @@ import IconComponent from '../../../../shared/common/IconComponent';
 import { type ITextareaStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
 import { castMantineSize, castMantineRadius } from '../../../../../../utils/style-field-extractor';
 import LanguageTabsWrapper from '../../shared/LanguageTabsWrapper';
 import { getSpacingProps } from '../../BasicStyle';
@@ -88,7 +88,7 @@ const TextareaStyle: React.FC<ITextareaStyleProps> = ({ style, styleProps, cssCl
         return (
             <Input.Wrapper
                 id={translatable ? undefined : inputId}
-                label={translatable ? undefined : DOMPurify.sanitize(label || '', { ALLOWED_TAGS: [] })}
+                label={translatable ? undefined : (label ? renderRichInline(label) : label)}
                 description={translatable ? undefined : parse(sanitizeHtmlForParsing(description))}
                 required={required}
                 className={translatable ? undefined : cssClass}
@@ -126,7 +126,7 @@ const TextareaStyle: React.FC<ITextareaStyleProps> = ({ style, styleProps, cssCl
             name={name || ''}
             value={value}
             onChange={handleValueChange}
-            label={translatable ? DOMPurify.sanitize(label || '', { ALLOWED_TAGS: [] }) : undefined}
+            label={translatable ? (label ? renderRichInline(label) : undefined) : undefined}
             description={translatable && description
                 ? parse(sanitizeHtmlForParsing(description))
                 : undefined}

@@ -20,6 +20,8 @@ import { IconSearch } from '@tabler/icons-react';
 import type { IAboutItem, IPlatformAbout } from '../../../../shared';
 import { type IVersionStyle } from '../../../../types/common/styles.types';
 import { WEB_LIBRARIES } from '../../../../utils/web-libraries.utils';
+import { renderRichInline, stripHtmlTags } from '../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 interface IVersionStyleProps {
     style: IVersionStyle;
@@ -49,9 +51,11 @@ export function filterAboutItems(items: readonly IAboutItem[], query: string): I
  * "About this platform": one designed card with tabs per non-empty group and a
  * filter. Facts come from `style.about` (server) plus the website's generated
  * list. Exact versions (except the TPF Workbench product version) only when
- * `about.detail` is true. Every label is a translatable style field.
+ * `about.detail` is true. Every label is a translatable style field; an empty one
+ * takes the system text.
  */
 const VersionStyle: React.FC<IVersionStyleProps> = ({ style, cssClass }) => {
+    const t = useSystemText();
     const about: IPlatformAbout | undefined = style.about;
     const [filter, setFilter] = useState('');
 
@@ -64,10 +68,10 @@ const VersionStyle: React.FC<IVersionStyleProps> = ({ style, cssClass }) => {
             items.map((item) => ({ ...item, version: showVersions ? item.version : null }));
 
         const candidates: Array<{ key: string; heading: string | undefined; items: readonly IAboutItem[] }> = [
-            { key: 'frameworks', heading: style.label_frameworks?.content, items: about.frameworks },
-            { key: 'plugins', heading: style.label_plugins?.content, items: about.plugins },
-            { key: 'libraries', heading: style.label_libraries?.content, items: about.libraries },
-            { key: 'web', heading: style.label_web?.content, items: WEB_LIBRARIES },
+            { key: 'frameworks', heading: style.label_frameworks?.content || t('web.version.frameworks'), items: about.frameworks },
+            { key: 'plugins', heading: style.label_plugins?.content || t('web.version.plugins'), items: about.plugins },
+            { key: 'libraries', heading: style.label_libraries?.content || t('web.version.libraries'), items: about.libraries },
+            { key: 'web', heading: style.label_web?.content || t('web.version.website'), items: WEB_LIBRARIES },
         ];
 
         return candidates
@@ -77,7 +81,7 @@ const VersionStyle: React.FC<IVersionStyleProps> = ({ style, cssClass }) => {
                 heading: group.heading ?? '',
                 items: withVersions(group.items),
             }));
-    }, [about, style.label_frameworks?.content, style.label_plugins?.content, style.label_libraries?.content, style.label_web?.content]);
+    }, [about, style.label_frameworks?.content, style.label_plugins?.content, style.label_libraries?.content, style.label_web?.content, t]);
 
     const [activeTab, setActiveTab] = useState<string | null>(null);
     const currentTab = activeTab && groups.some((group) => group.key === activeTab) ? activeTab : (groups[0]?.key ?? null);
@@ -88,9 +92,9 @@ const VersionStyle: React.FC<IVersionStyleProps> = ({ style, cssClass }) => {
         return null;
     }
 
-    const title = style.title?.content;
-    const filterLabel = style.label_filter?.content;
-    const noMatch = style.label_no_match?.content;
+    const title = style.title?.content || t('web.version.title');
+    const filterLabel = style.label_filter?.content || t('web.version.filter');
+    const noMatch = style.label_no_match?.content || t('web.version.no_match');
     const productLabel = `${about.product.name} ${about.product.version}`;
 
     return (
@@ -98,7 +102,7 @@ const VersionStyle: React.FC<IVersionStyleProps> = ({ style, cssClass }) => {
             <Group justify="space-between" align="flex-start" gap="sm" mb="md" wrap="wrap">
                 {title ? (
                     <Title order={2} size="h3">
-                        {title}
+                        {renderRichInline(title)}
                     </Title>
                 ) : (
                     <span />
@@ -115,8 +119,8 @@ const VersionStyle: React.FC<IVersionStyleProps> = ({ style, cssClass }) => {
                             mb="sm"
                             value={filter}
                             onChange={(event) => setFilter(event.currentTarget.value)}
-                            placeholder={filterLabel}
-                            aria-label={filterLabel}
+                            placeholder={stripHtmlTags(filterLabel)}
+                            aria-label={stripHtmlTags(filterLabel)}
                             leftSection={<IconSearch size={16} aria-hidden />}
                         />
                     ) : null}

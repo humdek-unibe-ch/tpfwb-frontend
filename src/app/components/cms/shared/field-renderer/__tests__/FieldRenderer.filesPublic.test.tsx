@@ -26,8 +26,8 @@ vi.mock('../../../../../../hooks/useLookups', () => ({
  * private by default. It reads '1', 'true' and 'on' as on (the rule of every
  * checkbox field) and reports a boolean on a click, which the backend writes as
  * '1' or '0', so a value set in this editor is always one the backend serves as
- * shown. The field is declared exactly as the backend seeds it (migration
- * Version20261028100251): a checkbox property field with default '0'.
+ * shown. The field is declared exactly as the backend seeds it
+ * (`db/seed/rel_fields_styles.sql`): a checkbox property field with default '0'.
  */
 const FILES_PUBLIC = {
     id: 777,

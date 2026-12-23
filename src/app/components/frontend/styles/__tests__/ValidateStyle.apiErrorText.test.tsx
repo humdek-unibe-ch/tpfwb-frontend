@@ -22,7 +22,7 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
 }));
 vi.mock('../../../../../hooks/usePageContentValue', () => ({
-    usePageContentValue: () => ({ id: 1, route_params: { user_id: '9', token: 'tok' } }),
+    usePageContentValue: () => ({ id: 1, route_params: { token: 'tok' } }),
 }));
 vi.mock('../../../../../hooks/mutations/useValidationMutations', () => ({
     useValidateTokenMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),

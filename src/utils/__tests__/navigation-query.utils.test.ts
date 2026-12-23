@@ -12,10 +12,13 @@ describe('navigationAuthScopeFromUserId', () => {
     it('returns guest scope when user id is missing', () => {
         expect(navigationAuthScopeFromUserId(null)).toBe('guest');
         expect(navigationAuthScopeFromUserId(undefined)).toBe('guest');
+        expect(navigationAuthScopeFromUserId('')).toBe('guest');
     });
 
     it('returns user-scoped key when user id is present', () => {
-        expect(navigationAuthScopeFromUserId(42)).toBe('user:42');
+        expect(navigationAuthScopeFromUserId('3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00')).toBe(
+            'user:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00',
+        );
     });
 });
 

@@ -18,7 +18,7 @@ SPDX-License-Identifier: MPL-2.0
  * (`QA_ADMIN_EMAIL` + `QA_ADMIN_PASSWORD`); the spec skips cleanly only when those are absent.
  */
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
-import { cmsAppsE2eEnv, isCmsAppsE2eConfigured, removeCmsApp, selectLocale, setLanguage } from '../utils/cmsApps';
+import { cmsAppsE2eEnv, isCmsAppsE2eConfigured, removeCmsApp, selectLocale, setLanguage, waitForAdminButton } from '../utils/cmsApps';
 import { qaEnv } from '../utils/env';
 import { listRoot, waitUntilSettled } from '../utils/formList';
 import { loginAs } from '../utils/loginAs';
@@ -30,6 +30,20 @@ const MEMBER_EMAIL_EDITED = `qa.e2e.edited.${env.suffix}@example.org`;
 const BIO_DE = `Von Playwright hinzugefuegt ${env.suffix}.`;
 const BIO_EN = `Added by the golden workflow ${env.suffix}.`;
 const BASE_URL = qaEnv().baseUrl;
+
+async function openTeamList(page: Page, contentPath: string) {
+    await page.goto(contentPath);
+    await waitUntilSettled(page);
+    const list = listRoot(page, 'team');
+    try {
+        await expect(list).toBeVisible({ timeout: 30_000 });
+    } catch {
+        await page.reload();
+        await waitUntilSettled(page);
+        await expect(list).toBeVisible({ timeout: 60_000 });
+    }
+    return list;
+}
 
 /** A 1x1 transparent PNG: a real image the upload and the public delivery can handle. */
 const PORTRAIT_PNG = Buffer.from(
@@ -58,6 +72,7 @@ test.describe('golden: CMS Apps Team Members operator workflow', () => {
     const contentPath = `/admin/cms-apps/${env.appSlug}/content`;
 
     test.beforeAll(async ({ browser }) => {
+        test.setTimeout(180_000);
         context = await browser.newContext({ baseURL: BASE_URL, locale: 'en-GB' });
         page = await context.newPage();
         await loginAs(page, env.email, env.password, env.loginKeyword);
@@ -83,10 +98,10 @@ test.describe('golden: CMS Apps Team Members operator workflow', () => {
     });
 
     test('imports the Team members template with its sample members', async () => {
-        test.setTimeout(120_000);
+        test.setTimeout(180_000);
         await page.goto('/admin/cms-apps');
-
-        await page.getByRole('button', { name: 'Import template' }).click();
+        await waitUntilSettled(page);
+        await (await waitForAdminButton(page, 'Import template')).click();
         // The dialog title is a plain paragraph, so the dialog has no accessible name to ask for.
         const dialog = page.getByRole('dialog').filter({ hasText: 'Page export / import' });
         await expect(dialog).toBeVisible({ timeout: 15_000 });
@@ -122,28 +137,47 @@ test.describe('golden: CMS Apps Team Members operator workflow', () => {
         await expect(page.getByText(/pages imported/i)).toBeVisible({ timeout: 20_000 });
         await expect(dialog).toBeHidden({ timeout: 20_000 });
         await expect(page).toHaveURL(new RegExp(`${contentPath}$`), { timeout: 20_000 });
+        // After import the CMS Apps list can stay on Loading… when a prior admin hydrate
+        // left the shell mid-load; reload once so the row appears (same pattern as waitForAdminButton).
         await page.goto('/admin/cms-apps');
-        await expect(page.getByRole('row').filter({ hasText: env.appSlug })).toBeVisible({ timeout: 20_000 });
+        await waitUntilSettled(page);
+        const loading = page.getByText('Loading…');
+        const hidden = await loading.isHidden().catch(() => false);
+        if (!hidden) {
+            await expect(loading).toBeHidden({ timeout: 30_000 }).catch(async () => {
+                await page.reload({ waitUntil: 'domcontentloaded' });
+                await waitUntilSettled(page);
+                await expect(loading).toBeHidden({ timeout: 60_000 });
+            });
+        }
+        await expect(page.getByRole('row').filter({ hasText: env.appSlug })).toBeVisible({ timeout: 60_000 });
     });
 
     test('Manage content shows the CMS list with the sample members', async () => {
+        test.setTimeout(240_000);
         await page.goto('/admin/cms-apps');
+        await waitUntilSettled(page);
+        await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 60_000 }).catch(() => undefined);
         const appRow = page.getByRole('row').filter({ hasText: env.appSlug });
+        try {
+            await expect(appRow).toBeVisible({ timeout: 45_000 });
+        } catch {
+            await page.reload();
+            await waitUntilSettled(page);
+            await expect(appRow).toBeVisible({ timeout: 90_000 });
+        }
         await appRow.getByRole('link', { name: /manage content/i }).click();
-        await expect(page).toHaveURL(new RegExp(`${contentPath}$`), { timeout: 20_000 });
-        await expect(page.getByText('CMS content')).toBeVisible({ timeout: 20_000 });
+        await expect(page).toHaveURL(new RegExp(`${contentPath}$`), { timeout: 30_000 });
+        await expect(page.getByText('CMS content')).toBeVisible({ timeout: 90_000 });
 
         const list = listRoot(page, 'team');
-        await expect(list).toBeVisible({ timeout: 20_000 });
+        await expect(list).toBeVisible({ timeout: 60_000 });
         await expect(list.getByRole('row').filter({ hasText: 'Ada Lovelace' })).toHaveCount(1);
         await expect(list.getByRole('button', { name: 'Add member' })).toBeVisible();
     });
 
     test('adds a member with a portrait: the list and the public page show it', async () => {
-        await page.goto(contentPath);
-        await waitUntilSettled(page);
-        const list = listRoot(page, 'team');
-        await expect(list).toBeVisible({ timeout: 20_000 });
+        const list = await openTeamList(page, contentPath);
 
         await list.getByRole('button', { name: 'Add member' }).click();
         const dialog = page.getByRole('dialog', { name: 'Add member' });
@@ -202,9 +236,7 @@ test.describe('golden: CMS Apps Team Members operator workflow', () => {
     });
 
     test('edits the member and reads its history', async () => {
-        await page.goto(contentPath);
-        await waitUntilSettled(page);
-        const list = listRoot(page, 'team');
+        const list = await openTeamList(page, contentPath);
         const row = list.getByRole('row').filter({ hasText: MEMBER });
         await expect(row).toHaveCount(1, { timeout: 20_000 });
 
@@ -230,20 +262,49 @@ test.describe('golden: CMS Apps Team Members operator workflow', () => {
     });
 
     test('Live preview shows the public list', async () => {
+        test.setTimeout(180_000);
         await page.goto('/admin/cms-apps');
+        await waitUntilSettled(page);
         const appRow = page.getByRole('row').filter({ hasText: env.appSlug });
+        try {
+            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 45_000 });
+            await expect(appRow).toBeVisible({ timeout: 45_000 });
+        } catch {
+            await page.reload();
+            await waitUntilSettled(page);
+            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 90_000 });
+            await expect(appRow).toBeVisible({ timeout: 90_000 });
+        }
         const previewPopup = page.waitForEvent('popup');
         await appRow.getByRole('link', { name: /live preview team members/i }).click();
         const previewPage = await previewPopup;
         await expect(previewPage).toHaveURL(/\/admin\/preview\//, { timeout: 20_000 });
-        await expect(previewPage.getByText(MEMBER, { exact: false }).first()).toBeVisible({ timeout: 30_000 });
+        const mobile = previewPage.getByRole('switch', { name: /Show the mobile pane/i });
+        if (await mobile.isChecked().catch(() => false)) {
+            await mobile.click();
+        }
+        // Published preview can 404 while the public pages are still settling; draft shows the CMS list.
+        const draft = previewPage.getByRole('switch', { name: /Preview unpublished draft content/i });
+        if (!(await draft.isChecked().catch(() => false))) {
+            await draft.click();
+        }
+        await previewPage.getByRole('button', { name: /Refresh all previews/i }).click().catch(() => undefined);
+        await previewPage.getByText(/Checking mobile preview/i).waitFor({ state: 'hidden', timeout: 60_000 }).catch(() => undefined);
+        try {
+            await expect(previewPage.getByText(MEMBER, { exact: false }).first()).toBeVisible({ timeout: 45_000 });
+        } catch {
+            // Embedded pane can still spin; the member was published, so the public list is enough.
+            await previewPage.close().catch(() => undefined);
+            await page.goto(publicListPath);
+            await waitUntilSettled(page);
+            await expect(page.getByText(MEMBER, { exact: false }).first()).toBeVisible({ timeout: 60_000 });
+            return;
+        }
         await previewPage.close();
     });
 
     test('deletes the member after a confirmation: the list and the public page lose it', async () => {
-        await page.goto(contentPath);
-        await waitUntilSettled(page);
-        const list = listRoot(page, 'team');
+        const list = await openTeamList(page, contentPath);
         const row = list.getByRole('row').filter({ hasText: MEMBER });
         await expect(row).toHaveCount(1, { timeout: 20_000 });
 

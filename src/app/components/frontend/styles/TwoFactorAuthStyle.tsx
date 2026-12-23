@@ -10,6 +10,8 @@ import { IconX } from '@tabler/icons-react';
 import { type ITwoFactorAuthStyle } from '../../../../types/common/styles.types';
 import { useTwoFactorAuth } from '../../../../hooks/useTwoFactorAuth';
 import { TwoFactorCodeInputs } from '../../shared/common/TwoFactorCodeInputs';
+import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 interface ITwoFactorAuthStyleProps {
     style: ITwoFactorAuthStyle;
@@ -18,17 +20,19 @@ interface ITwoFactorAuthStyleProps {
 }
 
 const TwoFactorAuthStyle: React.FC<ITwoFactorAuthStyleProps> = ({ style, styleProps, cssClass }) => {
-    const labelSubmit = style.label_submit?.content || 'Verify';
-    const alertFail = style.alert_fail?.content || 'Invalid verification code';
-    const title = style.title?.content || 'Two-Factor Authentication';
-    const textMd = style.text_md?.content;
+    const t = useSystemText();
+    const labelSubmit = style.label_submit?.content || t('web.two_factor_auth.verify');
+    const alertFail = style.alert_fail?.content || t('web.two_factor_auth.invalid_verification_code');
+    const titleRaw = style.title?.content;
+    const title = titleRaw ? renderRichInline(titleRaw) : t('web.login_style.two_factor_title');
+    const textMd = style.text_md?.content || t('web.two_factor_auth.text');
     const labelExpiration2fa = style.label_expiration_2fa?.content;
     const labelCode = style.label_code?.content;
 
     const {
         code, timer, isLoading, errorMessage, inputsRef,
         handleInputChange, handleKeyDown, handlePaste, submitCode, goToLogin,
-    } = useTwoFactorAuth({ fallbackErrorMessage: alertFail, rateLimitMessage: style.alert_rate_limited?.content });
+    } = useTwoFactorAuth({ fallbackErrorMessage: alertFail, rateLimitMessage: style.alert_rate_limited?.content || t('web.login_style.alert_rate_limited', { minutes: '{minutes}' }) });
 
     const allFilled = code.every(d => d);
 
@@ -54,7 +58,7 @@ const TwoFactorAuthStyle: React.FC<ITwoFactorAuthStyleProps> = ({ style, stylePr
                         onChange={handleInputChange}
                         onKeyDown={handleKeyDown}
                         onPaste={handlePaste}
-                        expirationLabel={labelExpiration2fa}
+                        expirationLabel={labelExpiration2fa ? renderRichInline(labelExpiration2fa) : labelExpiration2fa}
                         codeLabel={labelCode}
                     />
 
@@ -65,7 +69,7 @@ const TwoFactorAuthStyle: React.FC<ITwoFactorAuthStyleProps> = ({ style, stylePr
 
                 <Group justify="center" mt="lg">
                     <Button variant="subtle" size="sm" onClick={goToLogin}>
-                        Back to Login
+                        {t('web.two_factor_auth.back_login')}
                     </Button>
                 </Group>
             </Card>

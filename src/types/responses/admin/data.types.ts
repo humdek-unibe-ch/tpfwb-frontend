@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+import type { IDataFilterGroup } from '@tpfwb/shared';
 import type { TDeletedFilter } from '../../common/deleted.types';
 
 export interface IDataTableSummary {
@@ -32,10 +33,17 @@ export interface IDataTablesListResponse {
   dataTables: IDataTableSummary[];
 }
 
+export interface IDataRowsPagination {
+  page: number;
+  page_size: number;
+  total: number;
+}
+
 export interface IDataRowsResponse {
   rows: Array<Record<string, unknown>>;
   /** Optional server-side code-to-label maps for option-bearing form fields. */
   optionLabelMaps?: Record<string, Record<string, string>>;
+  pagination: IDataRowsPagination;
 }
 
 /**
@@ -70,6 +78,8 @@ export interface IDataTableColumn {
    * file links only for these columns and never guesses from a cell's value.
    */
   isFile: boolean;
+  /** The type of the column's values; the server decides it. */
+  valueType: 'text' | 'number' | 'date' | 'datetime' | 'boolean' | 'file';
   deleted_at?: string | null;
 }
 
@@ -166,6 +176,8 @@ export interface IDataExportFilters {
   exclude_deleted?: boolean;
   include_test?: boolean;
   include_excluded?: boolean;
+  spreadsheet_safe?: boolean;
+  without_names?: boolean;
 }
 
 export interface IDataRowsParams {
@@ -175,6 +187,14 @@ export interface IDataRowsParams {
   language_id?: number;
   include_test?: boolean;
   include_excluded?: boolean;
+  page?: number;
+  page_size?: number;
+  sort?: string;
+  direction?: 'asc' | 'desc';
+  /** URL-encoded JSON group on the wire; the API layer stringifies this object. */
+  filter?: IDataFilterGroup | null;
+  /** Server search: 2 to 100 characters, case-insensitive, over the first 20 columns. */
+  q?: string;
 }
 
 export interface IDataExportTableParams extends IDataExportFilters {

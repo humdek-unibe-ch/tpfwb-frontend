@@ -26,7 +26,7 @@ const liveGroup = {
     id: 1,
     name: 'Live Team',
     description: null,
-    add_to_new_pages: false,
+    add_to_new_pages: false, track_activity: false,
     requires_2fa: false,
     users_count: 2,
     acls: [],

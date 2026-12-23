@@ -38,7 +38,7 @@ vi.mock('../../api/frontend/form-list.api', () => ({
 vi.mock('../../api/frontend/form-submission.api', () => ({
     FormSubmissionApi: { deleteForm: api.deleteForm },
 }));
-vi.mock('../useUserData', () => ({ useAuthUser: () => ({ user: { id: 5 } }) }));
+vi.mock('../useUserData', () => ({ useAuthUser: () => ({ user: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' } }) }));
 
 import {
     useFormListCompare,
@@ -59,7 +59,7 @@ function wrapper({ children }: { children: ReactNode }) {
     );
 }
 
-const TARGET = { pageId: 11, sectionId: 21, recordId: 4 };
+const TARGET = { pageId: 11, sectionId: 21, recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' };
 
 beforeEach(() => {
     queryClient = createTestQueryClient();
@@ -81,9 +81,9 @@ describe('reads of a record history', () => {
         await waitFor(() => expect(version.result.current.isSuccess).toBe(true));
         await waitFor(() => expect(compare.result.current.isSuccess).toBe(true));
 
-        expect(api.getHistory).toHaveBeenCalledWith(21, 4, { page_id: 11, page: 1, page_size: 10, preview: true });
-        expect(api.getVersion).toHaveBeenCalledWith(21, 4, 2, 11, true);
-        expect(api.compare).toHaveBeenCalledWith(21, 4, { page_id: 11, from: 1, to: 2, preview: true });
+        expect(api.getHistory).toHaveBeenCalledWith(21, TARGET.recordId, { page_id: 11, page: 1, page_size: 10, preview: true });
+        expect(api.getVersion).toHaveBeenCalledWith(21, TARGET.recordId, 2, 11, true);
+        expect(api.compare).toHaveBeenCalledWith(21, TARGET.recordId, { page_id: 11, from: 1, to: 2, preview: true });
     });
 
     it('name no draft for the published page', async () => {
@@ -95,9 +95,9 @@ describe('reads of a record history', () => {
         await waitFor(() => expect(version.result.current.isSuccess).toBe(true));
         await waitFor(() => expect(compare.result.current.isSuccess).toBe(true));
 
-        expect(api.getHistory).toHaveBeenCalledWith(21, 4, { page_id: 11, page: 1, page_size: 10 });
-        expect(api.getVersion).toHaveBeenCalledWith(21, 4, 2, 11, false);
-        expect(api.compare).toHaveBeenCalledWith(21, 4, { page_id: 11, from: 1, to: 2 });
+        expect(api.getHistory).toHaveBeenCalledWith(21, TARGET.recordId, { page_id: 11, page: 1, page_size: 10 });
+        expect(api.getVersion).toHaveBeenCalledWith(21, TARGET.recordId, 2, 11, false);
+        expect(api.compare).toHaveBeenCalledWith(21, TARGET.recordId, { page_id: 11, from: 1, to: 2 });
     });
 
     it('never share one cache entry between the draft and the published page', async () => {
@@ -115,7 +115,7 @@ describe('reads of a record history', () => {
 });
 
 describe('the state of a list', () => {
-    const stateOf = (marker: string) => ({ rows: [{ record_id: 1, values: { title: marker } }], pagination: { page: 1 } });
+    const stateOf = (marker: string) => ({ rows: [{ record_id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', values: { title: marker } }], pagination: { page: 1 } });
     const options: Parameters<typeof useFormListState>[0] = { pageId: 11, sectionId: 21, listKey: 'news', languageId: 2, search: '' };
 
     it('keeps the rows of the same list while the next page loads', async () => {
@@ -182,19 +182,19 @@ describe('a restore', () => {
         const { result } = renderHook(() => useFormListRestoreMutation(11, 21), { wrapper });
 
         await act(async () => {
-            await result.current.mutateAsync({ recordId: 4, version: 2, expected_version: 5, dry_run: true });
-            await result.current.mutateAsync({ recordId: 4, version: 2, expected_version: 5, dry_run: false });
+            await result.current.mutateAsync({ recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version: 2, expected_version: 5, dry_run: true });
+            await result.current.mutateAsync({ recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version: 2, expected_version: 5, dry_run: false });
         });
 
-        expect(api.restore).toHaveBeenNthCalledWith(1, 21, 4, { version: 2, expected_version: 5, dry_run: true, page_id: 11, preview: true });
-        expect(api.restore).toHaveBeenNthCalledWith(2, 21, 4, { version: 2, expected_version: 5, dry_run: false, page_id: 11, preview: true });
+        expect(api.restore).toHaveBeenNthCalledWith(1, 21, TARGET.recordId, { version: 2, expected_version: 5, dry_run: true, page_id: 11, preview: true });
+        expect(api.restore).toHaveBeenNthCalledWith(2, 21, TARGET.recordId, { version: 2, expected_version: 5, dry_run: false, page_id: 11, preview: true });
     });
 
     it('names no draft for the published page', async () => {
         const { result } = renderHook(() => useFormListRestoreMutation(11, 21), { wrapper });
 
         await act(async () => {
-            await result.current.mutateAsync({ recordId: 4, version: 2, expected_version: 5, dry_run: true });
+            await result.current.mutateAsync({ recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version: 2, expected_version: 5, dry_run: true });
         });
 
         expect(api.restore.mock.calls[0]?.[2]).not.toHaveProperty('preview');

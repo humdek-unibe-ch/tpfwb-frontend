@@ -2,10 +2,13 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React from 'react';
 import { Tabs } from '@mantine/core';
 import { type ITabStyle } from '../../../../../../types/common/styles.types';
 import { IconComponent } from '../../../../shared';
+import { renderRichInline } from '../../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../../hooks/useSystemText';
 
 /**
  * Props interface for TabStyle component
@@ -23,9 +26,11 @@ interface ITabStyleProps {
  * Uses Mantine UI Tabs.Tab component
  */
 const TabStyle: React.FC<ITabStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values - web_tab_value field was removed, use section ID
     const value = style.id?.toString() || 'tab';
-    const label = style.label?.content || 'Tab';
+    const labelRaw = style.label?.content;
+    const label = labelRaw ? renderRichInline(labelRaw) : t('web.tab.tab');
     const leftIconName = style.web_left_icon?.content;
     const rightIconName = style.web_right_icon?.content;
     const disabled = style.web_tab_disabled?.content === '1';

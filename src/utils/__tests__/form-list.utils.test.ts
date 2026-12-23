@@ -106,25 +106,45 @@ describe('a cell is drawn from the text the server sent, in the same way on serv
     });
 
     it('reads a value by the field of its column, never by a label', () => {
-        expect(cellOf({ title: 'Write report', Title: 'wrong' }, text)).toBe('Write report');
-        expect(cellOf({}, text)).toBeUndefined();
+        expect(cellOf({ values: { title: 'Write report', Title: 'wrong' } }, text)).toBe('Write report');
+        expect(cellOf({ values: {} }, text)).toBeUndefined();
+    });
+
+    it('cellOf draws the label when present', () => {
+        expect(cellOf({ values: { c: 'notice' }, labels: { c: 'Hinweis' } }, { ...text, field: 'c' })).toBe('Hinweis');
+    });
+
+    it('cellOf falls back to the value', () => {
+        expect(cellOf({ values: { c: 'notice' }, labels: {} }, { ...text, field: 'c' })).toBe('notice');
     });
 });
 
 describe('a short name for a record', () => {
     it('uses the first column that has text', () => {
-        expect(rowLabel({ record_id: 4, values: { title: '', note: 'Call back' } }, [text, note])).toBe('Call back');
+        expect(rowLabel({ record_id: '7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63', values: { title: '', note: 'Call back' } }, [text, note])).toBe('Call back');
     });
 
     it('cuts long text to 60 characters', () => {
-        const label = rowLabel({ record_id: 4, values: { title: 'x'.repeat(80) } }, [text]);
+        const label = rowLabel({ record_id: '7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63', values: { title: 'x'.repeat(80) } }, [text]);
 
         expect(label).toHaveLength(60);
         expect(label.endsWith('...')).toBe(true);
     });
 
     it('falls back to the record number', () => {
-        expect(rowLabel({ record_id: 4, values: {} }, [text])).toBe('Entry 4');
+        expect(rowLabel({ record_id: '7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63', values: {} }, [text])).toBe('Entry 7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63');
+    });
+
+    it('uses the given words', () => {
+        const words = {
+            yes: 'Ja',
+            no: 'Nein',
+            entry: (id: string) => `Eintrag ${id}`,
+        };
+        expect(formatListCell('1', 'boolean', words)).toBe('Ja');
+        expect(rowLabel({ record_id: '7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63', values: {} }, [text], words)).toBe(
+            'Eintrag 7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63',
+        );
     });
 });
 

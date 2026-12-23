@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
 }));
 vi.mock('@mantine/notifications', () => ({
-    notifications: { show: vi.fn() },
+    notifications: { show: vi.fn(), hide: vi.fn() },
 }));
 vi.mock('../../../../../hooks/usePageContentValue', () => ({
     usePageContentValue: () => ({ id: 1 }),

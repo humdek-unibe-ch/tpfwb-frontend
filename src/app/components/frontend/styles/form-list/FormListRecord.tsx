@@ -78,7 +78,7 @@ function Conflict({ conflict, pageId, sectionId, onKeep, onReload }: IConflictPr
             <Stack gap="sm">
                 <Text size="sm">{t('web.form_list.conflict_body')}</Text>
                 <Text size="xs" c="dimmed">
-                    You started from version {conflict.expected_version}; the entry is now at version {conflict.current_version}.
+                    {t('web.form_list.started_version_entry_now', { expected: conflict.expected_version, current: conflict.current_version })}
                 </Text>
                 <Group gap="xs" wrap="wrap">
                     <Button size="compact-sm" variant="light" onClick={() => setReview((value) => !value)} aria-expanded={review}>

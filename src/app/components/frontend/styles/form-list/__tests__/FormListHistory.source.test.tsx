@@ -27,7 +27,7 @@ function revision(version: number, source: IFormListRevision['source']): IFormLi
         created_at: '2026-11-27T10:00:00+00:00',
         operation: 'update',
         source,
-        actor: { id: 7, name: 'Ada' },
+        actor: { name: 'Ada', is_self: false },
         impersonated_by: null,
         restored_from_version: null,
         changed_fields: 1,
@@ -42,7 +42,7 @@ describe('FormListHistory source words', () => {
 
         render(
             <MantineProvider>
-                <FormListHistory pageId={1} sectionId={2} recordId={3} canRestore={false} onRestored={vi.fn()} />
+                <FormListHistory pageId={1} sectionId={2} recordId={'3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19'} canRestore={false} onRestored={vi.fn()} />
             </MantineProvider>,
         );
 

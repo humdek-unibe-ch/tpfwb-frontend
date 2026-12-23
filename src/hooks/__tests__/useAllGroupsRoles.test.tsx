@@ -34,7 +34,7 @@ function pagination(page: number, pageSize: number, totalCount: number) {
 }
 
 function group(id: number): IGroupDetails {
-    return { id, name: `group-${id}`, description: null, add_to_new_pages: false, requires_2fa: false, users_count: 0, acls: [] };
+    return { id, name: `group-${id}`, description: null, add_to_new_pages: false, track_activity: false, requires_2fa: false, users_count: 0, acls: [] };
 }
 
 function role(id: number): IRoleDetails {

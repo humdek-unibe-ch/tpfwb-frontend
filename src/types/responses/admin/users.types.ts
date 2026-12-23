@@ -8,6 +8,11 @@ export interface IUserBasic {
   name: string | null;
   user_name: string | null;
   last_login: string | null;
+  /** Registration time, ISO 8601 UTC (D314). */
+  created_at?: string | null;
+  /** Activation time, ISO 8601 UTC; null until validation completes. */
+  activated_at?: string | null;
+  public_id?: string;
   status: string;
   blocked: boolean;
   /** Built-in system account; protected from delete / system-flag changes. */
@@ -96,7 +101,7 @@ export interface IUsersListParams {
   id_groups?: number;
   /** Filter to holders of this role. */
   id_roles?: number;
-  sort?: 'id' | 'email' | 'name' | 'user_name' | 'last_login' | 'blocked' | 'status' | 'user_type';
+  sort?: 'id' | 'email' | 'name' | 'user_name' | 'last_login' | 'created_at' | 'activated_at' | 'blocked' | 'status' | 'user_type';
   sortDirection?: 'asc' | 'desc';
 }
 
@@ -143,21 +148,21 @@ export type TCleanUserDataRemovedKey =
   | 'action_trigger_logs'
   | 'action_assignments'
   | 'attention_items'
-  | 'data_revisions'
-  | 'data_revision_changes'
-  | 'data_revision_values'
-  | 'data_revision_actor_links'
+  | 'revisions'
+  | 'revision_changes'
+  | 'revision_values'
   | 'data_cells'
   | 'data_rows'
   | 'user_navigation_state'
-  | 'transactions'
-  | 'data_access_audits'
   | 'api_request_logs'
   | 'form_files';
+
+export type TCleanUserDataDetachedKey = 'transactions' | 'data_access_audits' | 'revision_actor_links';
 
 export interface ICleanUserDataResult {
   cleaned: boolean;
   removed?: Partial<Record<TCleanUserDataRemovedKey, number>> & Record<string, number | undefined>;
+  detached?: Partial<Record<TCleanUserDataDetachedKey, number>>;
 }
 
 /**

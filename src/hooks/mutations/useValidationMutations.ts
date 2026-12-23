@@ -11,8 +11,8 @@ import { REACT_QUERY_CONFIG } from '../../config/react-query.config';
  */
 export function useValidateTokenMutation() {
     return useMutation({
-        mutationFn: async ({ userId, token }: { userId: number; token: string }) => {
-            return await AuthApi.validateToken(userId, token);
+        mutationFn: async ({ token }: { token: string }) => {
+            return await AuthApi.validateToken(token);
         },
         ...REACT_QUERY_CONFIG.DEFAULT_OPTIONS.mutations
     });
@@ -24,11 +24,9 @@ export function useValidateTokenMutation() {
 export function useCompleteValidationMutation() {
     return useMutation({
         mutationFn: async ({
-            userId,
             token,
             data
         }: {
-            userId: number;
             token: string;
         data: {
             password: string;
@@ -37,7 +35,7 @@ export function useCompleteValidationMutation() {
             form_inputs?: Record<string, unknown>;
         };
         }) => {
-            return await AuthApi.completeValidation(userId, token, data);
+            return await AuthApi.completeValidation(token, data);
         },
         ...REACT_QUERY_CONFIG.DEFAULT_OPTIONS.mutations
     });
@@ -46,11 +44,11 @@ export function useCompleteValidationMutation() {
 /**
  * Hook to check token validity (query, not mutation)
  */
-export function useTokenValidation(userId: number, token: string) {
+export function useTokenValidation(token: string) {
     return useQuery({
-        queryKey: ['validation', 'token', userId, token],
-        queryFn: () => AuthApi.validateToken(userId, token),
-        enabled: !!userId && !!token,
+        queryKey: ['validation', 'token', token],
+        queryFn: () => AuthApi.validateToken(token),
+        enabled: !!token,
         staleTime: REACT_QUERY_CONFIG.CACHE_TIERS.DEFAULT.staleTime,
         retry: false // Don't retry token validation failures
     });

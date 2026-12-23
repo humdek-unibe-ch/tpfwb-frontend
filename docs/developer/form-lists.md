@@ -3,10 +3,12 @@
 Audience: frontend developers.
 Status: active.
 Applies to: frontend with `@tpfwb/shared` 0.1.2 and later.
-Last verified: 2026-12-15.
-Source of truth: `src/app/components/frontend/styles/form-list/`, `src/hooks/useFormList.ts`, `src/hooks/useFormListUrlState.ts`, `src/hooks/useUnsavedChangesGuard.ts`, `src/utils/form-list*.ts`, the list editors under `src/app/components/cms/shared/field-components/form-list/`, and the backend contract in `tpfwb-backend/docs/reference/api/22-form-lists.md`.
+Last verified: 2026-12-22.
+Source of truth: `src/app/components/frontend/styles/form-list/`, `src/hooks/useFormList.ts`, `src/hooks/useFormListUrlState.ts`, `src/hooks/useUnsavedChangesGuard.ts`, `src/utils/form-list*.ts`, the list editors under `src/app/components/cms/shared/field-components/form-list/`, and the backend contract in `tpfwb-backend/docs/reference/api/22-form-lists.md`. Applies to `@tpfwb/shared` 0.1.9.
 
 The styles `entry-form-list` (create, view, edit, delete over the generic data store) and `data-view` (the same list, read only, or one record from the address) are drawn by one component, `FormListStyle`. The server decides everything a person may see and do (rows, columns, buttons, history, export, language preview); this code draws what the server sent and never evaluates access. Backend concepts: `tpfwb-backend/docs/developer/form-lists.md`, `data-query-engine.md` and `record-history.md`; the person-facing description is `tpfwb-backend/docs/user/entry-lists.md`.
+
+Each list row and the selected record carry `labels: Record<string, string>` beside `values`. `cellOf` in `src/utils/form-list.utils.ts` draws `row.labels[column.field]` when that entry is present, otherwise the stored code in `values`. A history version, comparison and restore preview keep the stored option code in `before`, `after` and `value` and add `before_label`, `after_label` and `value_label` in the visitor's language; `FormListChanges`, the version state and `RestorePreview` draw `*_label` before the code. `field_label` is the list's column label in that language, so the history reads are cached per language (`FORM_LIST_HISTORY`, `FORM_LIST_VERSION`, `FORM_LIST_COMPARE` in `react-query.config.ts`). The visitor history line is built from system texts (`describeVisitorRevision` in `src/utils/revision-words.ts`); the admin history stays English (`describeRevision`). A list label the editor left empty arrives as `""`. The client draws `label !== '' ? label : t('<key>')`: `web.form_list.add`, `.empty`, `.search`, `.export`, `.confirm_delete` for `entry-form-list`, and `web.data_view.empty`, `.not_found` for `data-view`. The same keys fill the toolbar, the empty state and the not-found text.
 
 ## One-record pages, export and language preview
 
@@ -16,7 +18,9 @@ inspector: What to show, Data table, Record from address (`load_record_from`, pi
 from the page's `{…}` parts, for example `/news/{record_id}`), Columns, filter, own
 entries, Text when not found, then title and spacing. Without a layout inside the
 view, the chosen columns show as label and value (`FormListRecordView`); without a
-row, only `labels.not_found` appears.
+row, only `labels.not_found` appears. When the detail address names a public id
+that the list answers with `404` (`list_error`), the same `label_not_found` text
+is shown, not the generic list error.
 
 In list mode, `capabilities.export` adds a download link to
 `GET /lists/{section}/export` (BFF `/api/lists/.../export`) with the current search
@@ -59,32 +63,32 @@ checked by `src/config/__tests__/cms-app-template-forms.test.ts` (every token is
 The grammar lives in `@tpfwb/shared` (`formListState.ts`), shared with mobile and mirrored by the backend parser:
 
 ```text
-<key>.page=2   <key>.q=anna   <key>.sort=title:asc   <key>.f.<id>=value   <key>.record=17   <key>.mode=view|edit|create
+<key>.page=2   <key>.q=anna   <key>.sort=title:asc   <key>.f.<id>=value   <key>.record=<uuid v4>   <key>.mode=view|edit|create
 ```
 
-`<key>` is the list's `list_key` (default `list`; a lowercase letter first, at most 32 lowercase letters, digits or underscores; unique on the page, which the server checks), so two lists on a page do not disturb each other. `useFormListUrlState` reads the live URL and writes through the History API (`pushState` for a new place the person can go Back from, `replaceState` for typing in the search box). Parameters outside the namespace (language, preview, other lists, campaigns) are kept untouched. The search waits 400 ms after typing and ignores one character. A malformed or foreign parameter in the list's namespace is refused by the server with a message the list shows; it never silently turns into something else.
+`<key>` is the list's `list_key` (default `list`; a lowercase letter first, at most 32 lowercase letters, digits or underscores; unique on the page, which the server checks), so two lists on a page do not disturb each other. `<key>.record` is the record's public id (UUID v4, `isPublicId` / `PUBLIC_ID_PATTERN`); an integer is refused. `useFormListUrlState` reads the live address (`window.location.search` on the client, including a document load whose Next.js search params are still empty) and writes through the History API (`pushState` for a new place the person can go Back from, `replaceState` for typing in the search box). After `pushState` or `replaceState` it notifies its store, because those writes do not fire `popstate`. After mount it re-reads the live address once more (and again after that turn), so a deep link whose first paint still held an empty server search opens the record. Back reads the live address again on `popstate` and once more after that turn, so the list follows the address Back restored. A direct link with `<key>.record=<public id>` and `<key>.mode=view` or `edit` opens that record. Parameters outside the namespace (language, preview, other lists, campaigns) are kept untouched. The search waits 400 ms after typing and ignores one character. A malformed or foreign parameter in the list's namespace is refused by the server with a message the list shows; it never silently turns into something else. File links and record routes use the same public id.
 
 ## Cache identity
 
 A list's state is cached under `formListCacheKey` (shared): API base, account or `guest`, language, platform, page, section and the normalized own parameters. The same address shows different records to different people, so:
 
-- login, logout (also when another tab signs in or out, `useAuthBroadcastSync`) and a change of the person or their roles (`useAclVersionWatcher`) clear or invalidate the `form-list` and `form-list-history` roots (`clearFormListCaches`, `invalidateFormList`); impersonation reloads the page, which empties every cache;
+- login, logout (also when another tab signs in or out, `useAuthBroadcastSync`) empty the whole React Query cache (`queryClient.clear()`); a change of the person or their roles (`useAclVersionWatcher`) still invalidates the `form-list` and `form-list-history` roots (`invalidateFormList`); impersonation reloads the page, which empties every cache;
 - a write by the list invalidates its own list; a form write elsewhere invalidates every list.
 
 ## Writes
 
 The list does not have a separate write API. An `entry-form-list` **is** the form: its own input children are the form body, and `list.form_section_id` equals the list's section id. `FormListStyle` synthesizes a `form-record`-shaped section from the list and hands it to `FormStyle` (same submit pipeline). A form-style section under a list is refused by the backend and hidden in the add-section dialog (`FORM_SECTION_STYLE_NAMES`). A list with a foreign `data_table` has `form_section_id: null` and no create/edit form. Inside a list `FormStyle` reads `FormListFormContext`:
 
-- it edits the record the list opened (or creates a new one) and prefills it from `selected.form_values`;
+- it edits the record the list opened (or creates a new one) and prefills it from `selected.form_values` (rows carry `record_id` as the public id; a row without one gets the opened record's id before `parseFormRecordPrefill`);
 - it sends `expected_version` with an update; the server answers `409 stale_version` when somebody else changed the record meanwhile (`getFormStaleVersion`), nothing is written and the draft stays (the list shows reload, compare, or save over theirs);
 - it reports `onSaved` / `onStale` / `onCancel` to the list instead of resetting, redirecting or closing a modal on its own;
 - a second submit while one is in flight is ignored (`submittingRef`), so a double click writes once.
 
-Delete and quick actions use the existing delete endpoint and `POST /lists/{section}/records/{record}/actions/{action}`. The server refuses what the person may not do, whatever the page shows.
+Delete and quick actions use the existing delete endpoint and `POST /lists/{section}/records/{record}/actions/{action}` (`{record}` is the public id). Submit and update send `record_id` as that public id; `prompt` is copied from `?prompt=` when it is a public id. The server refuses what the person may not do, whatever the page shows.
 
 ### Entering on behalf of a participant (C6)
 
-A form with `allow_on_behalf` shows a participant picker above the form when the caller holds `form.on_behalf` (`styles/shared/on-behalf/`: `OnBehalfPicker`, `OnBehalfWriteContext`, `on-behalf.utils.ts`). The picker lists only what `GET /users/managed` answers (search, paging; `useManagedUsers`, root `MANAGED_USERS_ALL`) and never filters or invents participants on the client. "Myself" saves as the signed-in person. The chosen participant stays selected across the records of one list; after a refusal the picker asks again. A create, update or delete sends `on_behalf_of_user_id` (`form-write.utils.ts`); the server answers `403 user_not_managed` with a reason (`on_behalf_not_allowed`, `on_behalf_not_permitted`, `not_managed`) or `400 invalid_on_behalf_of_user_id`, and `api-error-texts.ts` words each. The record history says "Updated on behalf by <interviewer> via form" (`describeRevision`). A plugin gets the same search through the host services (`users.searchManaged`, registered in `plugin-runtime/register-web-host-services.ts`).
+A form with `allow_on_behalf` shows a participant picker above the form when the caller holds `form.on_behalf` (`styles/shared/on-behalf/`: `OnBehalfPicker`, `OnBehalfWriteContext`, `on-behalf.utils.ts`). The picker lists only what `GET /users/managed` answers (search, paging; `useManagedUsers`, root `MANAGED_USERS_ALL`) and never filters or invents participants on the client. "Myself" saves as the signed-in person. The chosen participant stays selected across the records of one list; after a refusal the picker asks again. A create, update or delete sends `on_behalf_of` as the participant's public id (`form-write.utils.ts`, `ON_BEHALF_OF_FIELD`); the server answers `403 user_not_managed` with a reason (`on_behalf_not_allowed`, `on_behalf_not_permitted`, `not_managed`) or `400 invalid_on_behalf_of_user_id`, and `api-error-texts.ts` words each. The visitor record history says the same line from system texts (`describeVisitorRevision`); the admin screens still say "Updated on behalf by <interviewer> via form" (`describeRevision`). A plugin gets the same search through the host services (`users.searchManaged`, registered in `plugin-runtime/register-web-host-services.ts`).
 
 ## Unsaved input
 

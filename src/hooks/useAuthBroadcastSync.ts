@@ -27,7 +27,6 @@ import { REACT_QUERY_CONFIG } from '../config/react-query.config';
 import { permissionManager } from '../api/permission-wrapper.api';
 import { ROUTES } from '../config/routes.config';
 import { withRedirectTo } from '../utils/login-redirect.utils';
-import { clearFormListCaches } from '../utils/form-list-cache.utils';
 
 function shouldRedirectToLogin(pathname: string): boolean {
     if (!pathname.startsWith('/admin')) return false;
@@ -44,16 +43,7 @@ export function useAuthBroadcastSync(): void {
         return subscribeAuthBroadcast((message) => {
             if (message.type === 'logged-out') {
                 permissionManager.clearPermissions();
-                queryClient.removeQueries({
-                    queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.USER_DATA,
-                });
-                queryClient.removeQueries({
-                    queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FRONTEND_PAGES_ALL,
-                });
-                queryClient.removeQueries({
-                    queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.NAVIGATION_ALL,
-                });
-                clearFormListCaches(queryClient);
+                queryClient.clear();
                 if (
                     typeof window !== 'undefined' &&
                     shouldRedirectToLogin(window.location.pathname)
@@ -62,19 +52,18 @@ export function useAuthBroadcastSync(): void {
                     router.replace(withRedirectTo(ROUTES.LOGIN, currentPath));
                 }
             } else {
-                // logged-in elsewhere: refetch so this tab adopts the session.
+                // Another account may have signed in: empty this tab's cache first,
+                // then ask the observers that remain to read the new session.
+                queryClient.clear();
                 void queryClient.invalidateQueries({
                     queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.USER_DATA,
                 });
-                // Also refresh permission-filtered navigation immediately.
                 void queryClient.invalidateQueries({
                     queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FRONTEND_PAGES_ALL,
                 });
                 void queryClient.invalidateQueries({
                     queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.NAVIGATION_ALL,
                 });
-                // Another account may have signed in: its lists are not this tab's cached ones.
-                clearFormListCaches(queryClient);
             }
         });
     }, [queryClient, router]);

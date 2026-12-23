@@ -23,6 +23,6 @@ describe('sanitizePluginHtml (IPluginApi.sanitizeHtml)', () => {
     });
 
     it('sends record file links through the web proxy, like core pages', () => {
-        expect(sanitizePluginHtml('<a href="/lists/1/records/2/files/a.pdf">a</a>', 'inline')).toContain('/api/lists/1/records/2/files/a.pdf');
+        expect(sanitizePluginHtml('<a href="/lists/1/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/a.pdf">a</a>', 'inline')).toContain('/api/lists/1/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/a.pdf');
     });
 });

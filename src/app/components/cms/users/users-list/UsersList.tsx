@@ -51,7 +51,7 @@ import { useAdminColumnVisibility } from '../../../../store/adminTableColumns.st
 import { useStatusTilesOpen } from '../../../../store/statusTiles.store';
 import Link from 'next/link';
 import { formatClockOffset } from '../../../../../hooks/useUserTimeline';
-import { RevisionHistoryModal } from '../../../shared/history';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
 import {
   useUsers,
   useUsersStats,
@@ -74,6 +74,7 @@ import { PageHeader } from '../../../shared/common/PageHeader';
 import { EmptyState } from '../../../shared/common/EmptyState';
 import { appliedFilterCount, FilterActions, FilterCard, FilterToggleButton, sameFilterValues } from '../../../shared/common/FilterControls';
 import { SortHeader, adminTableClasses as tableStyles, AdminDataTable } from '../../shared/admin-table';
+import { AdminDateTime } from '../../shared/admin-date-time';
 import { StatusTiles } from '../../shared/status-tiles';
 import { UsersBulkActionsBar } from './UsersBulkActionsBar';
 import { BulkGroupMembershipModal } from './BulkGroupMembershipModal';
@@ -135,6 +136,7 @@ export function UsersList({
   const [membershipHistoryOf, setMembershipHistoryOf] = useState<{ id: number; label: string } | null>(
     null,
   );
+  const [userHistoryOf, setUserHistoryOf] = useState<{ id: number; label: string } | null>(null);
 
   // Fetch users data
   const { data: usersData, isFetching, error, refetch } = useUsers(params, { keepPrevious: true });
@@ -306,11 +308,15 @@ export function UsersList({
   const rows = usersData?.users ?? [];
   const allSelected = rows.length > 0 && rows.every((u) => selectedIds.has(u.id));
   const someSelected = rows.some((u) => selectedIds.has(u.id));
+  const canSelectUsers = permissions.canUpdate === true || permissions.canDelete === true;
+  const hasMoreActions = permissions.canUpdate === true || permissions.canImpersonate === true || permissions.canDelete === true;
+  const menuItemAboveDivider = permissions.canUpdate === true || permissions.canImpersonate === true;
+  const menuItemBelowDivider = permissions.canUpdate === true || permissions.canDelete === true;
 
   // Define table columns
   const columns = useMemo<ColumnDef<IUserBasic>[]>(
     () => [
-      {
+      ...(canSelectUsers ? [{
         id: "select",
         meta: { width: 48 },
         header: () => (
@@ -329,7 +335,7 @@ export function UsersList({
           />
         ),
         enableSorting: false,
-      },
+      } satisfies ColumnDef<IUserBasic>] : []),
       {
         accessorKey: "id",
         meta: { label: 'ID', width: 70 },
@@ -339,6 +345,15 @@ export function UsersList({
           <Text size="sm" c="dimmed">
             {row.original.id}
           </Text>
+        ),
+        enableSorting: true,
+      },
+      {
+        accessorKey: "name",
+        meta: { label: 'Name', width: 160 },
+        header: ({ column }) => <SortHeader label="Name" column={column} />,
+        cell: ({ row }) => (
+          <Text size="sm">{row.original.name || "—"}</Text>
         ),
         enableSorting: true,
       },
@@ -460,13 +475,31 @@ export function UsersList({
         },
       },
       {
+        accessorKey: "created_at",
+        meta: { label: 'Registered', width: 140 },
+        header: ({ column }) => <SortHeader label="Registered" column={column} />,
+        cell: ({ row }) => <AdminDateTime value={row.original.created_at} zoneless="utc" size="xs" c="dimmed" />,
+        enableSorting: true,
+      },
+      {
+        accessorKey: "activated_at",
+        meta: { label: 'Activated', width: 140 },
+        header: ({ column }) => <SortHeader label="Activated" column={column} />,
+        cell: ({ row }) => (
+          row.original.activated_at
+            ? <AdminDateTime value={row.original.activated_at} zoneless="utc" size="xs" c="dimmed" />
+            : <Text size="xs" c="dimmed">—</Text>
+        ),
+        enableSorting: true,
+      },
+      {
         accessorKey: "last_login",
         meta: { label: 'Last login', width: 140 },
-        header: ({ column }) => <SortHeader label="Last Login" column={column} />,
+        header: ({ column }) => <SortHeader label="Last login" column={column} />,
         cell: ({ row }) => (
-          <Text size="xs" c="dimmed">
-            {row.original.last_login || "Never"}
-          </Text>
+          row.original.last_login
+            ? <AdminDateTime value={row.original.last_login} zoneless="utc" size="xs" c="dimmed" />
+            : <Text size="xs" c="dimmed">Never</Text>
         ),
         enableSorting: true,
       },
@@ -502,6 +535,18 @@ export function UsersList({
             )}
 
             {permissions.canRead !== false && (
+              <HistoryActionIcon
+                itemLabel={row.original.name || row.original.user_name || row.original.email}
+                onOpen={() =>
+                  setUserHistoryOf({
+                    id: row.original.id,
+                    label: row.original.name || row.original.user_name || row.original.email,
+                  })
+                }
+              />
+            )}
+
+            {permissions.canRead !== false && (
               <Tooltip label="Membership history" withArrow>
                 <ActionIcon
                   variant="subtle"
@@ -520,42 +565,41 @@ export function UsersList({
               </Tooltip>
             )}
 
-            <Tooltip label="Edit user" withArrow>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="sm"
-                aria-label="Edit user"
-                onClick={() => onEditUser?.(row.original.id)}
-                disabled={!permissions.canUpdate}
-              >
-                <IconEdit size={16} />
-              </ActionIcon>
-            </Tooltip>
+            {permissions.canUpdate && (
+              <Tooltip label="Edit user" withArrow>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  aria-label="Edit user"
+                  onClick={() => onEditUser?.(row.original.id)}
+                >
+                  <IconEdit size={16} />
+                </ActionIcon>
+              </Tooltip>
+            )}
 
-            <Tooltip label={row.original.blocked ? "Unblock user" : "Block user"} withArrow>
-              <ActionIcon
-                variant="subtle"
-                size="sm"
-                color={row.original.blocked ? "green" : "red"}
-                aria-label={row.original.blocked ? "Unblock user" : "Block user"}
-                onClick={() =>
-                  onToggleBlock?.(row.original.id, !row.original.blocked)
-                }
-                disabled={
-                  row.original.blocked
-                    ? !permissions.canUnblock
-                    : !permissions.canBlock
-                }
-              >
-                {row.original.blocked ? (
-                  <IconLockOpen size={16} />
-                ) : (
-                  <IconLock size={16} />
-                )}
-              </ActionIcon>
-            </Tooltip>
+            {(row.original.blocked ? permissions.canUnblock : permissions.canBlock) && (
+              <Tooltip label={row.original.blocked ? "Unblock user" : "Block user"} withArrow>
+                <ActionIcon
+                  variant="subtle"
+                  size="sm"
+                  color={row.original.blocked ? "green" : "red"}
+                  aria-label={row.original.blocked ? "Unblock user" : "Block user"}
+                  onClick={() =>
+                    onToggleBlock?.(row.original.id, !row.original.blocked)
+                  }
+                >
+                  {row.original.blocked ? (
+                    <IconLockOpen size={16} />
+                  ) : (
+                    <IconLock size={16} />
+                  )}
+                </ActionIcon>
+              </Tooltip>
+            )}
 
+            {hasMoreActions && (
             <Menu shadow="md" width={200} position="bottom-end" withArrow>
               <Menu.Target>
                 <ActionIcon variant="subtle" color="gray" size="sm" aria-label="More actions">
@@ -564,43 +608,48 @@ export function UsersList({
               </Menu.Target>
 
               <Menu.Dropdown>
-                <Menu.Item
-                  leftSection={<IconMail size={14} />}
-                  onClick={() => onSendActivationMail?.(row.original.id)}
-                  disabled={!permissions.canUpdate}
-                >
-                  Send activation mail
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconUserCheck size={14} />}
-                  onClick={() => onImpersonateUser?.(row.original.id)}
-                  disabled={!permissions.canImpersonate}
-                >
-                  Impersonate user
-                </Menu.Item>
-                <Menu.Divider />
-                <Menu.Item
-                  leftSection={<IconEraser size={14} />}
-                  color="red"
-                  onClick={() =>
-                    onCleanUserData?.(row.original.id, row.original.email)
-                  }
-                  disabled={!permissions.canUpdate}
-                >
-                  Clean user data
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconTrash size={14} />}
-                  color="red"
-                  onClick={() =>
-                    onDeleteUser?.(row.original.id, row.original.email)
-                  }
-                  disabled={!permissions.canDelete}
-                >
-                  Delete user
-                </Menu.Item>
+                {permissions.canUpdate && (
+                  <Menu.Item
+                    leftSection={<IconMail size={14} />}
+                    onClick={() => onSendActivationMail?.(row.original.id)}
+                  >
+                    Send activation mail
+                  </Menu.Item>
+                )}
+                {permissions.canImpersonate && (
+                  <Menu.Item
+                    leftSection={<IconUserCheck size={14} />}
+                    onClick={() => onImpersonateUser?.(row.original.id)}
+                  >
+                    Impersonate user
+                  </Menu.Item>
+                )}
+                {menuItemAboveDivider && menuItemBelowDivider && <Menu.Divider />}
+                {permissions.canUpdate && (
+                  <Menu.Item
+                    leftSection={<IconEraser size={14} />}
+                    color="red"
+                    onClick={() =>
+                      onCleanUserData?.(row.original.id, row.original.email)
+                    }
+                  >
+                    Clean user data
+                  </Menu.Item>
+                )}
+                {permissions.canDelete && (
+                  <Menu.Item
+                    leftSection={<IconTrash size={14} />}
+                    color="red"
+                    onClick={() =>
+                      onDeleteUser?.(row.original.id, row.original.email)
+                    }
+                  >
+                    Delete user
+                  </Menu.Item>
+                )}
               </Menu.Dropdown>
             </Menu>
+            )}
           </Group>
         ),
       },
@@ -623,6 +672,10 @@ export function UsersList({
       permissions.canImpersonate,
       permissions.canUnblock,
       permissions.canUpdate,
+      canSelectUsers,
+      hasMoreActions,
+      menuItemAboveDivider,
+      menuItemBelowDivider,
     ],
   );
 
@@ -670,21 +723,23 @@ export function UsersList({
         >
           <Group gap="xs">
             <FilterToggleButton screenId="users" appliedCount={appliedFilterCount(params, {})} />
-            <Button
-              leftSection={<IconPlus size={16} />}
-              onClick={onCreateUser}
-              disabled={!permissions.canCreate}
-            >
-              Add User
-            </Button>
-            <Button
-              variant="default"
-              leftSection={<IconFileImport size={16} />}
-              onClick={() => setImportOpen(true)}
-              disabled={!permissions.canCreate}
-            >
-              Import CSV
-            </Button>
+            {permissions.canCreate && (
+              <Button
+                leftSection={<IconPlus size={16} />}
+                onClick={onCreateUser}
+              >
+                Add User
+              </Button>
+            )}
+            {permissions.canCreate && (
+              <Button
+                variant="default"
+                leftSection={<IconFileImport size={16} />}
+                onClick={() => setImportOpen(true)}
+              >
+                Import CSV
+              </Button>
+            )}
             <Button
               variant="default"
               leftSection={<IconFileExport size={16} />}
@@ -871,6 +926,16 @@ export function UsersList({
           kind="membership"
           itemId={membershipHistoryOf.id}
           title={`History · groups and roles of ${membershipHistoryOf.label}`}
+        />
+      )}
+
+      {userHistoryOf && (
+        <RevisionHistoryModal
+          opened
+          onClose={() => setUserHistoryOf(null)}
+          kind="user"
+          itemId={userHistoryOf.id}
+          title={`History · user ${userHistoryOf.label}`}
         />
       )}
     </div>

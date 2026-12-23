@@ -18,7 +18,7 @@ import {
     VisuallyHidden
 } from '@mantine/core';
 import { useClickOutside } from '@mantine/hooks';
-import { IconSearch, IconX, IconFile, IconSettings, IconUsers, IconDatabase, IconPhoto, IconPlayerPlay, IconFileText, IconLanguage, IconPuzzle, IconCalendar, IconApps, IconMenu2, IconAlertTriangle, IconTool, IconVariable } from '@tabler/icons-react';
+import { IconSearch, IconX, IconFile, IconSettings, IconUsers, IconDatabase, IconPhoto, IconPlayerPlay, IconFileText, IconLanguage, IconPuzzle, IconCalendar, IconApps, IconMenu2, IconAlertTriangle, IconTool, IconVariable, IconBell, IconActivity } from '@tabler/icons-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import styles from './NavigationSearch.module.css';
@@ -86,27 +86,30 @@ interface ISearchScreenEntry {
  */
 const SEARCH_SCREENS: Record<TAdminMenuScreenId, ISearchScreenEntry> = {
     dashboard: { icon: <IconSettings size={16} />, category: 'Admin', keywords: ['dashboard', 'overview', 'home'] },
-    'cms-apps': { icon: <IconApps size={16} />, category: 'Content', keywords: ['cms apps', 'apps', 'app', 'wizard', 'records'] },
-    pages: { icon: <IconFile size={16} />, category: 'Content', keywords: ['pages', 'page', 'content', 'sections'] },
+    'cms-apps': { icon: <IconApps size={16} />, category: 'Content', keywords: ['cms apps', 'apps', 'app', 'wizard', 'records', 'history'] },
+    pages: { icon: <IconFile size={16} />, category: 'Content', keywords: ['pages', 'page', 'content', 'sections', 'history'] },
     menus: { icon: <IconMenu2 size={16} />, category: 'Content', keywords: ['menus', 'menu', 'navigation', 'header', 'footer', 'drawer', 'tabs'] },
-    users: { icon: <IconUsers size={16} />, category: 'User Management', keywords: ['users', 'accounts', 'people'] },
+    users: { icon: <IconUsers size={16} />, category: 'User Management', keywords: ['users', 'accounts', 'people', 'history', 'registered', 'activated', 'last login'] },
     groups: { icon: <IconUsers size={16} />, category: 'User Management', keywords: ['groups', 'teams', 'permissions'] },
     roles: { icon: <IconUsers size={16} />, category: 'User Management', keywords: ['roles', 'permissions', 'access'] },
-    'registration-codes': { icon: <IconUsers size={16} />, category: 'User Management', keywords: ['registration', 'codes', 'sign up', 'invite'] },
-    assets: { icon: <IconPhoto size={16} />, category: 'Content', keywords: ['assets', 'files', 'media', 'images'] },
+    'registration-codes': { icon: <IconUsers size={16} />, category: 'User Management', keywords: ['registration', 'codes', 'sign up', 'invite', 'history'] },
+    activity: { icon: <IconActivity size={16} />, category: 'User Management', keywords: ['activity', 'tracking', 'time on page', 'clicks', 'researchers', 'history'] },
+    activity_events: { icon: <IconActivity size={16} />, category: 'User Management', keywords: ['activity', 'log', 'events', 'export', 'csv', 'page views', 'clicks'] },
+    assets: { icon: <IconPhoto size={16} />, category: 'Content', keywords: ['assets', 'files', 'media', 'images', 'history'] },
     'unused-sections': { icon: <IconDatabase size={16} />, category: 'Content', keywords: ['unused', 'sections', 'cleanup'] },
     actions: { icon: <IconPlayerPlay size={16} />, category: 'Automation', keywords: ['actions', 'automation', 'triggers'] },
-    'scheduled-jobs': { icon: <IconPlayerPlay size={16} />, category: 'Automation', keywords: ['jobs', 'scheduled', 'cron', 'tasks'] },
+    'scheduled-jobs': { icon: <IconPlayerPlay size={16} />, category: 'Automation', keywords: ['jobs', 'scheduled', 'cron', 'tasks', 'history'] },
     'scheduled-jobs-calendar': { icon: <IconCalendar size={16} />, category: 'Automation', keywords: ['calendar', 'jobs', 'scheduled', 'schedule'] },
     attention: { icon: <IconAlertTriangle size={16} />, category: 'Automation', keywords: ['attention', 'needs attention', 'failed', 'errors', 'problems'] },
-    languages: { icon: <IconLanguage size={16} />, category: 'System Tools', keywords: ['languages', 'locale', 'i18n'] },
+    languages: { icon: <IconLanguage size={16} />, category: 'System Tools', keywords: ['languages', 'locale', 'i18n', 'history'] },
     translations: { icon: <IconLanguage size={16} />, category: 'System Tools', keywords: ['translations', 'translation', 'translate', 'missing', 'export', 'import', 'xliff', 'csv', 'i18n'] },
     'system-texts': { icon: <IconFileText size={16} />, category: 'System Tools', keywords: ['system texts', 'texts', 'labels', 'mail texts', 'app texts', 'buttons', 'wording', 'override', 'i18n'] },
     'global-values': { icon: <IconVariable size={16} />, category: 'System Tools', keywords: ['global values', 'globals', 'variables', 'global texts', 'history', 'i18n'] },
-    'data-browser': { icon: <IconDatabase size={16} />, category: 'Data Management', keywords: ['data', 'database', 'tables', 'browse'] },
+    'data-browser': { icon: <IconDatabase size={16} />, category: 'Data Management', keywords: ['data', 'database', 'tables', 'browse', 'history'] },
     'audit-logs': { icon: <IconDatabase size={16} />, category: 'System Tools', keywords: ['audit', 'logs', 'security', 'access', 'monitoring', 'data access'] },
     cache: { icon: <IconDatabase size={16} />, category: 'Configuration', keywords: ['cache', 'performance', 'memory'] },
     system: { icon: <IconTool size={16} />, category: 'System Tools', keywords: ['system', 'maintenance', 'health', 'version'] },
+    push: { icon: <IconBell size={16} />, category: 'System Tools', keywords: ['push', 'firebase', 'notifications', 'app key', 'history'] },
 };
 
 /** Menu screens in registry order, the system group first (search order breaks score ties). */
@@ -182,7 +185,7 @@ export function NavigationSearch({ adminPagesData, onItemSelect, autoFocus = fal
                     'install', 'install plugin', 'update plugin', 'uninstall',
                     'plugin doctor', 'doctor', 'safe mode', 'safe-mode',
                     'plugin sources', 'plugin operations',
-                    'survey', 'surveyjs', 'survey-js',
+                    'survey', 'surveyjs', 'survey-js', 'history',
                 ],
             });
         }
@@ -231,7 +234,7 @@ export function NavigationSearch({ adminPagesData, onItemSelect, autoFocus = fal
                     href: `/admin/pages/${page.keyword}`,
                     icon: <IconSettings size={16} />,
                     category: 'Configuration Pages',
-                    keywords: [page.label.toLowerCase(), page.keyword, 'configuration', 'config'].filter(Boolean)
+                    keywords: [page.label.toLowerCase(), page.keyword, 'configuration', 'config', 'history'].filter(Boolean)
                 });
             });
 

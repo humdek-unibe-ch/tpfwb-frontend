@@ -117,6 +117,9 @@ function transformUserData(userData: IUserData): IAuthUser {
         timezoneId: timezone ? timezone.id : null,
         timezoneLookupCode: timezone ? timezone.code : null,
         timezoneLookupValue: timezone ? timezone.name : null,
+        createdAt: userData.created_at ?? null,
+        lastLogin: userData.last_login ?? null,
+        activity: userData.activity ?? null,
     };
 }
 

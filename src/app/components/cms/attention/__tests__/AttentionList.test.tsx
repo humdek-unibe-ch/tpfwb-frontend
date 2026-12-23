@@ -77,11 +77,12 @@ vi.mock('../../../../../hooks/useAttention', () => ({
   useResolveAttention: () => ({ mutateAsync: resolveMock, isPending: false }),
 }));
 
-const rights = vi.hoisted(() => ({ manage: true }));
+const rights = vi.hoisted(() => ({ manage: true, readUsers: true }));
 vi.mock('../../../../../hooks/useUserData', () => ({
   useAuthUser: () => ({
     permissionChecker: {
       hasPermission: (p: string) => (p === 'admin.scheduled_job.manage' ? rights.manage : true),
+      canReadUsers: () => rights.readUsers,
     },
   }),
 }));
@@ -92,6 +93,7 @@ describe('AttentionList', () => {
   beforeEach(() => {
     params.last = null;
     rights.manage = true;
+    rights.readUsers = true;
     resolveMock.mockReset();
     resolveMock.mockResolvedValue({});
   });
@@ -142,6 +144,18 @@ describe('AttentionList', () => {
     rights.manage = false;
     renderWithProviders(<AttentionList />);
     expect(screen.queryByRole('button', { name: 'Mark as handled' })).not.toBeInTheDocument();
+  });
+
+  it('links to the person with the right to read users', () => {
+    renderWithProviders(<AttentionList />);
+    expect(screen.getByRole('link', { name: 'User 5' })).toHaveAttribute('href', '/admin/users/5/timeline');
+  });
+
+  it('names the person without a link when the right is missing', () => {
+    rights.readUsers = false;
+    renderWithProviders(<AttentionList />);
+    expect(screen.queryByRole('link', { name: 'User 5' })).toBeNull();
+    expect(screen.getByText('User 5')).toBeInTheDocument();
   });
 
   it('changes rows per page only when Apply is pressed', async () => {

@@ -54,7 +54,7 @@ SPDX-License-Identifier: MPL-2.0
  *   TPFWB_E2E_SKIP_DOCKER=1    — don't manage Docker (services already up).
  *   DATABASE_URL                  — the test database. Unset (a developer machine), the
  *                                   harness uses `ci_mysql` of the backend's
- *                                   docker-compose.migration.yml: MySQL 8.0 with a strict
+ *                                   docker-compose.migration.yml: MySQL 8.4 with a strict
  *                                   sql_mode, like CI's service container. A local server
  *                                   with an empty sql_mode accepts what CI refuses (F432).
  *   TPFWB_E2E_SKIP_RESET=1     — don't reset the DB (keep current data).
@@ -85,6 +85,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fixtureInstallDatabaseUrl } from './e2e-fixture-database-url.mjs';
+import { playwrightTargets } from './e2e-playwright-args.mjs';
 import {
     FRONTEND_ROOT,
     IS_WIN,
@@ -98,28 +99,33 @@ import {
     suiteEnv,
 } from './e2e-stack-shared.mjs';
 import {
+    countNextHelpers,
     describePid,
     fixtureRemainders,
     holdPort,
     holdPortWithin,
     isPortFree,
+    killNextHelpers,
     killTree,
     listenerPid,
+    nextDevServerIn,
     otherStacksAlive,
     registerStack,
+    resetNextDevCache,
     stopRecordedStack,
     syncBackendSnapshot,
+    watchNextHelpers,
 } from './e2e-stack-lifecycle.mjs';
 
 const requireFromHere = createRequire(import.meta.url);
 
 /**
  * The local test database when DATABASE_URL is not set: `ci_mysql` of the backend's
- * docker-compose.migration.yml (MySQL 8.0, strict sql_mode, port 3320, in memory), the
+ * docker-compose.migration.yml (MySQL 8.4, strict sql_mode, port 3320, in memory), the
  * same server `concepts/tools/ci-env.py` uses. Symfony appends `_test` (doctrine
  * `dbname_suffix`), so the walk runs in `tpfwb_e2e_test`.
  */
-const CI_LIKE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e?serverVersion=8.0&charset=utf8mb4';
+const CI_LIKE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e?serverVersion=8.4&charset=utf8mb4';
 
 /**
  * Every stack owns its own mutable resources, so a profile run and the kept-alive stack run side by side and
@@ -128,7 +134,7 @@ const CI_LIKE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e?serverV
  * kept-alive stack keeps the schema it always had and gets its own backend copy, Redis database and Mercure
  * topic prefix. With `DATABASE_URL` set (CI) the profile uses that URL, as before.
  */
-const PROFILE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e_gate?serverVersion=8.0&charset=utf8mb4';
+const PROFILE_DATABASE_URL = 'mysql://root:root@127.0.0.1:3320/tpfwb_e2e_gate?serverVersion=8.4&charset=utf8mb4';
 const QUICK_DATABASE_URL = CI_LIKE_DATABASE_URL;
 /** Database index on the test Redis (docker-compose.test.yml, host port 6380); the integration shards use 1 to 4. */
 const QUICK_REDIS_URL = envOr('TPFWB_E2E_QUICK_REDIS_URL', 'redis://127.0.0.1:6380/5');
@@ -179,7 +185,6 @@ const PROFILES = {
     a11y: { dir: 'e2e/a11y', resetDb: true },
     visual: { dir: 'e2e/visual', resetDb: true },
     admin: { dir: 'e2e/admin', resetDb: true },
-    plugin: { dir: 'e2e/plugins', resetDb: true },
     // Least-privilege walk: restricted QA personas (backend QaBaselineFixture)
     // sign in and open every admin screen from the menu (F239).
     // One worker: every test signs in and walks the whole admin, and the
@@ -242,6 +247,9 @@ function run(cmd, args, opts = {}) {
             stdio: 'inherit',
             // npm/docker/php need the shell on Windows; Playwright never goes through here (F268).
             shell: IS_WIN,
+            // Without a terminal (the detached runner of `e2e:up`, an agent) Windows opens a window for every
+            // program. In a terminal the child keeps it, so Ctrl-C still reaches it.
+            windowsHide: !process.stdout.isTTY,
         });
         child.on('error', reject);
         child.on('close', (code) =>
@@ -319,6 +327,8 @@ function spawnServer(label, cmd, args, opts = {}) {
         env: { ...process.env, ...opts.env },
         stdio: ['ignore', 'pipe', 'pipe'],
         shell: opts.shell ?? IS_WIN,
+        // The detached runner of `e2e:up` has no console: each server would open a window of its own.
+        windowsHide: true,
         // POSIX: own process group so we can kill the whole tree on cleanup.
         detached: !IS_WIN,
     });
@@ -616,6 +626,11 @@ function buildBackendEnv(backendDir, kind = 'profile') {
     const quick = kind === 'quick';
     return {
         APP_ENV: 'test',
+        // Xdebug off, as in CI: loaded, it makes every PHP request about 1.6 times as long.
+        XDEBUG_MODE: process.env.XDEBUG_MODE ?? 'off',
+        // Debug off, as in the backend's own tests (F698): debug keeps a backtrace for every query and checks every file on
+        // each request. `APP_DEBUG=1` in the shell turns it on, e.g. to read the message of a 500 in the browser.
+        APP_DEBUG: process.env.APP_DEBUG ?? '0',
         TPFWB_PUBLIC_DIR: path.join(backendDir, 'public'),
         // The backend's test container records Mercure updates in memory; this makes it
         // also send them to the test hub, so open pages receive live-sync notices.
@@ -623,7 +638,7 @@ function buildBackendEnv(backendDir, kind = 'profile') {
         // Let the built-in server handle the login/home page's parallel
         // API calls concurrently (POSIX fork only — ignored on Windows).
         ...(IS_WIN ? {} : { PHP_CLI_SERVER_WORKERS: '4' }),
-        // CI sets DATABASE_URL to its MySQL 8.0 service. Locally the same strict
+        // CI sets DATABASE_URL to its MySQL 8.4 service. Locally the same strict
         // server is used instead of whatever `.env.test.local` names (F432); each kind has its own schema.
         ...(process.env.DATABASE_URL ? {} : { DATABASE_URL: quick ? QUICK_DATABASE_URL : PROFILE_DATABASE_URL }),
         ...(quick ? { REDIS_URL: QUICK_REDIS_URL, MERCURE_TOPIC_PREFIX: QUICK_TOPIC_PREFIX } : {}),
@@ -721,7 +736,7 @@ async function bringUpStack(o) {
         }
 
         if (!process.env.DATABASE_URL && !boolEnv('TPFWB_E2E_SKIP_DOCKER')) {
-            log('Starting the CI-like MySQL 8.0 (docker compose -f docker-compose.migration.yml up -d --wait ci_mysql)…');
+            log('Starting the CI-like MySQL 8.4 (docker compose -f docker-compose.migration.yml up -d --wait ci_mysql)…');
             await run('docker', ['compose', '-f', 'docker-compose.migration.yml', 'up', '-d', '--wait', 'ci_mysql'], {
                 cwd: checkoutDir,
             });
@@ -733,12 +748,23 @@ async function bringUpStack(o) {
         await flushQuickRedis();
     }
 
+    // With debug off Symfony never notices that code or config changed: compile the containers anew for every stack
+    // (`dev` too: the fixture plugins are installed with it).
+    removeBackendTestCacheDir(backendDir, { alsoDev: true });
+
     log('Ensuring JWT test keys exist…');
-    await runSoft(
-        'php',
-        ['bin/console', 'lexik:jwt:generate-keypair', '--skip-if-exists', '--no-interaction'],
-        { cwd: backendDir, env: backendEnv },
-    );
+    if (
+        !fs.existsSync(path.join(backendDir, 'config/jwt/private.pem'))
+        || !fs.existsSync(path.join(backendDir, 'config/jwt/public.pem'))
+    ) {
+        await runSoft(
+            'php',
+            ['bin/console', 'lexik:jwt:generate-keypair', '--skip-if-exists', '--no-interaction'],
+            { cwd: backendDir, env: backendEnv },
+        );
+    } else {
+        log('JWT keys exist.');
+    }
 
     if (o.resetDb && !boolEnv('TPFWB_E2E_SKIP_RESET')) {
         log('Resetting + seeding the QA test database (composer test:reset-db)…');
@@ -797,6 +823,8 @@ async function bringUpStack(o) {
     // Precompile the Symfony test container so the FIRST HTTP request
     // does not pay the one-time container-compile cost (which would
     // blow the login perf budget on the very first golden login).
+    // Anew: the one compiled before the reset may hold routes and cached values of the old database.
+    removeBackendTestCacheDir(backendDir);
     log('Warming the Symfony test container (cache:warmup)…');
     await runSoft('php', ['bin/console', 'cache:warmup'], { cwd: backendDir, env: backendEnv });
 
@@ -947,7 +975,7 @@ async function runProfile(profileName, extraPlaywrightArgs) {
                 frontendHost,
                 frontendPort,
                 resetDb: profile.resetDb,
-                installFixtures: profileName === 'golden' || profileName === 'plugin',
+                installFixtures: profileName === 'golden',
                 frontendMode: 'start',
                 warmupSubmit: true,
             });
@@ -964,7 +992,7 @@ async function runProfile(profileName, extraPlaywrightArgs) {
                     ? [`--workers=${profile.workers}`]
                     : [];
             const child = spawnPlaywright(
-                ['test', profile.dir, ...workerArgs, ...extraPlaywrightArgs],
+                ['test', ...workerArgs, ...playwrightTargets(profile.dir, extraPlaywrightArgs)],
                 {
                     cwd: FRONTEND_ROOT,
                     env: suiteEnv(baseUrl, backendUrl),
@@ -998,6 +1026,11 @@ const RUNNER_OWNER_FILE = path.join(STATE_DIR, 'runner.owner.json');
 /** What a start or stop that failed leaves behind: the reason and what still needs a hand (`e2e:up` prints it). */
 const FAILURE_FILE = path.join(STATE_DIR, 'failure.json');
 const RUNNER_LOG = path.join(STATE_DIR, 'up.log');
+const NEXT_DEV_DIR = path.join(FRONTEND_ROOT, '.next', 'dev');
+/** Written only by a proper stop. Without it the next start does not trust the cache of `next dev` and drops it (F742). */
+const CACHE_TRUSTED_FILE = path.join(STATE_DIR, 'next-cache.trusted');
+/** More helper processes of `next dev` than this is the endless start of a damaged cache (F742); a healthy server has about four. */
+const HELPER_LIMIT = Number(envOr('TPFWB_E2E_HELPER_LIMIT', '100')) || 100;
 /** Exit code of a runner that did not get the runner mutex: another runner owns the stack. It changed nothing. */
 const EXIT_NOT_OWNER = 3;
 /** The runner mutex of this process (kept referenced so the port stays held). */
@@ -1259,6 +1292,7 @@ async function cmdDown() {
 
     // The runner first (it holds the mutex and would react to its servers going away), then its servers.
     const stop = await stopRecordedStack(info, { onLog: log, onWarn: warn });
+    if (!nextDevServerIn(NEXT_DEV_DIR)) killNextHelpers(NEXT_DEV_DIR);
     const problems = [...stop.problems];
 
     // Nobody starts a stack while this one is cleaned up.
@@ -1290,6 +1324,10 @@ async function cmdDown() {
     fs.rmSync(RUNNER_FILE, { force: true });
     fs.rmSync(RUNNER_OWNER_FILE, { force: true });
     fs.rmSync(FAILURE_FILE, { force: true });
+    // The stack was alive until this stop, so its cache was in order; after a crash it is not trusted.
+    if (stop.stopped.includes('runner') && stop.stopped.includes('frontendServer')) {
+        fs.writeFileSync(CACHE_TRUSTED_FILE, `${new Date().toISOString()}\n`);
+    }
     if (boolEnv('TPFWB_E2E_STOP_DOCKER')) {
         const others = otherStacksAlive(REGISTRY_DIR, 'quick');
         if (others.length) {
@@ -1315,6 +1353,8 @@ async function cmdUpRunner(args) {
     let supervising = false;
     let finished = false;
     let latest = { pids: {}, fixturePlugins: [] };
+    let stopHelperWatch = () => undefined;
+    let ownsNextDev = false;
     stackKind = 'quick';
     writeJsonAtomic(RUNNER_OWNER_FILE, { pid: process.pid, at: new Date().toISOString() });
     unregisterStack = registerStack(REGISTRY_DIR, stackKind);
@@ -1339,7 +1379,9 @@ async function cmdUpRunner(args) {
         finished = true;
         // Not `e2e:down` (which kills this process first); the runner ends itself only when it fails or
         // is asked to stop by a signal, and cleans up the same way, reporting what it could not undo.
+        stopHelperWatch();
         const problems = await cleanup(stopDocker, activeBackendDir);
+        if (ownsNextDev) killNextHelpers(NEXT_DEV_DIR);
         restoreNextEnvDts();
         if (otherStacksAlive(REGISTRY_DIR, 'quick').length === 0) removeNextDevTypes();
         fs.rmSync(STATE_FILE, { force: true });
@@ -1385,7 +1427,33 @@ async function cmdUpRunner(args) {
         fs.rmSync(FAILURE_FILE, { force: true });
         writeRunner(latest);
 
-        // 3. The stack.
+        // 3. The cache of `next dev`: trusted only after a proper stop of the last stack. Next runs one dev server
+        //    per checkout, so a second one would only fail minutes later.
+        const otherDevServer = nextDevServerIn(NEXT_DEV_DIR);
+        if (otherDevServer) {
+            throw new Error(`Another \`next dev\` of this checkout is running (${otherDevServer}). Stop it, then run \`npm run e2e:up\` again.`);
+        }
+        ownsNextDev = true;
+        const cacheTrusted = fs.existsSync(CACHE_TRUSTED_FILE);
+        fs.rmSync(CACHE_TRUSTED_FILE, { force: true });
+        if (!cacheTrusted) {
+            killNextHelpers(NEXT_DEV_DIR);
+            const dropped = await resetNextDevCache(NEXT_DEV_DIR);
+            if (dropped.result === 'removed') log('The last stack was not stopped properly: dropped the cache of `next dev`, the first page takes longer.');
+            if (dropped.result === 'failed') warn(`Could not drop the cache of \`next dev\` (.next/dev): ${dropped.detail}`);
+        }
+        stopHelperWatch = watchNextHelpers({
+            count: () => countNextHelpers(NEXT_DEV_DIR),
+            limit: HELPER_LIMIT,
+            onOverload: (count) => {
+                const reason = `\`next dev\` started ${count} helper processes (limit ${HELPER_LIMIT}), so its cache is damaged; `
+                    + 'the stack was stopped to protect this computer and the next start drops the cache';
+                fail(reason);
+                void finish(1, reason);
+            },
+        });
+
+        // 4. The stack.
         const stack = await bringUpStack({
             kind: 'quick',
             backendHost: envOr('TPFWB_E2E_BACKEND_HOST', '127.0.0.1'),

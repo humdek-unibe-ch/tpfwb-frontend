@@ -3,7 +3,7 @@
 Audience: frontend developers.
 Status: active.
 Applies to: frontend 0.1.70 with core 0.1.43 and later.
-Last verified: 2026-12-11.
+Last verified: 2026-12-17.
 Source of truth: `src/api/admin/asset.api.ts`, `src/hooks/useAssets.ts`, `src/app/components/cms/assets/`, and the backend contract in `tpfwb-backend/docs/reference/api/06-admin-assets.md`.
 
 ## Model
@@ -68,8 +68,9 @@ Gating (`PERMISSIONS`): upload, import and new folders need
   default (create) / unchanged (edit). `folder_id` `''` = top level.
   `asset.api.ts` (`appendAssetFields`) is the only place that encodes them.
 - Edit is `POST /admin/assets/{id}` (multipart), not `PUT`.
-- Folder writes return the full folder list, which `useSaveAssetFolder`
-  writes straight into the `['assets', 'folders']` cache.
+- Folder writes return the full folder list. `useSaveAssetFolder` writes that
+  list into every `['assets', 'folders', params]` query the tree reads, so a
+  new folder appears without a reload.
 - Always fetch bytes through `getAssetUrl(asset.url)`, which routes via the BFF
   (`/api/assets/...`) so the bearer token is attached. Never build a URL from
   `file_path`.

@@ -3,9 +3,11 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { IconFiles, IconShieldLock } from '@tabler/icons-react';
 import { renderWithProviders } from '../../../../../../../test-utils/renderWithProviders';
+import { NO_MENU_TRANSITIONS } from '../../../../../../../test-utils/mantineTestTheme';
 import { AdminNavbarRail } from '../AdminNavbarRail';
 import type { TNavbarGroup } from '../../AdminNavbar';
 
@@ -49,7 +51,7 @@ describe('collapsed admin navbar rail', () => {
     });
 
     it('marks the section holding the current page as active', () => {
-        renderWithProviders(<AdminNavbarRail groups={groups} onExpand={vi.fn()} onSearch={vi.fn()} />);
+        renderWithProviders(<AdminNavbarRail groups={groups} onExpand={vi.fn()} onSearch={vi.fn()} />, { theme: NO_MENU_TRANSITIONS });
 
         expect(screen.getByRole('button', { name: 'Users & Access' })).toHaveAttribute('data-variant', 'light');
         expect(screen.getByRole('button', { name: 'Pages' })).toHaveAttribute('data-variant', 'subtle');
@@ -58,24 +60,26 @@ describe('collapsed admin navbar rail', () => {
     // jsdom gives every element a zero-size box, so Mantine marks the open flyout
     // as detached from its trigger and hides it; query hidden items too.
     it('opens a section flyout with its nested pages and quick actions', async () => {
-        renderWithProviders(<AdminNavbarRail groups={groups} onExpand={vi.fn()} onSearch={vi.fn()} />);
-        const menuItem = (name: string) => screen.findByRole('menuitem', { name, hidden: true });
+        renderWithProviders(<AdminNavbarRail groups={groups} onExpand={vi.fn()} onSearch={vi.fn()} />, { theme: NO_MENU_TRANSITIONS });
+        const menuItem = (name: string) => screen.getByRole('menuitem', { name, hidden: true });
+        const user = userEvent.setup();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Pages' }));
+        await user.click(screen.getByRole('button', { name: 'Pages' }));
 
-        expect(await menuItem('home-child')).toHaveAttribute('href', '/admin/pages/home-child');
-        fireEvent.click(await menuItem('home'));
+        await waitFor(() => expect(menuItem('home-child')).toHaveAttribute('href', '/admin/pages/home-child'));
+        await user.click(menuItem('home'));
         expect(push).toHaveBeenCalledWith('/admin/pages/home');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Pages' }));
-        fireEvent.click(await menuItem('Create page'));
+        await user.click(screen.getByRole('button', { name: 'Pages' }));
+        await waitFor(() => expect(menuItem('Create page')).toBeInTheDocument());
+        await user.click(menuItem('Create page'));
         expect(createPage).toHaveBeenCalledTimes(1);
     });
 
     it('expands the sidebar from the rail', () => {
         const onExpand = vi.fn();
         const onSearch = vi.fn();
-        renderWithProviders(<AdminNavbarRail groups={groups} onExpand={onExpand} onSearch={onSearch} />);
+        renderWithProviders(<AdminNavbarRail groups={groups} onExpand={onExpand} onSearch={onSearch} />, { theme: NO_MENU_TRANSITIONS });
 
         fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }));
         fireEvent.click(screen.getByRole('button', { name: 'Search functions and pages' }));

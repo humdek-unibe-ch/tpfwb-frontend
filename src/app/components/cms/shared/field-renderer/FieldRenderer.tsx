@@ -22,7 +22,6 @@ import {
     UnknownField,
     ConditionBuilderField,
     DataConfigField,
-    EntryFilterField,
     DataTableColumnSelectField,
     ColorPickerField,
     SpacingField,
@@ -41,7 +40,7 @@ import { usePublicLanguages } from '../../../../../hooks/useLanguages';
 import { usePluginFieldRenderer } from '../../../frontend/plugin-runtime';
 
 // Global field types for section-level properties
-export type GlobalFieldType = 'condition' | 'data_config' | 'css' | 'css_mobile' | 'debug';
+export type GlobalFieldType = 'condition' | 'data_config' | 'css' | 'css_mobile' | 'debug' | 'track_clicks';
 
 export interface IGlobalFieldRendererProps {
     fieldType: GlobalFieldType;
@@ -210,7 +209,7 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
         disabled = false,
         dataVariables,
         emailStyles = false,
-        sectionId,
+        sectionId: _sectionId,
         styleName,
         // Kept on the props for callers; was only used by the removed entry-record-form picker.
         ownedDataTable: _ownedDataTable,
@@ -406,18 +405,6 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
         );
     }
     
-    // SQL filter on entry-list — visual builder keyed by field type.
-    if (field.type === 'entry-filter') {
-        return renderFieldWithBadge(
-            <EntryFilterField
-                value={fieldValue}
-                onChange={onChange}
-                dataVariables={dataVariables}
-                sectionId={sectionId ?? undefined}
-            />,
-        );
-    }
-
     if (field.type === 'select-data_table_columns') {
         return renderFieldWithBadge(
             <DataTableColumnSelectField
@@ -963,6 +950,24 @@ export function GlobalFieldRenderer({
                     value={checkboxValue}
                     onChange={onChange}
                     help="Enable debug mode for this section"
+                    disabled={disabled}
+                />
+            </Box>
+        );
+    }
+
+    if (fieldType === 'track_clicks') {
+        const checkboxValue = fieldValue === 'true' || fieldValue === '1' || fieldValue === 'on' || value === true;
+
+        return (
+            <Box className={className}>
+                <CheckboxField
+                    fieldId={0}
+                    fieldName={fieldType}
+                    fieldTitle="Record clicks (activity tracking)"
+                    value={checkboxValue}
+                    onChange={onChange}
+                    help="Clicks on this section are recorded when participant activity is on and clicks are selected."
                     disabled={disabled}
                 />
             </Box>

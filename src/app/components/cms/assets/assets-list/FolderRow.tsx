@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 "use client";
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Table, Text, ActionIcon, Group, Tooltip, Menu, Badge, Center } from '@mantine/core';
 import {
   IconArrowDown,
@@ -19,6 +19,7 @@ import {
   IconShieldLock,
   IconTrash,
   IconUpload,
+  IconHistory,
 } from '@tabler/icons-react';
 import type { IAssetFolder } from '../../../../../api/admin/asset.api';
 import { isMarkedDeleted } from '../../../../../utils/deleted.utils';
@@ -29,6 +30,7 @@ import { ICON_SLOT, TREE_INDENT } from './AssetRow';
 import { FolderNameField } from './FolderNameField';
 import { folderDragData, useAssetDraggable, useFolderRowDropTarget } from './assets-dnd';
 import { dropRowClass, folderCue, isBeingDragged, useAssetTree } from './assets-tree.context';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
 import dndStyles from './assets-tree.module.css';
 
 /** Why a folder cannot be deleted yet (the server refuses a folder that is not empty). */
@@ -49,6 +51,7 @@ export function FolderRow({ folder, depth }: IFolderRowProps) {
   const { permissions } = tree;
   const rowRef = useRef<HTMLTableRowElement | null>(null);
   const handleRef = useRef<HTMLDivElement | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const marked = isMarkedDeleted(folder);
 
@@ -63,9 +66,10 @@ export function FolderRow({ folder, depth }: IFolderRowProps) {
   // Over an edge the drop goes beside this folder, so the row shows a line instead of the target frame.
   const cue = besideEdge ? null : folderCue(tree, folder.id);
 
-  const hasMenu = !marked && (permissions.canUpdate || permissions.canCreate || permissions.canDelete);
+  const hasMenu = !marked && (permissions.canRead || permissions.canUpdate || permissions.canCreate || permissions.canDelete);
 
   return (
+    <>
     <Table.Tr
       ref={rowRef}
       onClick={() => tree.toggleExpanded(folder.id)}
@@ -139,13 +143,18 @@ export function FolderRow({ folder, depth }: IFolderRowProps) {
       </Table.Td>
       <Table.Td className={tableStyles.tableCell} />
       <Table.Td className={tableStyles.tableCell} onClick={(e) => e.stopPropagation()}>
-        {marked && permissions.canDelete ? (
+        {marked ? (
           <Group gap={2} wrap="nowrap" className={tableStyles.actionsCell}>
-            <RestoreActionIcon
-              itemLabel={folder.name}
-              loading={tree.restoringFolderId === folder.id}
-              onRestore={() => tree.onRestoreFolder(folder)}
-            />
+            {permissions.canRead && (
+              <HistoryActionIcon itemLabel={folder.name} onOpen={() => setHistoryOpen(true)} />
+            )}
+            {permissions.canDelete ? (
+              <RestoreActionIcon
+                itemLabel={folder.name}
+                loading={tree.restoringFolderId === folder.id}
+                onRestore={() => tree.onRestoreFolder(folder)}
+              />
+            ) : null}
           </Group>
         ) : null}
         {hasMenu && (
@@ -157,6 +166,11 @@ export function FolderRow({ folder, depth }: IFolderRowProps) {
                 </ActionIcon>
               </Menu.Target>
               <Menu.Dropdown>
+                {permissions.canRead && (
+                  <Menu.Item leftSection={<IconHistory size={14} />} onClick={() => setHistoryOpen(true)}>
+                    History
+                  </Menu.Item>
+                )}
                 {permissions.canUpdate && (
                   <Menu.Item leftSection={<IconPencil size={14} />} onClick={() => tree.onStartRename(folder)}>
                     Rename
@@ -205,5 +219,13 @@ export function FolderRow({ folder, depth }: IFolderRowProps) {
         )}
       </Table.Td>
     </Table.Tr>
+    <RevisionHistoryModal
+      opened={historyOpen}
+      onClose={() => setHistoryOpen(false)}
+      kind="asset_folder"
+      itemId={folder.id}
+      title={`History · folder ${folder.name}`}
+    />
+    </>
   );
 }

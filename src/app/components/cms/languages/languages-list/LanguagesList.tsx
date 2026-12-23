@@ -31,6 +31,7 @@ import {
     RestoreActionIcon,
 } from '../../shared/deleted-items';
 import { isMarkedDeleted } from '../../../../../utils/deleted.utils';
+import { HistoryActionIcon } from '../../../shared/history';
 import classes from './LanguagesList.module.css';
 
 const REASON_DEFAULT_NO_DELETE = 'The default language cannot be deleted';
@@ -44,6 +45,8 @@ interface ILanguagesListProps {
     onDeleteLanguage?: (languageId: number, languageName: string, languageLocale: string) => void;
     /** When true, Restore is drawn on marked rows (caller holds admin.language.update). */
     mayRestore?: boolean;
+    /** History of one language. The page passes this when the caller holds admin.language.read. */
+    onHistoryLanguage?: (language: ILanguage) => void;
 }
 
 export function LanguagesList({
@@ -53,6 +56,7 @@ export function LanguagesList({
     onEditLanguage,
     onDeleteLanguage,
     mayRestore = false,
+    onHistoryLanguage,
 }: ILanguagesListProps) {
     const restoreLanguage = useRestoreLanguage();
 
@@ -85,7 +89,7 @@ export function LanguagesList({
 
     const hasLanguages = languages && languages.length > 0;
     // Edit, delete and restore are drawn only when the page passes them (it does for admin.language.update).
-    const hasActions = onEditLanguage !== undefined || onDeleteLanguage !== undefined || mayRestore;
+    const hasActions = onEditLanguage !== undefined || onDeleteLanguage !== undefined || mayRestore || onHistoryLanguage !== undefined;
 
     return (
         <div className={tableStyles.tableWrapper}>
@@ -122,6 +126,12 @@ export function LanguagesList({
                                     {hasActions && <Table.Td className={tableStyles.tableCell}>
                                         {markedDeleted ? (
                                             <Group gap={2} wrap="nowrap" className={tableStyles.actionsCell}>
+                                                {onHistoryLanguage && (
+                                                    <HistoryActionIcon
+                                                        itemLabel={language.language}
+                                                        onOpen={() => onHistoryLanguage(language)}
+                                                    />
+                                                )}
                                                 {mayRestore && (
                                                     <RestoreActionIcon
                                                         itemLabel="language"
@@ -132,6 +142,12 @@ export function LanguagesList({
                                             </Group>
                                         ) : (
                                         <Group gap={2} wrap="nowrap" className={tableStyles.actionsCell}>
+                                            {onHistoryLanguage && (
+                                                <HistoryActionIcon
+                                                    itemLabel={language.language}
+                                                    onOpen={() => onHistoryLanguage(language)}
+                                                />
+                                            )}
                                             {onEditLanguage && <Tooltip label="Edit language" withArrow>
                                                 <ActionIcon
                                                     size="sm"

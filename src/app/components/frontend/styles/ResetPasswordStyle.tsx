@@ -56,12 +56,11 @@ const ResetPasswordStyle: React.FC<IResetPasswordStyleProps> = ({ style, stylePr
     const resetStyle = style as TResetPasswordStyleFields;
     const router = useRouter();
     // DB-driven routing (issue #30): the reset target comes from the resolved
-    // page's snake_case `route_params` (`/reset/{user_id}/{token}`), not from
+    // page's snake_case `route_params` (`/reset/{token}`), not from
     // parsing the URL. Plain `/reset` has no params -> "request a link" mode.
     const pageContent = usePageContentValue();
-    const userId = Number.parseInt(pageContent?.route_params?.user_id ?? '', 10) || 0;
     const token = pageContent?.route_params?.token ?? '';
-    const isSetMode = userId > 0 && token !== '';
+    const isSetMode = token !== '';
 
     // A reset link can be opened in a browser that already holds a session
     // (another account, or the same one). Sending an authenticated visitor to
@@ -146,7 +145,7 @@ const ResetPasswordStyle: React.FC<IResetPasswordStyleProps> = ({ style, stylePr
             // so showing it reveals nothing; any other error stays generic.
             const retryAfter = getRateLimitRetryAfter(err);
             if (retryAfter !== null) {
-                setLockoutMessage(formatRateLimitMessage(style.alert_rate_limited?.content, retryAfter));
+                setLockoutMessage(formatRateLimitMessage(style.alert_rate_limited?.content || t('web.reset_password_style.alert_rate_limited', { minutes: '{minutes}' }), retryAfter));
             } else {
                 setIsSubmitted(true);
             }
@@ -170,7 +169,7 @@ const ResetPasswordStyle: React.FC<IResetPasswordStyleProps> = ({ style, stylePr
 
         setSubmitting(true);
         try {
-            await AuthApi.resetPassword(userId, token, password);
+            await AuthApi.resetPassword(token, password);
             // Starts the countdown effect below; the token is now consumed so
             // revisiting this link would fail, hence we always navigate away.
             setResetDone(true);
@@ -206,7 +205,7 @@ const ResetPasswordStyle: React.FC<IResetPasswordStyleProps> = ({ style, stylePr
         );
     }
 
-    // Set-password form (came from the emailed /reset/{id}/{token} link)
+    // Set-password form (came from the emailed /reset/{token} link)
     if (isSetMode) {
         return cardShell(
             <form onSubmit={handleSetSubmit}>

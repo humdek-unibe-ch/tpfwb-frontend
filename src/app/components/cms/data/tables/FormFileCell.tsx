@@ -71,7 +71,7 @@ interface IFormFileCellProps {
 /** One file with View (new tab) and Download links, via the access-checked route. */
 function FormFileLinks({ recordId, fieldKey, path, index }: { recordId: number; fieldKey: string; path: string; index: number }) {
   const name = originalName(path);
-  const href = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.FORMS_FILE.route(recordId, fieldKey)}?index=${index}`;
+  const href = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.FORMS_FILE.route(String(recordId), fieldKey)}?index=${index}`;
   return (
     <Group gap={4} wrap="nowrap">
       <Text size="sm" truncate maw={260}>{name}</Text>
@@ -97,7 +97,7 @@ export function FormFileCell({ recordId, fieldKey, paths }: IFormFileCellProps) 
     return <FormFileLinks recordId={recordId} fieldKey={fieldKey} path={paths[0]} index={0} />;
   }
 
-  const zipHref = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.FORMS_FILE_ZIP.route(recordId, fieldKey)}`;
+  const zipHref = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.FORMS_FILE_ZIP.route(String(recordId), fieldKey)}`;
   return (
     <>
       <Button size="compact-sm" variant="light" leftSection={<IconFiles size={14} />} onClick={() => setOpened(true)}>

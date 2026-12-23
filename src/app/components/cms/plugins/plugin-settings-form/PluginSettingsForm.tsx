@@ -19,6 +19,9 @@ import {
 } from '@mantine/core';
 import type { IPluginSettingViewItem } from '@tpfwb/shared/plugin-sdk';
 import { usePluginSettings, useUpdatePluginSettings } from '../hooks/usePluginJobTypes';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
+import { useAuthUser } from '../../../../../hooks/useUserData';
+import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
 
 interface IPluginSettingsFormProps {
     pluginId: string;
@@ -36,6 +39,9 @@ export function PluginSettingsForm({ pluginId }: IPluginSettingsFormProps) {
     const [draft, setDraft] = useState<Record<string, TDraftValue>>({});
     const [clearedSecrets, setClearedSecrets] = useState<Record<string, boolean>>({});
     const [touched, setTouched] = useState<Record<string, boolean>>({});
+    const [historyOpen, setHistoryOpen] = useState(false);
+    const { permissionChecker } = useAuthUser();
+    const canManage = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PLUGINS_MANAGE) ?? false;
 
     const rows = items ?? [];
 
@@ -57,7 +63,25 @@ export function PluginSettingsForm({ pluginId }: IPluginSettingsFormProps) {
     }
 
     if (rows.length === 0) {
-        return <Text c="dimmed" size="sm">This plugin has no host-managed settings.</Text>;
+        return (
+            <Stack gap="md" data-testid="plugin-settings-form">
+                {canManage && (
+                    <Group>
+                        <HistoryActionIcon itemLabel={pluginId} onOpen={() => setHistoryOpen(true)} />
+                    </Group>
+                )}
+                <Text c="dimmed" size="sm">This plugin has no host-managed settings.</Text>
+                {canManage && (
+                    <RevisionHistoryModal
+                        opened={historyOpen}
+                        onClose={() => setHistoryOpen(false)}
+                        kind="plugin_settings"
+                        itemId={pluginId}
+                        title={`History · plugin settings ${pluginId}`}
+                    />
+                )}
+            </Stack>
+        );
     }
 
     const setField = (item: IPluginSettingViewItem, value: TDraftValue) => {
@@ -115,6 +139,11 @@ export function PluginSettingsForm({ pluginId }: IPluginSettingsFormProps) {
 
     return (
         <Stack gap="md" data-testid="plugin-settings-form">
+            {canManage && (
+                <Group>
+                    <HistoryActionIcon itemLabel={pluginId} onOpen={() => setHistoryOpen(true)} />
+                </Group>
+            )}
             {rows.map((item) => {
                 const overridden = item.overridden_by_env;
                 const label = item.label || item.key;
@@ -208,6 +237,15 @@ export function PluginSettingsForm({ pluginId }: IPluginSettingsFormProps) {
                     Save settings
                 </Button>
             </Group>
+            {canManage && (
+                <RevisionHistoryModal
+                    opened={historyOpen}
+                    onClose={() => setHistoryOpen(false)}
+                    kind="plugin_settings"
+                    itemId={pluginId}
+                    title={`History · plugin settings ${pluginId}`}
+                />
+            )}
         </Stack>
     );
 }

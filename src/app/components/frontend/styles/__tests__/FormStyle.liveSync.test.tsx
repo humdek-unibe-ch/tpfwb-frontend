@@ -17,7 +17,7 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
 }));
 vi.mock('@mantine/notifications', () => ({
-    notifications: { show: vi.fn() },
+    notifications: { show: vi.fn(), hide: vi.fn() },
 }));
 vi.mock('../../../../../hooks/usePageContentValue', () => ({
     usePageContentValue: () => ({ id: 1 }),
@@ -45,7 +45,7 @@ function recordForm(row: Record<string, unknown>): TFormStyle {
         style_name: 'form-record',
         btn_save_label: { content: 'Save' },
         btn_update_label: { content: 'Update' },
-        section_data: [{ record_id: 12, id_languages: 1, _version: 4, ...row }],
+        section_data: [{ record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', id_languages: 1, _version: 4, ...row }],
         children: [
             { id: 11, style_name: 'text-input', name: { content: 'name' }, label: { content: 'Name' } },
             { id: 12, style_name: 'text-input', name: { content: 'city' }, label: { content: 'City' } },
@@ -64,7 +64,7 @@ function translatableRecordForm(
         style_name: 'form-record',
         btn_save_label: { content: 'Save' },
         btn_update_label: { content: 'Update' },
-        section_data: [{ record_id: 12, id_languages: 1, _version: 4, ...row }],
+        section_data: [{ record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', id_languages: 1, _version: 4, ...row }],
         children: [
             {
                 id: 11,

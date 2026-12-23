@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, List, LoadingOverlay, Select, Stack, TextInput } from '@mantine/core';
+import { Alert, List, LoadingOverlay, Select, Stack, Text, TextInput } from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
 import classes from './ActionFormModal.module.css';
 import { useCreateAction, useActionDetails, useUpdateAction } from '../../../../../hooks/useActions';
@@ -32,6 +32,7 @@ import { ARMS_HIDDEN_EXPLANATION, ARMS_HIDDEN_TEXT, isApiErrorCode } from '../..
 import { useAllGroups } from '../../../../../hooks/useGroups';
 import { sanitizeActionConfigOnLoad } from '../action-config-builder/sanitize-config';
 import { NOTIFICATION_JOB_TYPES, newActionConfig, notificationTranslationBase, plainTextOf } from '../action-config-builder/config-keys';
+import { RECORD_TRIGGER_HELP_LINES } from '../action-config-builder/trigger-help';
 
 const GROUP_JOB_TYPES: readonly string[] = ['add_group', 'remove_group'];
 const REMINDER_JOB_TYPES: readonly string[] = ['notification_with_reminder', 'notification_with_reminder_for_diary'];
@@ -294,7 +295,21 @@ export function ActionFormModal({ opened, onClose, mode, actionId }: IActionForm
                 <TextInput label="Action name" placeholder="Enter action name" value={name} onChange={(e) => setName(e.currentTarget.value)} required size="sm" />
               </div>
               <div className={classes.gridCol4}>
-                <Select label="Trigger type" data={triggerData} value={selectedTriggerId} onChange={handleTriggerChange} placeholder="Select trigger" searchable required size="sm" />
+                <Select
+                  label="Trigger type"
+                  data={triggerData}
+                  value={selectedTriggerId}
+                  onChange={handleTriggerChange}
+                  placeholder="Select trigger"
+                  searchable
+                  required
+                  size="sm"
+                />
+                <Stack gap={2} mt={4}>
+                  {RECORD_TRIGGER_HELP_LINES.map((line) => (
+                    <Text key={line} size="xs" c="dimmed">{line}</Text>
+                  ))}
+                </Stack>
               </div>
               <div className={classes.gridCol4}>
                 <ActionTriggerFields

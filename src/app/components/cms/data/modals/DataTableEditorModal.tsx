@@ -20,8 +20,6 @@ import { ConfirmDeleteColumnsModal } from './ConfirmDeleteColumnsModal';
 import { ModalWrapper } from '../../../shared/common/CustomModal/CustomModal';
 import { ShowDeletedSwitch, DeletedBadge, DELETED_ROW_STYLE, RestoreActionIcon } from '../../shared/deleted-items';
 import { isMarkedDeleted } from '../../../../../utils/deleted.utils';
-import { useAuthUser } from '../../../../../hooks/useUserData';
-import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
 
 interface IDataTableEditorModalProps {
   open: boolean;
@@ -31,11 +29,12 @@ interface IDataTableEditorModalProps {
   displayName?: string;
   /** Whether the table label is admin-locked (provenance `manual`, issue #56). */
   locked?: boolean;
+  canRenameTable: boolean;
+  canRenameColumns: boolean;
+  canDeleteColumns: boolean;
 }
 
-export function DataTableEditorModal({ open, onClose, formId, tableName, displayName, locked = false }: IDataTableEditorModalProps) {
-  const { permissionChecker } = useAuthUser();
-  const canDeleteColumns = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_DATA_DELETE_COLUMNS) === true;
+export function DataTableEditorModal({ open, onClose, formId, tableName, displayName, locked = false, canRenameTable, canRenameColumns, canDeleteColumns }: IDataTableEditorModalProps) {
   const [showDeletedColumns, setShowDeletedColumns] = useState(false);
   // Load columns only when modal is opened
   const { data: columnsResp } = useTableColumns(open ? tableName : undefined as unknown as string, showDeletedColumns);
@@ -132,65 +131,69 @@ export function DataTableEditorModal({ open, onClose, formId, tableName, display
         title={`Manage ${displayName || tableName}`}
         size="80%"
         customActions={
-          <Button
-            leftSection={<IconTrash size={16} />}
-            color="red"
-            variant="light"
-            disabled={selectedColumns.length === 0}
-            onClick={() => setConfirmOpen(true)}
-          >
-            Delete Selected Columns
-          </Button>
+          canDeleteColumns ? (
+            <Button
+              leftSection={<IconTrash size={16} />}
+              color="red"
+              variant="light"
+              disabled={selectedColumns.length === 0}
+              onClick={() => setConfirmOpen(true)}
+            >
+              Delete Selected Columns
+            </Button>
+          ) : undefined
         }
         onCancel={onClose}
       >
         <Stack>
-          <div>
-            <Group gap="xs" mb={4}>
-              <Title order={5}>Table label</Title>
-              <Badge color={tableLocked ? 'orange' : 'gray'} variant="light" size="sm">
-                {tableLocked ? 'Locked (manual)' : 'Auto'}
-              </Badge>
-            </Group>
-            <Text size="xs" c="dimmed" mb="xs">
-              Rename the table&apos;s human label. A manual rename locks it so the form&apos;s
-              display name no longer overwrites it on save. Reset to follow the form again.
-            </Text>
-            <Group wrap="nowrap" gap="xs" align="flex-end">
-              <TextInput
-                style={{ flex: 1 }}
-                size="xs"
-                aria-label="Data table display label"
-                placeholder={tableName}
-                value={tableLabelDraft}
-                onChange={(e) => setTableLabelDraft(e.currentTarget.value)}
-              />
-              <Tooltip label="Save table label (locks it)">
-                <ActionIcon
-                  variant="light"
-                  aria-label="Save table label"
-                  loading={updateTableLabel.isPending}
-                  onClick={() => void handleSaveTableLabel()}
-                >
-                  <IconDeviceFloppy size={16} />
-                </ActionIcon>
-              </Tooltip>
-              <Tooltip label="Reset to auto (follow form display name)">
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-label="Reset table label to auto"
-                  disabled={!tableLocked}
-                  loading={updateTableLabel.isPending}
-                  onClick={() => void handleResetTableLabel()}
-                >
-                  <IconArrowBackUp size={16} />
-                </ActionIcon>
-              </Tooltip>
-            </Group>
-          </div>
+          {canRenameTable && (
+            <div>
+              <Group gap="xs" mb={4}>
+                <Title order={5}>Table label</Title>
+                <Badge color={tableLocked ? 'orange' : 'gray'} variant="light" size="sm">
+                  {tableLocked ? 'Locked (manual)' : 'Auto'}
+                </Badge>
+              </Group>
+              <Text size="xs" c="dimmed" mb="xs">
+                Rename the table&apos;s human label. A manual rename locks it so the form&apos;s
+                display name no longer overwrites it on save. Reset to follow the form again.
+              </Text>
+              <Group wrap="nowrap" gap="xs" align="flex-end">
+                <TextInput
+                  style={{ flex: 1 }}
+                  size="xs"
+                  aria-label="Data table display label"
+                  placeholder={tableName}
+                  value={tableLabelDraft}
+                  onChange={(e) => setTableLabelDraft(e.currentTarget.value)}
+                />
+                <Tooltip label="Save table label (locks it)">
+                  <ActionIcon
+                    variant="light"
+                    aria-label="Save table label"
+                    loading={updateTableLabel.isPending}
+                    onClick={() => void handleSaveTableLabel()}
+                  >
+                    <IconDeviceFloppy size={16} />
+                  </ActionIcon>
+                </Tooltip>
+                <Tooltip label="Reset to auto (follow form display name)">
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    aria-label="Reset table label to auto"
+                    disabled={!tableLocked}
+                    loading={updateTableLabel.isPending}
+                    onClick={() => void handleResetTableLabel()}
+                  >
+                    <IconArrowBackUp size={16} />
+                  </ActionIcon>
+                </Tooltip>
+              </Group>
+            </div>
+          )}
 
-          <Divider />
+          {canRenameTable && <Divider />}
 
           <div>
             <Group justify="space-between" mb="xs">
@@ -236,6 +239,7 @@ export function DataTableEditorModal({ open, onClose, formId, tableName, display
                       {col.locked ? 'Manual' : 'Auto'}
                     </Badge>
                     {!marked ? (
+                      canRenameColumns ? (
                       <>
                         <TextInput
                           style={{ flex: 1 }}
@@ -271,6 +275,9 @@ export function DataTableEditorModal({ open, onClose, formId, tableName, display
                           </ActionIcon>
                         </Tooltip>
                       </>
+                      ) : (
+                        <Text size="sm" style={{ flex: 1 }}>{col.displayName && col.displayName !== '' ? col.displayName : col.fieldKey}</Text>
+                      )
                     ) : (
                       canDeleteColumns &&
                       col.id !== null && (
@@ -294,17 +301,21 @@ export function DataTableEditorModal({ open, onClose, formId, tableName, display
             )}
           </div>
 
-          <Divider />
+          {canDeleteColumns && (
+            <>
+              <Divider />
 
-          <Title order={5}>Delete columns</Title>
-          <MultiSelect aria-label="Columns to delete"
-            data={columnOptions}
-            value={selectedColumns}
-            onChange={setSelectedColumns}
-            searchable
-            clearable
-            placeholder="Pick columns to delete"
-          />
+              <Title order={5}>Delete columns</Title>
+              <MultiSelect aria-label="Columns to delete"
+                data={columnOptions}
+                value={selectedColumns}
+                onChange={setSelectedColumns}
+                searchable
+                clearable
+                placeholder="Pick columns to delete"
+              />
+            </>
+          )}
         </Stack>
       </ModalWrapper>
       <ConfirmDeleteColumnsModal

@@ -9,21 +9,23 @@ import type {
     IFormListHistoricalFile,
     TFormListChange,
 } from '../../../../../shared';
-import { useSystemText } from '../../../../../hooks/useSystemText';
+import { useSystemText, type TSystemText } from '../../../../../hooks/useSystemText';
 import styles from './FormList.module.css';
 
-/** The language of a cell is worth naming only when it has one (id 0: a cell without a language). */
-function languageBadge(languageId: number) {
+/** The locale of a cell is worth naming only when it has one (id 0: a cell without a locale). */
+function languageBadge(languageId: number, t: TSystemText) {
     return languageId > 0
-        ? <Badge size="xs" variant="outline">language {languageId}</Badge>
+        ? <Badge size="xs" variant="outline">{t('web.form_list.language')} {languageId}</Badge>
         : null;
 }
 
-const CHANGE_WORDS: Record<TFormListChange['change'], string> = {
-    added: 'Added',
-    changed: 'Changed',
-    removed: 'Removed',
-};
+function changeWords(t: TSystemText): Record<TFormListChange['change'], string> {
+    return {
+        added: t('web.form_list.added'),
+        changed: t('web.form_list.changed'),
+        removed: t('web.form_list.removed'),
+    };
+}
 
 const IMAGE_NAME = /\.(jpe?g|png|gif|webp)$/i;
 
@@ -34,7 +36,7 @@ function looksLikeImage(file: IFormListHistoricalFile): boolean {
 function FileNames({ files, hrefOf }: { files: readonly IFormListHistoricalFile[]; hrefOf?: (file: IFormListHistoricalFile) => string }) {
     const t = useSystemText();
     if (files.length === 0) {
-        return <Text span c="dimmed">no file</Text>;
+        return <Text span c="dimmed">{t('web.form_list.no_file')}</Text>;
     }
     return (
         <Group gap="xs" wrap="wrap" align="center">
@@ -87,8 +89,9 @@ interface IFormListChangesProps {
  * viewer may not see; this draws what it sent.
  */
 export function FormListChanges({ changes, fileHref }: IFormListChangesProps) {
+    const t = useSystemText();
     if (changes.length === 0) {
-        return <Text c="dimmed" size="sm">Nothing changed.</Text>;
+        return <Text c="dimmed" size="sm">{t('web.form_list.nothing_changed')}</Text>;
     }
 
     return (
@@ -98,21 +101,21 @@ export function FormListChanges({ changes, fileHref }: IFormListChangesProps) {
                     <Group gap="xs" wrap="wrap">
                         <Text fw={600} size="sm" className={styles.changeValue}>{change.field_label ?? change.field_key}</Text>
                         <Badge size="xs" variant="light" color={change.change === 'removed' ? 'red' : (change.change === 'added' ? 'green' : 'blue')}>
-                            {CHANGE_WORDS[change.change]}
+                            {changeWords(t)[change.change]}
                         </Badge>
-                        {languageBadge(change.language_id)}
+                        {languageBadge(change.language_id, t)}
                     </Group>
                     {change.kind === 'file' ? (
                         <Stack gap={2} mt={4}>
                             <Group gap="xs" align="center" wrap="wrap">
-                                <Text size="sm">Before:</Text>
+                                <Text size="sm">{t('web.form_list.before')}</Text>
                                 <FileNames
                                     files={change.before_files}
                                     hrefOf={fileHref ? (file) => fileHref(change, file, 'before') : undefined}
                                 />
                             </Group>
                             <Group gap="xs" align="center" wrap="wrap">
-                                <Text size="sm">After:</Text>
+                                <Text size="sm">{t('web.form_list.after')}</Text>
                                 <FileNames
                                     files={change.after_files}
                                     hrefOf={fileHref ? (file) => fileHref(change, file, 'after') : undefined}
@@ -122,12 +125,12 @@ export function FormListChanges({ changes, fileHref }: IFormListChangesProps) {
                     ) : (
                         <Stack gap={2} mt={4}>
                             <Text size="sm" className={styles.changeValue}>
-                                Before: {change.before === null ? <Text span c="dimmed">empty</Text> : change.before}
+                                {t('web.form_list.before')} {change.before === null ? <Text span c="dimmed">{t('web.form_list.empty_2')}</Text> : (change.before_label ?? change.before)}
                             </Text>
                             <Text size="sm" className={styles.changeValue}>
-                                After: {change.after === null ? <Text span c="dimmed">empty</Text> : change.after}
+                                {t('web.form_list.after')} {change.after === null ? <Text span c="dimmed">{t('web.form_list.empty_2')}</Text> : (change.after_label ?? change.after)}
                             </Text>
-                            {change.truncated && <Text size="xs" c="dimmed">The value is shown shortened.</Text>}
+                            {change.truncated && <Text size="xs" c="dimmed">{t('web.form_list.value_shown_shortened')}</Text>}
                         </Stack>
                     )}
                 </li>

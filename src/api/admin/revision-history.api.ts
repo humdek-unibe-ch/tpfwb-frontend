@@ -6,7 +6,7 @@ import { permissionAwareApiClient } from '../base.api';
 import { API_CONFIG } from '../../config/api.config';
 import type { IRevisionHistoryData, IRevisionHistoryResponse } from '../../shared';
 import type { TRevisionHistoryKind } from '../../types/common/revision-history.types';
-import { isSingleRecordHistoryKind } from '../../utils/revision-history.utils';
+import { isSingleRecordHistoryKind, parseDataColumnHistoryId } from '../../utils/revision-history.utils';
 
 /**
  * One history route per kind of the journal. Most take the record's id; a menu takes its key; the menu settings,
@@ -24,6 +24,18 @@ const HISTORY_ENDPOINTS = {
     navigation_settings: API_CONFIG.ENDPOINTS.ADMIN_NAVIGATION_SETTINGS_HISTORY,
     global_values: API_CONFIG.ENDPOINTS.ADMIN_TEXTS_GLOBAL_HISTORY,
     system_texts: API_CONFIG.ENDPOINTS.ADMIN_TEXTS_SYSTEM_HISTORY,
+    language: API_CONFIG.ENDPOINTS.ADMIN_LANGUAGES_HISTORY,
+    cms_app: API_CONFIG.ENDPOINTS.ADMIN_CMS_APPS_HISTORY,
+    user: API_CONFIG.ENDPOINTS.ADMIN_USERS_HISTORY,
+    data_table: API_CONFIG.ENDPOINTS.ADMIN_DATA_TABLE_HISTORY,
+    data_column: API_CONFIG.ENDPOINTS.ADMIN_DATA_TABLE_COLUMN_HISTORY,
+    settings_page: API_CONFIG.ENDPOINTS.ADMIN_PAGES_SETTINGS_HISTORY,
+    asset_folder: API_CONFIG.ENDPOINTS.ADMIN_ASSET_FOLDERS_HISTORY,
+    plugin_settings: API_CONFIG.ENDPOINTS.ADMIN_PLUGIN_SETTINGS_HISTORY,
+    scheduler_settings: API_CONFIG.ENDPOINTS.ADMIN_SCHEDULED_JOBS_RUNNER_SETTINGS_HISTORY,
+    activity_settings: API_CONFIG.ENDPOINTS.ADMIN_ACTIVITY_SETTINGS_HISTORY,
+    registration_code: API_CONFIG.ENDPOINTS.ADMIN_REGISTRATION_CODES_HISTORY,
+    firebase_app: API_CONFIG.ENDPOINTS.ADMIN_PUSH_APPS_HISTORY,
 } satisfies Record<TRevisionHistoryKind, unknown>;
 
 /**
@@ -38,9 +50,13 @@ const HISTORY_ENDPOINTS = {
 export const AdminRevisionHistoryApi = {
     async list(kind: TRevisionHistoryKind, id: number | string | null, page = 1, pageSize = 20): Promise<IRevisionHistoryData> {
         const config = { params: { page, page_size: pageSize } };
+        const endpoint = HISTORY_ENDPOINTS[kind];
+        const column = kind === 'data_column' ? parseDataColumnHistoryId(id) : null;
         const response = isSingleRecordHistoryKind(kind) || id === null
-            ? await permissionAwareApiClient.get<IRevisionHistoryResponse>(HISTORY_ENDPOINTS[kind], config)
-            : await permissionAwareApiClient.get<IRevisionHistoryResponse>(HISTORY_ENDPOINTS[kind], id, config);
+            ? await permissionAwareApiClient.get<IRevisionHistoryResponse>(endpoint, config)
+            : column
+                ? await permissionAwareApiClient.get<IRevisionHistoryResponse>(endpoint, column.tableId, column.columnId, config)
+                : await permissionAwareApiClient.get<IRevisionHistoryResponse>(endpoint, id, config);
         return response.data.data;
     },
 };

@@ -2,10 +2,12 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useMemo, useState } from 'react';
 import { Box, Group, Input, SegmentedControl, Text, type BoxProps } from '@mantine/core';
 import { usePublicLanguages } from '../../../../../hooks/useLanguages';
 import { type ILanguage } from '../../../../../types/responses/admin/languages.types';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 /**
  * Props interface for LanguageTabsWrapper component
@@ -64,6 +66,7 @@ const LanguageTabsWrapper: React.FC<ILanguageTabsWrapperProps> = ({
     className,
     styleProps
 }) => {
+    const t = useSystemText();
     const { languages, isLoading } = usePublicLanguages();
 
     // Every language of the list is a real one: there is no language-independent row
@@ -143,11 +146,11 @@ const LanguageTabsWrapper: React.FC<ILanguageTabsWrapperProps> = ({
     }
 
     if (isLoading) {
-        return <Text>Loading languages...</Text>;
+        return <Text>{t('web.language_tabs_wrapper.loading_languages')}</Text>;
     }
 
     if (publicLanguages.length === 0) {
-        return <Text>No languages available</Text>;
+        return <Text>{t('web.language_tabs_wrapper.no_languages_available')}</Text>;
     }
 
     const localeSwitcher = (
@@ -160,7 +163,7 @@ const LanguageTabsWrapper: React.FC<ILanguageTabsWrapperProps> = ({
                 label: lang.locale.toUpperCase(),
                 value: lang.locale,
             }))}
-            aria-label="Content language"
+            aria-label={t('web.language_tabs_wrapper.content_language')}
         />
     );
 

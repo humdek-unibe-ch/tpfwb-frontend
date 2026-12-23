@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { type IBaseApiResponse } from "./common/response-envelope.types";
-import type { ILoginUser, ILoginSuccessData as SharedLoginSuccessData } from '@tpfwb/shared';
+import type { ILoginUser, ILoginSuccessData as SharedLoginSuccessData, ILogin2faRequired } from '@tpfwb/shared';
 
 /** The five fields `login.json` sends with the tokens (shared contract). */
 export type { ILoginUser };
@@ -14,12 +14,9 @@ export type IUser = ILoginUser;
 export type { ILoginSuccessData } from '@tpfwb/shared';
 export type ILoginSuccessResponse = IBaseApiResponse<SharedLoginSuccessData>;
 
-// 2FA Required
-export interface ITwoFactorRequiredData {
-    requires_2fa: boolean;
-    id_users: number;
-}
-export type ITwoFactorRequiredResponse = IBaseApiResponse<ITwoFactorRequiredData>;
+// 2FA Required — opaque challenge, never a user id (D313).
+export type ITwoFactorRequiredData = ILogin2faRequired;
+export type ITwoFactorRequiredResponse = IBaseApiResponse<ILogin2faRequired>;
 
 // 2FA Verify Success
 export type ITwoFactorVerifySuccessData = SharedLoginSuccessData;

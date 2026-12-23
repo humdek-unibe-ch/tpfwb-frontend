@@ -176,10 +176,11 @@ describe('SectionFieldPanels — platform-aware cards', () => {
             makeField('css', false, 'common'),
             makeField('css_mobile', false, 'common'),
             makeField('debug', false, 'common'),
+            makeField('track_clicks', false, 'common'),
         ];
         renderWithProviders(<SectionFieldPanels {...panelProps} fields={withSettings} styleName="button" />);
 
-        for (const name of ['condition', 'data_config', 'css', 'css_mobile', 'debug']) {
+        for (const name of ['condition', 'data_config', 'css', 'css_mobile', 'debug', 'track_clicks']) {
             expect(screen.queryByText(`field:${name}`)).not.toBeInTheDocument();
             expect(screen.queryByText(`content:${name}`)).not.toBeInTheDocument();
         }

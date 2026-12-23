@@ -68,7 +68,7 @@ jobs:
 
     services:
       mysql:
-        image: mysql:8.0
+        image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: tpfwb_test
@@ -103,7 +103,7 @@ jobs:
       # The harness inherits these; real env vars take precedence over the
       # backend `.env.test`, so they point Symfony at the GitHub services.
       APP_ENV: test
-      DATABASE_URL: mysql://root:root@127.0.0.1:3306/tpfwb_test?serverVersion=8.0
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/tpfwb_test?serverVersion=8.4
       REDIS_URL: redis://127.0.0.1:6379
       BASE_URL: http://127.0.0.1:3000
       NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
@@ -111,8 +111,6 @@ jobs:
       MERCURE_URL: http://127.0.0.1:3002/.well-known/mercure
       MERCURE_PUBLIC_URL: http://127.0.0.1:3002/.well-known/mercure
       MERCURE_JWT_SECRET: "!ChangeThisTestMercureHubJWTSecretKey!"
-      # Diagnostic run only (branch diag/golden-auth-events, F677): BFF diag lines in the log.
-      PREVIEW_DIAG: '1'
       # Harness knobs: GitHub `services` already provide DB/Redis/Mercure, and we
       # install Chromium with system deps below — so skip those harness steps.
       TPFWB_BACKEND_DIR: ${{ github.workspace }}/tpfwb-backend

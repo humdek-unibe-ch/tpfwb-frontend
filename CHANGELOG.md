@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- F52: the cache screen searches all users
+- F789: Needs attention links to a person only for staff who may open users
+- Changed: a second save of a one-record form shows `409 record_exists` and keeps the typed values; after a password change the site signs out and opens the sign-in page
+- F754: a form keeps one submission key, so a lost answer and a second Send store one record; the failed-save message goes away when the next save works
+- F751: after a password change the client signs out
+- F762: activity queued during a flush stays
+- F758: pages send nosniff, referrer, frame and `frame-ancestors` headers
+- F709: a plugin listener that throws no longer stops the page refresh
+- F764: choosing one participant exports that person's rows
+- F767: the export dialog starts with the screen's switches and names the ignored search
+- F768: export can leave out names
+- F51: two file buttons, shown records and all records
+- F769: the files zip follows the data screen's group scope
+- F665: Scheduled Jobs starts with the local day
+- F59: the clean-up toast reads `removed` and `detached`
+- Pins `@tpfwb/shared` 0.1.10; every text field an editor left empty takes a system text (forms, sign-in, code page, activation, about card)
+- The history of a list entry is drawn from system texts and labels and is cached per language (D341); the header account button and the form toasts are system texts
+- The profile is one column on a phone (F727)
+- The floating "Edit page" button is drawn only when the page answer says `can_edit`, and opens that page's keyword (F279)
+- The profile shows the account created day and the last login in the person's language and time zone (F724)
+- A reader of Participant activity has the page search and no "Tick all shown" / "Untick all shown" (F726)
+- Data source preview shows the first rows the page would read and asks for sample route values (D332); filters follow the column `valueType` (F721, F722)
+- Participant activity has its settings history; the activity log shows the server count, words for kind and client, and visible time in seconds (F716, F717)
+- Admin controls a person has no right to use are not drawn (D333)
+- Public styles draw a label's text, never its markup
 - Lists: a state the server rendered in another language than the account's is read again instead of staying on screen
 - Loop items: a new column keeps its values and texts when it gets its name; the name is fixed once it is saved
 - Export controls (CMS app content, page and section inspector, pages export / import window) are shown only to holders of `admin.page.export`; import and templates only with `admin.page.create`; the data browser no longer asks for option labels without the export right (F691)

@@ -22,6 +22,7 @@ import {
     usePreviewNavigation,
 } from '../../cms/live-preview/PreviewNavigationContext';
 import IconComponent from './IconComponent';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 interface IBurgerMenuClientProps {
     /** Server-resolved `web_header` menu for first paint. */
@@ -91,9 +92,10 @@ function BurgerNavTree({
 }
 
 /**
- * Small-viewport burger that opens a drawer with the resolved `web_header` menu tree.
+ * Small-viewport burger that opens a drawer with the resolved `web_header` tree.
  */
 export function BurgerMenuClient({ initialHeaderMenu = null }: IBurgerMenuClientProps) {
+    const t = useSystemText();
     const [opened, { toggle, close }] = useDisclosure(false);
     const isSmallViewport = useMediaQuery('(max-width: 62em)') ?? false;
     const pathname = usePathname();
@@ -124,11 +126,12 @@ export function BurgerMenuClient({ initialHeaderMenu = null }: IBurgerMenuClient
 
     return (
         <>
-            <Burger opened={opened} onClick={toggle} size="sm" hiddenFrom="md" aria-label="Open navigation menu" />
+            <Burger opened={opened} onClick={toggle} size="sm" hiddenFrom="md" aria-label={t('web.burger_menu_client.open_navigation_menu')} />
             <Drawer
                 opened={opened}
                 onClose={close}
-                title="Menu"
+                closeButtonProps={{ 'aria-label': t('web.form_list.close') }}
+                title={t('web.burger_menu_client.menu')}
                 position="right"
                 size="xs"
             >

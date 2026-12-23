@@ -61,12 +61,9 @@ import { deletedFilterFor, isMarkedDeleted } from '../../../../../utils/deleted.
 
 // Why a button is off. The first two are the server's own refusal texts, so a person
 // reads here what they would be told if they forced the call.
-const REASON_ROLE_NOT_HELD = 'You can only change or delete a role whose rights you all hold.';
 const REASON_ROLE_HAS_USERS = 'Cannot delete role with assigned users';
 const REASON_SUPERUSER_DELETE = 'Full-access role cannot be deleted';
 const REASON_SUPERUSER_GRANTS = 'Full-access role permissions cannot be modified';
-const REASON_NEEDS_UPDATE = 'Changing roles needs admin.role.update.';
-const REASON_NEEDS_DELETE = 'Deleting roles needs admin.role.delete.';
 
 interface IRolesListProps {
   onCreateRole?: () => void;
@@ -110,9 +107,7 @@ export function RolesList({
   // The members dialog reads the Users list.
   const { permissionChecker } = useAuthUser();
   const canViewMembers = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_USER_READ) ?? false;
-  // Only used to word the reason a button is off: whether a role may be changed or
-  // deleted comes from the role itself (`can_update`, `can_delete`).
-  const mayUpdateRoles = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_ROLE_UPDATE) ?? false;
+  // Whether a role may be changed or deleted comes from the role itself (`can_update`, `can_delete`).
   const mayDeleteRoles = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_ROLE_DELETE) ?? false;
   // "Create Role" is a write control: shown only to holders of its route right (rule 4.14).
   const mayCreateRoles = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_ROLE_CREATE) ?? false;
@@ -308,22 +303,20 @@ export function RolesList({
           // What the signed-in person may do with this role is sent with the role
           // (`can_update`, `can_delete`): the server knows whether they hold every right
           // the role carries. A missing flag counts as "no", so a button never guesses.
-          const updateBlocked = role.can_update !== true;
-          const deleteBlocked = role.can_delete !== true;
-          const editReason = updateBlocked
-            ? (mayUpdateRoles ? REASON_ROLE_NOT_HELD : REASON_NEEDS_UPDATE)
-            : null;
+          const showEdit = role.can_update === true;
           // The page, data table and group grants of a role are a change of the role.
-          const grantsReason = superuser ? REASON_SUPERUSER_GRANTS : editReason;
-          const deleteReason = !deleteBlocked
+          const grantsReason = superuser ? REASON_SUPERUSER_GRANTS : null;
+          const showGrants = superuser || role.can_update === true;
+          const showPluginGrants = showGrants;
+          const showDelete = mayDeleteRoles && (superuser || role.users_count > 0 || role.can_delete === true);
+          const deleteReason = !showDelete
             ? null
             : superuser
               ? REASON_SUPERUSER_DELETE
-              : role.users_count > 0
+              : role.users_count > 0 && role.can_delete !== true
                 ? REASON_ROLE_HAS_USERS
-                : !mayDeleteRoles
-                  ? REASON_NEEDS_DELETE
-                  : REASON_ROLE_NOT_HELD;
+                : null;
+          const hasMenuItems = canViewMembers || (showPluginGrants && pluginResourceTypes.length > 0) || showDelete;
 
           return (
             <Group gap={2} wrap="nowrap" className={tableStyles.actionsCell}>
@@ -331,68 +324,74 @@ export function RolesList({
                 <HistoryActionIcon itemLabel={role.name} onOpen={() => setHistoryOf({ id: role.id, name: role.name })} />
               )}
 
-              <Tooltip
-                withArrow
-                label={editReason ?? (superuser ? "Rename or edit description" : "Edit role")}
-              >
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="sm"
-                  aria-label={`Edit ${role.name}`}
-                  disabled={editReason !== null}
-                  onClick={() => editReason === null && onEditRole?.(role.id)}
+              {showEdit && (
+                <Tooltip
+                  withArrow
+                  label={superuser ? "Rename or edit description" : "Edit role"}
                 >
-                  <IconEdit size={16} />
-                </ActionIcon>
-              </Tooltip>
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    size="sm"
+                    aria-label={`Edit ${role.name}`}
+                    onClick={() => onEditRole?.(role.id)}
+                  >
+                    <IconEdit size={16} />
+                  </ActionIcon>
+                </Tooltip>
+              )}
 
               {/* Permission Management Buttons */}
-              <Tooltip label={grantsReason ?? "Manage Page Permissions"}>
-                <ActionIcon aria-label={grantsReason ?? "Manage Page Permissions"}
-                  variant="subtle"
-                  size="sm"
-                  color="blue"
-                  disabled={grantsReason !== null}
-                  onClick={() =>
-                    grantsReason === null &&
-                    onManagePagePermissions?.(role.id, role.name)
-                  }
-                >
-                  <IconFileText size={16} />
-                </ActionIcon>
-              </Tooltip>
+              {showGrants && (
+                <>
+                  <Tooltip label={grantsReason ?? "Manage Page Permissions"}>
+                    <ActionIcon aria-label={grantsReason ?? "Manage Page Permissions"}
+                      variant="subtle"
+                      size="sm"
+                      color="blue"
+                      disabled={grantsReason !== null}
+                      onClick={() =>
+                        grantsReason === null &&
+                        onManagePagePermissions?.(role.id, role.name)
+                      }
+                    >
+                      <IconFileText size={16} />
+                    </ActionIcon>
+                  </Tooltip>
 
-              <Tooltip label={grantsReason ?? "Manage Data Table Permissions"}>
-                <ActionIcon aria-label={grantsReason ?? "Manage Data Table Permissions"}
-                  variant="subtle"
-                  size="sm"
-                  color="green"
-                  disabled={grantsReason !== null}
-                  onClick={() =>
-                    grantsReason === null &&
-                    onManageDataTablePermissions?.(role.id, role.name)
-                  }
-                >
-                  <IconDatabase size={16} />
-                </ActionIcon>
-              </Tooltip>
+                  <Tooltip label={grantsReason ?? "Manage Data Table Permissions"}>
+                    <ActionIcon aria-label={grantsReason ?? "Manage Data Table Permissions"}
+                      variant="subtle"
+                      size="sm"
+                      color="green"
+                      disabled={grantsReason !== null}
+                      onClick={() =>
+                        grantsReason === null &&
+                        onManageDataTablePermissions?.(role.id, role.name)
+                      }
+                    >
+                      <IconDatabase size={16} />
+                    </ActionIcon>
+                  </Tooltip>
 
-              <Tooltip label={grantsReason ?? "Manage Group Permissions"}>
-                <ActionIcon aria-label={grantsReason ?? "Manage Group Permissions"}
-                  variant="subtle"
-                  size="sm"
-                  color="purple"
-                  disabled={grantsReason !== null}
-                  onClick={() =>
-                    grantsReason === null &&
-                    onManageGroupPermissions?.(role.id, role.name)
-                  }
-                >
-                  <IconUserCheck size={16} />
-                </ActionIcon>
-              </Tooltip>
+                  <Tooltip label={grantsReason ?? "Manage Group Permissions"}>
+                    <ActionIcon aria-label={grantsReason ?? "Manage Group Permissions"}
+                      variant="subtle"
+                      size="sm"
+                      color="purple"
+                      disabled={grantsReason !== null}
+                      onClick={() =>
+                        grantsReason === null &&
+                        onManageGroupPermissions?.(role.id, role.name)
+                      }
+                    >
+                      <IconUserCheck size={16} />
+                    </ActionIcon>
+                  </Tooltip>
+                </>
+              )}
 
+              {hasMenuItems && (
               <Menu shadow="md" width={260} position="bottom-end" withArrow>
                 <Menu.Target>
                   <ActionIcon variant="subtle" color="gray" size="sm" aria-label={`More actions for ${role.name}`}>
@@ -401,16 +400,17 @@ export function RolesList({
                 </Menu.Target>
 
                 <Menu.Dropdown>
-                  <Menu.Item
-                    leftSection={<IconUsers size={14} />}
-                    disabled={!canViewMembers}
-                    onClick={() =>
-                      setMembersOf({ id: role.id, name: role.name })
-                    }
-                  >
-                    View members
-                  </Menu.Item>
-                  {pluginResourceTypes.map(resourceType => (
+                  {canViewMembers && (
+                    <Menu.Item
+                      leftSection={<IconUsers size={14} />}
+                      onClick={() =>
+                        setMembersOf({ id: role.id, name: role.name })
+                      }
+                    >
+                      View members
+                    </Menu.Item>
+                  )}
+                  {showPluginGrants && pluginResourceTypes.map(resourceType => (
                     <Menu.Item
                       key={resourceType.code}
                       leftSection={<IconPuzzle size={14} />}
@@ -423,20 +423,23 @@ export function RolesList({
                       {resourceType.label} permissions
                     </Menu.Item>
                   ))}
-                  <Menu.Divider />
-                  <Menu.Item
-                    leftSection={<IconTrash size={14} />}
-                    color="red"
-                    disabled={deleteReason !== null}
-                    onClick={() =>
-                      deleteReason === null &&
-                      onDeleteRole?.(role.id, role.name)
-                    }
-                  >
-                    {deleteReason ?? "Delete Role"}
-                  </Menu.Item>
+                  {showDelete && (canViewMembers || (showPluginGrants && pluginResourceTypes.length > 0)) && <Menu.Divider />}
+                  {showDelete && (
+                    <Menu.Item
+                      leftSection={<IconTrash size={14} />}
+                      color="red"
+                      disabled={deleteReason !== null}
+                      onClick={() =>
+                        deleteReason === null &&
+                        onDeleteRole?.(role.id, role.name)
+                      }
+                    >
+                      {deleteReason ?? "Delete Role"}
+                    </Menu.Item>
+                  )}
                 </Menu.Dropdown>
               </Menu>
+              )}
             </Group>
           );
         },
@@ -452,7 +455,6 @@ export function RolesList({
       pluginResourceTypes,
       canViewMembers,
       canReadRoles,
-      mayUpdateRoles,
       mayDeleteRoles,
       restoreRole,
     ],

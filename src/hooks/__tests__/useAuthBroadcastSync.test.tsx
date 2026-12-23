@@ -81,7 +81,8 @@ describe('useAuthBroadcastSync', () => {
 
         expect(client.getQueriesData({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_ALL })).toEqual([]);
         expect(client.getQueriesData({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FORM_LIST_HISTORY_ALL })).toEqual([]);
-        expect(client.getQueryData(['unrelated'])).toBe('keep');
+        expect(client.getQueryData(['unrelated'])).toBeUndefined();
+        expect(client.getQueryCache().getAll()).toHaveLength(0);
     });
 
     it('drops them when another tab signs in too, since another account may now be the one in use', () => {

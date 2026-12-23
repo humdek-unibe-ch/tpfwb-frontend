@@ -45,17 +45,20 @@ const FULL_DOC_REMOVED: NonNullable<ICleanUserDataResult['removed']> = {
     action_trigger_logs: 5,
     action_assignments: 1,
     attention_items: 0,
-    data_revisions: 4,
-    data_revision_changes: 11,
-    data_revision_values: 8,
-    data_revision_actor_links: 1,
+    revisions: 4,
+    revision_changes: 11,
+    revision_values: 8,
     data_cells: 18,
     data_rows: 7,
     user_navigation_state: 1,
-    transactions: 42,
-    data_access_audits: 9,
     api_request_logs: 120,
     form_files: 5,
+};
+
+const FULL_DOC_DETACHED: NonNullable<ICleanUserDataResult['detached']> = {
+    transactions: 42,
+    data_access_audits: 9,
+    revision_actor_links: 1,
 };
 
 describe('useCleanUserData', () => {
@@ -68,7 +71,7 @@ describe('useCleanUserData', () => {
     });
 
     it('reports erased, detached and redacted groups for the full doc example', async () => {
-        const { message } = await cleanWith({ cleaned: true, removed: FULL_DOC_REMOVED });
+        const { message } = await cleanWith({ cleaned: true, removed: FULL_DOC_REMOVED, detached: FULL_DOC_DETACHED });
 
         expect(message).toContain('Erased 7 data records');
         expect(message).toContain('18 data fields');
@@ -92,7 +95,10 @@ describe('useCleanUserData', () => {
         const allZero = Object.fromEntries(
             Object.keys(FULL_DOC_REMOVED).map((key) => [key, 0]),
         ) as NonNullable<ICleanUserDataResult['removed']>;
-        const { message } = await cleanWith({ cleaned: true, removed: allZero });
+        const detachedZero = Object.fromEntries(
+            Object.keys(FULL_DOC_DETACHED).map((key) => [key, 0]),
+        ) as NonNullable<ICleanUserDataResult['detached']>;
+        const { message } = await cleanWith({ cleaned: true, removed: allZero, detached: detachedZero });
         expect(message).toBe('This user had no data to remove. The account is unchanged.');
     });
 
@@ -103,6 +109,8 @@ describe('useCleanUserData', () => {
                 data_rows: 2,
                 form_files: 5,
                 api_request_logs: 1,
+            },
+            detached: {
                 data_access_audits: 9,
             },
         });
@@ -126,7 +134,8 @@ describe('useCleanUserData', () => {
     it('omits zero counts instead of reporting "0 data records"', async () => {
         const { message } = await cleanWith({
             cleaned: true,
-            removed: { transactions: 1, data_rows: 0 },
+            removed: { data_rows: 0 },
+            detached: { transactions: 1 },
         });
 
         expect(message).toContain('1 activity entry');
@@ -139,7 +148,7 @@ describe('useCleanUserData', () => {
     });
 
     it('refetches the users list and the cleaned user so the Activity column drops', async () => {
-        const { invalidate } = await cleanWith({ cleaned: true, removed: { transactions: 5 } });
+        const { invalidate } = await cleanWith({ cleaned: true, detached: { transactions: 5 } });
 
         expect(invalidate).toHaveBeenCalledWith({ queryKey: USER_QUERY_KEYS.lists() });
         expect(invalidate).toHaveBeenCalledWith({ queryKey: USER_QUERY_KEYS.detail(7) });

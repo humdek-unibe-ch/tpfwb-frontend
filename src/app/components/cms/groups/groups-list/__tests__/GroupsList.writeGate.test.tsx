@@ -15,7 +15,7 @@ const group = {
     id: 7,
     name: 'qa_access_group',
     description: null,
-    add_to_new_pages: false,
+    add_to_new_pages: false, track_activity: false,
     requires_2fa: false,
     users_count: 0,
     acls: [],
@@ -50,15 +50,13 @@ describe('GroupsList write controls follow the rights of their routes', () => {
     });
 
     it('shows no create, edit or delete control to a read-only person', async () => {
-        const user = userEvent.setup();
         renderWithProviders(<GroupsList />);
 
         expect(await screen.findByText('qa_access_group')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Create Group' })).not.toBeInTheDocument();
         expect(screen.queryByLabelText(/^Edit /)).not.toBeInTheDocument();
-
-        await user.click(screen.getByLabelText(/^More actions for /));
-        expect(await screen.findByText('View members')).toBeInTheDocument();
+        expect(screen.queryByLabelText(/^More actions for /)).not.toBeInTheDocument();
+        expect(screen.queryByText('View members')).not.toBeInTheDocument();
         expect(screen.queryByText('Delete group')).not.toBeInTheDocument();
     });
 
@@ -82,7 +80,6 @@ describe('GroupsList write controls follow the rights of their routes', () => {
     });
 
     it('hides Edit and Delete on a group the person may only view, although the route rights are held', async () => {
-        const user = userEvent.setup();
         state.held = new Set(['admin.access', 'admin.group.read', 'admin.group.update', 'admin.group.delete']);
         state.canUpdate = false;
         state.canDelete = false;
@@ -90,8 +87,8 @@ describe('GroupsList write controls follow the rights of their routes', () => {
 
         expect(await screen.findByText('qa_access_group')).toBeInTheDocument();
         expect(screen.queryByLabelText(/^Edit /)).not.toBeInTheDocument();
-        await user.click(screen.getByLabelText(/^More actions for /));
-        expect(await screen.findByText('View members')).toBeInTheDocument();
+        expect(screen.queryByLabelText(/^More actions for /)).not.toBeInTheDocument();
+        expect(screen.queryByText('View members')).not.toBeInTheDocument();
         expect(screen.queryByText('Delete group')).not.toBeInTheDocument();
     });
 });

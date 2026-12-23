@@ -30,6 +30,7 @@ import { DeleteCmsAppModal } from './DeleteCmsAppModal';
 import { EmptyState } from '../../shared/common/EmptyState';
 import { adminTableClasses as tableStyles } from '../shared/admin-table';
 import { ShowDeletedSwitch, DeletedBadge, DELETED_ROW_STYLE, RestoreActionIcon } from '../shared/deleted-items';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../shared/history';
 import type { ICmsAppListItem } from '../../../../types/requests/admin/cms-app.types';
 
 export function CmsAppsPage() {
@@ -52,6 +53,7 @@ export function CmsAppsPage() {
         name: string;
         slug: string;
     } | null>(null);
+    const [historyApp, setHistoryApp] = useState<{ id: number; name: string } | null>(null);
 
     const restoreApp = (app: ICmsAppListItem) => {
         setRestoringId(app.id);
@@ -144,6 +146,12 @@ export function CmsAppsPage() {
                                     </Table.Td>
                                     <Table.Td className={tableStyles.tableCell}>
                                         <Group gap={2} wrap="nowrap" justify="flex-end" className={tableStyles.actionsCell}>
+                                            {canRead && (
+                                                <HistoryActionIcon
+                                                    itemLabel={app.name}
+                                                    onOpen={() => setHistoryApp({ id: app.id, name: app.name })}
+                                                />
+                                            )}
                                             {!marked && app.public_list_keyword && (
                                                 <Tooltip label="Live preview (public list)">
                                                     <ActionIcon
@@ -213,6 +221,15 @@ export function CmsAppsPage() {
                     appId={deleteTarget.id}
                     appName={deleteTarget.name}
                     appSlug={deleteTarget.slug}
+                />
+            )}
+            {historyApp && (
+                <RevisionHistoryModal
+                    opened
+                    onClose={() => setHistoryApp(null)}
+                    kind="cms_app"
+                    itemId={historyApp.id}
+                    title={`History · CMS app ${historyApp.name}`}
                 />
             )}
         </Stack>

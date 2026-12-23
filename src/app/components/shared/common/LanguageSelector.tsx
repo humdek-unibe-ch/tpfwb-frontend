@@ -10,8 +10,10 @@ import { useLanguageContext } from '../../contexts/LanguageContext';
 import { useAuth } from '../../../../hooks/useAuth';
 import { useUpdateLanguagePreferenceMutation } from '../../../../hooks/mutations/useUpdateLanguagePreferenceMutation';
 import { useCallback } from 'react';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 export function LanguageSelector() {
+    const t = useSystemText();
     const { user } = useAuth();
     const {
         currentLanguageId,
@@ -65,7 +67,7 @@ export function LanguageSelector() {
             <Menu.Target>
                 <UnstyledButton
                     disabled={isUpdating}
-                    aria-label={`Select language (current: ${currentLanguage.language})`}
+                    aria-label={t('web.language_selector.select_language_current', { language: currentLanguage.language })}
                 >
                     <Group gap={6} wrap="nowrap">
                         <Text size="sm" fw={500}>{currentShort}</Text>

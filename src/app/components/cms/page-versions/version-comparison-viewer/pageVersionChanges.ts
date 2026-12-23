@@ -129,7 +129,7 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
     modal_height: 'Modal height',
 };
 
-const CODE_FIELD_TYPES = new Set(['code', 'json', 'condition', 'data-config', 'fields-map', 'entry-filter', 'css', 'select-css']);
+const CODE_FIELD_TYPES = new Set(['code', 'json', 'condition', 'data-config', 'fields-map', 'css', 'select-css']);
 const YES_NO_FIELD_TYPES = new Set(['checkbox']);
 const MAX_TEXT = 500;
 

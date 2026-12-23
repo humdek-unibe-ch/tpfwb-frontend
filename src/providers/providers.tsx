@@ -59,6 +59,7 @@ import { getQueryClient } from './query-client';
 
 import { ImpersonationBanner } from '../app/components/shared/common/ImpersonationBanner';
 import { ColorSchemePersist } from '../app/components/shared/common/ColorSchemePersist';
+import { ActivityProvider } from './ActivityProvider';
 
 function RefineWrapper({
     children,
@@ -89,13 +90,9 @@ function RefineWrapper({
     // waiting for the next 401). Scoped to one browser; never crosses devices.
     useAuthBroadcastSync();
 
-    // Real-time push from Symfony for the admin plugin manager
-    // (`/plugins/events` SSE proxied through the BFF). On plugin
-    // lifecycle / operation-progress events we invalidate the
-    // `admin-plugins`, `admin-plugin-operations`, and `plugins-manifest`
-    // React Query caches so the UI reacts to background workers without
-    // polling. Users without `admin.plugins.manage` receive zero topics
-    // and the BFF returns 204, so the hook is free for non-admins.
+    // Plugin lifecycle / progress on the same `/api/auth/events` stream
+    // (D318): no second EventSource. Invalidates admin plugin caches when
+    // `plugin-state` or `plugin-operation-progress` arrives.
     useAdminPluginsRealtime();
 
     // Important: do NOT block rendering on `isLoading`. The navigation query
@@ -199,9 +196,11 @@ function ClientProviders({
                             initialLanguages={initialLanguages}
                         >
                             <PreviewModeProvider initialPreviewMode={initialPreviewMode}>
-                                <PluginsProvider>
-                                    <RefineWrapper queryClient={queryClient}>{children}</RefineWrapper>
-                                </PluginsProvider>
+                                <ActivityProvider>
+                                    <PluginsProvider>
+                                        <RefineWrapper queryClient={queryClient}>{children}</RefineWrapper>
+                                    </PluginsProvider>
+                                </ActivityProvider>
                             </PreviewModeProvider>
                         </LanguageProvider>
                     </MantineProvider>

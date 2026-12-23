@@ -54,6 +54,7 @@ import {
 import { IMPERSONATE_COOKIE } from '../../config/cookie-names';
 import { REFERRER_HOST_HEADER, externalReferrerHost } from '../../utils/referrer-host.utils';
 import { PAGE_VIEW_HEADER, PAGE_VIEW_HEADER_VALUE } from '../../utils/page-view.utils';
+import { navigationAuthScopeFromUserId } from '../../utils/navigation-query.utils';
 import { buildPagesResolvePath, pageFromPayload, type ISystemTextsResponse } from '@tpfwb/shared';
 import type { IGetPageResponse, IPageContent, ILanguage, INavigationPayload } from '../../shared';
 
@@ -205,15 +206,20 @@ export function unwrapSsrList(raw: unknown): unknown[] {
 
 /**
  * Extract the page node from a `/pages/by-keyword` envelope. The payload is
- * `{ data: { page, sync } }`; the live-sync block travels with the page
- * (`pageFromPayload`). Older shapes returned the page directly under `data`,
- * so we fall back to `data` itself (matching the previous inline
- * `envelope?.data?.page ?? envelope?.data ?? null`).
+ * `{ data: { page, sync, activity } }`; the live-sync and activity blocks travel
+ * with the page (`pageFromPayload` + activity attach). Older shapes returned the
+ * page directly under `data`, so we fall back to `data` itself.
  */
 export function extractSsrPage(envelope: IGetPageResponse | null): IPageContent | null {
     const data = envelope?.data;
     if (!data) return null;
-    return pageFromPayload(data) ?? (data as unknown as IPageContent) ?? null;
+    const page = pageFromPayload(data) ?? (data as unknown as IPageContent) ?? null;
+    if (!page) return null;
+    const activity = (data as { activity?: unknown }).activity;
+    if (activity && typeof activity === 'object') {
+        return { ...page, activity } as IPageContent;
+    }
+    return page;
 }
 
 /**
@@ -344,7 +350,7 @@ export const getPluginManifestSSR = cache(async (): Promise<unknown> => {
  *
  * Authenticated-only — anonymous SSR requests get a `null` envelope.
  * Was `getAdminLookupsSSR()` calling `/admin/lookups` until the route
- * was demoted to `/lookups` in Symfony migration Version20260508160000.
+ * was demoted to `/lookups`.
  */
 export async function getSystemLookupsSSR(): Promise<unknown> {
     return fetchJson(`/lookups`);
@@ -423,8 +429,8 @@ export const resolveSsrNavigationAuthScope = cache(async (): Promise<string> => 
         return 'guest';
     }
     const userData = await getAuthMeSSR();
-    const userId = (userData as { data?: { id?: number } } | null)?.data?.id;
-    return typeof userId === 'number' ? `user:${userId}` : 'guest';
+    const userId = (userData as { data?: { id?: string } } | null)?.data?.id;
+    return navigationAuthScopeFromUserId(userId);
 });
 
 /**

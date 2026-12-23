@@ -7,7 +7,7 @@ import { SegmentedControl, Input } from '@mantine/core';
 import { type ISegmentedControlStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
 import { resolveOptions } from '@tpfwb/shared';
 
 /**
@@ -108,7 +108,7 @@ const SegmentedControlStyle: React.FC<ISegmentedControlStyleProps> = ({ style, s
     if (label || description) {
         return (
             <Input.Wrapper
-                label={label}
+                label={label ? renderRichInline(label) : label}
                 description={parse(sanitizeHtmlForParsing(description))}
                 required={isRequired}
                 {...styleProps} className={cssClass}

@@ -23,7 +23,7 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
 }));
 vi.mock('@mantine/notifications', () => ({
-    notifications: { show: vi.fn() },
+    notifications: { show: vi.fn(), hide: vi.fn() },
 }));
 vi.mock('../../../../../hooks/usePageContentValue', () => ({
     usePageContentValue: () => ({ id: 42 }),
@@ -107,8 +107,8 @@ function statusFromSent(sent: FormData | { form_data?: Record<string, unknown> }
 
 describe('FormStyle status with file inputs (F173)', () => {
     beforeEach(() => {
-        submitFormMock.mockReset().mockResolvedValue({ data: { record_id: 1, version: 1 } });
-        updateFormMock.mockReset().mockResolvedValue({ data: { record_id: 1, version: 2 } });
+        submitFormMock.mockReset().mockResolvedValue({ data: { record_id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', version: 1 } });
+        updateFormMock.mockReset().mockResolvedValue({ data: { record_id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', version: 2 } });
     });
 
     it('create: sends status=draft together with a single image and multiple attachments', async () => {
@@ -154,7 +154,7 @@ describe('FormStyle status with file inputs (F173)', () => {
     it('update: sends status together with a replacement image', async () => {
         const user = userEvent.setup();
         const listForm: IFormListFormContext = {
-            recordId: 7,
+            recordId: '8e701b5d-4f92-40cd-be76-5b12af907d74',
             prefill: { title: 'Hello', status: 'draft' },
             expectedVersion: 3,
             onSaved: vi.fn(),
@@ -174,10 +174,11 @@ describe('FormStyle status with file inputs (F173)', () => {
         );
 
         // The list's single row object becomes one prefill row on the
-        // row without a language (id_languages null).
+        // row without a language (id_languages null). Prefill rows carry the
+        // public id as `record_id`.
         expect(vi.mocked(parseFormRecordPrefill)).toHaveBeenCalledWith(
             expect.objectContaining({
-                section_data: [{ record_id: 7, id_languages: null, title: 'Hello', status: 'draft' }],
+                section_data: [{ record_id: '8e701b5d-4f92-40cd-be76-5b12af907d74', id_languages: null, title: 'Hello', status: 'draft' }],
             }),
         );
 
@@ -197,7 +198,57 @@ describe('FormStyle status with file inputs (F173)', () => {
         expect(sent).toBeInstanceOf(FormData);
         expect(statusFromSent(sent)).toBe('draft');
         expect((sent.getAll('image') as File[]).map((f) => f.name)).toContain('cover.png');
-        expect(JSON.parse(String(sent.get('update_based_on')))).toEqual({ record_id: 7 });
+        expect(JSON.parse(String(sent.get('update_based_on')))).toEqual({ record_id: '8e701b5d-4f92-40cd-be76-5b12af907d74' });
         expect(String(sent.get('expected_version'))).toBe('3');
+    });
+
+    it('update: prefills file cells from form_values rows whose record_id is a public id', async () => {
+        const listForm: IFormListFormContext = {
+            recordId: '8e701b5d-4f92-40cd-be76-5b12af907d74',
+            prefill: [{
+                record_id: '8e701b5d-4f92-40cd-be76-5b12af907d74',
+                id_languages: null,
+                title: 'Hello',
+                status: 'published',
+                image: {
+                    files: [{
+                        index: 0,
+                        name: 'cover-a.png',
+                        mime: 'image/png',
+                        size: 12,
+                        url: '/lists/1/records/8e701b5d-4f92-40cd-be76-5b12af907d74/files/image?page_id=3&index=0',
+                    }],
+                },
+            }],
+            expectedVersion: 3,
+            onSaved: vi.fn(),
+            onStale: vi.fn(),
+            onCancel: vi.fn(),
+            registerDirtyCheck: vi.fn(),
+            onBehalfParticipant: null,
+            setOnBehalfParticipant: vi.fn(),
+            onBehalfChooseAgain: false,
+            requestOnBehalfChooseAgain: vi.fn(),
+            clearOnBehalfChooseAgain: vi.fn(),
+        };
+        renderWithProviders(
+            <FormListFormProvider value={listForm}>
+                <FormStyle style={newsLikeForm} styleProps={{}} cssClass="" />
+            </FormListFormProvider>,
+        );
+
+        expect(await screen.findByTestId('file-input-existing')).toBeInTheDocument();
+        expect(screen.getByText('cover-a.png')).toBeInTheDocument();
+        expect(vi.mocked(parseFormRecordPrefill)).toHaveBeenCalledWith(
+            expect.objectContaining({
+                section_data: [expect.objectContaining({
+                    record_id: '8e701b5d-4f92-40cd-be76-5b12af907d74',
+                })],
+            }),
+        );
+        const sectionData = vi.mocked(parseFormRecordPrefill).mock.calls[0]![0] as {
+            section_data: Array<Record<string, unknown>>;
+        };
+        expect(sectionData.section_data[0]).not.toHaveProperty('public_id');
     });
 });

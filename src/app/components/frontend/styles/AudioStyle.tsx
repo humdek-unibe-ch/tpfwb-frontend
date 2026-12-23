@@ -2,9 +2,12 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
+
 import React from 'react';
 import { Box } from '@mantine/core';
 import { type IAudioStyle } from '../../../../types/common/styles.types';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 /**
  * Props interface for IAudioStyle component
@@ -16,6 +19,7 @@ interface IAudioStyleProps {
 }
 
 const AudioStyle: React.FC<IAudioStyleProps> = ({ style, cssClass }) => {
+    const t = useSystemText();
     // Get audio sources - handle both array and JSON string formats
     let sources: Array<{ source?: string; src?: string; type?: string }> = [];
     try {
@@ -53,7 +57,7 @@ const AudioStyle: React.FC<IAudioStyleProps> = ({ style, cssClass }) => {
                         type={source.type} 
                     />
                 ))}
-                Your browser does not support the audio element.
+                {t('web.audio.browser_does_not_support')}
             </audio>
         </Box>
     );

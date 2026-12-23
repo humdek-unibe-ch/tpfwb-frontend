@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useCallback, useRef } from 'react';
 import { Box, Card, Title, TextInput, Button, Group, Alert, Text, LoadingOverlay } from '@mantine/core';
 import { IconCheck, IconX } from '@tabler/icons-react';
@@ -11,6 +12,8 @@ import { usePageContentValue } from '../../../../hooks/usePageContentValue';
 import { useRouter } from 'next/navigation';
 import { useValidateTokenMutation, useCompleteValidationMutation, useTokenValidation } from '../../../../hooks/mutations/useValidationMutations';
 import { getApiErrorText } from '../../../../utils/mutation-error-handler';
+import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 /**
  * Props interface for IValidateStyle component
@@ -22,6 +25,7 @@ interface IValidateStyleProps {
 }
 
 const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     const router = useRouter();
     const pageContent = usePageContentValue();
     const [formKey, _setFormKey] = useState(0);
@@ -40,48 +44,47 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
     const [passwordError, setPasswordError] = useState<string>('');
     const [redirectCountdown, setRedirectCountdown] = useState(3);
 
-    // DB-driven routing (issue #30): userId + token come from the resolved
-    // page's snake_case `route_params` (`/validate/{user_id}/{token}`), not from
+    // DB-driven routing (issue #30): the token comes from the resolved
+    // page's snake_case `route_params` (`/validate/{token}`), not from
     // re-parsing the URL. Works for any public path the CMS maps to this page.
-    const userId = Number.parseInt(pageContent?.route_params?.user_id ?? '', 10) || 0;
     const token = pageContent?.route_params?.token ?? '';
 
     // Token validation hooks
-    const { data: tokenValidation, isLoading: isValidatingToken, error: tokenValidationError } = useTokenValidation(userId, token);
+    const { data: tokenValidation, isLoading: isValidatingToken, error: tokenValidationError } = useTokenValidation(token);
     const _validateTokenMutation = useValidateTokenMutation();
     const completeValidationMutation = useCompleteValidationMutation();
 
     // Extract form configuration from style
-    const title = style.title?.content;
-    const subtitle = style.subtitle?.content;
-    const labelName = style.label_name?.content || 'Name';
-    const labelPw = style.label_pw?.content || 'Password';
-    const labelPwConfirm = style.label_pw_confirm?.content || 'Confirm Password';
-    const labelActivate = style.label_activate?.content || 'Activate';
-    const alertFail = style.alert_fail?.content || 'Validation failed';
-    const alertSuccess = style.alert_success?.content || 'Validation successful';
-    const namePlaceholder = style.name_placeholder?.content;
+    const title = style.title?.content || t('web.validate.title');
+    const subtitle = style.subtitle?.content || t('web.validate.subtitle');
+    const labelName = style.label_name?.content || t('web.validate.name');
+    const labelPw = style.label_pw?.content || t('web.login_style.label_password');
+    const labelPwConfirm = style.label_pw_confirm?.content || t('web.validate.confirm_password');
+    const labelActivate = style.label_activate?.content || t('web.validate.activate');
+    const alertFail = style.alert_fail?.content || t('web.validate.validation_failed');
+    const alertSuccess = style.alert_success?.content || t('web.validate.validation_successful');
+    const namePlaceholder = style.name_placeholder?.content || t('web.validate.name_placeholder');
     const nameDescription = style.name_description?.content;
-    const pwPlaceholder = style.pw_placeholder?.content;
-    const anonymousUserNameDescription = style.anonymous_user_name_description?.content;
+    const pwPlaceholder = style.pw_placeholder?.content || t('web.validate.password_placeholder');
+    const anonymousUserNameDescription = style.anonymous_user_name_description?.content || t('web.validate.name_visible');
 
     // Activation lifecycle status text users see after the registration email
     // (CMS-managed; fall back to the previous hardcoded English copy). The
     // dynamically typed `fields` bag fallback is narrowed to a string.
-    const loadingTitle = style.loading_title?.content ?? (style.fields?.loading_title?.content as string | undefined) ?? 'Validating Link';
-    const loadingText = style.loading_text?.content ?? (style.fields?.loading_text?.content as string | undefined) ?? 'Please wait while we validate your account activation link...';
-    const errorTitle = style.error_title?.content ?? (style.fields?.error_title?.content as string | undefined) ?? 'Invalid Validation Link';
-    const errorHeading = style.error_heading?.content ?? (style.fields?.error_heading?.content as string | undefined) ?? 'Account validation failed';
-    const errorText = style.error_text?.content ?? (style.fields?.error_text?.content as string | undefined) ?? 'This validation link is invalid or has expired. Please request a new validation email.';
-    const successTitle = style.success_title?.content ?? (style.fields?.success_title?.content as string | undefined) ?? 'Success';
-    const redirectText = style.redirect_text?.content ?? (style.fields?.redirect_text?.content as string | undefined) ?? 'Redirecting to login in {seconds}s...';
+    const loadingTitle = style.loading_title?.content || (style.fields?.loading_title?.content as string | undefined) || t('web.validate.validating_link');
+    const loadingText = style.loading_text?.content || (style.fields?.loading_text?.content as string | undefined) || t('web.validate.please_wait_while_we');
+    const errorTitle = style.error_title?.content || (style.fields?.error_title?.content as string | undefined) || t('web.validate.invalid_validation_link');
+    const errorHeading = style.error_heading?.content || (style.fields?.error_heading?.content as string | undefined) || t('web.validate.account_validation_failed');
+    const errorText = style.error_text?.content || (style.fields?.error_text?.content as string | undefined) || t('web.validate.validation_link_invalid_has');
+    const successTitle = style.success_title?.content || (style.fields?.success_title?.content as string | undefined) || t('web.form_style.alert_success_title');
+    const redirectText = style.redirect_text?.content || (style.fields?.redirect_text?.content as string | undefined) || t('web.validate.redirecting_login_s', { seconds: redirectCountdown });
 
     // Form configuration fields
     const _formName = style.name?.content || 'validate_form';
     const alertSuccessConfig = style.alert_success?.content || alertSuccess;
     const cancelUrl = style.btn_cancel_url?.content;
-    const saveLabel = style.label_save?.content || 'Save';
-    const cancelLabel = style.label_cancel?.content || 'Cancel';
+    const saveLabel = style.label_save?.content || t('web.form_style.save');
+    const cancelLabel = style.label_cancel?.content || t('web.form_list.cancel');
 
     // Button styling
     const buttonSize = style.buttons_size?.content || 'sm';
@@ -127,13 +130,13 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
         requiredFields.forEach((field) => {
             const input = field as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
             if (!input.value.trim()) {
-                const label = input.getAttribute('placeholder') || input.name || 'Field';
+                const label = input.getAttribute('placeholder') || input.name || t('web.form_style.field');
                 missingFields.push(label);
             }
         });
 
         if (missingFields.length > 0) {
-            return `Please fill in the following required fields: ${missingFields.join(', ')}`;
+            return t('web.form_style.missing_required', { fields: missingFields.join(', ') });
         }
 
         // Additional validation for email fields
@@ -143,16 +146,16 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
         emailFields.forEach((field) => {
             const input = field as HTMLInputElement;
             if (input.value && !input.checkValidity()) {
-                const label = input.getAttribute('placeholder') || input.name || 'Email';
+                const label = input.getAttribute('placeholder') || input.name || t('web.validate.email');
                 invalidEmails.push(label);
             }
         });
 
         if (invalidEmails.length > 0) {
-            return `Please enter valid email addresses for: ${invalidEmails.join(', ')}`;
+            return t('web.form_style.invalid_emails', { fields: invalidEmails.join(', ') });
         }
 
-        // Password matching validation
+        // Matching of the two secret fields
         const passwordField = formElement.querySelector('input[name="password"]') as HTMLInputElement;
         const passwordConfirmField = formElement.querySelector('input[name="passwordConfirm"]') as HTMLInputElement;
 
@@ -161,12 +164,12 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
             const passwordConfirm = passwordConfirmField.value;
 
             if (password && passwordConfirm && password !== passwordConfirm) {
-                return 'Passwords do not match. Please make sure both password fields contain the same value.';
+                return t('web.validate.passwords_do_not_match');
             }
         }
 
         return null;
-    }, []);
+    }, [t]);
 
     const handleSubmit = useCallback(async (e: React.FormEvent) => {
         e.preventDefault();
@@ -180,8 +183,8 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
             return;
         }
 
-        if (!userId || !token) {
-            setSubmitError('Invalid validation link. Missing user ID or token.');
+        if (!token) {
+            setSubmitError(t('web.validate.invalid_validation_link_missing'));
             return;
         }
 
@@ -230,7 +233,6 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
 
             // Use complete validation endpoint
             await completeValidationMutation.mutateAsync({
-                userId,
                 token,
                 data: validationData
             });
@@ -254,7 +256,7 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
             // Prefer validation field errors from the backend envelope
             const err = error as { response?: { data?: { validation?: { errors?: string[] } } } };
             const validationErrors = err?.response?.data?.validation?.errors;
-            let errorMessage = 'Failed to complete validation. Please try again.';
+            let errorMessage = t('web.validate.failed_complete_validation_please');
             if (validationErrors && validationErrors.length > 0) {
                 errorMessage = validationErrors.join('\n');
             } else {
@@ -267,12 +269,12 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
         }
     }, [
         validateForm,
-        userId,
         token,
         sectionId,
         formData,
         completeValidationMutation,
-        router
+        router,
+        t
     ]);
 
     const handleInputChange = (field: string, value: string) => {
@@ -288,7 +290,7 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
             const newFormData = { ...formData, [field]: value };
             if (newFormData.password && newFormData.passwordConfirm) {
                 if (newFormData.password !== newFormData.passwordConfirm) {
-                    setPasswordError('Passwords do not match');
+                    setPasswordError(t('web.validate.passwords_do_not_match_2'));
                 } else {
                     setPasswordError('');
                 }
@@ -373,7 +375,7 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
                 >
                     {title && (
                         <Title order={2} mb="md">
-                            {title}
+                            {renderRichInline(title)}
                         </Title>
                     )}
 
@@ -417,7 +419,7 @@ const ValidateStyle: React.FC<IValidateStyleProps> = ({ style, styleProps, cssCl
                             <TextInput
                                 label={labelName}
                                 placeholder={namePlaceholder}
-                                description={nameDescription || anonymousUserNameDescription}
+                                description={nameDescription ? renderRichInline(nameDescription) : (anonymousUserNameDescription ? renderRichInline(anonymousUserNameDescription) : undefined)}
                                 value={formData.name}
                                 onChange={(e) => handleInputChange('name', e.target.value)}
                                 required

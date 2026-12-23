@@ -6,6 +6,7 @@ import React from 'react';
 import { Progress, Tooltip } from '@mantine/core';
 import { type IProgressSectionStyle } from '../../../../../../types/common/styles.types';
 import BasicStyle from '../../BasicStyle';
+import { renderRichInline } from '../../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for ProgressSectionStyle component
@@ -54,7 +55,7 @@ const ProgressSectionStyle: React.FC<IProgressSectionStyleProps> = ({ style, sty
             animated={animated}
             {...styleProps} className={cssClass}
         >
-            {label && <Progress.Label>{label}</Progress.Label>}
+            {label && <Progress.Label>{renderRichInline(label)}</Progress.Label>}
             {children}
         </Progress.Section>
     );
@@ -63,7 +64,7 @@ const ProgressSectionStyle: React.FC<IProgressSectionStyleProps> = ({ style, sty
     if (tooltipLabel && tooltipLabel.trim()) {
         return (
             <Tooltip
-                label={tooltipLabel}
+                label={renderRichInline(tooltipLabel)}
                 position={tooltipPosition as React.ComponentProps<typeof Tooltip>['position']}
             >
                 {sectionContent}

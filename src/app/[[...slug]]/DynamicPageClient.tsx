@@ -29,12 +29,17 @@ import { type TStyle } from '../../types/common/styles.types';
 import { PageContextProvider } from '../components/contexts/PageContext';
 import { PageModalProvider } from '../components/contexts/PageModalContext';
 import { PageContentRenderer } from '../components';
+import { AdminEditCornerButton } from '../components/shared/auth/AdminEditCornerButton';
 import { BranchNavigation } from '../components/frontend/navigation/BranchNavigation';
 import {
     resolveHolderRedirectPath,
     resolveWebStartupPath,
     type INavigationPayload,
 } from '../../shared';
+import { activityPageJob, useActivitySessionReady } from '../../providers/ActivityProvider';
+import { getActivitySession } from '../../utils/activity/activitySession';
+import type { TPageWithActivity } from '../../api/page.api';
+import { useSystemText } from '../../hooks/useSystemText';
 
 interface IDynamicPageClientProps {
     keyword: string;
@@ -78,6 +83,7 @@ export default function DynamicPageClient({
     routeParams,
     initialNavigation = null,
 }: IDynamicPageClientProps) {
+    const t = useSystemText();
     const { currentLanguageId } = useLanguageContext();
     const { isPreviewMode } = usePreviewMode();
     const router = useRouter();
@@ -196,6 +202,27 @@ export default function DynamicPageClient({
         router.replace(target);
     }, [navigation, pageContent, hasSections, pageId, path, router]);
 
+    const pageActivity = (pageContent as TPageWithActivity | null | undefined)?.activity;
+    const activityPageRef = pageActivity?.page_ref;
+    const activityTrack = pageActivity?.track === true;
+    const activitySessionReady = useActivitySessionReady();
+
+    useEffect(() => {
+        const session = getActivitySession();
+        if (!activitySessionReady || !session || !pageContent) {
+            return undefined;
+        }
+        session.showPage({
+            pageId: pageContent.id,
+            pageRef: activityPageRef ?? '',
+            track: activityTrack,
+            job: activityPageJob(),
+        });
+        return () => {
+            session.leavePage();
+        };
+    }, [activitySessionReady, pageContent, activityPageRef, activityTrack]);
+
     // SSR `generateMetadata()` paints the correct tab title on first load.
     // After that, language switches refresh the content via React Query but
     // leave the server-rendered `<title>` / description untouched — this
@@ -221,7 +248,7 @@ export default function DynamicPageClient({
             <Container size="md">
                 <Center h="50vh">
                     <Text size="lg" c="dimmed">
-                        No content found
+                        {t('web.dynamic_page_client.no_content_found')}
                     </Text>
                 </Center>
             </Container>
@@ -266,6 +293,8 @@ export default function DynamicPageClient({
         </PageModalProvider>
     );
 
+    const editButton = <AdminEditCornerButton page={isPlaceholderData ? null : pageContent} />;
+
     // `open_in_modal`: render the page content inside a STANDARDIZED modal
     // overlay (same header for every page modal). The author controls only the
     // box size via `modal_width` / `modal_height` (default 80%, capped at 90%
@@ -273,30 +302,41 @@ export default function DynamicPageClient({
     // return to the previous page. Web-only — mobile renders a normal screen.
     if (isModal) {
         return (
-            <PageModal
-                title={stripHtmlTags(pageContent.title ?? '')}
-                width={pageContent.modal_width}
-                height={pageContent.modal_height}
-                onClose={closeModal}
-                dataLanguageChanging={isLanguageChanging}
-            >
-                {rendered}
-            </PageModal>
+            <>
+                <PageModal
+                    title={stripHtmlTags(pageContent.title ?? '')}
+                    width={pageContent.modal_width}
+                    height={pageContent.modal_height}
+                    onClose={closeModal}
+                    dataLanguageChanging={isLanguageChanging}
+                >
+                    {rendered}
+                </PageModal>
+                {editButton}
+            </>
         );
     }
 
     if (isHeadless) {
         return (
-            <div
-                className={`min-h-screen w-full page-content-transition ${
-                    isContentUpdating ? 'page-content-loading' : ''
-                }`}
-                data-language-changing={isLanguageChanging}
-            >
-                {rendered}
-            </div>
+            <>
+                <div
+                    className={`min-h-screen w-full page-content-transition ${
+                        isContentUpdating ? 'page-content-loading' : ''
+                    }`}
+                    data-language-changing={isLanguageChanging}
+                >
+                    {rendered}
+                </div>
+                {editButton}
+            </>
         );
     }
 
-    return <div data-language-changing={isLanguageChanging}>{rendered}</div>;
+    return (
+        <>
+            <div data-language-changing={isLanguageChanging}>{rendered}</div>
+            {editButton}
+        </>
+    );
 }

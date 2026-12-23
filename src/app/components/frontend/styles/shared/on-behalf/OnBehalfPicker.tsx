@@ -119,8 +119,7 @@ export function OnBehalfPicker({
                 onParticipantChange(null);
                 return;
             }
-            const id = Number(value);
-            const item = accumulated.find((row) => row.id === id);
+            const item = accumulated.find((row) => row.id === value);
             if (item !== undefined) {
                 onParticipantChange({ userId: item.id, label: item.label });
             }
@@ -164,11 +163,11 @@ export function OnBehalfPicker({
                     <Combobox.Search
                         value={search}
                         onChange={handleSearchChange}
-                        aria-label={`${t('web.on_behalf.label')} search`}
+                        aria-label={t('web.on_behalf.search', { label: t('web.on_behalf.label') })}
                     />
                     <Text size="xs" c="dimmed" px="sm" py={4} aria-live="polite">
                         {query.isLoading && page === 1
-                            ? 'Loading…'
+                            ? t('web.on_behalf.loading')
                             : total === 0
                               ? t('web.on_behalf.empty')
                               : t('web.on_behalf.result_count', { shown: shownCount, total })}

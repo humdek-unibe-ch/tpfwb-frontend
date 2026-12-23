@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useCallback, useRef, useEffect, useImperativeHandle, forwardRef, useMemo } from 'react';
 import { FileInput, Text, Alert, Box, rem, Paper, Group, Button, Stack, Badge, Image, Anchor } from '@mantine/core';
 import { asFilesCell, type IFormFileFieldOp, type IFormListFileValue } from '@tpfwb/shared';
@@ -15,6 +16,8 @@ import { FormListApi } from '../../../../../../api/frontend/form-list.api';
 import { castMantineRadius, castMantineSize } from '../../../../../../utils/style-field-extractor';
 import { debug } from '../../../../../../utils/debug-logger';
 import DOMPurify from 'isomorphic-dompurify';
+import { renderRichInline } from '../../../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../../../hooks/useSystemText';
 
 /**
  * Props interface for FileInputStyle component
@@ -60,6 +63,7 @@ export interface IFileInputStyleRef {
  * @returns {JSX.Element | null} Rendered Mantine FileInput or null if Mantine styling disabled
  */
 const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ style, styleProps, cssClass }, ref) => {
+    const t = useSystemText();
     // State for file validation errors
     const [validationError, setValidationError] = useState<string | null>(null);
     // State for selected files (important for form submission) - keeping original File objects
@@ -82,7 +86,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
     const placeholder =
        DOMPurify.sanitize(style.placeholder?.content ?? "", {
          ALLOWED_TAGS: [],
-       }) || "Select files";
+       }) || t('web.file_input.select_files');
     const multiple = style.web_file_input_multiple?.content === '1';
     const accept = style.web_file_input_accept?.content;
     const clearable = style.web_file_input_clearable?.content === '1';
@@ -135,7 +139,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
 
         // Check file count limit
         if (maxFiles && files.length > maxFiles) {
-            return `Too many files selected. Maximum allowed: ${maxFiles}`;
+            return t('web.file_input.too_many_files_selected', { max: maxFiles });
         }
 
         // Check file size limits
@@ -143,7 +147,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
             const oversizedFiles = files.filter(file => file.size > maxSize);
             if (oversizedFiles.length > 0) {
                 const maxSizeMB = (maxSize / (1024 * 1024)).toFixed(1);
-                return `File(s) too large. Maximum size allowed: ${maxSizeMB} MB`;
+                return t('web.file_input.file_s_too_large', { max: maxSizeMB });
             }
         }
 
@@ -170,12 +174,12 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
             });
 
             if (invalidFiles.length > 0) {
-                return `Invalid file type(s). Accepted types: ${accept}`;
+                return t('web.file_input.invalid_file_type_s', { types: accept });
             }
         }
 
         return null; // All validations passed
-    }, [maxSize, maxFiles, accept]);
+    }, [maxSize, maxFiles, accept, t]);
 
     // Helper function to check if a file is already selected
     const isFileAlreadySelected = useCallback((file: File, existingFiles: File[]): boolean => {
@@ -190,7 +194,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
     const handleFileChange = useCallback((payload: File[] | null) => {
         const newFiles = payload || [];
 
-        // Remove duplicates and files that are already selected
+        // Drop duplicates and files that are already selected
         const uniqueNewFiles = newFiles.filter(file => !isFileAlreadySelected(file, selectedFiles));
 
         // Combine with existing files if multiple is enabled
@@ -207,7 +211,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
         if (error) {
             // Show error notification
             notifications.show({
-                title: 'File Validation Error',
+                title: t('web.file_input.file_validation_error'),
                 message: error,
                 color: 'red',
                 icon: <IconX size={16} />,
@@ -216,11 +220,11 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
             // Show success notification only for newly added files
             const fileNames = uniqueNewFiles.map(f => f.name).join(', ');
             const message = multiple
-                ? `${uniqueNewFiles.length} file(s) added: ${fileNames}`
-                : `File selected: ${fileNames}`;
+                ? t('web.file_input.file_s_added', { names: fileNames, count: uniqueNewFiles.length })
+                : t('web.file_input.file_selected', { names: fileNames });
 
             notifications.show({
-                title: 'Files Added',
+                title: t('web.file_input.files_added'),
                 message,
                 color: 'green',
                 icon: <IconCheck size={16} />,
@@ -229,22 +233,22 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
         } else if (newFiles.length > 0) {
             // Show warning for duplicate files
             notifications.show({
-                title: 'Duplicate Files',
-                message: 'Some selected files are already in the list',
+                title: t('web.file_input.duplicate_files'),
+                message: t('web.file_input.some_selected_files_already'),
                 color: 'yellow',
                 icon: <IconAlertTriangle size={16} />,
                 autoClose: 3000,
             });
         }
-    }, [validateFiles, multiple, selectedFiles, isFileAlreadySelected]);
+    }, [validateFiles, multiple, selectedFiles, isFileAlreadySelected, t]);
 
-    // Remove individual file
+    // Drop one picked file
     const removeFile = useCallback((index: number) => {
         const newFiles = selectedFiles.filter((_, i) => i !== index);
         setSelectedFiles(newFiles); // Directly update state to trigger useEffect
     }, [selectedFiles]);
 
-    // Clear all newly picked files
+    // Empty the newly picked files
     const clearAllFiles = useCallback(() => {
         setSelectedFiles([]);
     }, []);
@@ -371,9 +375,9 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                 const errors = rejectedFiles.map(rejection =>
                     rejection.errors.map((error) => error.message).join(', ')
                 ).join('; ');
-                setValidationError(`Rejected files: ${errors}`);
+                setValidationError(t('web.file_input.rejected_files', { errors: errors }));
                 notifications.show({
-                    title: 'File Upload Error',
+                    title: t('web.file_input.file_upload_error'),
                     message: errors,
                     color: 'red',
                     icon: <IconX size={16} />,
@@ -418,21 +422,21 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                         <IconUpload size={32} style={{ color: isDragOver ? 'var(--mantine-color-blue-6)' : 'var(--mantine-color-dimmed)', marginBottom: rem(8) }} />
                         <Text size="sm" c={isDragOver ? 'blue' : 'dimmed'}>
                             {isDragActive
-                                ? 'Drop files here...'
+                                ? t('web.file_input.drop_files_here')
                                 : selectedFiles.length > 0
-                                    ? `${selectedFiles.length} file(s) selected - drag more or click to add`
-                                    : `Drag and drop files here, or click to select`
+                                    ? t('web.file_input.file_s_selected_drag', { count: selectedFiles.length })
+                                    : t('web.file_input.drag_drop_files_here')
                             }
                         </Text>
-                        {label && <Text size="sm" fw={500} mt="xs">{label}</Text>}
+                        {label && <Text size="sm" fw={500} mt="xs">{renderRichInline(label)}</Text>}
                         {description && <Text size="xs" c="dimmed" mt="xs">{description}</Text>}
-                        {isRequired && <Text size="xs" c="red" mt="xs">* Required</Text>}
+                        {isRequired && <Text size="xs" c="red" mt="xs">{t('web.file_input.required')}</Text>}
                     </Box>
 
                     {keptExisting.length > 0 && (
                         <Paper withBorder p="md" data-testid="file-input-existing">
                             <Group justify="space-between" mb="sm">
-                                <Text size="sm" fw={500}>Current file{keptExisting.length === 1 ? '' : 's'} ({keptExisting.length})</Text>
+                                <Text size="sm" fw={500}>{keptExisting.length === 1 ? t('web.file_input.current_file') : t('web.file_input.current_files')} ({keptExisting.length})</Text>
                                 <Button
                                     variant="subtle"
                                     size="xs"
@@ -441,7 +445,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                                     onClick={removeAllExisting}
                                     disabled={disabled}
                                 >
-                                    Remove
+                                    {t('web.file_input.remove')}
                                 </Button>
                             </Group>
                             <Stack gap="xs">
@@ -477,7 +481,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                                                     color="red"
                                                     onClick={() => removeExistingFile(file.index)}
                                                     disabled={disabled}
-                                                    aria-label={`Remove ${file.name}`}
+                                                    aria-label={t('web.file_input.remove_2', { name: file.name })}
                                                 >
                                                     <IconTrash size={14} />
                                                 </Button>
@@ -486,16 +490,16 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                                     );
                                 })}
                             </Stack>
-                            <Text size="xs" c="dimmed" mt="xs">{multiple ? 'Pick files to add, or remove current ones.' : 'Pick a file to replace, or remove the current one.'}</Text>
+                            <Text size="xs" c="dimmed" mt="xs">{multiple ? t('web.file_input.pick_files_add_remove') : t('web.file_input.pick_file_replace_remove')}</Text>
                         </Paper>
                     )}
 
-                    {/* Selected Files List */}
+                    {/* Files chosen in this form */}
                     {selectedFiles.length > 0 && (
                         <Paper withBorder p="md">
                             <Group justify="space-between" mb="sm">
                                 <Text size="sm" fw={500}>
-                                    Selected Files ({selectedFiles.length})
+                                    {t('web.file_input.selected_files')} ({selectedFiles.length})
                                 </Text>
                                 {clearable && (
                                     <Button
@@ -506,7 +510,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                                         onClick={clearAllFiles}
                                         disabled={disabled}
                                     >
-                                        Clear All
+                                        {t('web.file_input.clear_all')}
                                     </Button>
                                 )}
                             </Group>
@@ -524,7 +528,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                                                             {formatFileSize(file.size)}
                                                         </Badge>
                                                         <Badge size="xs" variant="outline">
-                                                            {file.type || 'Unknown'}
+                                                            {file.type || t('web.file_input.unknown')}
                                                         </Badge>
                                                     </Group>
                                                 </div>
@@ -555,7 +559,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                         <Alert
                             variant="light"
                             color="red"
-                            title="Validation Error"
+                            title={t('web.file_input.validation_error')}
                             icon={<IconAlertTriangle size={16} />}
                         >
                             <Text size="sm">{validationError}</Text>
@@ -572,7 +576,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
             <Stack gap="md">
                 <FileInput
                     name={name}
-                    label={label}
+                    label={label ? renderRichInline(label) : label}
                     description={description}
                     required={isRequired}
                     placeholder={placeholder}
@@ -594,7 +598,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                 {keptExisting.length > 0 && (
                         <Paper withBorder p="md" data-testid="file-input-existing">
                             <Group justify="space-between" mb="sm">
-                                <Text size="sm" fw={500}>Current file{keptExisting.length === 1 ? '' : 's'} ({keptExisting.length})</Text>
+                                <Text size="sm" fw={500}>{keptExisting.length === 1 ? t('web.file_input.current_file') : t('web.file_input.current_files')} ({keptExisting.length})</Text>
                                 <Button
                                     variant="subtle"
                                     size="xs"
@@ -603,7 +607,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                                     onClick={removeAllExisting}
                                     disabled={disabled}
                                 >
-                                    Remove
+                                    {t('web.file_input.remove')}
                                 </Button>
                             </Group>
                             <Stack gap="xs">
@@ -639,7 +643,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                                                     color="red"
                                                     onClick={() => removeExistingFile(file.index)}
                                                     disabled={disabled}
-                                                    aria-label={`Remove ${file.name}`}
+                                                    aria-label={t('web.file_input.remove_2', { name: file.name })}
                                                 >
                                                     <IconTrash size={14} />
                                                 </Button>
@@ -648,16 +652,16 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                                     );
                                 })}
                             </Stack>
-                            <Text size="xs" c="dimmed" mt="xs">{multiple ? 'Pick files to add, or remove current ones.' : 'Pick a file to replace, or remove the current one.'}</Text>
+                            <Text size="xs" c="dimmed" mt="xs">{multiple ? t('web.file_input.pick_files_add_remove') : t('web.file_input.pick_file_replace_remove')}</Text>
                         </Paper>
                     )}
 
-                                    {/* Selected Files Display for Standard Input */}
+                                    {/* Files chosen for the standard input */}
                 {selectedFiles.length > 0 && (
                     <Paper withBorder p="sm">
                         <Group justify="space-between" mb="xs">
                             <Text size="xs" fw={500}>
-                                Selected Files ({selectedFiles.length})
+                                {t('web.file_input.selected_files')} ({selectedFiles.length})
                             </Text>
                             {clearable && (
                                 <Button
@@ -668,7 +672,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                                     onClick={clearAllFiles}
                                     disabled={disabled}
                                 >
-                                    Clear
+                                    {t('web.file_input.clear')}
                                 </Button>
                             )}
                         </Group>
@@ -704,7 +708,7 @@ const FileInputStyle = forwardRef<IFileInputStyleRef, IFileInputStyleProps>(({ s
                     <Alert
                         variant="light"
                         color="red"
-                        title="Validation Error"
+                        title={t('web.file_input.validation_error')}
                         icon={<IconAlertTriangle size={16} />}
                     >
                         <Text size="sm">{validationError}</Text>

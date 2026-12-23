@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-12 (Languages screen: delete marks, restore needs `admin.language.update`, task `2026-12-11-database-fixes` P5); 2026-12-08 (group ACL response shape now built by backend `AdminGroupPageAccessService`, task `2026-12-08-architecture-cleanup` review); 2026-12-07.
+Last verified: 2026-12-21 (plugin page guard when the manifest is unreadable); 2026-12-12 (Languages screen: delete marks, restore needs `admin.language.update`, task `2026-12-11-database-fixes` P5); 2026-12-08 (group ACL response shape now built by backend `AdminGroupPageAccessService`, task `2026-12-08-architecture-cleanup` review); 2026-12-07.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Permission Architecture
@@ -145,7 +145,7 @@ sidebar link and a directly typed URL always resolve to the same decision.
 | `/admin/cache` | `admin.cache.read` |
 | `/admin/preview/[[...slug]]` | `admin.mobile_preview.read` |
 | `/admin/plugins`, `/admin/plugins/[id]` | any of `admin.plugins.manage` / `.execute` / `.purge` |
-| `/admin/plugins-host/[pluginId]/[slug]` | `admin.access` plus the permission the plugin declares for that page in its manifest (`adminPages[].permission`), checked on the server by `requirePluginAdminPageAccess` in `src/app/_lib/plugin-admin-page-guard.ts`; the nav entry uses the same permission. An unknown plugin or slug keeps only `admin.access` and the host shows its not-found state |
+| `/admin/plugins-host/[pluginId]/[slug]` | `admin.access` plus the permission the plugin declares for that page in its manifest (`adminPages[].permission`), checked on the server by `requirePluginAdminPageAccess` in `src/app/_lib/plugin-admin-page-guard.ts`; the nav entry uses the same permission. An unknown plugin or slug keeps only `admin.access` and the host shows its not-found state. When `GET /plugins/manifest` cannot be read (`null`) and the session was read (`requireAdminAccessSSR` returns a non-empty permission list), the guard redirects to `/no-access`: the page's permission is unknown. During a backend outage (`requireAdminAccessSSR` returns `[]`) the page keeps the decided fail-open of the other admin guards |
 
 ### Write controls follow the route's right
 

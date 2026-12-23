@@ -2,9 +2,9 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import type { IUserData, IUserRole, IUserGroup } from '@tpfwb/shared';
+import type { IUserData, IUserRole, IUserGroup, IUserActivity } from '@tpfwb/shared';
 
-export type { IUserData, IUserRole, IUserGroup };
+export type { IUserData, IUserRole, IUserGroup, IUserActivity };
 
 /**
  * User data response structure from /auth/user-data endpoint.
@@ -30,7 +30,8 @@ export interface IUserDataResponse {
  * This replaces the JWT-based user data
  */
 export interface IAuthUser {
-    id: number;
+    /** The person's public id (UUID v4). */
+    id: string;
     email: string;
     name: string;
     user_name: string | null;
@@ -58,6 +59,12 @@ export interface IAuthUser {
     timezoneLookupCode: string | null;
     /** User's timezone display value */
     timezoneLookupValue: string | null;
+    /** When the account was created, UTC (ISO 8601 with Z), or null when missing. */
+    createdAt: string | null;
+    /** The last completed sign-in, UTC, or null when there was none. */
+    lastLogin: string | null;
+    /** Participant activity policy from user-data (D321). */
+    activity: IUserActivity | null;
 }
 
 /**

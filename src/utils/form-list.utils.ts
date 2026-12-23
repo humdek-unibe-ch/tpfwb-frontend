@@ -29,6 +29,7 @@ import {
     type IFormListUrlState,
     type TFormListCellValue,
     type TFormListUrlParse,
+    resolveSystemText,
 } from '../shared';
 
 /** Only the key of a cache key is needed to normalize a query; the rest is a constant scope. */
@@ -108,6 +109,20 @@ export function isFileCell(value: TFormListCellValue | undefined): value is IFor
 
 const TRUE_WORDS = new Set(['1', 'true', 'yes', 'on']);
 
+/** The list words a cell or a row name may need. */
+export interface IListCellWords {
+    yes: string;
+    no: string;
+    entry: (id: string) => string;
+}
+
+/** The generated English of those words, for callers that have no language (tests, logs). */
+const ENGLISH_CELL_WORDS: IListCellWords = {
+    yes: resolveSystemText(null, 'web.form_list.yes'),
+    no: resolveSystemText(null, 'web.form_list.no'),
+    entry: (id) => resolveSystemText(null, 'web.form_list.entry_fallback', { id }),
+};
+
 const DATE_ONLY = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?/;
 
 /**
@@ -116,7 +131,7 @@ const DATE_ONLY = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?/;
  * the server sent as `2026-11-13 09:12:00` is drawn from that text alone, so
  * hydration never disagrees with the server render.
  */
-export function formatListCell(value: TFormListCellValue | undefined, format: IFormListColumn['format']): string {
+export function formatListCell(value: TFormListCellValue | undefined, format: IFormListColumn['format'], words: IListCellWords = ENGLISH_CELL_WORDS): string {
     // File / image cells are drawn by FormListCell from the `{ files }` wrapper;
     // never stringify them (a bare array or object would become "[object Object]").
     if (value === null || value === undefined || format === 'file' || format === 'image' || isFileCell(value)) {
@@ -128,7 +143,7 @@ export function formatListCell(value: TFormListCellValue | undefined, format: IF
     }
     switch (format) {
         case 'boolean':
-            return TRUE_WORDS.has(text.trim().toLowerCase()) ? 'Yes' : 'No';
+            return TRUE_WORDS.has(text.trim().toLowerCase()) ? words.yes : words.no;
         case 'date': {
             const match = DATE_ONLY.exec(text);
             return match ? match[1] : text;
@@ -148,11 +163,15 @@ export function formatEntryDate(entryDate: string): string {
 }
 
 /**
- * The field a column is read by in `values`. The server sends `values` keyed by
- * the column's `field`, so a renderer never guesses a key from a label.
+ * The field a column is read by. The server sends `values` keyed by the
+ * column's `field`. Option fields also carry the label in the visitor's
+ * language in `labels`; draw that when present (D339).
  */
-export function cellOf(values: Record<string, TFormListCellValue>, column: IFormListColumn): TFormListCellValue | undefined {
-    return values[column.field];
+export function cellOf(
+    row: { values: Record<string, TFormListCellValue>; labels?: Record<string, string> },
+    column: IFormListColumn,
+): TFormListCellValue | undefined {
+    return row.labels?.[column.field] ?? row.values[column.field];
 }
 
 /**
@@ -160,16 +179,17 @@ export function cellOf(values: Record<string, TFormListCellValue>, column: IForm
  * first column that has text, cut to 60 characters, else `Entry <id>`.
  */
 export function rowLabel(
-    row: { record_id: number; values: Record<string, TFormListCellValue> },
+    row: { record_id: string; values: Record<string, TFormListCellValue>; labels?: Record<string, string> },
     columns: readonly IFormListColumn[],
+    words: IListCellWords = ENGLISH_CELL_WORDS,
 ): string {
     for (const column of columns) {
-        const text = formatListCell(cellOf(row.values, column), column.format).trim();
+        const text = formatListCell(cellOf(row, column), column.format, words).trim();
         if (text !== '') {
             return text.length > 60 ? `${text.slice(0, 57)}...` : text;
         }
     }
-    return `Entry ${row.record_id}`;
+    return words.entry(row.record_id);
 }
 
 // -- server rendering ---------------------------------------------------------------

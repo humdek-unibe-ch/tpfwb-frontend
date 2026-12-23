@@ -2,17 +2,19 @@
 
 Audience: frontend developers.
 Status: active.
-Applies to: frontend 0.1.77 with core 0.1.50 and later, `@tpfwb/shared` 1.29.0.
-Last verified: 2026-12-07.
-Source of truth: `src/app/api/auth/events/route.ts`, `src/utils/shared-sse.ts`, `src/hooks/useAclEventStream.ts`, `src/utils/sync-tags.utils.ts`, `src/utils/acl-stamp.utils.ts`, `src/utils/page-view.utils.ts`, `src/hooks/useValidUntilRefetch.ts`, `src/hooks/useVanishedFormNotice.ts`, `src/app/[[...slug]]/DynamicPageClient.tsx`, and the backend contract in `tpfwb-backend/docs/developer/` (realtime and ACL).
+Applies to: frontend with `@tpfwb/shared` 0.1.4 and later (D318, D329).
+Last verified: 2026-12-22 (a plugin listener that throws does not stop the page refresh or the next listener).
+Source of truth: `src/app/api/auth/events/route.ts`, `src/utils/shared-sse.ts`, `src/hooks/useAclEventStream.ts`, `src/utils/realtimeHost.ts`, `src/utils/sync-tags.utils.ts`, `src/utils/acl-stamp.utils.ts`, `src/utils/page-view.utils.ts`, `src/hooks/useValidUntilRefetch.ts`, `src/hooks/useVanishedFormNotice.ts`, `src/app/[[...slug]]/DynamicPageClient.tsx`, and the backend contract in `tpfwb-backend/docs/developer/` (realtime and ACL).
 
 An open page, the menu, a list or an inspector follows a change made by someone else without a click and without polling. The server decides who hears about a change and what it names; this code matches the names against what is on screen and reads that data again.
 
 ## The stream
 
-One browser holds one stream, `GET /api/auth/events` (same origin, a Next.js route that holds the Mercure connection). `shared-sse.ts` elects one leader tab (Web Locks, `BroadcastChannel` to the others; a tab without Web Locks opens its own).
+One browser holds **one** stream, `GET /api/auth/events` (same origin, a Next.js BFF route that holds the Mercure connection). There is no second SSE route: the former `/api/plugins/events` is gone. `shared-sse.ts` elects one leader tab (Web Locks, `BroadcastChannel` to the others; a tab without Web Locks opens its own).
 
-- **Visitors are served too.** Without a session the backend answers the bootstrap with the public sync topic only, so the route sends no `Authorization` header and subscribes to that one topic. A signed-in user gets the personal topics and the sync topics (`syncTopics`: the user, each group, each role, `public`), once each in one `?topic=` list.
+`useAclEventStream` listens to every event of `REALTIME_EVENTS` (`changed`, `impersonation-status`, `system-update`, `plugin-state`, `plugin-operation-progress`, `plugin`). The BFF may send a first SSE `topics` frame with the granted topic strings so the plugin host (`IHostRealtime` in `realtimeHost.ts`) can gate subscriptions. A `changed` notice first runs `handleSyncMessage` (query invalidation), then is handed to `IHostRealtime` listeners of the event `changed`. `dispatchRealtimeEvent` calls each listener in its own `try`; a listener that throws is reported with `console.error('A realtime listener failed', error)` and the next listener still runs. Admin plugin UI registers listeners on that same bus (`useAdminPluginsRealtime`); plugins call `host.realtime.subscribe(topic, event, listener)` with a full granted topic or a `pluginTopicPath` suffix.
+
+- **Visitors are served too.** Without a session the backend answers the bootstrap with the public sync topic only, so the route sends no `Authorization` header and subscribes to that one topic. A signed-in user gets every topic of `bootstrap.topics` (personal, sync, plugin grants), once each in one `?topic=` list. Personal topics name the person by public id (`users/<public id>/…`, `sync/users/<public id>`). `GET /auth/user-data` `id` is that same public id. The `impersonation-status` event names nobody by id (`IImpersonationStatusEvent`: `active`, optional `targetEmail`, `expiresAt`, `expiresIn`).
 - **`acl` notices re-bootstrap.** The topic list depends on the user's groups and roles. When an `acl` notice arrives (`reconnectWhen`), or the signed-in identity changes (login, logout, impersonation), the leader closes the stream and opens it again, so the topics follow. This reconnect is silent: it does not count as "the stream dropped" and does not trigger the catch-up below.
 - **Catch-up.** When a dropped stream comes back, pages, navigation and lists are marked stale once (`reconcileAfterReopen`); a tab that becomes visible again reads what was marked stale while it was hidden.
 
@@ -28,6 +30,7 @@ One browser holds one stream, `GET /api/auth/events` (same origin, a Next.js rou
 | `section:<id>` | the section details of that section (F56) |
 | `asset:<id>` | the asset lists; the asset selection reads or drops that asset (F121) |
 | `attention` | the Needs attention list and its open count (`ATTENTION_ALL`: the screen and the dashboard badge); only a screen that shows them reads again |
+| `activity` | user data (activity policy) and the open page payload (activity block next to `sync`) |
 | `page_lock:<id>` | nothing here; the page editor listens through `subscribeSyncTags` |
 
 A message is applied after a random delay of 0 to 300 ms (`syncRefetchDelayMs`), so many tabs do not read at the same instant. A hidden tab only marks queries stale (`refetchType: 'none'`).

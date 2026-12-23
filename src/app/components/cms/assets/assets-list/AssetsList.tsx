@@ -622,7 +622,7 @@ export function AssetsList({ onAssetSelect, onExportSelected, headerActions, onU
           {isEmpty && (
             <EmptyState
               title={searching ? 'No assets found' : 'No assets yet'}
-              description={searching ? 'Try adjusting your filters' : 'Upload an asset to get started'}
+              description={searching ? 'Try adjusting your filters' : permissions.canCreate ? 'Upload an asset to get started' : 'Nothing has been uploaded yet'}
             />
           )}
 

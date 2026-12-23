@@ -17,10 +17,10 @@ export const ROUTES = {
   REGISTER: '/register',
   TWO_FACTOR_AUTH: '/two-factor-authentication',
   // Canonical public reset URL (DB routing, issue #30). The CMS `reset-password`
-  // page is resolved from `/reset`; `/reset/{user_id}/{token}` carries the
-  // emailed link. `/reset-password` stays a valid alias on the backend.
+  // page is resolved from `/reset`; `/reset/{token}` carries the emailed link.
+  // `/reset-password` stays a valid alias on the backend.
   RESET_PASSWORD: '/reset',
-  VALIDATE: '/validate', // Base path, actual URL includes parameters
+  VALIDATE: '/validate', // Base path; the emailed link is `/validate/{token}`
   HOME: '/home',
   PROFILE: '/profile',
   NO_ACCESS: '/no-access',

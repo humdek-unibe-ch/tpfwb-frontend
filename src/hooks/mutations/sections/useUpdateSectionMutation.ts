@@ -62,7 +62,7 @@ export function useUpdateSectionMutation({
             // the `{{ }}` picker offers). Prefix-invalidate the whole
             // interpolation catalog (every context/id) so the picker reflects the
             // new variables immediately — no full page reload (issue #56 v2).
-            void queryClient.invalidateQueries({ queryKey: ['admin', 'interpolation', 'variables'] });
+            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.INTERPOLATION_VARIABLES_ALL });
 
             const reused = data?.reused_values ?? [];
             if (showNotifications && reused.length > 0) {

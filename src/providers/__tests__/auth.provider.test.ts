@@ -26,6 +26,7 @@ vi.mock('../query-client', () => ({
     getQueryClient: () => ({
         fetchQuery: (options: { queryFn: () => unknown }) => options.queryFn(),
         removeQueries: vi.fn(),
+        clear: vi.fn(),
     }),
 }));
 
@@ -64,7 +65,7 @@ describe('authProvider.check (transient backend outage)', () => {
     });
 
     it('stays authenticated when the backend returns the user', async () => {
-        getUserData.mockResolvedValue({ data: { id: 1, email: 'admin@tpfwb.test' } });
+        getUserData.mockResolvedValue({ data: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', email: 'admin@tpfwb.test' } });
         await expect(authProvider.check!({})).resolves.toMatchObject({ authenticated: true });
     });
 

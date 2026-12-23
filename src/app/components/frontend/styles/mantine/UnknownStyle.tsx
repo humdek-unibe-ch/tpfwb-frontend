@@ -2,10 +2,12 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React from 'react';
 import { Alert, Text, Code, Group } from '@mantine/core';
 import { IconAlertTriangle, IconCode } from '@tabler/icons-react';
 import { type IBaseStyle } from '../../../../../types/common/styles.types';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 /**
  * Props interface for UnknownStyle component
@@ -20,6 +22,7 @@ interface IUnknownStyleProps {
  * This helps developers and users understand that a style is not implemented yet
  */
 const UnknownStyle: React.FC<IUnknownStyleProps> = ({ style }) => {
+    const t = useSystemText();
     // Extract basic information from the style
     const styleName = style.style_name;
     const styleId = style.id;
@@ -29,33 +32,35 @@ const UnknownStyle: React.FC<IUnknownStyleProps> = ({ style }) => {
         <Alert
             variant="light"
             color="orange"
-            title="Unknown Style Component"
+            title={t('web.unknown.unknown_style_component')}
             icon={<IconAlertTriangle size={20} />}
             className={cssClass}
             style={{ border: '2px dashed #fd7e14' }}
         >
             <Text size="sm" mb="xs">
-                The style component <Code color="orange">{styleName}</Code> (ID: {styleId}) is not currently supported or implemented.
+                {t('web.unknown.style_component')} <Code color="orange">{styleName}</Code> {t('web.unknown.id')}{styleId}{t('web.unknown.not_currently_supported_implemented')}
             </Text>
 
             <Group gap="xs" mb="sm">
                 <IconCode size={16} />
-                <Text size="sm" fw={500}>Style Information:</Text>
+                <Text size="sm" fw={500}>{t('web.unknown.style_information')}</Text>
             </Group>
 
             <Text size="xs" c="dimmed" component="div" mb="sm">
-                <div>• Style Name: <Code>{styleName}</Code></div>
-                <div>• Style ID: <Code>{styleId}</Code></div>
+                <div>{t('web.unknown.style_name')} <Code>{styleName}</Code></div>
+                <div>{t('web.unknown.style_id')} <Code>{styleId}</Code></div>
             </Text>
 
             <Text size="xs" c="dimmed">
-                This component will not render any visual content. Please check the style configuration or contact the development team if you need this style implemented.
+                {t('web.unknown.component_will_not_render')}
             </Text>
 
             {/* Render children if any exist */}
             {style.children && Array.isArray(style.children) && style.children.length > 0 && (
                 <Text size="xs" mt="sm" fw={500}>
-                    This style has {style.children.length} child component{style.children.length !== 1 ? 's' : ''} that may also be affected.
+                    {style.children.length === 1
+                        ? t('web.unknown.children_one')
+                        : t('web.unknown.children_many', { count: style.children.length })}
                 </Text>
             )}
         </Alert>

@@ -18,8 +18,8 @@ const changes: TFormListChange[] = [
         before: null,
         after: null,
         truncated: false,
-        before_files: [{ index: 0, name: 'old.png', available: true, url: '/lists/1/records/2/versions/1/files/section_1?index=0' }],
-        after_files: [{ index: 0, name: 'new.png', available: true, url: '/lists/1/records/2/versions/2/files/section_1?index=0' }],
+        before_files: [{ index: 0, name: 'old.png', available: true, url: '/lists/1/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/versions/1/files/section_1?index=0' }],
+        after_files: [{ index: 0, name: 'new.png', available: true, url: '/lists/1/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/versions/2/files/section_1?index=0' }],
     },
     {
         field_key: 'section_2',
@@ -31,7 +31,7 @@ const changes: TFormListChange[] = [
         after: null,
         truncated: false,
         before_files: [],
-        after_files: [{ index: 0, name: 'notes.pdf', available: true, url: '/lists/1/records/2/versions/2/files/section_2?index=0' }],
+        after_files: [{ index: 0, name: 'notes.pdf', available: true, url: '/lists/1/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/versions/2/files/section_2?index=0' }],
     },
 ];
 

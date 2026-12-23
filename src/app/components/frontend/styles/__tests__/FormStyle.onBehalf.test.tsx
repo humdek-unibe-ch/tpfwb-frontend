@@ -19,7 +19,7 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
 }));
 vi.mock('@mantine/notifications', () => ({
-    notifications: { show: vi.fn() },
+    notifications: { show: vi.fn(), hide: vi.fn() },
 }));
 vi.mock('../../../../../hooks/usePageContentValue', () => ({
     usePageContentValue: () => ({ id: 1 }),
@@ -29,7 +29,7 @@ vi.mock('../../../../../api/frontend/form-submission.api', () => ({
 }));
 vi.mock('../../../../../hooks/useUserData', () => ({
     useAuthUser: () => ({
-        user: { id: 9, name: 'Interviewer' },
+        user: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', name: 'Interviewer' },
         permissionChecker: { hasPermission: (p: string) => p === PERMISSIONS.FORM_ON_BEHALF },
         isLoading: false,
         error: null,
@@ -55,10 +55,10 @@ function logForm(extra: Record<string, unknown> = {}): TFormStyle {
 }
 
 beforeEach(() => {
-    updateFormMock.mockReset().mockResolvedValue({ data: { record_id: 1, version: 2 } });
-    submitFormMock.mockReset().mockResolvedValue({ data: { record_id: 99, version: 1 } });
+    updateFormMock.mockReset().mockResolvedValue({ data: { record_id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', version: 2 } });
+    submitFormMock.mockReset().mockResolvedValue({ data: { record_id: 'a0933d7f-61b4-42ef-9088-7d34c1b29f96', version: 1 } });
     useManagedUsersMock.mockReset().mockReturnValue({
-        data: { items: [{ id: 42, label: 'Pat Participant' }], total: 1, page: 1, page_size: 20 },
+        data: { items: [{ id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', label: 'Pat Participant' }], total: 1, page: 1, page_size: 20 },
         isLoading: false,
         isFetching: false,
         isSuccess: true,
@@ -83,7 +83,7 @@ describe('FormStyle on behalf (C6)', () => {
         expect(screen.queryByTestId('on-behalf-picker')).not.toBeInTheDocument();
     });
 
-    it('submit sends on_behalf_of_user_id for JSON and omits it for Myself', async () => {
+    it('submit sends on_behalf_of for JSON and omits it for Myself', async () => {
         const user = userEvent.setup();
         const first = renderWithProviders(<FormStyle style={logForm()} styleProps={{}} cssClass="" />);
         await user.click(screen.getByTestId('on-behalf-trigger'));
@@ -94,7 +94,7 @@ describe('FormStyle on behalf (C6)', () => {
         fireEvent.submit(document.querySelector('form') as HTMLFormElement);
         await waitFor(() => expect(submitFormMock).toHaveBeenCalledTimes(1));
         expect(submitFormMock.mock.calls[0]?.[0]).toMatchObject({
-            on_behalf_of_user_id: 42,
+            on_behalf_of: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19',
             form_data: { note: 'hello' },
         });
 
@@ -106,10 +106,11 @@ describe('FormStyle on behalf (C6)', () => {
         fireEvent.change(note, { target: { value: 'solo' } });
         fireEvent.submit(document.querySelector('form') as HTMLFormElement);
         await waitFor(() => expect(submitFormMock).toHaveBeenCalledTimes(1));
+        expect(submitFormMock.mock.calls[0]?.[0]).not.toHaveProperty('on_behalf_of');
         expect(submitFormMock.mock.calls[0]?.[0]).not.toHaveProperty('on_behalf_of_user_id');
     });
 
-    it('multipart submit carries on_behalf_of_user_id as a text part', async () => {
+    it('multipart submit carries on_behalf_of as a text part', async () => {
         const user = userEvent.setup();
         renderWithProviders(
             <FormStyle
@@ -136,7 +137,8 @@ describe('FormStyle on behalf (C6)', () => {
         fireEvent.submit(document.querySelector('form') as HTMLFormElement);
         await waitFor(() => expect(submitFormMock).toHaveBeenCalledTimes(1));
         const sent = submitFormMock.mock.calls[0]?.[0] as FormData;
-        expect(sent.get('on_behalf_of_user_id')).toBe('42');
+        expect(sent.get('on_behalf_of')).toBe('3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19');
+        expect(sent.get('on_behalf_of_user_id')).toBeNull();
     });
 
     it('shows refusal text and keeps input on 403 not_managed', async () => {

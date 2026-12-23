@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * Every page that opts into `open_in_modal` is rendered through THIS component,
  * so all such modals share the exact same chrome as the rest of the app's
  * modals (matching the admin `ModalWrapper`): a clearly separated header band
- * with the page title + a single close button, and a scrollable body. The only
+ * with the page title + a single dismiss button, and a scrollable body. The only
  * difference from `ModalWrapper` is that page modals have NO footer.
  *
  * Authors only control the box SIZE via the page properties
@@ -26,14 +26,15 @@ SPDX-License-Identifier: MPL-2.0
  * taller than the (capped) box. Mirrors `IPageContent.modal_width|modal_height`
  * (`@tpfwb/shared`), projected by the backend `PageService`.
  *
- * Closing (the X button, the backdrop, or Escape) hides the overlay IMMEDIATELY
- * via local state — so it always closes even if the back-navigation below is a
+ * Dismissing (the X button, the backdrop, or Escape) hides the overlay IMMEDIATELY
+ * via local state — so it always hides even if the back-navigation below is a
  * no-op — and then returns to the previous page (`onClose`).
  */
 
 import { Modal, Group, Text, CloseButton, Box } from '@mantine/core';
 import { useCallback, useState, type ReactNode } from 'react';
 import styles from './PageModal.module.css';
+import { useSystemText } from '../../hooks/useSystemText';
 
 /** Applied when a modal dimension is unset/empty: 80% of the viewport. */
 const DEFAULT_MODAL_DIMENSION = '80%';
@@ -54,7 +55,7 @@ interface IPageModalProps {
     width?: string | null;
     /** `modal_height` page property: CSS length, `'auto'`, or null/empty (=> 80%). */
     height?: string | null;
-    /** Close handler (returns to the previous page, which refetches). */
+    /** Dismiss handler (returns to the previous page, which refetches). */
     onClose: () => void;
     /** Mirrors the page wrapper's `data-language-changing` flag for tests/styling. */
     dataLanguageChanging?: boolean;
@@ -69,6 +70,7 @@ export function PageModal({
     dataLanguageChanging,
     children,
 }: IPageModalProps) {
+    const t = useSystemText();
     // Controlled open state so a close visibly takes effect immediately, even if
     // the back-navigation in `onClose` cannot go anywhere (e.g. the modal page
     // was opened directly). Without this the modal could appear "stuck".
@@ -109,7 +111,7 @@ export function PageModal({
                 <Text size="lg" fw={600} lineClamp={1}>
                     {title}
                 </Text>
-                <CloseButton onClick={handleClose} aria-label="Close" />
+                <CloseButton onClick={handleClose} aria-label={t('web.form_list.close')} />
             </Group>
 
             {/* Scrollable body — no footer (the one difference from ModalWrapper). */}

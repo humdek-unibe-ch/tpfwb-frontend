@@ -6,6 +6,7 @@ import React from 'react';
 import { Fieldset } from '@mantine/core';
 import BasicStyle from '../BasicStyle';
 import { type IFieldsetStyle } from '../../../../../types/common/styles.types';
+import { renderRichInline } from '../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for FieldsetStyle component
@@ -43,7 +44,7 @@ const FieldsetStyle: React.FC<IFieldsetStyleProps> = ({ style, styleProps, cssCl
 
         return (
             <Fieldset
-                legend={label}
+                legend={label ? renderRichInline(label) : label}
                 variant={variant as 'default' | 'filled' | 'unstyled'}
                 radius={radius === 'none' ? 0 : radius}
                 disabled={disabled}

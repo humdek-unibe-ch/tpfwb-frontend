@@ -93,7 +93,7 @@ export class FormListApi {
     /** Run a configured quick action on one record. The body carries nothing but the page and the version seen. */
     static async runQuickAction(
         sectionId: number,
-        recordId: number,
+        recordId: string,
         actionId: string,
         body: IFormListQuickActionRequest,
     ): Promise<IFormListQuickActionData> {
@@ -110,7 +110,7 @@ export class FormListApi {
     /** One page of a record's revisions, newest first. */
     static async getHistory(
         sectionId: number,
-        recordId: number,
+        recordId: string,
         query: IFormListHistoryQuery,
     ): Promise<IFormListHistoryData> {
         const response = await permissionAwareApiClient.get<IFormListHistoryResponse>(
@@ -125,7 +125,7 @@ export class FormListApi {
     /** One revision with its changes and the record as it stood after it. */
     static async getVersion(
         sectionId: number,
-        recordId: number,
+        recordId: string,
         version: number,
         pageId: number,
         preview = false,
@@ -143,7 +143,7 @@ export class FormListApi {
     /** The changes between two versions of a record. */
     static async compare(
         sectionId: number,
-        recordId: number,
+        recordId: string,
         query: IFormListCompareQuery,
     ): Promise<IFormListCompareData> {
         const response = await permissionAwareApiClient.get<IFormListCompareResponse>(
@@ -158,7 +158,7 @@ export class FormListApi {
     /** Preview (`dry_run`) or perform a restore of an earlier version as a new revision. */
     static async restore(
         sectionId: number,
-        recordId: number,
+        recordId: string,
         body: IFormListRestoreRequest,
     ): Promise<TFormListRestoreData> {
         const response = await permissionAwareApiClient.post<IFormListRestoreResponse>(
@@ -181,7 +181,7 @@ export class FormListApi {
     /** The link of a file an earlier version held (a download; the server checks access). */
     static versionFileHref(
         sectionId: number,
-        recordId: number,
+        recordId: string,
         version: number,
         fieldKey: string,
         pageId: number,

@@ -11,6 +11,7 @@ SPDX-License-Identifier: MPL-2.0
 import type { Page } from '@playwright/test';
 import { waitUntilSettled } from '../utils/formList';
 import { gotoLogin, submitLogin } from '../utils/loginAs';
+import { selectLocale } from '../utils/cmsApps';
 import { expect, pageShots, SHOT_SIZES, shotName, test, type IPageShots, type TShotSize } from '../utils/shots';
 import { qaEnv } from '../utils/env';
 import fs from 'node:fs';
@@ -56,6 +57,8 @@ async function takeOpenMenu(page: Page, size: TShotSize): Promise<void> {
 }
 
 test.describe('golden: account menu in the site header', () => {
+    test.use({ locale: 'en-GB' });
+
     test('a guest sees Login in the header', async ({ page }) => {
         const shots = pageShots(page);
         await page.goto('/');
@@ -67,6 +70,7 @@ test.describe('golden: account menu in the site header', () => {
     test('a signed-in user sees Profile and Log out in the account menu', async ({ page }) => {
         const shots = pageShots(page);
         await signIn(page);
+        await selectLocale(page, 'en-GB');
         await page.goto('/');
         await waitUntilSettled(page);
 
@@ -78,5 +82,15 @@ test.describe('golden: account menu in the site header', () => {
 
         await takeOpenMenu(page, 'desktop');
         await takeOpenMenu(page, 'phone');
+    });
+
+    test('the profile shows real dates', async ({ page }) => {
+        const shots = pageShots(page);
+        await signIn(page);
+        await selectLocale(page, 'en-GB');
+        await page.goto('/profile');
+        await waitUntilSettled(page);
+        await expect(page.getByText('Never', { exact: true })).toHaveCount(0);
+        await takeBoth(shots, 'profile');
     });
 });

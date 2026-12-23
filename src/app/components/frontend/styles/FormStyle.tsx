@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import BasicStyle from './BasicStyle';
 import { Button, Alert, LoadingOverlay, Group, Modal, Stack, Text, Title } from '@mantine/core';
@@ -11,7 +12,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
     asFilesCell,
     getFormInvalidData,
+    getFormRecordExists,
     getFormStaleVersion,
+    isPublicId,
     parseFormRecordPrefill,
     type IFormFileFieldOp,
     type TFormRecordPrefillFieldValue,
@@ -24,13 +27,18 @@ import { type IFileInputStyleRef } from './mantine/inputs/FileInputStyle';
 import { type IFormLogStyle, type IFormRecordStyle } from '../../../../types/common/styles.types';
 import { sanitizeHtmlForInline, stripHtmlTags } from '../../../../utils/html-sanitizer.utils';
 import { getApiErrorText } from '../../../../utils/mutation-error-handler';
-import { describeApiError, getApiErrorCode } from '../../../../utils/api-error-texts';
+import { describeApiError, getApiErrorCode, getApiErrorStatus } from '../../../../utils/api-error-texts';
 import { useAuthUser } from '../../../../hooks/useUserData';
 import {
     onBehalfUserIdForWrite,
     withOnBehalfFormData,
     withOnBehalfJson,
+    withPromptFormData,
+    withPromptJson,
+    withSubmissionKeyFormData,
+    withSubmissionKeyJson,
 } from '../../../../utils/form-write.utils';
+import { newSubmissionKey, submissionFingerprint, type ISubmissionAttempt } from '../../../../utils/submission-key.utils';
 import { useFormListForm } from './form-list/FormListFormContext';
 import { OnBehalfPicker } from './shared/on-behalf/OnBehalfPicker';
 import { isOnBehalfPickerVisible, ON_BEHALF_REFUSAL_CODES } from './shared/on-behalf/on-behalf.utils';
@@ -40,6 +48,31 @@ import parse from 'html-react-parser';
 
 /** All fields of a single form record keyed by field name (shared prefill shape). */
 type TFormRecordGroup = Record<string, TFormRecordPrefillFieldValue>;
+
+/**
+ * A list's `form_values` rows name the record by its public id; a row without
+ * one gets the opened record's id.
+ */
+function listPrefillSectionData(
+    listPrefill: Record<string, unknown> | unknown[] | null,
+    listRecordId: string,
+): unknown[] {
+    const source = Array.isArray(listPrefill)
+        ? listPrefill
+        : listPrefill && typeof listPrefill === 'object'
+          ? [{ id_languages: null, ...listPrefill }]
+          : [];
+    return source.map((row) => {
+        if (!row || typeof row !== 'object' || Array.isArray(row)) {
+            return row;
+        }
+        const rec = { ...(row as Record<string, unknown>) };
+        if (!(typeof rec.record_id === 'string' && isPublicId(rec.record_id))) {
+            rec.record_id = listRecordId;
+        }
+        return rec;
+    });
+}
 
 interface FormStyleProps {
     style: IFormLogStyle | IFormRecordStyle;
@@ -79,7 +112,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
     const [staleConflict, setStaleConflict] = useState(false);
     // The version a save of this record returned last: the next save of the same page load is based on it,
     // so two quick saves in a row do not collide with each other before the page has been read again.
-    const savedVersionRef = useRef<{ recordId: number; version: number } | null>(null);
+    const savedVersionRef = useRef<{ recordId: string; version: number } | null>(null);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const formRef = useRef<HTMLFormElement | null>(null);
     const fileInputRefs = useRef<Map<string, IFileInputStyleRef>>(new Map());
@@ -89,6 +122,13 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
     // visible after the next render, so a double click would otherwise run the
     // handler twice and write the record twice.
     const submittingRef = useRef<boolean>(false);
+    // One id per opened form. Kept across a lost answer so a second Send is the same submit.
+    const attemptRef = useRef<ISubmissionAttempt>({ key: '', fingerprint: null });
+    // After `409 record_exists` the next save is an update of the remembered record.
+    const existsRef = useRef<{ recordId: string; version: number } | null>(null);
+    // Typed values kept after that refusal, including across a live refetch that loads the record.
+    const keptDraftRef = useRef<Record<string, string> | null>(null);
+    const [heldExists, setHeldExists] = useState<{ recordId: string; version: number } | null>(null);
     // The list that draws this form (`entry-form-list`), if any: it decides
     // which record is edited and receives the result of the save.
     const listForm = useFormListForm();
@@ -118,8 +158,9 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
 
     // Extract button configuration (btn_update_label/btn_update_color are record-only)
     const saveLabel = style.btn_save_label?.content || t('web.form_style.save');
-    const updateLabel = recordStyle.btn_update_label?.content || saveLabel || t('web.form_style.update');
-    const cancelLabel = style.btn_cancel_label?.content;
+    const updateLabel = recordStyle.btn_update_label?.content || style.btn_save_label?.content || t('web.form_style.update');
+    // Every form offers Cancel; an empty label takes the system text.
+    const cancelLabel = style.btn_cancel_label?.content || t('web.form_style.cancel');
     const cancelUrl = style.btn_cancel_url?.content;
 
     // Extract button styling
@@ -135,6 +176,20 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
     // Get form ID from style - now directly available as number
 
     const sectionId = style.id;
+
+    const formIdentity = `${formKey}:${sectionId}`;
+    const [seenFormIdentity, setSeenFormIdentity] = useState(formIdentity);
+    if (seenFormIdentity !== formIdentity) {
+        setSeenFormIdentity(formIdentity);
+        setHeldExists(null);
+    }
+
+    // A new open of the form (another record, a reset log form, another section) gets a new id.
+    useEffect(() => {
+        attemptRef.current = { key: newSubmissionKey(), fingerprint: null };
+        existsRef.current = null;
+        keptDraftRef.current = null;
+    }, [formKey, sectionId]);
 
     // Get current page ID from context
     const pageId = pageContent?.id;
@@ -159,15 +214,11 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
     const { existingRecordId, existingFormDataFromSection, existingRecordVersion } = useMemo(() => {
         if (insideList) {
             if (listRecordId === null) {
-                return { existingRecordId: null as number | null, existingFormDataFromSection: null as TFormRecordGroup | null, existingRecordVersion: null as number | null };
+                return { existingRecordId: null as string | null, existingFormDataFromSection: null as TFormRecordGroup | null, existingRecordVersion: null as number | null };
             }
             // List `form_values` is either language rows (array) or one row object with
             // file cells already shaped as `{ files: [...] }` (contract 4).
-            const sectionData = Array.isArray(listPrefill)
-                ? listPrefill
-                : listPrefill && typeof listPrefill === 'object'
-                  ? [{ record_id: listRecordId, id_languages: null, ...(listPrefill as Record<string, unknown>) }]
-                  : [];
+            const sectionData = listPrefillSectionData(listPrefill, listRecordId);
             const prefill = parseFormRecordPrefill({
                 section_data: sectionData,
                 children: style.children as Parameters<typeof parseFormRecordPrefill>[0]['children'],
@@ -204,7 +255,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                 existingRecordVersion: null as number | null,
             };
         }
-        if (!isRecord) return { existingRecordId: null as number | null, existingFormDataFromSection: null as TFormRecordGroup | null, existingRecordVersion: null as number | null };
+        if (!isRecord) return { existingRecordId: null as string | null, existingFormDataFromSection: null as TFormRecordGroup | null, existingRecordVersion: null as number | null };
 
         const prefill = parseFormRecordPrefill({
             section_data: style.section_data as unknown,
@@ -383,7 +434,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
         emailFields.forEach((field) => {
             const input = field as HTMLInputElement;
             if (input.value && !input.checkValidity()) {
-                const label = input.getAttribute('placeholder') || input.name || 'Email';
+                const label = input.getAttribute('placeholder') || input.name || t('web.form_style.email');
                 invalidEmails.push(label);
             }
         });
@@ -530,6 +581,11 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             }
         });
 
+        let createdNow: string | null = null;
+        const heldExists = existsRef.current;
+        const updatingRecordId = heldExists?.recordId ?? effectiveRecordId;
+        const updatingNow = (effectiveIsUpdate && effectiveRecordId !== null) || heldExists !== null;
+
         try {
             let response;
             
@@ -540,15 +596,15 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             // refuse the save when somebody else changed the record meanwhile. A list names the
             // version of the record it opened; a record form the version its page was built with,
             // or the one the last save of this record returned when that is newer.
-            const offeredVersion = listForm?.expectedVersion ?? existingRecordVersion;
+            const offeredVersion = listForm?.expectedVersion ?? existingRecordVersion ?? heldExists?.version ?? null;
             const lastSaved = savedVersionRef.current;
-            const expectedVersion = effectiveIsUpdate
-                ? (lastSaved !== null && lastSaved.recordId === effectiveRecordId && lastSaved.version > (offeredVersion ?? 0)
+            const expectedVersion = updatingNow
+                ? (lastSaved !== null && lastSaved.recordId === updatingRecordId && lastSaved.version > (offeredVersion ?? 0)
                     ? lastSaved.version
                     : offeredVersion)
                 : null;
 
-            if (effectiveIsUpdate && effectiveRecordId) {
+            if (updatingNow && updatingRecordId) {
                 // The server refuses an update that names no version. A page that offered none (an
                 // older server) cannot be saved from: say so instead of sending a request that fails.
                 if (expectedVersion === null) {
@@ -564,40 +620,52 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                     // treated as form data and the update would create a new row).
                     cleanFormData.append('page_id', String(pageId));
                     cleanFormData.append('section_id', String(sectionId));
-                    cleanFormData.append('update_based_on', JSON.stringify({ record_id: effectiveRecordId }));
+                    cleanFormData.append('update_based_on', JSON.stringify({ record_id: updatingRecordId }));
                     cleanFormData.append('expected_version', String(expectedVersion));
-                    const multipartUpdate = onBehalfUserId !== undefined
-                        ? withOnBehalfFormData(cleanFormData, onBehalfParticipant?.userId ?? null)
-                        : cleanFormData;
+                    const multipartUpdate = withPromptFormData(
+                        onBehalfUserId !== undefined
+                            ? withOnBehalfFormData(cleanFormData, onBehalfParticipant?.userId ?? null)
+                            : cleanFormData,
+                    );
                     response = await updateFormMutation.mutateAsync(multipartUpdate);
                 } else {
                     // Send as JSON for regular data
                     response = await updateFormMutation.mutateAsync(
-                        withOnBehalfJson(
-                            {
-                                page_id: pageId,
-                                section_id: sectionId,
-                                form_data: processedFormData,
-                                update_based_on: { record_id: effectiveRecordId },
-                                expected_version: expectedVersion,
-                            },
-                            onBehalfParticipant?.userId ?? null,
+                        withPromptJson(
+                            withOnBehalfJson(
+                                {
+                                    page_id: pageId,
+                                    section_id: sectionId,
+                                    form_data: processedFormData,
+                                    update_based_on: { record_id: updatingRecordId },
+                                    expected_version: expectedVersion,
+                                },
+                                onBehalfParticipant?.userId ?? null,
+                            ),
                         ),
                     );
                 }
             } else {
                 // Create new record (for both log and new record types)
+                if (attemptRef.current.key === '') {
+                    attemptRef.current = { key: newSubmissionKey(), fingerprint: null };
+                }
                 if (hasFiles) {
                     // Send as FormData for file uploads - add required fields to clean FormData
                     cleanFormData.append('page_id', String(pageId));
                     cleanFormData.append('section_id', String(sectionId));
-                    const multipartSubmit = onBehalfUserId !== undefined
-                        ? withOnBehalfFormData(cleanFormData, onBehalfParticipant?.userId ?? null)
-                        : cleanFormData;
-                    response = await submitFormMutation.mutateAsync(multipartSubmit);
+                    const prepared = withPromptFormData(
+                        onBehalfUserId !== undefined
+                            ? withOnBehalfFormData(cleanFormData, onBehalfParticipant?.userId ?? null)
+                            : cleanFormData,
+                    );
+                    createdNow = submissionFingerprint(prepared);
+                    response = await submitFormMutation.mutateAsync(
+                        withSubmissionKeyFormData(prepared, attemptRef.current.key),
+                    );
                 } else {
                     // Send as JSON for regular data
-                    response = await submitFormMutation.mutateAsync(
+                    const prepared = withPromptJson(
                         withOnBehalfJson(
                             {
                                 page_id: pageId,
@@ -607,12 +675,64 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                             onBehalfParticipant?.userId ?? null,
                         ),
                     );
+                    createdNow = submissionFingerprint(prepared);
+                    response = await submitFormMutation.mutateAsync(
+                        withSubmissionKeyJson(prepared, attemptRef.current.key),
+                    );
                 }
+
+                const created = (response as { data?: { record_id?: string; version?: number; repeated?: boolean } } | undefined)?.data;
+                // The first try was stored after all, but the person has changed the values since.
+                if (
+                    created?.repeated === true
+                    && attemptRef.current.fingerprint !== null
+                    && createdNow !== null
+                    && attemptRef.current.fingerprint !== createdNow
+                    && typeof created.record_id === 'string'
+                    && typeof created.version === 'number'
+                ) {
+                    if (hasFiles) {
+                        const followUp = new FormData();
+                        cleanFormData.forEach((value, name) => {
+                            followUp.append(name, value);
+                        });
+                        followUp.append('update_based_on', JSON.stringify({ record_id: created.record_id }));
+                        followUp.append('expected_version', String(created.version));
+                        response = await updateFormMutation.mutateAsync(
+                            withPromptFormData(
+                                onBehalfUserId !== undefined
+                                    ? withOnBehalfFormData(followUp, onBehalfParticipant?.userId ?? null)
+                                    : followUp,
+                            ),
+                        );
+                    } else {
+                        response = await updateFormMutation.mutateAsync(
+                            withPromptJson(
+                                withOnBehalfJson(
+                                    {
+                                        page_id: pageId,
+                                        section_id: sectionId,
+                                        form_data: processedFormData,
+                                        update_based_on: { record_id: created.record_id },
+                                        expected_version: created.version,
+                                    },
+                                    onBehalfParticipant?.userId ?? null,
+                                ),
+                            ),
+                        );
+                    }
+                }
+                attemptRef.current = { key: newSubmissionKey(), fingerprint: null };
             }
 
-            const savedResult = (response as { data?: { record_id?: number; version?: number } } | undefined)?.data;
-            if (effectiveIsUpdate && effectiveRecordId !== null && typeof savedResult?.version === 'number') {
-                savedVersionRef.current = { recordId: effectiveRecordId, version: savedResult.version };
+            const savedResult = (response as { data?: { record_id?: string; version?: number } } | undefined)?.data;
+            if (updatingNow && updatingRecordId !== null && typeof savedResult?.version === 'number') {
+                savedVersionRef.current = { recordId: updatingRecordId, version: savedResult.version };
+            }
+            if (heldExists !== null) {
+                existsRef.current = null;
+                keptDraftRef.current = null;
+                setHeldExists(null);
             }
             // What was typed is saved now: the fields follow the stored values again.
             touchedFieldValuesRef.current.clear();
@@ -661,7 +781,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             }
 
         } catch (error) {
-            // Someone else changed the record since it was opened: nothing was
+            // A concurrent change refused the save: nothing was
             // written. The list shows the conflict; the draft stays in the form.
             const stale = getFormStaleVersion(error);
             if (stale !== null && listForm) {
@@ -682,6 +802,30 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                 return;
             }
 
+            const exists = getFormRecordExists(error);
+            if (exists !== null) {
+                const kept: Record<string, string> = {};
+                cleanFormData.forEach((value, name) => {
+                    if (typeof value === 'string') {
+                        kept[name] = value;
+                    }
+                });
+                keptDraftRef.current = kept;
+                existsRef.current = { recordId: exists.record_id, version: exists.version };
+                setHeldExists({ recordId: exists.record_id, version: exists.version });
+                setSubmitError(t('web.form_style.record_exists'));
+                return;
+            }
+
+            if (createdNow !== null) {
+                const status = getApiErrorStatus(error);
+                const unsure = status === undefined || status >= 500 || getApiErrorCode(error) === 'submission_in_progress';
+                if (unsure) {
+                    attemptRef.current.fingerprint ??= createdNow;
+                }
+                // Any other refusal stored nothing: keep the key, fingerprint stays.
+            }
+
             const refusalCode = getApiErrorCode(error);
             if (refusalCode !== undefined && ON_BEHALF_REFUSAL_CODES.has(refusalCode)) {
                 setSubmitError(describeApiError(error, t('web.form_style.participant_not_saved')));
@@ -692,7 +836,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             }
 
             // The envelope's `message` when it is a text of its own, never a bare HTTP reason phrase.
-            const errorMessage = getApiErrorText(error) ?? alertError ?? t('web.form_style.submit_failed');
+            const errorMessage = getApiErrorText(error) ?? (alertError || t('web.form_style.submit_failed'));
 
             setSubmitError(errorMessage);
         } finally {
@@ -745,8 +889,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
 
     // Helper function to render buttons in correct order
     const renderButtons = useCallback(() => {
-        // A form inside a list always offers Cancel: it is how a person leaves the dialog.
-        const cancelButton = (cancelLabel || cancelUrl || insideList) ? (
+        const cancelButton = (
             <Button
                 key="cancel"
                 type="button"
@@ -757,9 +900,9 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                 color={cancelColor}
                 disabled={isSubmitting}
             >
-                {cancelLabel || t('web.form_style.cancel')}
+                {cancelLabel}
             </Button>
-        ) : null;
+        );
 
         const saveButton = (
             <Button
@@ -780,15 +923,18 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
         const ordered = buttonsOrder === 'cancel-save'
             ? [cancelButton, saveButton]
             : [saveButton, cancelButton];
-        return ordered.filter(Boolean);
+        return ordered;
     }, [
         buttonSize, buttonRadius, buttonVariant, cancelColor, saveColor, updateColor,
-        isSubmitting, pageId, effectiveIsUpdate, insideList, handleCancel, cancelLabel, cancelUrl,
-        updateLabel, saveLabel, buttonsOrder, t,
+        isSubmitting, pageId, effectiveIsUpdate, handleCancel, cancelLabel,
+        updateLabel, saveLabel, buttonsOrder,
     ]);
 
     // Function to get field value from existing form data
     const getFieldValue = useCallback((fieldName: string): string | Array<{ language_id: number; value: string }> | null => {
+        if (keptDraftRef.current && Object.prototype.hasOwnProperty.call(keptDraftRef.current, fieldName)) {
+            return keptDraftRef.current[fieldName] ?? null;
+        }
         if ((!isRecord && !insideList) || !existingFormDataFromSection) return null;
         if (touchedFieldValuesRef.current.has(fieldName)) {
             return touchedFieldValuesRef.current.get(fieldName) ?? null;
@@ -832,6 +978,17 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
 
     const handleFieldInput = useCallback((event: React.SyntheticEvent) => {
         noteTouchedField(event);
+        // Typing after `record_exists` goes on in the kept draft, so a later refetch puts back the newest text.
+        const kept = keptDraftRef.current;
+        const input = event.target;
+        if (
+            kept !== null
+            && (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement || input instanceof HTMLSelectElement)
+            && input.type !== 'file'
+            && Object.prototype.hasOwnProperty.call(kept, input.name)
+        ) {
+            kept[input.name] = input.value;
+        }
         if (insideList) {
             markUserTouched(event);
         }
@@ -858,11 +1015,15 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                     // File cells are drawn by FileInputStyle from FormFieldValueContext.
                     if (value && typeof value === 'object' && 'files' in value) return;
 
+                    if (keptDraftRef.current && Object.prototype.hasOwnProperty.call(keptDraftRef.current, fieldName)) {
+                        return;
+                    }
                     const field = form.querySelector(`[name="${fieldName}"]`) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
                     if (field && value !== null && value !== undefined) {
                         // File inputs reject programmatic value assignment (browsers only
                         // allow setting them to ''), so skip pre-filling them.
-                        if (field instanceof HTMLInputElement && field.type === 'file') return;
+                        // A radio's `value` is its option, not the choice: the radio group shows the choice itself.
+                        if (field instanceof HTMLInputElement && (field.type === 'file' || field.type === 'radio')) return;
                         field.value = String(value);
                         const event = new Event('change', { bubbles: true });
                         field.dispatchEvent(event);
@@ -884,7 +1045,22 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                 hasInitializedForm.current = true;
             }
         }
-    }, [isRecord, insideList, existingFormDataFromSection, existingRecordId, formKey]);
+    }, [isRecord, insideList, existingFormDataFromSection, existingRecordId, formKey, heldExists]);
+
+    // After `record_exists` a live refetch remounts the form on the stored record; put the typed values back.
+    useEffect(() => {
+        const kept = keptDraftRef.current;
+        const form = formRef.current;
+        if (kept === null || form === null) {
+            return;
+        }
+        Object.entries(kept).forEach(([fieldName, value]) => {
+            const field = form.querySelector(`[name="${fieldName}"]`) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+            if (field && !(field instanceof HTMLInputElement && (field.type === 'file' || field.type === 'radio'))) {
+                field.value = value;
+            }
+        });
+    }, [heldExists, existingRecordId, formKey]);
 
     return (
         <div style={{ position: 'relative' }} className={cssClass}>
@@ -913,7 +1089,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             {staleConflict && (
                 <Alert
                     icon={<IconAlertCircle size={16} />}
-                    title="This entry was changed"
+                    title={t('web.form_style.entry_was_changed')}
                     color="yellow"
                     mb="md"
                     role="alert"
@@ -923,12 +1099,11 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                 >
                     <Stack gap="xs">
                         <Text size="sm">
-                            Someone else changed this entry after you opened it, so your changes were not saved. What you typed is
-                            still in the form. Copy it if you want to keep it, then reload the page to see the current version.
+                            {t('web.form_style.someone_else_changed_entry')} {t('web.form_style.still_form_copy_want')}
                         </Text>
                         <Group>
                             <Button size="xs" variant="light" color="yellow" type="button" onClick={() => window.location.reload()}>
-                                Reload the page
+                                {t('web.form_style.reload_page')}
                             </Button>
                         </Group>
                     </Stack>
@@ -965,7 +1140,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             */}
             <form
                 ref={formRef}
-                key={`${formKey}-${existingRecordId ?? 'create'}`}
+                key={`${formKey}-${heldExists ? 'held' : (existingRecordId ?? 'create')}`}
                 onSubmit={handleSubmit}
                 onFocusCapture={insideList ? captureDirtyBaseline : undefined}
                 onPointerDownCapture={insideList ? captureDirtyBaseline : undefined}
@@ -1007,6 +1182,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
             <Modal
                 opened={confirmOpen}
                 onClose={() => setConfirmOpen(false)}
+                closeButtonProps={{ 'aria-label': t('web.form_list.close') }}
                 centered
                 size="sm"
                 title={formTitle ? parse(sanitizeHtmlForInline(formTitle)) : undefined}
@@ -1015,7 +1191,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                     <Text>{stripHtmlTags(confirmMessage)}</Text>
                     <Group justify="flex-end">
                         <Button variant="default" onClick={() => setConfirmOpen(false)}>
-                            {cancelLabel || t('web.form_style.cancel')}
+                            {cancelLabel}
                         </Button>
                         <Button
                             color={effectiveIsUpdate ? updateColor : saveColor}

@@ -191,16 +191,17 @@ export const REACT_QUERY_CONFIG = {
         // writers refresh one list through `invalidateFormList` (useFormList).
         FORM_LIST_ALL: ['form-list'],
         // History, version and comparison reads of a record (own root so a
-        // list refresh does not drop an open history panel).
+        // list refresh does not drop an open history panel). The answers name fields and options in the visitor's
+        // language, so the language is part of the key.
         FORM_LIST_HISTORY_ALL: ['form-list-history'],
         // The last element says which version of the page the read acts on: the draft (preview mode)
         // and the published one can allow different things, so they never share an entry.
-        FORM_LIST_HISTORY: (authScope: string, sectionId: number, recordId: number, page: number, preview = false) =>
-            ['form-list-history', authScope, sectionId, recordId, 'history', page, preview ? 'preview' : 'published'] as const,
-        FORM_LIST_VERSION: (authScope: string, sectionId: number, recordId: number, version: number, preview = false) =>
-            ['form-list-history', authScope, sectionId, recordId, 'version', version, preview ? 'preview' : 'published'] as const,
-        FORM_LIST_COMPARE: (authScope: string, sectionId: number, recordId: number, from: number, to: number, preview = false) =>
-            ['form-list-history', authScope, sectionId, recordId, 'compare', from, to, preview ? 'preview' : 'published'] as const,
+        FORM_LIST_HISTORY: (authScope: string, languageId: number, sectionId: number, recordId: string, page: number, preview = false) =>
+            ['form-list-history', authScope, languageId, sectionId, recordId, 'history', page, preview ? 'preview' : 'published'] as const,
+        FORM_LIST_VERSION: (authScope: string, languageId: number, sectionId: number, recordId: string, version: number, preview = false) =>
+            ['form-list-history', authScope, languageId, sectionId, recordId, 'version', version, preview ? 'preview' : 'published'] as const,
+        FORM_LIST_COMPARE: (authScope: string, languageId: number, sectionId: number, recordId: string, from: number, to: number, preview = false) =>
+            ['form-list-history', authScope, languageId, sectionId, recordId, 'compare', from, to, preview ? 'preview' : 'published'] as const,
 
         // ── Admin page list ───────────────────────────────────────────────
         ADMIN_PAGES: ['admin-pages'],
@@ -275,6 +276,7 @@ export const REACT_QUERY_CONFIG = {
         // Keyed by context (section|page|action|global) + target id so each
         // surface caches independently. Served fresh (REAL_TIME tier) so a data
         // column added by a later form submission shows up without re-saving.
+        INTERPOLATION_VARIABLES_ALL: ['admin', 'interpolation', 'variables'],
         INTERPOLATION_VARIABLES: (context: string, id: number | null) =>
             ['admin', 'interpolation', 'variables', context, id],
 

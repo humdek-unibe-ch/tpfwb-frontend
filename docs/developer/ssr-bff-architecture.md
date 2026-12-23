@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-07.
+Last verified: 2026-12-22 (security headers in `next.config.mjs`).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 This document explains **why** the TPF Workbench frontend is structured the
@@ -142,6 +142,11 @@ The motivation is **security** and **simplicity**:
   forwards it to Symfony with the current bearer, and if Symfony
   replies 401 with `logged_in: true`, refreshes the tokens and replays
   the exact same request. The client sees a single successful response.
+  When the refresh fails (`invalid`), `src/app/api/[...path]/route.ts`
+  clears `tpfwb_auth` and `tpfwb_refresh` only if `requestCarriesSession`
+  (`src/app/api/_lib/proxy.ts`) is true: the request carried one of those
+  cookies. A late guest `GET /api/auth/user-data` that left before a login
+  therefore cannot delete the cookie the login just set.
 - **Same-origin.** `/api/*` is on `localhost:3000` (or the production
   host), so cookies just work — no CORS, no cross-site cookie quirks.
 - **CSRF double-submit.** Unsafe methods carry an `X-CSRF-Token` header
@@ -201,6 +206,10 @@ via `/api/*`. Exceptions:
 
 Do *not* add a new `/api/*` route just to transform the Symfony
 response. Do the transform client-side in the hook.
+
+### 3.4 Security headers
+
+`next.config.mjs` `headers()` sends `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` on every path. Pages (every path that is not `/api/…`) also send `X-Frame-Options: SAMEORIGIN` and `Content-Security-Policy: frame-ancestors 'self'`. There is no other CSP directive: plugins load scripts at run time. Answers of `/api/assets/…` keep their own stricter policy. The mobile preview is framed from the same origin, so it still works.
 
 ---
 
@@ -347,7 +356,7 @@ or local state.** Never duplicate server data into Zustand.
   `useAclVersionWatcher`.
 - Admin page / section mutation → `['admin-pages']` + any relevant
   `['page-details', ...]` / `['section-details', ...]`.
-- Login / logout → evict `['user-data']`.
+- Login / logout (including a sibling tab) → `queryClient.clear()` (the whole cache). Impersonation reloads the page, which empties every cache.
 
 Do not write a global `queryClient.invalidateQueries()` — it is almost
 always wrong and it will defeat the tiered caches.

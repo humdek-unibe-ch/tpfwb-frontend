@@ -4,13 +4,14 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FC } from 'react';
 import { Alert, Button, Group, Modal, Pagination, Paper, Skeleton, Stack, Text, Title, VisuallyHidden } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     getFormStaleVersion,
+    isPublicId,
     nextSortOnHeaderClick,
     type IFormListQuickActionInfo,
     type IFormListRow,
@@ -27,7 +28,8 @@ import { invalidateFormList } from '../../../../../utils/form-list-cache.utils';
 import { useFormListUrlState } from '../../../../../hooks/useFormListUrlState';
 import { usePageContentValue } from '../../../../../hooks/usePageContentValue';
 import { useUnsavedChangesGuard } from '../../../../../hooks/useUnsavedChangesGuard';
-import { ownListQuery, rowLabel } from '../../../../../utils/form-list.utils';
+import { renderRichInline, stripHtmlTags } from '../../../../../utils/html-sanitizer.utils';
+import { ownListQuery, rowLabel, type IListCellWords } from '../../../../../utils/form-list.utils';
 import type { IDataViewStyle, IEntryFormListStyle, TStyle } from '../../../../../types/common/styles.types';
 import { useLanguageContext } from '../../../contexts/LanguageContext';
 import { usePreviewMode } from '../../../contexts/PreviewModeContext';
@@ -70,7 +72,7 @@ function formOfList(style: IEntryFormListStyle | IDataViewStyle, formSectionId: 
 }
 
 interface IDeleteTarget {
-    recordId: number;
+    recordId: string;
     version: number;
     label: string;
 }
@@ -82,7 +84,7 @@ interface IQuickTarget {
 }
 
 /**
- * `entry-form-list` and `data-view`: a server-rendered list of records of the
+ * `entry-form-list` and `data-view`: a server-rendered list holding records from the
  * generic data store.
  *
  * The server decides, this draws: rows, columns, controls, capabilities and
@@ -111,6 +113,13 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
     const { navigate, urlState } = url;
     // Language preview is local to this list: null follows the page language.
     const [previewLanguageId, setPreviewLanguageId] = useState<number | null>(null);
+    // `isFetching` is false in the server HTML and can already be true on the
+    // first client paint. Keep `aria-busy` false until after hydration.
+    const listMounted = useSyncExternalStore(
+        () => () => undefined,
+        () => true,
+        () => false,
+    );
     const listLanguageId = previewLanguageId ?? currentLanguageId;
     const previewingOtherLanguage = previewLanguageId !== null && previewLanguageId !== currentLanguageId;
     const seed = useFormListSeed(sectionId, listKey, url.search, currentLanguageId, style.list_state, style.list_error);
@@ -440,9 +449,26 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
 
     if (state === null) {
         if (list.failure !== null) {
+            const routeHasPublicId = Object.values(pageContent?.route_params ?? {}).some(
+                (value) => typeof value === 'string' && isPublicId(value),
+            );
+            const notFoundFromStyle = (style as { label_not_found?: { content?: string } }).label_not_found?.content;
+            if (
+                style.style_name === 'data-view'
+                && list.failure.status === 404
+                && routeHasPublicId
+                && typeof notFoundFromStyle === 'string'
+                && notFoundFromStyle !== ''
+            ) {
+                return (
+                    <div {...rootProps} data-testid="form-list-one-record">
+                        <Text c="dimmed" role="status" data-testid="form-list-not-found">{notFoundFromStyle}</Text>
+                    </div>
+                );
+            }
             return (
                 <div {...rootProps}>
-                    {heading && <Title order={3} mb="sm">{heading}</Title>}
+                    {heading && <Title order={3} mb="sm">{renderRichInline(heading)}</Title>}
                     <FormListErrorState
                         failure={list.failure}
                         onRetry={list.retry}
@@ -453,7 +479,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
         }
         return (
             <div {...rootProps} aria-busy="true">
-                {heading && <Title order={3} mb="sm">{heading}</Title>}
+                {heading && <Title order={3} mb="sm">{renderRichInline(heading)}</Title>}
                 <VisuallyHidden role="status">{t('web.form_list.loading')}</VisuallyHidden>
                 <Stack gap="xs" data-testid="form-list-loading">
                     <Skeleton height={36} />
@@ -466,11 +492,16 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
     }
 
     const labels = state.list.labels;
-    const addLabel = labels.add ?? t('web.form_list.add');
-    const searchLabel = labels.search ?? t('web.form_list.search');
-    const emptyLabel = labels.empty ?? t('web.form_list.empty');
-    const notFoundLabel = labels.not_found ?? t('web.form_list.empty');
-    const deleteQuestion = labels.confirm_delete ?? t('web.form_list.confirm_delete');
+    const addRaw = labels.add ?? '';
+    const addLabel = addRaw !== '' ? addRaw : t('web.form_list.add');
+    const searchRaw = labels.search ?? '';
+    const searchLabel = searchRaw !== '' ? searchRaw : t('web.form_list.search');
+    const emptyRaw = labels.empty ?? '';
+    const emptyLabel = emptyRaw !== '' ? emptyRaw : t(isEntryList ? 'web.form_list.empty' : 'web.data_view.empty');
+    const notFoundRaw = labels.not_found ?? '';
+    const notFoundLabel = notFoundRaw !== '' ? notFoundRaw : t(isEntryList ? 'web.form_list.not_found' : 'web.data_view.not_found');
+    const deleteRaw = labels.confirm_delete ?? '';
+    const deleteQuestion = deleteRaw !== '' ? deleteRaw : t('web.form_list.confirm_delete');
     const canCreate = isEntryList && state.capabilities.create;
     const narrowed = urlState.q !== null || Object.keys(urlState.filters).length > 0;
     const pagination = state.pagination;
@@ -478,9 +509,16 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
     const to = from === 0 ? 0 : from + state.rows.length - 1;
     const resultsText = pagination.total === 0
         ? t('web.form_list_style.no_entries')
-        : `${pagination.total} ${pagination.total === 1 ? 'entry' : 'entries'}, page ${pagination.page} of ${pagination.total_pages}.`;
+        : pagination.total === 1
+            ? t('web.form_list.results_one', { page: pagination.page, pages: pagination.total_pages })
+            : t('web.form_list.results_many', { total: pagination.total, page: pagination.page, pages: pagination.total_pages });
+    const cellWords: IListCellWords = {
+        yes: t('web.form_list.yes'),
+        no: t('web.form_list.no'),
+        entry: (id) => t('web.form_list.entry_fallback', { id }),
+    };
     const hasActions = state.rows.some((row) => rowHasActions(row, isEntryList ? 'entry-form-list' : 'data-view'));
-    const busy = list.isFetching;
+    const busy = listMounted && list.isFetching;
     const isOneRecord = state.list.view_mode === 'record';
     const exportHref = state.capabilities.export
         ? FormListApi.exportHref(sectionId, {
@@ -516,9 +554,9 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
             case 'create':
                 return addLabel;
             case 'edit':
-                return `${t('web.form_list.edit_title')}: ${rowLabel(panel.selected, state.columns)}`;
+                return `${t('web.form_list.edit_title')}: ${rowLabel(panel.selected, state.columns, cellWords)}`;
             case 'view':
-                return rowLabel(panel.selected, state.columns);
+                return rowLabel(panel.selected, state.columns, cellWords);
             default:
                 return t('web.form_list.entry');
         }
@@ -546,7 +584,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
                     setDeleteTarget({
                         recordId: panel.selected.record_id,
                         version: panel.selected.version,
-                        label: rowLabel(panel.selected, state.columns),
+                        label: rowLabel(panel.selected, state.columns, cellWords),
                     });
                 }
             }}
@@ -577,7 +615,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
 
     return (
         <div {...rootProps} aria-busy={busy}>
-            {heading && <Title order={3} mb="sm">{heading}</Title>}
+            {heading && <Title order={3} mb="sm">{renderRichInline(heading)}</Title>}
 
             <VisuallyHidden role="status" aria-live="polite" data-testid="form-list-status">
                 {announcement !== '' ? announcement : resultsText}
@@ -653,14 +691,14 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
                             renderActions={renderActions}
                             hasActions={hasActions}
                             busy={busy}
-                            caption={heading ?? `${t('web.form_list.entry')}s`}
+                            caption={heading ? stripHtmlTags(heading) : `${t('web.form_list.entry')}s`}
                             onSort={(field) => navigate({ type: 'sort', sort: nextSortOnHeaderClick(state.state.sort, field) })}
                         />
                     )}
 
                     {pagination.total_pages > 1 && (
                         <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-                            <Text size="sm" c="dimmed">{from}-{to} of {pagination.total}</Text>
+                            <Text size="sm" c="dimmed">{from}-{to} {t('web.form_list.of')} {pagination.total}</Text>
                             <Pagination
                                 total={pagination.total_pages}
                                 value={pagination.page}
@@ -685,6 +723,7 @@ const FormListStyle: FC<IFormListStyleProps> = ({ style, cssClass }) => {
                 <Modal
                     opened={panel !== null}
                     onClose={requestClose}
+                    closeButtonProps={{ 'aria-label': t('web.form_list.close') }}
                     title={recordTitle}
                     size="lg"
                     centered={!compact}

@@ -3,19 +3,19 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import type {
+    IAdminDataRecordHistoryData,
     IAdminDataRecordHistoryResponse,
     IAdminDataRecordRestoreRequest,
     IAdminDataRecordRestoreResponse,
     IAdminDataRecordVersionResponse,
-    IFormListHistoryData,
-    TFormListRestoreData,
+    TAdminDataRecordRestoreData,
 } from '../../shared';
 import { permissionAwareApiClient } from '../base.api';
 import { API_CONFIG } from '../../config/api.config';
 
 /** Admin data-browser record history (contract 6). */
 export class AdminDataHistoryApi {
-    static async history(tableName: string, recordId: number, page = 1, pageSize = 20): Promise<IFormListHistoryData> {
+    static async history(tableName: string, recordId: number, page = 1, pageSize = 20): Promise<IAdminDataRecordHistoryData> {
         const response = await permissionAwareApiClient.get<IAdminDataRecordHistoryResponse>(
             API_CONFIG.ENDPOINTS.ADMIN_DATA_RECORD_HISTORY,
             tableName,
@@ -35,7 +35,7 @@ export class AdminDataHistoryApi {
         return response.data.data;
     }
 
-    static async restore(tableName: string, recordId: number, body: IAdminDataRecordRestoreRequest): Promise<TFormListRestoreData> {
+    static async restore(tableName: string, recordId: number, body: IAdminDataRecordRestoreRequest): Promise<TAdminDataRecordRestoreData> {
         const response = await permissionAwareApiClient.post<IAdminDataRecordRestoreResponse>(
             API_CONFIG.ENDPOINTS.ADMIN_DATA_RECORD_RESTORE,
             body,

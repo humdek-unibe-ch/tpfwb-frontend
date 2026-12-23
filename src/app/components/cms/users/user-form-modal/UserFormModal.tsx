@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from '@mantine/form';
 import {
     Stack,
@@ -28,6 +28,9 @@ import { useAllRoles } from '../../../../../hooks/useRoles';
 import { validateName, validateValidationCode } from '../../../../../utils/name-validation.utils';
 import { formatClockOffset } from '../../../../../hooks/useUserTimeline';
 import { ModalWrapper } from '../../../shared';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
+import { useAuthUser } from '../../../../../hooks/useUserData';
+import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
 
 interface IUserFormModalProps {
     opened: boolean;
@@ -57,6 +60,9 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
     const { data: userDetails, isLoading: isLoadingUser } = useUser(userId || 0);
     const { data: groups, isLoading: isLoadingGroups } = useAllGroups();
     const { data: roles, isLoading: isLoadingRoles } = useAllRoles();
+    const { permissionChecker } = useAuthUser();
+    const canReadHistory = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_USER_READ) ?? false;
+    const [historyOpen, setHistoryOpen] = useState(false);
 
     // Form
     const form = useForm<IUserFormValues>({
@@ -209,12 +215,29 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
             cancelLabel="Cancel"
             customActions={
                 mode === 'edit' && userId ? (
-                    <Button component={Link} href={`/admin/users/${userId}/timeline`} variant="light" size="sm">
-                        Open timeline
-                    </Button>
+                    <Group gap="xs">
+                        {canReadHistory && (
+                            <HistoryActionIcon
+                                itemLabel={userDetails?.name || userDetails?.email || 'user'}
+                                onOpen={() => setHistoryOpen(true)}
+                            />
+                        )}
+                        <Button component={Link} href={`/admin/users/${userId}/timeline`} variant="light" size="sm">
+                            Open timeline
+                        </Button>
+                    </Group>
                 ) : undefined
             }
         >
+            {mode === 'edit' && userId && canReadHistory && (
+                <RevisionHistoryModal
+                    opened={historyOpen}
+                    onClose={() => setHistoryOpen(false)}
+                    kind="user"
+                    itemId={userId}
+                    title={`History · user ${userDetails?.name || userDetails?.email || userId}`}
+                />
+            )}
             <LoadingOverlay visible={isLoading} />
 
             {/* Two columns: identity on the left, access + preferences on the

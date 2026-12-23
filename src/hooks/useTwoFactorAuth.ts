@@ -11,19 +11,18 @@ import { AuthApi } from '../api/auth.api';
 import { ROUTES } from '../config/routes.config';
 import { broadcastAuthChange } from '../utils/auth-broadcast';
 import { LOGIN_REDIRECT_PARAM, safeRedirectTarget } from '../utils/login-redirect.utils';
-import { formatRateLimitMessage, getRateLimitRetryAfter } from '@tpfwb/shared';
-import { type ITwoFactorVerifyRequest } from '../types/requests/auth/auth.types';
+import { formatRateLimitMessage, getRateLimitRetryAfter, isPublicId, type ITwoFactorVerifyRequest } from '@tpfwb/shared';
 
 export const TWO_FACTOR_CONSTANTS = {
     TIMER_KEY: '2fa_time_remaining',
     TIMER_LAST_UPDATE_KEY: '2fa_last_update',
     TIMER_FRESH_LOGIN_KEY: '2fa_fresh_login',
-    USER_ID_KEY: 'two_factor_id_users',
+    CHALLENGE_KEY: 'tpfwb.2fa.challenge',
     INITIAL_TIME: 600, // 10 minutes
     CODE_LENGTH: 6,
 } as const;
 
-const { TIMER_KEY, TIMER_LAST_UPDATE_KEY, TIMER_FRESH_LOGIN_KEY, USER_ID_KEY, INITIAL_TIME, CODE_LENGTH } =
+const { TIMER_KEY, TIMER_LAST_UPDATE_KEY, TIMER_FRESH_LOGIN_KEY, CHALLENGE_KEY, INITIAL_TIME, CODE_LENGTH } =
     TWO_FACTOR_CONSTANTS;
 
 const EMPTY_CODE: string[] = new Array(CODE_LENGTH).fill('');
@@ -64,23 +63,31 @@ export function useTwoFactorAuth(options: UseTwoFactorAuthOptions = {}) {
     const searchParams = useSearchParams();
     // The target comes from the URL: only a path on this site is ever followed.
     const redirectTo = safeRedirectTarget(searchParams.get(LOGIN_REDIRECT_PARAM)) ?? ROUTES.HOME;
-    const userIdFromUrl = searchParams.get('user') || '';
+    const challengeFromUrl = searchParams.get('challenge') || '';
 
-    // Derive the user id from URL → sessionStorage. Computed via `useMemo`
+    // Derive the challenge from URL → sessionStorage. Computed via `useMemo`
     // (not state) so we don't fight the "no setState in effect" lint rule.
     // SSR-safe because the `typeof window` guard returns '' on the server.
-    const userId = useMemo<string>(() => {
+    const challenge = useMemo<string>(() => {
         if (typeof window === 'undefined') return '';
-        return userIdFromUrl || sessionStorage.getItem(USER_ID_KEY) || '';
-    }, [userIdFromUrl]);
+        const raw = challengeFromUrl || sessionStorage.getItem(CHALLENGE_KEY) || '';
+        return isPublicId(raw) ? raw : '';
+    }, [challengeFromUrl]);
 
-    // Redirect to login when no user id is resolvable on the client.
     useEffect(() => {
         if (typeof window === 'undefined') return;
-        if (!userId) {
+        if (challengeFromUrl && isPublicId(challengeFromUrl)) {
+            sessionStorage.setItem(CHALLENGE_KEY, challengeFromUrl);
+        }
+    }, [challengeFromUrl]);
+
+    // Redirect to login when no challenge is resolvable on the client.
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        if (!challenge) {
             router.replace(ROUTES.LOGIN);
         }
-    }, [userId, router]);
+    }, [challenge, router]);
 
     // Mark fresh login if we came from the login page.
     useEffect(() => {
@@ -131,7 +138,7 @@ export function useTwoFactorAuth(options: UseTwoFactorAuthOptions = {}) {
     }, []);
 
     const submitCode = useCallback(async (codeArray: string[]) => {
-        if (codeArray.some(d => !d) || timer === 0 || !userId) return;
+        if (codeArray.some(d => !d) || timer === 0 || !challenge) return;
 
         setIsLoading(true);
         setErrorMessage('');
@@ -139,7 +146,7 @@ export function useTwoFactorAuth(options: UseTwoFactorAuthOptions = {}) {
         try {
             const payload: ITwoFactorVerifyRequest = {
                 code: codeArray.join(''),
-                id_users: Number(userId),
+                challenge,
             };
             await AuthApi.verifyTwoFactor(payload);
 
@@ -168,7 +175,7 @@ export function useTwoFactorAuth(options: UseTwoFactorAuthOptions = {}) {
         } finally {
             setIsLoading(false);
         }
-    }, [timer, userId, redirectTo, router, fallbackErrorMessage, rateLimitMessage]);
+    }, [timer, challenge, redirectTo, router, fallbackErrorMessage, rateLimitMessage]);
 
     const handleInputChange = useCallback((index: number, value: string) => {
         if (!/^[0-9]?$/.test(value)) return;
@@ -230,11 +237,11 @@ export function useTwoFactorAuth(options: UseTwoFactorAuthOptions = {}) {
     }, [timer, submitCode]);
 
     // Abandoning the challenge must clear the pending-2FA state it owns.
-    // Leaving `USER_ID_KEY` behind resumes the *previous* user's challenge on a
+    // Leaving `CHALLENGE_KEY` behind resumes the *previous* challenge on a
     // later visit, and a stale timer makes the next attempt start part-expired.
     const goToLogin = useCallback(() => {
         if (typeof window !== 'undefined') {
-            sessionStorage.removeItem(USER_ID_KEY);
+            sessionStorage.removeItem(CHALLENGE_KEY);
             sessionStorage.removeItem(TIMER_KEY);
             sessionStorage.removeItem(TIMER_LAST_UPDATE_KEY);
             sessionStorage.removeItem(TIMER_FRESH_LOGIN_KEY);

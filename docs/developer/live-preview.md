@@ -3,7 +3,7 @@
 Audience: Frontend developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend `>=0.1.41` (core `>=0.1.21`, `@tpfwb/shared >=1.15.3`, mobile image `>=0.1.20`).
-Last verified: 2026-06-24.
+Last verified: 2026-12-23 (where the preview permission is seeded); 2026-06-24.
 Source of truth: `src/app/admin/preview/[[...slug]]/page.tsx`, `src/app/components/cms/live-preview/LivePreview.tsx`, `src/app/components/cms/live-preview/LivePreviewWebPane.tsx`, `src/app/components/cms/live-preview/PreviewNavigationContext.tsx`, `src/app/components/cms/live-preview/livePreviewLayout.ts`, `src/app/store/livePreview.store.ts`, `src/app/[[...slug]]/DynamicPageClient.tsx`, `src/app/components/cms/pages/mobile-preview/mobilePreviewUrl.ts`, `src/app/components/cms/pages/page-inspector/PageInspector.tsx`, and the shared bridge contract `@tpfwb/shared` `types/preview-bridge.ts`.
 
 The **Live Preview** is a dedicated, full-screen surface for **testing the real
@@ -35,7 +35,7 @@ mobile frame with a fresh language-scoped session. Theme changes remain live in
 both directions.
 
 > Embed contract + the off-menu modal: [`tpfwb-mobile` → developer/mobile-preview.md](../../../tpfwb-mobile/docs/developer/mobile-preview.md).
-> Mint/exchange + the `admin.mobile_preview.read` permission: [`tpfwb-backend` → reference/api/20-admin-system-maintenance.md](../../../tpfwb-backend/docs/reference/api/20-admin-system-maintenance.md) and the migration `Version20260623193630`.
+> Mint/exchange + the `admin.mobile_preview.read` permission: [`tpfwb-backend` → reference/api/20-admin-system-maintenance.md](../../../tpfwb-backend/docs/reference/api/20-admin-system-maintenance.md) and the backend seed file `db/seed/permissions.sql`.
 > Version contract: [`tpfwb-backend` → developer/cross-repo-compatibility-matrix.md](../../../tpfwb-backend/docs/developer/cross-repo-compatibility-matrix.md).
 
 ## Design goals
@@ -251,10 +251,9 @@ home (`modal=auto`, the default). The builder also accepts an explicit override
 lets a role **open** the live preview. `admin.mobile_preview.create` gates
 minting a code and **implies** the read right by name (the server adds it to a
 role that gets `create`, rule 4.13), so a role can hold the read right alone but
-never `create` without it. The permission was seeded as
-`admin.mobile_preview.view` by the core migration `Version20260623193630`
-(core `>=0.1.21`) and renamed to `.read` by core migration
-`Version20261119085933` (core `>=0.1.48`); on an older core the permission is
+never `create` without it. The permission is seeded by
+the core (`db/seed/permissions.sql`). It was called `admin.mobile_preview.view`
+from core `>=0.1.21` and is `.read` since core `>=0.1.48`; on an older core the permission is
 absent under its new name, so the route + entry degrade to no-access — the
 version contract tracks this (`release-manifest.json#supports.core >=0.1.48`).
 

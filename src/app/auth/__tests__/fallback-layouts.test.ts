@@ -10,7 +10,7 @@ const AUTH_DIR = path.resolve(__dirname, '..');
 
 describe('static auth fallback layouts', () => {
     // The CMS register / reset-password system pages are headless (backend
-    // Version20260710093046). Their static fallbacks must not add a route
+    // `db/seed/pages.sql`). Their static fallbacks must not add a route
     // layout that wraps them in WebsiteLayout (header + footer), otherwise a
     // guest sees the full site chrome as if already signed in.
     it.each(['register', 'reset-password'])(

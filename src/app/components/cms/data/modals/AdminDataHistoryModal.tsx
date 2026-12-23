@@ -11,9 +11,9 @@ import { Alert, Button, Group, Loader, Paper, Stack, Text } from '@mantine/core'
 import {
     getFormListRestoreBlocked,
     getFormStaleVersion,
+    type IAdminDataRecordRestorePreview,
+    type IAdminFormListRevision,
     type IFormListRestoreBlocker,
-    type IFormListRestorePreview,
-    type IFormListRevision,
 } from '../../../../../shared';
 import { ModalWrapper } from '../../../shared/common/CustomModal/CustomModal';
 import { AdminDataHistoryApi } from '../../../../../api/admin/data-history.api';
@@ -58,7 +58,7 @@ export function AdminDataHistoryModal({
     const [previewVersion, setPreviewVersion] = useState<number | null>(null);
     const [previewLoading, setPreviewLoading] = useState(false);
     const [previewError, setPreviewError] = useState<string | null>(null);
-    const [previewData, setPreviewData] = useState<IFormListRestorePreview | null>(null);
+    const [previewData, setPreviewData] = useState<IAdminDataRecordRestorePreview | null>(null);
     const [blockedByServer, setBlockedByServer] = useState<IFormListRestoreBlocker[] | null>(null);
     const [restoreBusy, setRestoreBusy] = useState(false);
     const [restoreError, setRestoreError] = useState<string | null>(null);
@@ -206,7 +206,7 @@ export function AdminDataHistoryModal({
                             items={historyQuery.data.items}
                             currentVersion={historyQuery.data.current_version}
                             showContentRef
-                            renderActions={(revision: IFormListRevision) => {
+                            renderActions={(revision: IAdminFormListRevision) => {
                                 const isCurrent = revision.version === historyQuery.data!.current_version;
                                 return (
                                     <Button

@@ -15,10 +15,7 @@ export interface IRefreshTokenRequest {
     refresh_token: string; // The refresh token used to obtain a new access token.
 }
 
-export interface ITwoFactorVerifyRequest {
-    id_users: number; // The ID of the user attempting to verify 2FA.
-    code: string; // The 6-digit 2FA code (pattern: "^[0-9]{6}$").
-}
+export type { ITwoFactorVerifyRequest } from '@tpfwb/shared';
 
 /**
  * Request interface for updating user language preference

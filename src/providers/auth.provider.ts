@@ -27,11 +27,11 @@ import { permissionManager } from '../api/permission-wrapper.api';
 import { REACT_QUERY_CONFIG } from '../config/react-query.config';
 import { isTransientApiError } from '../utils/transient-error.utils';
 import { broadcastAuthChange } from '../utils/auth-broadcast';
+import { clearActivityQueue } from '../utils/activity/activityQueue';
 import { getQueryClient } from './query-client';
 import { NavigationApi } from '../api/navigation.api';
-import { clearFormListCaches } from '../utils/form-list-cache.utils';
 
-const PENDING_2FA_KEY = 'pending_2fa_user_id';
+const PENDING_2FA_KEY = 'tpfwb.2fa.challenge';
 
 /**
  * Resolve the current user from the shared `['user-data']` cache, falling
@@ -62,7 +62,7 @@ export const authProvider: AuthProvider = {
             if ('requires_2fa' in response.data) {
                 const twoFactorData = response as ITwoFactorRequiredResponse;
                 if (typeof window !== 'undefined') {
-                    localStorage.setItem(PENDING_2FA_KEY, twoFactorData.data.id_users.toString());
+                    localStorage.setItem(PENDING_2FA_KEY, twoFactorData.data.challenge);
                 }
                 return {
                     success: false,
@@ -77,21 +77,9 @@ export const authProvider: AuthProvider = {
             // `useUserData` is `refetchOnMount: false`, so we proactively
             // seed the slot to avoid a "Login → Login → User" flash.
             const qc = getQueryClient();
-            qc.removeQueries({
-                queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.USER_DATA,
-            });
-            // Drop any guest (or prior-user) navigation before seeding the
-            // post-login scope. Must run before prefetch — removing after
-            // prefetch wipes the cache we just wrote.
-            qc.removeQueries({
-                queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FRONTEND_PAGES_ALL,
-            });
-            qc.removeQueries({
-                queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.NAVIGATION_ALL,
-            });
-            // The same list URL shows other records, actions and versions to
-            // the person who just signed in.
-            clearFormListCaches(qc);
+            // User switch: the whole client cache is the previous person's
+            // (rule 3.3a, F66). Seed after this, never before.
+            qc.clear();
             try {
                 const me = await qc.fetchQuery({
                     queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.USER_DATA,
@@ -166,12 +154,13 @@ export const authProvider: AuthProvider = {
         // "not authenticated" immediately, without waiting for observers
         // to invalidate (avoids stale admin navbar after logout).
         const qc = getQueryClient();
-        qc.removeQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.USER_DATA });
-        // Permission-filtered menus must not leak across logout.
-        qc.removeQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FRONTEND_PAGES_ALL });
-        qc.removeQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.NAVIGATION_ALL });
-        // Entry lists and their histories are per account: none may outlive the session.
-        clearFormListCaches(qc);
+        // Logout empties the whole client cache (rule 3.3a, F66), not only
+        // the user envelope, the page list and the menus.
+        qc.clear();
+        // Queued activity events belong to the signed-in session (D321).
+        if (typeof sessionStorage !== 'undefined') {
+            clearActivityQueue(sessionStorage);
+        }
         // Tell sibling tabs of this browser to drop the session NOW (shared
         // cookies are already cleared) instead of discovering it on a later 401.
         broadcastAuthChange({ type: 'logged-out' });

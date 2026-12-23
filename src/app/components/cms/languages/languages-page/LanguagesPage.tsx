@@ -21,9 +21,11 @@ import { PageHeader } from '../../../shared/common/PageHeader';
 import { useAuthUser } from '../../../../../hooks/useUserData';
 import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
 import { ShowDeletedSwitch } from '../../shared/deleted-items';
+import { RevisionHistoryModal } from '../../../shared/history';
 import { deletedFilterFor } from '../../../../../utils/deleted.utils';
 import { getApiErrorCode } from '../../../../../utils/api-error-texts';
 import { getApiErrorText } from '../../../../../utils/mutation-error-handler';
+import type { ILanguage } from '../../../../../types/responses/admin/languages.types';
 
 export function LanguagesPage() {
     const [showDeleted, setShowDeleted] = useState(false);
@@ -57,6 +59,8 @@ export function LanguagesPage() {
     // admin.language.update covers create, update, delete and restore; without it the screen is read-only.
     const { permissionChecker } = useAuthUser();
     const canChange = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_LANGUAGE_UPDATE) ?? false;
+    const canReadHistory = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_LANGUAGE_READ) ?? false;
+    const [historyLanguage, setHistoryLanguage] = useState<ILanguage | null>(null);
 
     // Mutations
     const _createLanguageMutation = useCreateLanguageMutation();
@@ -165,7 +169,17 @@ export function LanguagesPage() {
             onEditLanguage={canChange ? handleEditLanguage : undefined}
             onDeleteLanguage={canChange ? handleDeleteLanguage : undefined}
             mayRestore={canChange}
+            onHistoryLanguage={canReadHistory ? setHistoryLanguage : undefined}
           />
+          {historyLanguage && (
+            <RevisionHistoryModal
+              opened
+              onClose={() => setHistoryLanguage(null)}
+              kind="language"
+              itemId={historyLanguage.id}
+              title={`History · language ${historyLanguage.language}`}
+            />
+          )}
 
           <LanguageFormModal
             opened={languageFormModal.opened}

@@ -127,7 +127,7 @@ describe('sync tag map', () => {
     });
 
     it('acl refetches user data and the navigation (P4-A2, F251)', async () => {
-        const user = onScreen(['user-data'], { data: { id: 7 } });
+        const user = onScreen(['user-data'], { data: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' } });
         const navigation = onScreen(['navigation', 1], { items: [] });
 
         applySyncTags(client, ['acl']);

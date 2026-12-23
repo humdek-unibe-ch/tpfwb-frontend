@@ -2,14 +2,16 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useContext } from 'react';
 import { Switch, Input } from '@mantine/core';
 import { type ISwitchStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
 import { castMantineSize } from '../../../../../../utils/style-field-extractor';
 import IconComponent from '../../../../shared/common/IconComponent';
+import { useSystemText } from '../../../../../../hooks/useSystemText';
 
 /**
  * Props interface for SwitchStyle component
@@ -32,11 +34,13 @@ interface ISwitchStyleProps {
  * @returns {JSX.Element} Rendered Mantine Switch with styled configuration
  */
 const SwitchStyle: React.FC<ISwitchStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure
-    const label = style.label?.content || 'Switch';
+    const labelRaw = style.label?.content || t('web.switch.switch');
+    const label = renderRichInline(labelRaw);
     const description = style.description?.content || '';
-    const onLabel = style.switch_on_label?.content || 'On';
-    const offLabel = style.switch_off_label?.content || 'Off';
+    const onLabel = style.switch_on_label?.content || t('web.switch.on');
+    const offLabel = style.switch_off_label?.content || t('web.switch.off');
     const size = castMantineSize(style.size?.content);
     const color = style.color?.content || 'blue';
     const radius = castMantineSize(style.radius?.content);

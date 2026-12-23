@@ -6,22 +6,17 @@ SPDX-License-Identifier: MPL-2.0
 
 import { Alert } from '@mantine/core';
 import { IconAlertCircle, IconInfoCircle } from '@tabler/icons-react';
+import { useSystemText } from '../../hooks/useSystemText';
 
-/**
- * The notices of a live page. The web client has no UI translation layer yet (every other notice
- * of the frontend is a constant English text too), so the texts live here in one place: when the
- * client gets one, these two lines move into it.
- */
-export const LIVE_SYNC_NOTICE_TEXT = {
-    lostTitle: 'This page changed for you',
-    lost:
-        'You no longer have access to this page, or it was removed. What you see is the last version you could ' +
-        'open. It stays until you go to another page.',
-    vanishedTitle: 'A form was changed',
-    vanished:
-        'A form you were filling in was changed or removed, so what you typed there is no longer part of this ' +
-        'page and was not saved.',
-} as const;
+/** The notices of a live page, resolved through system texts. */
+export function liveSyncNoticeText(t: ReturnType<typeof useSystemText>) {
+    return {
+        lostTitle: t('web.live_sync_notices.page_changed'),
+        lost: `${t('web.live_sync_notices.no_longer_have_access')} ${t('web.live_sync_notices.open_stays_until_go')}`,
+        vanishedTitle: t('web.live_sync_notices.form_was_changed'),
+        vanished: `${t('web.live_sync_notices.form_were_filling_was')} ${t('web.live_sync_notices.page_was_not_saved')}`,
+    };
+}
 
 interface ILiveSyncNoticesProps {
     /** The server no longer lets this person open the page they are on (404, 403 or 401 on a live refetch). */
@@ -36,6 +31,8 @@ interface ILiveSyncNoticesProps {
  * refuses the next write as it always does. Nothing is hidden or redirected by the client.
  */
 export function LiveSyncNotices({ lost, vanishedForm, onDismissVanishedForm }: ILiveSyncNoticesProps) {
+    const t = useSystemText();
+    const notice = liveSyncNoticeText(t);
     if (!lost && !vanishedForm) {
         return null;
     }
@@ -44,19 +41,19 @@ export function LiveSyncNotices({ lost, vanishedForm, onDismissVanishedForm }: I
             {lost && (
                 <Alert
                     icon={<IconAlertCircle size={16} />}
-                    title={LIVE_SYNC_NOTICE_TEXT.lostTitle}
+                    title={notice.lostTitle}
                     color="yellow"
                     mb="md"
                     role="alert"
                     data-testid="page-lost-notice"
                 >
-                    {LIVE_SYNC_NOTICE_TEXT.lost}
+                    {notice.lost}
                 </Alert>
             )}
             {vanishedForm && (
                 <Alert
                     icon={<IconInfoCircle size={16} />}
-                    title={LIVE_SYNC_NOTICE_TEXT.vanishedTitle}
+                    title={notice.vanishedTitle}
                     color="yellow"
                     mb="md"
                     role="alert"
@@ -64,7 +61,7 @@ export function LiveSyncNotices({ lost, vanishedForm, onDismissVanishedForm }: I
                     onClose={onDismissVanishedForm}
                     data-testid="form-vanished-notice"
                 >
-                    {LIVE_SYNC_NOTICE_TEXT.vanished}
+                    {notice.vanished}
                 </Alert>
             )}
         </>

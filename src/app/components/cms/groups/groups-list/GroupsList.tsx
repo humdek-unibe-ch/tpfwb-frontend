@@ -307,6 +307,7 @@ export function GroupsList({
                 </Tooltip>
               )}
 
+              {(canViewMembers || (mayDeleteGroups && group.can_delete === true)) && (
               <Menu shadow="md" width={200} position="bottom-end" withArrow>
                 <Menu.Target>
                   <ActionIcon variant="subtle" color="gray" size="sm" aria-label={`More actions for ${group.name}`}>
@@ -315,16 +316,17 @@ export function GroupsList({
                 </Menu.Target>
 
                 <Menu.Dropdown>
-                  <Menu.Item
-                    leftSection={<IconUsers size={14} />}
-                    disabled={!canViewMembers}
-                    onClick={() => setMembersOf({ id: group.id, name: group.name })}
-                  >
-                    View members
-                  </Menu.Item>
+                  {canViewMembers && (
+                    <Menu.Item
+                      leftSection={<IconUsers size={14} />}
+                      onClick={() => setMembersOf({ id: group.id, name: group.name })}
+                    >
+                      View members
+                    </Menu.Item>
+                  )}
                   {mayDeleteGroups && group.can_delete === true && (
                     <>
-                      <Menu.Divider />
+                      {canViewMembers && <Menu.Divider />}
                       <Menu.Item
                         leftSection={<IconTrash size={14} />}
                         color="red"
@@ -336,6 +338,7 @@ export function GroupsList({
                   )}
                 </Menu.Dropdown>
               </Menu>
+              )}
             </Group>
           );
         },

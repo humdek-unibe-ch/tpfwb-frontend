@@ -109,7 +109,7 @@ export function LanguageProvider({ children, initialLanguageId, initialLanguages
         setRequestLanguageId(currentLanguageId > 0 ? currentLanguageId : null);
     }
 
-    const lastSyncedUserRef = useRef<number | null>(null);
+    const lastSyncedUserRef = useRef<string | null>(null);
     useEffect(() => {
         if (isAuthLoading) return;
         if (!user) {

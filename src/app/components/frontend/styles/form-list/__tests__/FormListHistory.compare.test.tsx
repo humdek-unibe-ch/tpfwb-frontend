@@ -36,7 +36,7 @@ function revision(version: number): IFormListRevision {
         operation: version === 1 ? 'create' : 'update',
         source: 'form',
         actor_kind: 'user',
-        actor: { id: 7, name: 'Bob' },
+        actor: { name: 'Bob', is_self: false },
         impersonated_by: null,
         restored_from_version: null,
         changed_fields: 1,
@@ -78,7 +78,7 @@ describe('FormListHistory compare shows thumbnails (F180)', () => {
 
         render(
             <MantineProvider>
-                <FormListHistory pageId={11} sectionId={22} recordId={33} canRestore={false} onRestored={vi.fn()} />
+                <FormListHistory pageId={11} sectionId={22} recordId="3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19" canRestore={false} onRestored={vi.fn()} />
             </MantineProvider>,
         );
 

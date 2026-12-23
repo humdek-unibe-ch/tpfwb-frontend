@@ -137,6 +137,20 @@ describe('AssetsList action gating', () => {
             expect(screen.queryByAltText('private.png')).not.toBeInTheDocument();
         });
 
+        it('a reader of an empty list', async () => {
+            assetsState.assets = [];
+            hasPermission.mockReturnValue(false);
+            const { unmount } = renderWithProviders(<AssetsList />);
+            expect(await screen.findByText('Nothing has been uploaded yet')).toBeInTheDocument();
+            expect(screen.queryByText('Upload an asset to get started')).not.toBeInTheDocument();
+            unmount();
+
+            hasPermission.mockImplementation((p: string) => p === PERMISSIONS.ADMIN_ASSET_CREATE);
+            renderWithProviders(<AssetsList />);
+            expect(await screen.findByText('Upload an asset to get started')).toBeInTheDocument();
+            expect(screen.queryByText('Nothing has been uploaded yet')).not.toBeInTheDocument();
+        });
+
         it('offers a bulk action only when it holds for every selected asset', async () => {
             assetsState.assets = [asset(1, 'mine.png'), asset(2, 'theirs.png', { can_update: false, can_delete: false })];
             const user = userEvent.setup();

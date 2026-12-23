@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useEffect, useContext, useId } from 'react';
 import { Input } from '@mantine/core';
 import { RichTextEditor as MantineRichTextEditor, Link, getTaskListExtension } from '@mantine/tiptap';
@@ -23,9 +24,10 @@ import styles from './RichTextEditorStyle.module.css';
 import { type IRichTextEditorStyle } from '../../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForInline } from '../../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForInline } from '../../../../../../../utils/html-sanitizer.utils';
 import LanguageTabsWrapper from '../../../shared/LanguageTabsWrapper';
 import { getSpacingProps } from '../../../BasicStyle';
+import { useSystemText } from '../../../../../../../hooks/useSystemText';
 /**
  * Props interface for IRichTextEditorStyle component
  */
@@ -43,7 +45,7 @@ interface IRichTextEditorFieldProps {
     onValueChange: (value: string) => void;
     name?: string;
     translatable: boolean;
-    label?: string;
+    label?: React.ReactNode;
     description: string;
     required: boolean;
     disabled: boolean;
@@ -82,6 +84,7 @@ const RichTextEditorField: React.FC<IRichTextEditorFieldProps> = ({
     spacingProps,
     cssClass,
 }) => {
+    const t = useSystemText();
     const inputId = useId();
     // Create Tiptap editor instance for this language
     const languageEditor = useEditor({
@@ -139,7 +142,7 @@ const RichTextEditorField: React.FC<IRichTextEditorFieldProps> = ({
     }, [languageEditor, currentValue]);
 
     if (!languageEditor) {
-        return <div>Loading editor...</div>;
+        return <div>{t('web.rich_text_editor.loading_editor')}</div>;
     }
 
     return (
@@ -254,9 +257,11 @@ const RichTextEditorField: React.FC<IRichTextEditorFieldProps> = ({
 };
 
 const RichTextEditorStyle: React.FC<IRichTextEditorStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     const name = style.name?.content;
     const translatable = style.translatable?.content === '1';
-    const label = style.label?.content;
+    const labelRaw = style.label?.content;
+    const label = labelRaw ? renderRichInline(labelRaw) : labelRaw;
     const description = style.description?.content || '';    const initialValue = style.value?.content || '';
     const required = style.is_required?.content === '1';
     const disabled = style.disabled?.content === '1';
@@ -265,7 +270,7 @@ const RichTextEditorStyle: React.FC<IRichTextEditorStyleProps> = ({ style, style
     const variant = style.web_rich_text_editor_variant?.content || 'default';
 
     // New advanced fields
-    const editorPlaceholder = style.rich_text_editor_placeholder?.content || 'Start writing...';
+    const editorPlaceholder = style.rich_text_editor_placeholder?.content || t('web.rich_text_editor.start_writing');
     const bubbleMenuEnabled = style.web_rich_text_editor_bubble_menu?.content === '1';
     const textColorEnabled = style.web_rich_text_editor_text_color?.content === '1';
     const taskListEnabled = style.web_rich_text_editor_task_list?.content === '1';

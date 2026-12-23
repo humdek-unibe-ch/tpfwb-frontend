@@ -45,47 +45,55 @@ export function UsersBulkActionsBar({
           {selectedCount} user{selectedCount === 1 ? '' : 's'} selected
         </Text>
 
-        <Button
-          size="xs"
-          variant="default"
-          leftSection={<IconUsersPlus size={14} />}
-          onClick={onAddToGroup}
-          disabled={isBusy || !permissions.canUpdate}
-        >
-          Add to group
-        </Button>
+        {permissions.canUpdate && (
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<IconUsersPlus size={14} />}
+            onClick={onAddToGroup}
+            disabled={isBusy}
+          >
+            Add to group
+          </Button>
+        )}
 
-        <Button
-          size="xs"
-          variant="default"
-          leftSection={<IconUsersMinus size={14} />}
-          onClick={onRemoveFromGroup}
-          disabled={isBusy || !permissions.canUpdate}
-        >
-          Remove from group
-        </Button>
+        {permissions.canUpdate && (
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<IconUsersMinus size={14} />}
+            onClick={onRemoveFromGroup}
+            disabled={isBusy}
+          >
+            Remove from group
+          </Button>
+        )}
 
-        <Button
-          size="xs"
-          variant="default"
-          leftSection={<IconSend size={14} />}
-          onClick={onSendActivation}
-          disabled={isBusy || !permissions.canUpdate}
-        >
-          Send activation
-        </Button>
+        {permissions.canUpdate && (
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<IconSend size={14} />}
+            onClick={onSendActivation}
+            disabled={isBusy}
+          >
+            Send activation
+          </Button>
+        )}
       </Group>
 
-      <Button
-        size="xs"
-        variant="light"
-        color="red"
-        leftSection={<IconTrash size={14} />}
-        onClick={onDelete}
-        disabled={isBusy || !permissions.canDelete}
-      >
-        Delete
-      </Button>
+      {permissions.canDelete && (
+        <Button
+          size="xs"
+          variant="light"
+          color="red"
+          leftSection={<IconTrash size={14} />}
+          onClick={onDelete}
+          disabled={isBusy}
+        >
+          Delete
+        </Button>
+      )}
     </Group>
   );
 }

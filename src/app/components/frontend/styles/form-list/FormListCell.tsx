@@ -8,6 +8,7 @@ import { Anchor, Badge, Group, Text, VisuallyHidden } from '@mantine/core';
 import type { IFormListColumn, TFormListCellValue } from '../../../../../shared';
 import { FormListApi } from '../../../../../api/frontend/form-list.api';
 import { formatListCell, isFileCell } from '../../../../../utils/form-list.utils';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 interface IFormListCellProps {
     value: TFormListCellValue | undefined;
@@ -20,6 +21,12 @@ interface IFormListCellProps {
  * link is the server's download route, never a storage path.
  */
 export function FormListCell({ value, column }: IFormListCellProps) {
+    const t = useSystemText();
+    const words = {
+        yes: t('web.form_list.yes'),
+        no: t('web.form_list.no'),
+        entry: (id: string) => t('web.form_list.entry_fallback', { id }),
+    };
     if (isFileCell(value)) {
         const files = value.files;
         if (files.length === 0) {
@@ -55,7 +62,7 @@ export function FormListCell({ value, column }: IFormListCellProps) {
         );
     }
 
-    const text = formatListCell(value, column.format);
+    const text = formatListCell(value, column.format, words);
     if (text === '') {
         return <EmptyCell />;
     }
@@ -66,10 +73,11 @@ export function FormListCell({ value, column }: IFormListCellProps) {
 }
 
 function EmptyCell() {
+    const t = useSystemText();
     return (
         <>
             <Text span c="dimmed" aria-hidden="true">&mdash;</Text>
-            <VisuallyHidden>Empty</VisuallyHidden>
+            <VisuallyHidden>{t('web.form_list_cell.empty')}</VisuallyHidden>
         </>
     );
 }

@@ -16,7 +16,12 @@ SPDX-License-Identifier: MPL-2.0
  * @module api/page.api
  */
 
-import { buildPagesResolvePath, pageFromPayload, type IPagePayload } from '@tpfwb/shared';
+import {
+    buildPagesResolvePath,
+    pageFromPayload,
+    type IPageActivity,
+    type IPagePayload,
+} from '@tpfwb/shared';
 import { permissionAwareApiClient } from './base.api';
 import { API_CONFIG } from '../config/api.config';
 import { type IBaseApiResponse, type IPageContent } from '../shared';
@@ -33,10 +38,26 @@ export interface IResolvePageByPathOptions {
     countView?: boolean;
 }
 
-/** The page of a response, with the live-sync block that travels next to it. */
-function unwrapPage(payload: IPagePayload): IPageContent {
+/** Cached page plus the activity block the envelope puts next to `sync`. */
+export type TPageWithActivity = IPageContent & { activity?: IPageActivity };
+
+type TPageEnvelope = IPagePayload & { activity?: IPageActivity };
+
+/** The envelope's `activity` sits next to `page` and `sync`; the cached page carries it. */
+export function withPageActivity(
+    page: IPageContent,
+    payload: TPageEnvelope | null | undefined,
+): TPageWithActivity {
+    if (!payload?.activity) {
+        return page;
+    }
+    return { ...page, activity: payload.activity };
+}
+
+/** The page of a response, with the live-sync and activity blocks that travel next to it. */
+function unwrapPage(payload: TPageEnvelope): TPageWithActivity {
     // The callers have always read `data.page` without a guard; a response without a page is a server fault they surface.
-    return pageFromPayload(payload) as IPageContent;
+    return withPageActivity(pageFromPayload(payload) as IPageContent, payload);
 }
 
 export const PageApi = {
@@ -46,12 +67,12 @@ export const PageApi = {
      * SSR layout + `generateMetadata` rely on for a single-round-trip
      * initial render.
      */
-    async getPageByKeyword(keyword: string, languageId?: number, preview?: boolean): Promise<IPageContent> {
+    async getPageByKeyword(keyword: string, languageId?: number, preview?: boolean): Promise<TPageWithActivity> {
         const queryParams: Record<string, string> = {};
         if (languageId) queryParams.language_id = languageId.toString();
         if (preview) queryParams.preview = 'true';
 
-        const response = await permissionAwareApiClient.get<IBaseApiResponse<IPagePayload>>(
+        const response = await permissionAwareApiClient.get<IBaseApiResponse<TPageEnvelope>>(
             API_CONFIG.ENDPOINTS.PAGES_GET_BY_KEYWORD,
             keyword,
             { params: queryParams }
@@ -80,7 +101,7 @@ export const PageApi = {
         languageId?: number,
         preview?: boolean,
         options: IResolvePageByPathOptions = {},
-    ): Promise<IPageContent> {
+    ): Promise<TPageWithActivity> {
         const route = {
             route: buildPagesResolvePath({ path, languageId, preview }),
             permissions: [],
@@ -92,10 +113,10 @@ export const PageApi = {
         };
 
         const response = Object.keys(requestHeaders).length > 0
-            ? await permissionAwareApiClient.get<IBaseApiResponse<IPagePayload>>(route, {
+            ? await permissionAwareApiClient.get<IBaseApiResponse<TPageEnvelope>>(route, {
                   headers: requestHeaders,
               })
-            : await permissionAwareApiClient.get<IBaseApiResponse<IPagePayload>>(route);
+            : await permissionAwareApiClient.get<IBaseApiResponse<TPageEnvelope>>(route);
         return unwrapPage(response.data.data);
     },
 };

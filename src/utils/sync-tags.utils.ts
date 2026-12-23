@@ -17,6 +17,7 @@ SPDX-License-Identifier: MPL-2.0
  * | `section:<id>` | the section details (F56) |
  * | `asset:<id>` | the asset lists; the asset selection is told through {@link subscribeSyncTags} (F121) |
  * | `attention` | the Needs attention list and its count (the dashboard badge, the menu) |
+ * | `activity` | user data and every open page (participant activity policy / page track flag) |
  * | `texts` | the system texts of every language (`useSystemText`) |
  * | `page_lock:<id>` | nothing here; the page editor listens through {@link subscribeSyncTags} |
  *
@@ -179,6 +180,11 @@ export function applySyncTags(queryClient: QueryClient, rawTags: readonly string
         // An item was opened or closed (a failed job, a paused action with overdue jobs, ...):
         // the list and its open count are marked stale; only a screen that shows them refetches.
         void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ATTENTION_ALL, refetchType });
+    }
+
+    if (tagSet.has('activity')) {
+        void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_DATA, refetchType });
+        void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGE_BY_KEYWORD_ALL, refetchType });
     }
 
     for (const queryKey of matchPluginSyncEntries(getPluginSyncEntries(), tags)) {

@@ -52,6 +52,7 @@ import { SortHeader, adminTableClasses as tableStyles, AdminDataTable } from '..
 import { StatusTiles } from '../shared/status-tiles';
 import { AdminDateTime } from '../shared/admin-date-time';
 import type { IRegistrationCode, IRegistrationCodesListParams } from '../../../../types/responses/admin/registration-codes.types';
+import { HistoryActionIcon, RevisionHistoryModal } from '../../shared/history';
 
 const DEFAULT_PARAMS: IRegistrationCodesListParams = {
     page: 1,
@@ -68,6 +69,7 @@ export function RegistrationCodesPage() {
     const { isLoading: isAuthLoading } = useAuth();
     const canReadRegistrationCodes = useCanReadRegistrationCodes();
     const canCreateRegistrationCodes = useCanCreateRegistrationCodes();
+    const [historyOf, setHistoryOf] = useState<{ id: string; label: string } | null>(null);
 
     const { data: groupsData } = useAllGroups();
     const exportCodes = useExportRegistrationCodes();
@@ -242,7 +244,18 @@ export function RegistrationCodesPage() {
                     : <Text size="sm" c="dimmed">—</Text>
             ),
         },
-    ], []);
+        ...(canReadRegistrationCodes ? [{
+            id: 'actions',
+            meta: { width: 100 },
+            header: () => <span className={tableStyles.colHeader}>Actions</span>,
+            cell: ({ row }: { row: { original: IRegistrationCode } }) => (
+                <HistoryActionIcon
+                    itemLabel={row.original.code}
+                    onOpen={() => setHistoryOf({ id: row.original.id, label: row.original.code })}
+                />
+            ),
+        } satisfies ColumnDef<IRegistrationCode>] : []),
+    ], [canReadRegistrationCodes]);
 
      
     const statusTiles = useStatusTilesOpen('registration-codes');
@@ -446,6 +459,15 @@ export function RegistrationCodesPage() {
                 </Stack>
             </ModalWrapper>
 
+            {historyOf && (
+                <RevisionHistoryModal
+                    opened
+                    onClose={() => setHistoryOf(null)}
+                    kind="registration_code"
+                    itemId={historyOf.id}
+                    title={`History · registration code ${historyOf.label}`}
+                />
+            )}
         </>
     );
 }

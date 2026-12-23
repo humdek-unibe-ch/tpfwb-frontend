@@ -5,6 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import React from 'react';
 import { Kbd } from '@mantine/core';
 import { type IKbdStyle } from '../../../../../types/common/styles.types';
+import { renderRichInline } from '../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for KbdStyle component
@@ -28,7 +29,8 @@ interface IKbdStyleProps {
  */
 const KbdStyle: React.FC<IKbdStyleProps> = ({ style, styleProps, cssClass }) => {
     // Extract field values using the new unified field structure
-    const key = style.label?.content || 'A';
+    const keyRaw = style.label?.content;
+    const key = keyRaw ? renderRichInline(keyRaw) : 'A';
     const size = style.size?.content || 'sm';
 
     // Handle CSS field - use direct property from API response

@@ -7,8 +7,7 @@ import { Slider, Input } from '@mantine/core';
 import { type ISliderStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
-import DOMPurify from 'isomorphic-dompurify';
+import { renderRichInline, sanitizeHtmlForParsing, stripHtmlTags } from '../../../../../../utils/html-sanitizer.utils';
 
 /**
  * Props interface for SliderStyle component
@@ -156,7 +155,7 @@ const SliderStyle: React.FC<ISliderStyleProps> = ({ style, styleProps, cssClass 
             inverted={inverted}
             showLabelOnHover={showLabelOnHover}
             labelAlwaysOn={labelsAlwaysOn}
-            thumbLabel={DOMPurify.sanitize(label || '', { ALLOWED_TAGS: [] }) || undefined}
+            thumbLabel={label ? stripHtmlTags(label) : undefined}
             {...(hasWrapper ? {} : { ...styleProps, className: cssClass })}
         />
     );
@@ -164,7 +163,7 @@ const SliderStyle: React.FC<ISliderStyleProps> = ({ style, styleProps, cssClass 
     // Wrap component with label or description if present
     const wrappedComponent = hasWrapper ? (
         <Input.Wrapper
-            label={ DOMPurify.sanitize(label || '', { ALLOWED_TAGS: [] })}
+            label={label ? renderRichInline(label) : label}
             description={parse(sanitizeHtmlForParsing(description))}
             {...styleProps} className={cssClass}
             style={styleObj}

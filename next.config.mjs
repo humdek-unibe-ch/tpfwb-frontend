@@ -183,6 +183,31 @@ const createNextConfig = (phase) => {
          */
       ];
     },
+
+    /**
+     * Simple security headers (F758). Plugins load scripts at run time, so
+     * there is no other Content-Security-Policy directive. `/api/` keeps the
+     * asset answers' own stricter policy: those paths get no frame policy here.
+     * The mobile preview is framed from the same origin, so it still works.
+     */
+    async headers() {
+      return [
+        {
+          source: '/:path*',
+          headers: [
+            { key: 'X-Content-Type-Options', value: 'nosniff' },
+            { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          ],
+        },
+        {
+          source: '/((?!api/).*)',
+          headers: [
+            { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+            { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          ],
+        },
+      ];
+    },
   };
 
   return nextConfig;

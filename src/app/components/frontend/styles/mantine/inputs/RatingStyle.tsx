@@ -15,7 +15,7 @@ import IconComponent from '../../../../shared/common/IconComponent';
 import { type IRatingStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
 import { castMantineSize } from '../../../../../../utils/style-field-extractor';
 
 /**
@@ -216,7 +216,7 @@ const RatingStyle: React.FC<IRatingStyleProps> = ({ style, styleProps, cssClass 
     // Wrap component with label or description if present
     const wrappedComponent = label || description ? (
         <Input.Wrapper
-            label={label}
+            label={label ? renderRichInline(label) : label}
             description={parse(sanitizeHtmlForParsing(description))}
             {...styleProps} className={cssClass}
             style={styleObj}

@@ -49,8 +49,8 @@ export function pathFromSlug(slug: string[] | undefined): string {
  * Compute the static fallback route for a resolved page, or `null` when none
  * applies. Driven by the backend-resolved keyword + `route_params` (snake_case)
  * rather than re-parsing the URL, so it stays correct regardless of the public
- * path shape. For the password-reset link the `user_id`/`token` params are
- * appended so the static page can complete the reset.
+ * path shape. For the password-reset link the `token` param is appended so
+ * the static page can complete the reset.
  */
 export function buildStaticFallbackPath(
     keyword: string,
@@ -61,9 +61,8 @@ export function buildStaticFallbackPath(
         return null;
     }
 
-    if (keyword === 'reset-password' && routeParams?.user_id && routeParams?.token) {
-        const suffix = [routeParams.user_id, routeParams.token].map(encodeURIComponent).join('/');
-        return `${basePath}/${suffix}`;
+    if (keyword === 'reset-password' && routeParams?.token) {
+        return `${basePath}/${encodeURIComponent(routeParams.token)}`;
     }
 
     return basePath;

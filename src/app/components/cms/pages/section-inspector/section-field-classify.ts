@@ -19,7 +19,7 @@ SPDX-License-Identifier: MPL-2.0
  * `field.scope` exclusively, and an absent/invalid scope is a contract error in
  * development and tests.
  *
- * The five section settings (condition / data_config / css / css_mobile / debug) are
+ * The six section settings (condition / data_config / css / css_mobile / debug / track_clicks) are
  * ordinary properties in the per-style `fields` array. They are classified like the
  * rest but the inspector edits them in its own settings area (see
  * {@link isSectionSetting}), not in a card of fields.
@@ -50,14 +50,14 @@ interface IClassifiableField {
 }
 
 /**
- * The five settings every section has, whatever its style: when it is shown (`condition`), what data it loads
- * (`data_config`), the classes of the web and the mobile container (`css`, `css_mobile`) and its debug switch
- * (`debug`). The backend stores them as properties (`SectionSettings`); the inspector edits them in its own
- * settings area, so a card of fields leaves them out.
+ * The six settings every section has, whatever its style: when it is shown (`condition`), what data it loads
+ * (`data_config`), the classes of the web and the mobile container (`css`, `css_mobile`), its debug switch
+ * (`debug`) and click tracking (`track_clicks`). The backend stores them as properties (`SectionSettings`);
+ * the inspector edits them in its own settings area, so a card of fields leaves them out.
  */
-export const SECTION_SETTING_NAMES = ['condition', 'data_config', 'css', 'css_mobile', 'debug'] as const;
+export const SECTION_SETTING_NAMES = ['condition', 'data_config', 'css', 'css_mobile', 'debug', 'track_clicks'] as const;
 
-/** Whether a field is one of the five section settings. */
+/** Whether a field is one of the six section settings. */
 export function isSectionSetting(fieldName: string): boolean {
     return (SECTION_SETTING_NAMES as readonly string[]).includes(fieldName);
 }

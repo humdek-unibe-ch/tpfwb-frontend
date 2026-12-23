@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-04.
+Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.10.
+Last verified: 2026-12-22 (data exports take `spreadsheet_safe` and `without_names`; the files zip takes `record_ids` or `scope=all`); 2026-12-22 (`submission_key` on form submit; `repeated`; `409 record_exists`); 2026-12-19 (`can_edit` on the page answer; `created_at` and `last_login` on user-data); 2026-12-18 (activity settings history, preview rows, column `valueType`).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 > **Routing.** All endpoints are reached by the browser through the
@@ -21,18 +21,21 @@ Source of truth: Controllers, JSON schemas, route definitions, and exported type
 
 | Method | Endpoint (Symfony)        | BFF route (browser-facing)              | Description                                            |
 |--------|---------------------------|-----------------------------------------|--------------------------------------------------------|
-| POST   | `/auth/login`             | `/api/auth/login`                       | User login with credentials. BFF sets `tpfwb_auth` + `tpfwb_refresh` httpOnly cookies; tokens are scrubbed from the response body. |
-| POST   | `/auth/verify-2fa`        | `/api/auth/verify-2fa`                  | Verify 2FA code (uses `localStorage` `pending2FA` key only) |
+| POST   | `/auth/login`             | `/api/auth/login`                       | User login with credentials. BFF sets `tpfwb_auth` + `tpfwb_refresh` httpOnly cookies; tokens are scrubbed from the response body. The login answer's `user.id` is the person's public id (UUID v4). `GET /auth/user-data` `id` is the same public id. `created_at` is when the account was created (UTC, ISO 8601 with `Z`); `last_login` is the last completed sign-in in the same form, or `null` when there was none. Both are read fresh, not cached. |
+| POST   | `/auth/two-factor-verify` | `/api/auth/two-factor-verify`           | Verify 2FA. Body `{ challenge, code }`. The challenge is the opaque UUID from the login answer (`sessionStorage` `tpfwb.2fa.challenge`, query `?challenge=`). |
+| POST   | `/auth/reset-password`    | `/api/auth/reset-password`              | Set a new password. Body `{ token, password }`. The page is `/reset/{token}` (token only). |
+| GET    | `/validate/{token}`       | `/api/validate/{token}`                 | Read a validation token. The page is `/validate/{token}` (token only). |
+| POST   | `/validate/{token}/complete` | `/api/validate/{token}/complete`     | Finish validation with a password and the remaining form. |
 | POST   | `/auth/refresh-token`     | `/api/auth/refresh` (proxy-only)        | Silent refresh — invoked by `src/proxy.ts` and the BFF retry loop, never by the browser directly. |
 | POST   | `/auth/set-language`      | `/api/auth/set-language`                | Update language preference. New tokens (if returned in body) are converted to cookies by `rotateCookiesFromBodyIfPresent()`. |
 | POST   | `/auth/logout`            | `/api/auth/logout`                      | User logout (clears `tpfwb_auth` + `tpfwb_refresh`).         |
-| GET    | _(Mercure hub, dynamic)_  | `/api/auth/events` _(SSE)_              | Browser opens an `EventSource` to this BFF route. It reads `tpfwb_auth` (none: a visitor, served the public topic only), asks Symfony for the Mercure discovery payload (`hubUrl`, `impersonationTopic`, `systemUpdateTopic`, `syncTopics`, `token`), and pipes the upstream `text/event-stream` straight to the client. `useAclEventStream` invalidates `['user-data']` when `changed` carries the `acl` tag, which cascades into the navigation / page-content caches, and maps other `changed` tags to query invalidations ([live-sync.md](../developer/live-sync.md)). |
+| GET    | _(Mercure hub, dynamic)_  | `/api/auth/events` _(SSE)_              | Browser opens one `EventSource` to this BFF route (D318). It reads `tpfwb_auth` (none: a visitor, public topic only), asks Symfony for Mercure discovery (`bootstrap.topics`; personal topics name the person by public id), may emit a first SSE `topics` frame with the granted topic strings, then pipes the upstream `text/event-stream`. `useAclEventStream` handles every `REALTIME_EVENTS` name; `changed` with `acl` invalidates `['user-data']` and cascades; tag `activity` refreshes user data and the open page ([live-sync.md](../developer/live-sync.md)). |
 
 ## Page Management
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/pages/{keyword}` | Get public page content |
+| GET | `/pages/{keyword}` | Get public page content. `GET /pages/by-keyword/{keyword}` and `GET /pages/resolve` carry `can_edit` on `page`: whether this caller may edit the page in the admin (`admin.page.update` plus the update grant; `false` for a guest). |
 | GET | `/admin/pages` | Get all admin pages |
 | POST | `/admin/pages` | Create new page |
 | PUT | `/admin/pages/{keyword}` | Update page |
@@ -87,18 +90,30 @@ Browse and manage form-submission data per table under **Data Management** in th
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET    | `/admin/data/tables` | List data tables the current user can access. |
-| GET    | `/admin/data` | Get rows for a table. Query: `table_name` (required), `user_id`, `exclude_deleted`, `language_id`. |
-| GET    | `/admin/data/tables/{name}/columns` | List columns (`{ id, name }`) for a table. |
+| GET    | `/admin/data` | Get one page of rows for a table. Query: `table_name` (required), `user_id`, `exclude_deleted`, `language_id`, `include_test`, `include_excluded`, `page` (default 1), `page_size` (default 25, 1–100), `sort` (default `record_id`), `direction` (`asc` or `desc`, default `desc`), optional `filter` (JSON group `{ mode, children }`), optional `q` (2–100 characters, case-insensitive substring over the first 20 live columns by `field_key`; combines with `filter`; `400 request_invalid` outside the length). Answer includes `pagination: { page, page_size, total }`. Admin record ids stay integers. |
+| POST   | `/admin/data/query-preview` | Preview a data-config read. Body: `{ table, filter, time_range, sort, limit, current_user, retrieve?, route_params? }` (`table` is the integer table id). Answer includes `rows`: the first records the page would read, at most 25, or `null` when a value is missing. |
+| GET    | `/admin/data/tables/{name}/columns` | List columns for a table. Each column includes `valueType` (`text`, `number`, `date`, `datetime`, `boolean`, `file`). |
 | GET    | `/admin/data/tables/{name}/column-names` | List column names only. |
 | DELETE | `/admin/data/records/{recordId}` | Delete one row. **Requires** `?table_name=<name>`. |
 | DELETE | `/admin/data/tables/{name}/columns` | Delete columns. Body: `{ columns: string[] }`. |
 | DELETE | `/admin/data/tables/{name}` | Delete an entire table. |
-| GET    | `/admin/data/tables/{name}/export` | Export one table. Query: `format` (`csv` \| `json`), plus the same `user_id` / `language_id` / `exclude_deleted` filters as the rows endpoint. **Returns a raw blob** (`text/csv` or `application/json`), **not** the standard envelope. |
-| POST   | `/admin/data/tables/bulk-export` | Export several tables as a single ZIP. Body: `{ table_names: string[], format: 'csv' \| 'json', user_id?, language_id?, exclude_deleted? }`. **Returns an `application/zip` blob**, not the envelope. |
+| GET    | `/admin/data/tables/{name}/export` | Export one table. Query: `format` (`csv` \| `xlsx` \| `json`), plus `user_id`, `language_id`, `exclude_deleted`, `include_test`, `include_excluded`, `spreadsheet_safe` (CSV only) and `without_names`. **Returns a raw blob**, **not** the standard envelope. |
+| POST   | `/admin/data/tables/bulk-export` | Export several tables as a single ZIP. Body: `{ table_names: string[], format, user_id?, language_id?, exclude_deleted?, include_test?, include_excluded?, spreadsheet_safe?, without_names? }`. **Returns an `application/zip` blob**, not the envelope. |
+| GET    | `/admin/data/tables/{name}/files` | Files of the shown records (`record_ids=1,2,3`) or of every matching record (`scope=all`, optional `user_id`, `include_test`, `include_excluded`). **Returns a zip blob**. |
 
 Permissions: `admin.data.read`, `admin.data.delete`, `admin.data.delete_columns`. Export endpoints reuse `admin.data.read`.
 
 > **Blob contract:** the two export endpoints (and `/admin/registration-codes/export`) are the data endpoints that bypass the Symfony `{status,message,data,...}` envelope. The browser reads them with axios `responseType: 'blob'` and triggers the download via `downloadBlobFile()` in `src/utils/export-import.utils.ts`. Do not try to unwrap `response.data.data` for these.
+
+## Forms
+
+The browser posts through the BFF. `FormStyle` sends one `submission_key` (UUID v4, lower case) per opened form, as a JSON field or a multipart text part. The same key after a lost answer is the same submit: the answer carries `repeated: true` and the stored `record_id` and `version`. If the person changed values after that lost answer, the client then `PUT`s `/forms/update`. A create of a one-record `form-record` that already has the owner's record answers `409` with `error` `record_exists` and `data` `{ reason, record_id, version }`; the form keeps the typed values and the next save is an update. `409 submission_in_progress` and a missing answer keep the same key.
+
+| Method | Endpoint (Symfony) | Description |
+| --- | --- | --- |
+| POST | `/forms/submit` | Create a record. Optional `submission_key`. Success `data` includes `repeated`. |
+| PUT | `/forms/update` | Change a record. Body names `update_based_on.record_id` and `expected_version`. |
+| DELETE | `/forms/delete` | Delete a record. |
 
 ## Entry Lists and Data Views
 
@@ -151,6 +166,13 @@ Added with the December-2026 revision wave. The exact permission of each route i
 | GET    | `/admin/ai/section-prompt-template`          | Returns the master prompt template (markdown, `Content-Type: text/markdown`) used by the "Copy AI prompt" button in the import-sections UI. The frontend sends `Accept: text/markdown` to opt into the markdown body. Mapped from `API_CONFIG.ENDPOINTS.ADMIN_AI_SECTION_PROMPT_TEMPLATE`. |
 | POST   | `/admin/pages/{keyword}/sections/import`     | Import sections under a page from a JSON payload produced by the export flow. 422 responses are decomposed by `parseImportValidationErrors()` so the UI can highlight per-section / per-field problems. |
 | POST   | `/admin/sections/{id}/sections/import`       | Import sections as children of an existing section. Same payload + error decomposition as the page-level variant. |
+
+## Participant activity
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/admin/activity/settings/history` | History of the participant-activity settings. Permission `admin.activity.read`. Query `page`, `page_size`. Same answer shape as the other history routes. |
+| GET | `/admin/activity/events` | Activity log. Pagination uses `pageSize`, `totalCount`, `totalPages`, `hasNext`, `hasPrevious`. |
 
 ## Lookup Data
 

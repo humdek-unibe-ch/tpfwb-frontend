@@ -2,12 +2,14 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React from 'react';
 import { Accordion, Stack, Text } from '@mantine/core';
 import IconComponent from '../../../../shared/common/IconComponent';
 import { type IAccordionItemStyle } from '../../../../../../types/common/styles.types';
-import { stripHtmlTags } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, stripHtmlTags } from '../../../../../../utils/html-sanitizer.utils';
 import BasicStyle from '../../BasicStyle';
+import { useSystemText } from '../../../../../../hooks/useSystemText';
 
 /**
  * Props interface for AccordionItemStyle component
@@ -30,12 +32,14 @@ interface IAccordionItemStyleProps {
  * @returns {JSX.Element} Rendered Mantine Accordion.Item with child content
  */
 const AccordionItemStyle: React.FC<IAccordionItemStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Ensure children is an array before mapping
     const children = Array.isArray(style.children) ? style.children : [];
 
     // Extract field values using the new unified field structure
     const itemValue = style.web_accordion_item_value?.content || `section-${style.id}`;
-    const label = stripHtmlTags(style.label?.content || `Item ${style.id}`);
+    const labelRaw = style.label?.content || t('web.accordion_item.item', { id: style.id });
+    const label = renderRichInline(labelRaw);
     const description = stripHtmlTags(style.description?.content || '');
     const iconName = style.web_accordion_item_icon?.content;
     const disabled = style.disabled?.content === '1';

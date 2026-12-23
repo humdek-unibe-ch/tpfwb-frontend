@@ -122,11 +122,11 @@ export const API_CONFIG = {
 
         // User validation endpoints
         USER_VALIDATE_TOKEN: {
-            route: (userId: number, token: string) => `/validate/${userId}/${token}`,
+            route: (token: string) => `/validate/${token}`,
             permissions: []
         },
         USER_COMPLETE_VALIDATION: {
-            route: (userId: number, token: string) => `/validate/${userId}/${token}/complete`,
+            route: (token: string) => `/validate/${token}/complete`,
             permissions: []
         },
 
@@ -174,8 +174,7 @@ export const API_CONFIG = {
         // categories). Authenticated-only — anonymous callers get 401 from
         // the JWT firewall — but NOT admin-gated, because public frontend
         // styles such as ProfileStyle consume the timezone list. Was
-        // `ADMIN_LOOKUPS` at `/admin/lookups` until Doctrine migration
-        // Version20260508160000.
+        // `ADMIN_LOOKUPS` at `/admin/lookups` before.
         SYSTEM_LOOKUPS: {
             route: '/lookups',
             permissions: []
@@ -213,6 +212,10 @@ export const API_CONFIG = {
         },
         ADMIN_PAGES_ACCESS_HISTORY: {
             route: (pageId: number) => `/admin/pages/${pageId}/access-history`,
+            permissions: [PERMISSIONS.ADMIN_PAGE_READ]
+        },
+        ADMIN_PAGES_SETTINGS_HISTORY: {
+            route: (pageId: number) => strip(SHARED_ENDPOINTS.ADMIN_HISTORY.SETTINGS_PAGE(pageId)),
             permissions: [PERMISSIONS.ADMIN_PAGE_READ]
         },
         // Page edit lock (live sync, C9): one path, three methods → one entry per route row.
@@ -296,6 +299,10 @@ export const API_CONFIG = {
         ADMIN_CMS_APPS_UNASSIGN_PAGE: {
             route: (id: number, pageId: number) => `/admin/cms-apps/${id}/pages/${pageId}`,
             permissions: [PERMISSIONS.ADMIN_CMS_APP_UPDATE],
+        },
+        ADMIN_CMS_APPS_HISTORY: {
+            route: (id: number) => strip(SHARED_ENDPOINTS.ADMIN_HISTORY.CMS_APP(id)),
+            permissions: [PERMISSIONS.ADMIN_CMS_APP_READ],
         },
         ADMIN_CMS_APPS_SCAFFOLD: {
             route: (id: number) => `/admin/cms-apps/${id}/scaffold`,
@@ -394,6 +401,10 @@ export const API_CONFIG = {
         ADMIN_LANGUAGES_RESTORE: {
             route: (id: number) => `/admin/languages/${id}/restore`,
             permissions: [PERMISSIONS.ADMIN_LANGUAGE_UPDATE]
+        },
+        ADMIN_LANGUAGES_HISTORY: {
+            route: (id: number) => strip(SHARED_ENDPOINTS.ADMIN_HISTORY.LANGUAGE(id)),
+            permissions: [PERMISSIONS.ADMIN_LANGUAGE_READ]
         },
 
         // System texts and global values (the text store).
@@ -520,6 +531,10 @@ export const API_CONFIG = {
             route: (folderId: number) => `/admin/asset-folders/${folderId}/restore`,
             permissions: [PERMISSIONS.ADMIN_ASSET_DELETE]
         },
+        ADMIN_ASSET_FOLDERS_HISTORY: {
+            route: (folderId: number) => strip(SHARED_ENDPOINTS.ADMIN_HISTORY.ASSET_FOLDER(folderId)),
+            permissions: [PERMISSIONS.ADMIN_ASSET_READ]
+        },
         ADMIN_ASSET_FOLDERS_GET_ALL: {
             route: '/admin/asset-folders',
             permissions: [PERMISSIONS.ADMIN_ASSET_READ]
@@ -640,6 +655,10 @@ export const API_CONFIG = {
         // Group and role membership history of one user (journal kind `membership`).
         ADMIN_USERS_MEMBERSHIPS_HISTORY: {
             route: (userId: number) => `/admin/users/${userId}/memberships/history`,
+            permissions: [PERMISSIONS.ADMIN_USER_READ]
+        },
+        ADMIN_USERS_HISTORY: {
+            route: (userId: number) => strip(SHARED_ENDPOINTS.ADMIN_HISTORY.USER(userId)),
             permissions: [PERMISSIONS.ADMIN_USER_READ]
         },
 
@@ -832,6 +851,10 @@ export const API_CONFIG = {
         },
         ADMIN_SCHEDULED_JOBS_RUNNER_STATUS: {
             route: '/admin/scheduled-jobs/runner/status',
+            permissions: [PERMISSIONS.ADMIN_SCHEDULED_JOB_READ]
+        },
+        ADMIN_SCHEDULED_JOBS_RUNNER_SETTINGS_HISTORY: {
+            route: strip(SHARED_ENDPOINTS.ADMIN_HISTORY.SCHEDULER_SETTINGS),
             permissions: [PERMISSIONS.ADMIN_SCHEDULED_JOB_READ]
         },
         ADMIN_SCHEDULED_JOBS_RUNNER_SETTINGS: {
@@ -1063,6 +1086,14 @@ export const API_CONFIG = {
             route: (tableName: string) => `/admin/data/tables/${tableName}/columns`,
             permissions: [PERMISSIONS.ADMIN_DATA_READ]
         },
+        ADMIN_DATA_TABLE_HISTORY: {
+            route: (tableId: number) => strip(SHARED_ENDPOINTS.ADMIN_HISTORY.DATA_TABLE(tableId)),
+            permissions: [PERMISSIONS.ADMIN_DATA_READ]
+        },
+        ADMIN_DATA_TABLE_COLUMN_HISTORY: {
+            route: (tableId: number, columnId: number) => strip(SHARED_ENDPOINTS.ADMIN_HISTORY.DATA_COLUMN(tableId, columnId)),
+            permissions: [PERMISSIONS.ADMIN_DATA_READ]
+        },
         ADMIN_DATA_TABLE_COLUMNS_DELETE: {
             route: (tableName: string) => `/admin/data/tables/${tableName}/columns`,
             permissions: [PERMISSIONS.ADMIN_DATA_DELETE_COLUMNS]
@@ -1117,8 +1148,11 @@ export const API_CONFIG = {
         },
         // Zip of the uploaded files of the given (shown) records (core 0.1.43).
         ADMIN_DATA_TABLE_FILES_ZIP: {
-            route: (tableName: string, recordIds: number[]) =>
-                `/admin/data/tables/${encodeURIComponent(tableName)}/files?record_ids=${recordIds.join(',')}`,
+            route: (tableName: string, recordIds?: number[]) => {
+                const path = `/admin/data/tables/${encodeURIComponent(tableName)}/files`;
+                if (!recordIds || recordIds.length === 0) return path;
+                return `${path}?record_ids=${recordIds.join(',')}`;
+            },
             permissions: [PERMISSIONS.ADMIN_DATA_READ]
         },
         ADMIN_DATA_QUERY_PREVIEW: {
@@ -1146,12 +1180,12 @@ export const API_CONFIG = {
         },
         // Read-only; the backend checks owner / data-table READ per record (core 0.1.43).
         FORMS_FILE: {
-            route: (recordId: number, field: string) => `/forms/files/${recordId}/${encodeURIComponent(field)}`,
+            route: (recordId: string, field: string) => `/forms/files/${encodeURIComponent(recordId)}/${encodeURIComponent(field)}`,
             permissions: []
         },
         // Every file of a multi-file field as one zip; same per-record check.
         FORMS_FILE_ZIP: {
-            route: (recordId: number, field: string) => `/forms/files/${recordId}/${encodeURIComponent(field)}/zip`,
+            route: (recordId: string, field: string) => `/forms/files/${encodeURIComponent(recordId)}/${encodeURIComponent(field)}/zip`,
             permissions: []
         },
 
@@ -1169,33 +1203,33 @@ export const API_CONFIG = {
             permissions: []
         },
         FORM_LIST_QUICK_ACTION: {
-            route: (sectionId: number, recordId: number, actionId: string) =>
+            route: (sectionId: number, recordId: string, actionId: string) =>
                 strip(SHARED_ENDPOINTS.LISTS.QUICK_ACTION(sectionId, recordId, actionId)),
             permissions: []
         },
         FORM_LIST_HISTORY: {
-            route: (sectionId: number, recordId: number) =>
+            route: (sectionId: number, recordId: string) =>
                 strip(SHARED_ENDPOINTS.LISTS.HISTORY(sectionId, recordId)),
             permissions: []
         },
         FORM_LIST_VERSION: {
-            route: (sectionId: number, recordId: number, version: number) =>
+            route: (sectionId: number, recordId: string, version: number) =>
                 strip(SHARED_ENDPOINTS.LISTS.VERSION(sectionId, recordId, version)),
             permissions: []
         },
         FORM_LIST_COMPARE: {
-            route: (sectionId: number, recordId: number) =>
+            route: (sectionId: number, recordId: string) =>
                 strip(SHARED_ENDPOINTS.LISTS.COMPARE(sectionId, recordId)),
             permissions: []
         },
         FORM_LIST_RESTORE: {
-            route: (sectionId: number, recordId: number) =>
+            route: (sectionId: number, recordId: string) =>
                 strip(SHARED_ENDPOINTS.LISTS.RESTORE(sectionId, recordId)),
             permissions: []
         },
         // Download of a file an earlier version held (opened as a link, never fetched as JSON).
         FORM_LIST_VERSION_FILE: {
-            route: (sectionId: number, recordId: number, version: number, fieldKey: string) =>
+            route: (sectionId: number, recordId: string, version: number, fieldKey: string) =>
                 strip(SHARED_ENDPOINTS.LISTS.VERSION_FILE(sectionId, recordId, version, fieldKey)),
             permissions: []
         },
@@ -1318,6 +1352,67 @@ export const API_CONFIG = {
             route: '/admin/registration-codes/stats',
             permissions: [PERMISSIONS.ADMIN_REGISTRATION_CODE_READ]
         },
+        ADMIN_REGISTRATION_CODES_HISTORY: {
+            route: (id: string) => `/admin/registration-codes/${encodeURIComponent(id)}/history`,
+            permissions: [PERMISSIONS.ADMIN_REGISTRATION_CODE_READ]
+        },
+
+        // Firebase push apps (D315). Key never returned; only key_hint.
+        ADMIN_PUSH_APPS_LIST: {
+            route: strip(SHARED_ENDPOINTS.ADMIN_PUSH.APPS),
+            permissions: [PERMISSIONS.ADMIN_PUSH_READ],
+        },
+        ADMIN_PUSH_APPS_CREATE: {
+            route: strip(SHARED_ENDPOINTS.ADMIN_PUSH.APPS),
+            permissions: [PERMISSIONS.ADMIN_PUSH_UPDATE],
+        },
+        ADMIN_PUSH_APPS_UPDATE: {
+            route: (id: number) => strip(SHARED_ENDPOINTS.ADMIN_PUSH.APP(id)),
+            permissions: [PERMISSIONS.ADMIN_PUSH_UPDATE],
+        },
+        ADMIN_PUSH_APPS_DELETE: {
+            route: (id: number) => strip(SHARED_ENDPOINTS.ADMIN_PUSH.APP(id)),
+            permissions: [PERMISSIONS.ADMIN_PUSH_UPDATE],
+        },
+        ADMIN_PUSH_APPS_RESTORE: {
+            route: (id: number) => strip(SHARED_ENDPOINTS.ADMIN_PUSH.RESTORE(id)),
+            permissions: [PERMISSIONS.ADMIN_PUSH_UPDATE],
+        },
+        ADMIN_PUSH_APPS_HISTORY: {
+            route: (id: number) => strip(SHARED_ENDPOINTS.ADMIN_PUSH.HISTORY(id)),
+            permissions: [PERMISSIONS.ADMIN_PUSH_READ],
+        },
+
+        // Participant activity (D321)
+        ADMIN_ACTIVITY_SETTINGS_GET: {
+            route: strip(SHARED_ENDPOINTS.ADMIN_ACTIVITY.SETTINGS),
+            permissions: [PERMISSIONS.ADMIN_ACTIVITY_READ],
+        },
+        ADMIN_ACTIVITY_SETTINGS_PUT: {
+            route: strip(SHARED_ENDPOINTS.ADMIN_ACTIVITY.SETTINGS),
+            permissions: [PERMISSIONS.ADMIN_ACTIVITY_UPDATE],
+        },
+        ADMIN_ACTIVITY_SETTINGS_HISTORY: {
+            route: strip(SHARED_ENDPOINTS.ADMIN_HISTORY.ACTIVITY_SETTINGS),
+            permissions: [PERMISSIONS.ADMIN_ACTIVITY_READ],
+        },
+        ADMIN_ACTIVITY_EVENTS_LIST: {
+            route: strip(SHARED_ENDPOINTS.ADMIN_ACTIVITY.EVENTS),
+            permissions: [PERMISSIONS.ADMIN_ACTIVITY_READ],
+        },
+        ADMIN_ACTIVITY_EVENTS_EXPORT: {
+            route: strip(SHARED_ENDPOINTS.ADMIN_ACTIVITY.EXPORT),
+            permissions: [PERMISSIONS.ADMIN_ACTIVITY_READ],
+        },
+        ACTIVITY_EVENTS_SEND: {
+            route: strip(SHARED_ENDPOINTS.ACTIVITY.EVENTS),
+            permissions: [],
+        },
+        AUTH_ACTIVITY_PREFERENCE: {
+            route: strip(SHARED_ENDPOINTS.AUTH.ACTIVITY_PREFERENCE),
+            permissions: [],
+        },
+
         // Admin audit management endpoints
         ADMIN_AUDIT_DATA_ACCESS_LIST: {
             route: '/admin/audit/data-access',
@@ -1453,6 +1548,10 @@ export const API_CONFIG = {
         },
         ADMIN_PLUGIN_SETTINGS_PUT: {
             route: (pluginId: string) => `/admin/plugins/${encodeURIComponent(pluginId)}/settings`,
+            permissions: [PERMISSIONS.ADMIN_PLUGINS_MANAGE],
+        },
+        ADMIN_PLUGIN_SETTINGS_HISTORY: {
+            route: (pluginId: string) => `/admin/plugins/${encodeURIComponent(pluginId)}/settings/history`,
             permissions: [PERMISSIONS.ADMIN_PLUGINS_MANAGE],
         },
 

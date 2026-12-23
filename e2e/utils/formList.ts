@@ -76,7 +76,7 @@ export interface IListTarget {
 }
 
 interface IListRow {
-    record_id: number;
+    record_id: string;
     version: number;
     values: Record<string, unknown>;
 }
@@ -245,6 +245,87 @@ export async function deleteTagged(page: Page, target: IListTarget, tag: string)
     }
 }
 
+/**
+ * Wait until React has attached to `target`. The server-rendered button is
+ * visible before its click handler exists; a click in that window does nothing.
+ *
+ * Read the fiber from a page evaluate on the element handle. Locator.evaluate
+ * can stay false on a hydrated Add entry for the whole wait.
+ */
+export async function waitUntilHydrated(target: Locator, timeoutMs = 45_000): Promise<void> {
+    const page = target.page();
+    await expect
+        .poll(
+            async () => {
+                const handle = await target.elementHandle();
+                if (handle === null) {
+                    return false;
+                }
+                try {
+                    return await page.evaluate(
+                        (element) =>
+                            Object.getOwnPropertyNames(element).some(
+                                (key) => key.startsWith('__reactFiber') || key.startsWith('__reactProps'),
+                            ),
+                        handle,
+                    );
+                } finally {
+                    await handle.dispose();
+                }
+            },
+            { timeout: timeoutMs },
+        )
+        .toBe(true);
+}
+
+/**
+ * Open the create form of a list. A click that lands before React has the
+ * handler does nothing; keep clicking until the form is on screen.
+ */
+export async function clickAddEntry(page: Page, list: Locator): Promise<void> {
+    const add = list.getByRole('button', { name: /Add entry|Eintrag hinzufügen/i });
+    // The dialog's accessible name follows the account language (Add entry / Eintrag hinzufügen).
+    const opened = page
+        .getByTestId('form-list-record-form')
+        .or(page.getByTestId('form-list-record-page'))
+        .or(page.getByRole('dialog', { name: /Add entry|Eintrag hinzufügen/i }))
+        .or(page.getByRole('dialog'));
+    await expect(add).toBeVisible();
+    const createOpen = /[?&][^=]+\.mode=create(?:&|$)/;
+    const deadline = Date.now() + 90_000;
+    let reloaded = false;
+    while (Date.now() < deadline) {
+        if (await opened.first().isVisible().catch(() => false)) {
+            return;
+        }
+        await expect(add).toBeVisible({ timeout: 8_000 }).catch(() => undefined);
+        // A click before React owns Add entry does nothing. On a loaded stack
+        // that wait can outlast the first mount; one reload starts it again.
+        const hydrated = await waitUntilHydrated(add, 15_000).then(() => true).catch(() => false);
+        if (!hydrated) {
+            if (!reloaded) {
+                await page.reload();
+                await waitUntilSettled(page);
+                reloaded = true;
+            }
+            continue;
+        }
+        await add.click();
+        try {
+            await expect
+                .poll(async () => createOpen.test(page.url()) || (await opened.first().isVisible().catch(() => false)), {
+                    timeout: 8_000,
+                })
+                .toBe(true);
+            await expect(opened.first()).toBeVisible({ timeout: 15_000 });
+            return;
+        } catch {
+            // The create form can still be drawing after the click; try again.
+        }
+    }
+    await expect(opened.first()).toBeVisible({ timeout: 30_000 });
+}
+
 /** Count the requests a page makes that match a URL pattern (and, optionally, a method). */
 export function watchRequests(page: Page, pattern: RegExp, method?: string): { count: () => number; urls: () => string[] } {
     const urls: string[] = [];
@@ -272,11 +353,20 @@ export async function expectNoPageOverflow(page: Page, label: string): Promise<v
  * a moment later (page content, navigation, the list state); whatever is open at that moment is drawn
  * again. A browser test that types into a form in that window would lose its input, as a very fast
  * person would. The page is settled when the requests that read it have been quiet for a while.
+ *
+ * `hydrationFloorMs`: a just-opened page can be quiet before React starts its reads, so with no read
+ * seen the helper waits at least this long. Pass 0 for a page already in use (a screenshot), where no
+ * read is expected and the floor would only add its full length.
  */
-export async function waitUntilSettled(page: Page, quietMs = 1200, timeoutMs = 30_000): Promise<void> {
-    const reads = /\/api\/(pages|navigation|auth\/user-data|lists\/|plugins\/manifest)/;
+export async function waitUntilSettled(page: Page, quietMs = 1200, timeoutMs = 30_000, hydrationFloorMs = 3_000): Promise<void> {
+    // `/api/auth/events` and `/api/plugins/events` are long-lived SSE streams.
+    // Playwright marks them finished only when the stream closes, so watching
+    // them would keep every settle at its full timeout.
+    const reads = /\/api\/(pages|navigation|auth\/user-data|lists\/|plugins\/manifest|lookups|texts)/;
     let pending = 0;
-    let lastActivity = Date.now();
+    let finishedReads = 0;
+    const startedAt = Date.now();
+    let lastActivity = startedAt;
     const started = (request: Request) => {
         if (reads.test(request.url())) {
             pending += 1;
@@ -286,6 +376,7 @@ export async function waitUntilSettled(page: Page, quietMs = 1200, timeoutMs = 3
     const finished = (request: Request) => {
         if (reads.test(request.url())) {
             pending = Math.max(0, pending - 1);
+            finishedReads += 1;
             lastActivity = Date.now();
         }
     };
@@ -295,7 +386,15 @@ export async function waitUntilSettled(page: Page, quietMs = 1200, timeoutMs = 3
     try {
         const deadline = Date.now() + timeoutMs;
         while (Date.now() < deadline) {
-            if (pending === 0 && Date.now() - lastActivity >= quietMs) {
+            const quiet = pending === 0 && Date.now() - lastActivity >= quietMs;
+            // A just-opened page can be quiet before React hydrates and starts its
+            // reads. Settling then lets a click or a fill land on an empty shell.
+            const hydrationStarted = finishedReads > 0 || Date.now() - startedAt >= hydrationFloorMs;
+            if (quiet && hydrationStarted) {
+                const add = page.getByRole('button', { name: 'Add entry' }).first();
+                if (await add.count()) {
+                    await add.waitFor({ state: 'visible', timeout: 5_000 }).catch(() => undefined);
+                }
                 return;
             }
             await page.waitForTimeout(100);

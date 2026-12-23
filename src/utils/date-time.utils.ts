@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+import dayjs from 'dayjs';
 
 /** The admin's date words are English, so the numbers follow one English style: "4 Dec", 24-hour clock. */
 const LOCALE = 'en-GB';
@@ -99,4 +100,26 @@ export function formatAdminDateTimeFull(value: string | Date | null | undefined,
         hour12: false,
         timeZoneName: 'short',
     }).format(date);
+}
+
+/**
+ * A moment in the language and time zone of the person who reads it.
+ * A fixed locale and zone give the same text on the server and in the browser.
+ */
+export function formatVisitorDate(
+    value: string | null | undefined,
+    options: { locale: string | null; timeZone: string | null; withTime: boolean },
+): string | null {
+    const date = parseBackendDateTime(value, 'utc');
+    if (!date) return null;
+    return new Intl.DateTimeFormat(options.locale ?? 'en-GB', {
+        timeZone: options.timeZone ?? 'UTC',
+        dateStyle: 'medium',
+        ...(options.withTime ? { timeStyle: 'short' } : {}),
+    }).format(date);
+}
+
+/** The browser's local calendar day, `YYYY-MM-DD`. */
+export function localToday(now: Date = new Date()): string {
+    return dayjs(now).format('YYYY-MM-DD');
 }

@@ -194,6 +194,8 @@ describe('AdminNavbar static screens from the registry', () => {
             'nav:groups Groups',
             'nav:roles Roles',
             'nav:registration-codes Registration Codes',
+            'nav:activity Participant activity',
+            'nav:activity_events Activity log',
             'nav:assets Assets',
             'nav:unused-sections Unused Sections',
             'nav:actions Actions',
@@ -208,6 +210,7 @@ describe('AdminNavbar static screens from the registry', () => {
             'nav:audit-logs Audit Logs',
             'nav:cache Cache Management',
             'nav:system System Maintenance',
+            'nav:push Push apps',
             'nav:plugin-management Plugin Management',
         ]);
     });

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-06-03.
+Last verified: 2026-12-17.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## JWT Token Management
@@ -35,7 +35,8 @@ graph TD
 
 ## Key Features
 - **JWT Cookies**: Access token (short-lived) + Refresh token (long-lived), both httpOnly
-- **2FA Support**: Time-based one-time passwords
+- **2FA Support**: Time-based one-time passwords. Login answers `{ requires_2fa: true, challenge }`. The challenge is kept in `sessionStorage` key `tpfwb.2fa.challenge` and in the query `?challenge=`. `POST /auth/two-factor-verify` sends `{ challenge, code }`.
+- **Token-only links**: account validation is `/validate/{token}` (`GET /validate/{token}`, then `POST /validate/{token}/complete`). Password reset is `/reset/{token}`; `POST /auth/reset-password` sends `{ token, password }`. Links carry no user id.
 - **Auto Refresh**: Transparent token renewal in the BFF proxy
 - **Permission Checking**: Role-based access control
 - **Language Preferences**: Stored in backend profile data and mirrored by cookies for SSR
@@ -49,8 +50,8 @@ graph TD
 // Login with credentials
 await AuthApi.login({ email, password });
 
-// Verify 2FA code
-await AuthApi.verifyTwoFactor({ user_id, code });
+// Verify 2FA code (opaque login challenge, never a user id)
+await AuthApi.verifyTwoFactor({ challenge, code });
 
 // Update language preference
 await AuthApi.updateLanguagePreference(languageId);

@@ -32,9 +32,13 @@ vi.mock('next/link', async () => {
     };
 });
 
-vi.mock('../../../../../../hooks/useUserData', () => ({ useAuthUser: () => ({ user: { id: 5 } }) }));
+vi.mock('../../../../../../hooks/useUserData', () => ({ useAuthUser: () => ({ user: { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00' } }) }));
+const pageContent = vi.hoisted(() => ({
+    id: 11,
+    route_params: { record_id: '8e701b5d-4f92-40cd-be76-5b12af907d74' } as Record<string, string>,
+}));
 vi.mock('../../../../../../hooks/usePageContentValue', () => ({
-    usePageContentValue: () => ({ id: 11, route_params: { record_id: '7' } }),
+    usePageContentValue: () => pageContent,
 }));
 vi.mock('../../../../contexts/LanguageContext', () => ({
     useLanguageContext: () => ({ currentLanguageId: 2, languages: [{ id: 2, locale: 'en' }, { id: 3, locale: 'de' }] }),
@@ -67,10 +71,11 @@ vi.mock('../../BasicStyle', () => ({
 
 function row(overrides: Partial<IFormListRow> = {}): IFormListRow {
     return {
-        record_id: 7,
+        record_id: '8e701b5d-4f92-40cd-be76-5b12af907d74',
         entry_date: '2026-03-01 09:00:00',
         version: 1,
         values: { title: 'Opening day', city: 'Bern' },
+        labels: {},
         is_own: false,
         can_update: false,
         can_delete: false,
@@ -127,6 +132,7 @@ function dataViewStyle(): IDataViewStyle {
         css_mobile: '',
         list_key: { content: 'list' },
         title: { content: 'News article' },
+        label_not_found: { content: 'This article is not available.' },
         children: [],
     } as unknown as IDataViewStyle;
 }
@@ -151,6 +157,7 @@ describe('FormListStyle one record', () => {
     beforeEach(() => {
         api.getState.mockReset();
         api.getState.mockResolvedValue(oneRecordState());
+        pageContent.route_params = { record_id: '8e701b5d-4f92-40cd-be76-5b12af907d74' };
     });
 
     it('draws only the record', () => {
@@ -173,6 +180,32 @@ describe('FormListStyle one record', () => {
         expect(screen.getByRole('status')).toHaveTextContent('This article is not available.');
         expect(screen.queryByTestId('form-list-toolbar')).not.toBeInTheDocument();
         expect(screen.queryByTestId('form-list-custom')).not.toBeInTheDocument();
+    });
+
+    it('says when the address names a missing public id', () => {
+        pageContent.route_params = { record_id: '00000000-0000-4000-8000-000000000001' };
+        window.history.replaceState(null, '', '/news/00000000-0000-4000-8000-000000000001');
+        renderWithProviders(
+            <MantineThemeProvider theme={theme}>
+                <FormListSsrProvider value={{
+                    renderedAt: Date.now(),
+                    languageId: 2,
+                    seeds: [{
+                        sectionId: 41,
+                        query: normalizedOwnQuery('', 'list'),
+                        state: null,
+                        error: { status: 404, message: 'Record not found', reason: null, parameter: null },
+                    }],
+                }}
+                >
+                    <FormListStyle style={dataViewStyle()} />
+                </FormListSsrProvider>
+            </MantineThemeProvider>,
+        );
+
+        expect(screen.getByRole('status')).toHaveTextContent('This article is not available.');
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /whole list/i })).not.toBeInTheDocument();
     });
 
     it('reads the state again when the server rendered it in another language than the account has', async () => {

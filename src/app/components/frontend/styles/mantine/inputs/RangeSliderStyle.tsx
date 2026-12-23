@@ -2,13 +2,15 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useState, useContext } from 'react';
 import { RangeSlider, Input } from '@mantine/core';
 import { type IRangeSliderStyle } from '../../../../../../types/common/styles.types';
 import { FormFieldValueContext } from '../../FormStyle';
 import parse from "html-react-parser";
-import { sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
+import { renderRichInline, sanitizeHtmlForParsing } from '../../../../../../utils/html-sanitizer.utils';
 import DOMPurify from 'isomorphic-dompurify';
+import { useSystemText } from '../../../../../../hooks/useSystemText';
 
 /**
  * Props interface for RangeSliderStyle component
@@ -50,6 +52,7 @@ interface IRangeSliderStyleProps {
  * @returns {JSX.Element} Rendered Mantine RangeSlider with enhanced configuration
  */
 const RangeSliderStyle: React.FC<IRangeSliderStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure
     const label = style.label?.content;
     const description = style.description?.content || '';
@@ -164,8 +167,8 @@ const RangeSliderStyle: React.FC<IRangeSliderStyleProps> = ({ style, styleProps,
             inverted={inverted}
             showLabelOnHover={showLabelOnHover}
             labelAlwaysOn={labelsAlwaysOn}
-            thumbFromLabel={plainLabel ? `${plainLabel} (from)` : undefined}
-            thumbToLabel={plainLabel ? `${plainLabel} (to)` : undefined}
+            thumbFromLabel={plainLabel ? t('web.range_slider.from', { label: plainLabel }) : undefined}
+            thumbToLabel={plainLabel ? t('web.range_slider.to', { label: plainLabel }) : undefined}
             {...(hasWrapper ? {} : { ...styleProps, className: cssClass })}
         />
     );
@@ -173,7 +176,7 @@ const RangeSliderStyle: React.FC<IRangeSliderStyleProps> = ({ style, styleProps,
     // Wrap component with label or description if present
     const wrappedComponent = hasWrapper ? (
         <Input.Wrapper
-            label={label}
+            label={label ? renderRichInline(label) : label}
             description={parse(sanitizeHtmlForParsing(description))}
             {...styleProps} className={cssClass}
             style={styleObj}

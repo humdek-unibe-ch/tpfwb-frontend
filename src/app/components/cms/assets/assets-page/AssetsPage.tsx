@@ -48,7 +48,7 @@ export function AssetsPage() {
               leftSection={<IconTransferIn size={16} />}
               onClick={() => openExportImport([])}
             >
-              Export / Import
+              {canCreate ? 'Export / Import' : 'Export'}
             </Button>
           )}
           {canCreate && (

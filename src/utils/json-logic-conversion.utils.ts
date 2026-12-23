@@ -20,7 +20,7 @@ interface IMutableRule {
 }
 
 /**
- * Converts React Query Builder rules to JSON Logic format using built-in formatQuery
+ * Converts React Query Builder rules to JSON Logic format
  * with special handling for custom variable field names
  */
 export function rulesToJsonLogic(rules: RuleGroupType): string | null {
@@ -42,7 +42,7 @@ export function rulesToJsonLogic(rules: RuleGroupType): string | null {
                         // Check if this is a custom variable field (starts and ends with {{ }})
                         if (rule.field.startsWith('{{') && rule.field.endsWith('}}')) {
                             // For custom variable fields, use the field name directly as the variable
-                            // This is already handled by the default formatQuery logic
+                            // This is already handled by the default JSON Logic export
                         }
                         // For field_name field with a value, use the value as the variable name
                         else if (rule.field === 'field_name' && rule.value) {
@@ -55,7 +55,6 @@ export function rulesToJsonLogic(rules: RuleGroupType): string | null {
 
         processRules(processedRules);
 
-        // Use React Query Builder's built-in JSON Logic export
         const jsonLogic = formatQuery(processedRules, 'jsonlogic');
 
         return jsonLogic === '{}' ? null : JSON.stringify(jsonLogic);

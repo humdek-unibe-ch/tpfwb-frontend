@@ -10,9 +10,12 @@ import {
     IconDatabaseExport,
     IconDatabaseImport,
     IconDatabaseOff,
+    IconEye,
     IconEyeOff,
     IconAlertTriangle,
     IconCircleCheck,
+    IconClick,
+    IconPointer,
     IconRefresh,
     IconShield,
     IconShieldOff,
@@ -21,7 +24,7 @@ import {
     IconUsersPlus,
     type TablerIcon,
 } from '@tabler/icons-react';
-import type { TTimelineEventKind } from '../../../../../shared';
+import type { ITimelineEvent, TTimelineEventKind } from '../../../../../shared';
 
 export interface ITimelineKindMeta {
     label: string;
@@ -46,10 +49,25 @@ const KIND_META: Record<TTimelineEventKind, ITimelineKindMeta> = {
     group_left: { label: 'Left group', color: 'gray', icon: IconUsersMinus },
     role_added: { label: 'Role added', color: 'blue', icon: IconShield },
     role_removed: { label: 'Role removed', color: 'gray', icon: IconShieldOff },
+    activity: { label: 'Activity', color: 'teal', icon: IconClick },
 };
 
 export function getTimelineKindMeta(kind: TTimelineEventKind): ITimelineKindMeta {
     return KIND_META[kind];
+}
+
+/** Activity lines: eye for page views, pointer for clicks (P12 step 4). */
+export function getTimelineEventIcon(event: ITimelineEvent): TablerIcon {
+    if (event.kind !== 'activity') {
+        return getTimelineKindMeta(event.kind).icon;
+    }
+    const detailKind = event.detail && typeof event.detail === 'object'
+        ? (event.detail as { kind?: unknown }).kind
+        : undefined;
+    if (detailKind === 'click') {
+        return IconPointer;
+    }
+    return IconEye;
 }
 
 /** Hidden / blinded lines reuse a neutral icon. */

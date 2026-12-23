@@ -2,10 +2,12 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React from 'react';
 import { Title } from '@mantine/core';
 import { type ITitleStyle } from '../../../../../types/common/styles.types';
 import DOMPurify from 'isomorphic-dompurify';
+import { useSystemText } from '../../../../../hooks/useSystemText';
 
 /**
  * Props interface for TitleStyle component
@@ -29,10 +31,11 @@ interface ITitleStyleProps {
  * @returns {JSX.Element | null} Rendered Mantine Title or null when styling is disabled
  */
 const TitleStyle: React.FC<ITitleStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     // Extract field values using the new unified field structure
     const title = DOMPurify.sanitize(style.content?.content ?? "", {
          ALLOWED_TAGS: [],
-       }) || 'Title';
+       }) || t('web.title.title');
     const order = Number(style.title_order?.content) as 1 | 2 | 3 | 4 | 5 | 6 || 1
     const size = style.size?.content || 'lg';
     const color = style.color?.content || undefined;

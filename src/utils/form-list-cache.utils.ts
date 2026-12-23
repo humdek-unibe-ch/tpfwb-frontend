@@ -41,7 +41,7 @@ export function clearFormListCaches(queryClient: QueryClient): void {
 export function applyRecordVersionToFormLists(
     queryClient: QueryClient,
     sectionId: number,
-    recordId: number,
+    recordId: string,
     version: number,
 ): void {
     queryClient.setQueriesData<IFormListState>(

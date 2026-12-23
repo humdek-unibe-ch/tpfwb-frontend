@@ -68,11 +68,46 @@ export const CONSOLE_ALLOWLIST: ReadonlyArray<{ pattern: RegExp; url?: RegExp; w
         why: 'a save over a text someone else changed is refused 409 on purpose',
     },
     {
+        // Taking a page lock while another admin tab still holds it answers 409. The editor
+        // keeps working read-only; journeys that walk many admin screens hit leftover locks.
+        pattern: /Failed to load resource: the server responded with a status of 409/,
+        url: /\/api\/admin\/pages\/\d+\/lock(\?|$)/,
+        why: 'a page lock held by another session is refused 409 on purpose',
+    },
+    {
         // A hidden or missing page (and a one-record address with no matching entry) answers 404; the
         // page shows the not-found text. The CMS-apps public journeys assert that screen (P7).
         pattern: /Failed to load resource: the server responded with a status of 404/,
         url: /\/api\/(pages\/(resolve|by-keyword)|lists\/\d+\/state)/,
         why: 'a page or record the person may not see answers 404 on purpose; cms-apps-public asserts the screen',
+    },
+    {
+        // The form-resend journey lets the first submit reach the server and drops the answer;
+        // the browser logs the aborted fetch. The second Send uses the same submission key.
+        pattern: /Failed to load resource: net::ERR_FAILED/,
+        url: /\/api\/forms\/submit(\?|$)/,
+        why: 'the form-resend journey aborts the first submit answer on purpose',
+    },
+    {
+        // A second tab of a one-record form is refused 409 record_exists; the form keeps the typed values.
+        pattern: /Failed to load resource: the server responded with a status of 409/,
+        url: /\/api\/forms\/submit(\?|$)/,
+        why: 'a second create of a one-record form is refused 409 record_exists on purpose',
+    },
+    {
+        // The data-config builder journey clears Limit on a complete read; the editor
+        // refuses the save (client text, or the server 400 of the section PUT) and shows
+        // the message under Limit (the state under test).
+        pattern: /Failed to load resource: the server responded with a status of 400/,
+        url: /\/admin\/pages\/\d+\/sections\/\d+(\?|$)/,
+        why: 'a data_config save without a required complete-read limit is refused 400 on purpose',
+    },
+    {
+        // Long golden runs on Windows exhaust ephemeral ports / socket buffers; Chrome then
+        // logs net::ERR_NO_BUFFER_SPACE or ERR_CONNECTION_RESET on static chunks. The page
+        // recovers on reload; the product under test is fine.
+        pattern: /net::ERR_(NO_BUFFER_SPACE|CONNECTION_RESET|NETWORK_CHANGED)/,
+        why: 'Windows socket/buffer exhaustion after a long suite; reload recovers',
     },
 ];
 
@@ -117,7 +152,8 @@ export function pageShots(page: Page): IPageShots {
         async take(checkId, size, state) {
             const previous = page.viewportSize();
             await page.setViewportSize(SHOT_SIZES[size]);
-            await waitUntilSettled(page);
+            // The page is already open: no hydration floor (it would add 3 s to every picture).
+            await waitUntilSettled(page, undefined, undefined, 0);
             const folder = process.env.TPFWB_E2E_SHOTS;
             let file: string | null = null;
             if (folder) {

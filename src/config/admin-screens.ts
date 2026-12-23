@@ -94,6 +94,8 @@ export const ADMIN_SCREENS = [
     { id: 'groups', label: 'Groups', path: '/admin/groups', group: 'users', read_permission: PERMISSIONS.ADMIN_GROUP_READ, in_menu: true },
     { id: 'roles', label: 'Roles', path: '/admin/roles', group: 'users', read_permission: PERMISSIONS.ADMIN_ROLE_READ, in_menu: true },
     { id: 'registration-codes', label: 'Registration Codes', path: '/admin/registration-codes', group: 'users', read_permission: PERMISSIONS.ADMIN_REGISTRATION_CODE_READ, in_menu: true },
+    { id: 'activity', label: 'Participant activity', path: '/admin/activity', group: 'users', read_permission: PERMISSIONS.ADMIN_ACTIVITY_READ, in_menu: true },
+    { id: 'activity_events', label: 'Activity log', path: '/admin/activity/events', group: 'users', read_permission: PERMISSIONS.ADMIN_ACTIVITY_READ, in_menu: true },
     { id: 'assets', label: 'Assets', path: '/admin/assets', group: 'content', read_permission: PERMISSIONS.ADMIN_ASSET_READ, in_menu: true },
     { id: 'unused-sections', label: 'Unused Sections', path: '/admin/unused-sections', group: 'content', read_permission: PERMISSIONS.ADMIN_SECTION_READ, in_menu: true },
     { id: 'actions', label: 'Actions', path: '/admin/actions', group: 'automation', read_permission: PERMISSIONS.ADMIN_ACTION_READ, in_menu: true },
@@ -108,6 +110,7 @@ export const ADMIN_SCREENS = [
     { id: 'audit-logs', label: 'Audit Logs', path: '/admin/data-access', group: 'system', read_permission: PERMISSIONS.ADMIN_AUDIT_READ, in_menu: true },
     { id: 'cache', label: 'Cache Management', path: '/admin/cache', group: 'system', read_permission: PERMISSIONS.ADMIN_CACHE_READ, in_menu: true },
     { id: 'system', label: 'System Maintenance', path: '/admin/system', group: 'system', read_permission: PERMISSIONS.ADMIN_SYSTEM_READ, in_menu: true },
+    { id: 'push', label: 'Push apps', path: '/admin/push', group: 'system', read_permission: PERMISSIONS.ADMIN_PUSH_READ, in_menu: true },
 ] as const satisfies readonly IAdminScreen[];
 
 export type TAdminScreenId = (typeof ADMIN_SCREENS)[number]['id'];

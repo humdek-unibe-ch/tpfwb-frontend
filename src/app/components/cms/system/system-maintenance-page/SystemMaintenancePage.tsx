@@ -945,13 +945,6 @@ export function SystemMaintenancePage() {
                                 in health/status. The TPF Workbench Manager and admin work can still proceed.
                             </Text>
 
-                            {maintenanceData.forced_by_env && (
-                                <Alert icon={<IconAlertTriangle size={16} />} color="yellow" variant="light" title="Enforced by server configuration">
-                                    Maintenance is enforced by <Code>TPFWB_MAINTENANCE_MODE</Code> and cannot be
-                                    changed from the CMS. Clear it in the instance environment.
-                                </Alert>
-                            )}
-
                             {maintenanceData.enabled && maintenanceData.message && (
                                 <Text size="sm">Note: {maintenanceData.message}</Text>
                             )}
@@ -972,7 +965,7 @@ export function SystemMaintenancePage() {
 
                             {canManageMaintenance ? (
                                 <>
-                                    {!maintenanceData.enabled && !maintenanceData.forced_by_env && (
+                                    {!maintenanceData.enabled && (
                                         <TextInput
                                             label="Operator note (optional)"
                                             placeholder="e.g. Upgrading to 8.1.0; back at 14:00 UTC"
@@ -985,7 +978,6 @@ export function SystemMaintenancePage() {
                                             color={maintenanceData.enabled ? 'green' : 'orange'}
                                             variant={maintenanceData.enabled ? 'light' : 'filled'}
                                             loading={setMaintenance.isPending}
-                                            disabled={maintenanceData.forced_by_env}
                                             onClick={handleToggleMaintenance}
                                         >
                                             {maintenanceData.enabled ? 'Disable maintenance' : 'Enable maintenance'}

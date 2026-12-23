@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { describe, expect, it } from 'vitest';
-import { describeRevision, revisionActorPhrase, revisionOperationWord } from '../revision-words';
+import { describeRevision, describeVisitorRevision, revisionActorPhrase, revisionOperationWord, type TRevisionText } from '../revision-words';
 
 describe('revision words (contract C2)', () => {
     it('keeps the wording of an ordinary user change', () => {
@@ -61,6 +61,44 @@ describe('revision words (contract C2)', () => {
         }
         expect(describeRevision({ operation: 'mark_deleted', source: 'admin', actor_kind: 'user', actor: { id: 1, name: 'Admin' } })).toBe(
             'Marked deleted by Admin via administration',
+        );
+    });
+
+    it('describes a revision with the given texts', () => {
+        const german: Record<string, string> = {
+            'web.form_list.history_op_update': 'Aktualisiert',
+            'web.form_list.history_op_restore': 'Wiederhergestellt',
+            'web.form_list.history_by': 'von',
+            'web.form_list.history_on_behalf_by': 'stellvertretend durch',
+            'web.form_list.history_from_version': 'aus Version {{version}}',
+            'web.form_list.history_via': 'über',
+            'web.form_list.history_door_form': 'Formular',
+            'web.form_list.history_actor_visitor': 'einem Gast',
+        };
+        const t: TRevisionText = (key, params) => {
+            let text = german[key] ?? key;
+            if (params) {
+                for (const [name, value] of Object.entries(params)) {
+                    text = text.replaceAll(`{{${name}}}`, String(value));
+                }
+            }
+            return text;
+        };
+        expect(describeVisitorRevision({ operation: 'update', source: 'form', actor_kind: 'user', actor: { id: 5, name: 'Ada' } }, t)).toBe(
+            'Aktualisiert von Ada über Formular',
+        );
+        expect(describeVisitorRevision({ operation: 'update', source: 'form', actor_kind: 'on_behalf', actor: { id: 5, name: 'Ada' } }, t)).toBe(
+            'Aktualisiert stellvertretend durch Ada über Formular',
+        );
+        expect(describeVisitorRevision({
+            operation: 'restore',
+            source: 'form',
+            actor_kind: 'user',
+            actor: { id: 5, name: 'Ada' },
+            restored_from_version: 3,
+        }, t)).toBe('Wiederhergestellt aus Version 3 von Ada über Formular');
+        expect(describeVisitorRevision({ operation: 'update', source: 'form', actor_kind: 'visitor' }, t)).toBe(
+            'Aktualisiert von einem Gast über Formular',
         );
     });
 });

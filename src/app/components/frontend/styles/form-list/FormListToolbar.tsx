@@ -53,7 +53,7 @@ interface IFormListToolbarProps {
     previewLanguageId?: number | null;
     /** Change only this list's language; never the page's. */
     onPreviewLanguage?: (languageId: number) => void;
-    /** Content languages offered for the preview (id → locale label). */
+    /** Locales offered for the preview (id → locale label). */
     previewLanguages?: ComboboxData;
 }
 
@@ -189,8 +189,8 @@ function BooleanControl({ control, value, onValue }: IControlProps) {
                 onChange={(next) => onValue(next === '' ? null : next)}
                 data={[
                     { value: '', label: t('web.form_list.filter_any') },
-                    { value: '1', label: 'Yes' },
-                    { value: '0', label: 'No' },
+                    { value: '1', label: t('web.form_list.yes') },
+                    { value: '0', label: t('web.form_list.no') },
                 ]}
                 aria-label={control.label}
             />
@@ -208,20 +208,21 @@ function splitRange(value: string): [string, string] {
 }
 
 function RangeControl({ control, value, onValue, kind }: IControlProps & { kind: 'date' | 'number' }) {
+    const t = useSystemText();
     const [from, to] = splitRange(value);
     const join = (nextFrom: string, nextTo: string) => (nextFrom === '' && nextTo === '' ? null : `${nextFrom}..${nextTo}`);
     return (
         <Group gap="xs" align="flex-end" wrap="wrap" role="group" aria-label={control.label}>
             <TextInput
                 type={kind}
-                label={`${control.label} from`}
+                label={t('web.form_list.from', { label: control.label })}
                 value={from}
                 onChange={(event) => onValue(join(event.currentTarget.value, to), { replace: kind === 'number' })}
                 style={{ minWidth: 0, flex: '1 1 8rem', maxWidth: '12rem' }}
             />
             <TextInput
                 type={kind}
-                label={`${control.label} to`}
+                label={t('web.form_list.to', { label: control.label })}
                 value={to}
                 onChange={(event) => onValue(join(from, event.currentTarget.value), { replace: kind === 'number' })}
                 style={{ minWidth: 0, flex: '1 1 8rem', maxWidth: '12rem' }}
@@ -299,7 +300,8 @@ export function FormListToolbar({
         && Boolean(onPreviewLanguage)
         && Array.isArray(previewLanguages)
         && previewLanguages.length > 1;
-    const exportLabel = state.list.labels.export ?? 'Export CSV';
+    const exportRaw = state.list.labels.export ?? '';
+    const exportLabel = exportRaw !== '' ? exportRaw : t('web.form_list.export');
     const selectedPreview = String(previewLanguageId ?? '');
 
     if (!showSearch && state.controls.length === 0 && !canCreate && !narrowed && !showExport && !showLanguagePreview) {
@@ -316,8 +318,8 @@ export function FormListToolbar({
                     <Group gap="sm" wrap="wrap" align="flex-end">
                         {showLanguagePreview && onPreviewLanguage && (
                             <Select
-                                label="Content language"
-                                description="Preview translatable columns"
+                                label={t('web.form_list.content_language')}
+                                description={t('web.form_list.preview_translatable_columns')}
                                 data={previewLanguages}
                                 value={selectedPreview === '' ? null : selectedPreview}
                                 onChange={(next) => {

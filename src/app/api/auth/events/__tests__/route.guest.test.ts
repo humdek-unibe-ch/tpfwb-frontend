@@ -4,7 +4,8 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * The Mercure subscription route serves a visitor without a session (C4): the bootstrap goes
- * out without an Authorization header, and the hub URL carries the public sync topic.
+ * out without an Authorization header, and the hub URL carries every topic of `bootstrap.topics`
+ * (the public sync topic for a guest).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
@@ -60,15 +61,15 @@ function request(): NextRequest {
 }
 
 describe('GET /api/auth/events for a guest (P4-A5)', () => {
-    it('asks the backend without a token and subscribes to the public topic only', async () => {
+    it('asks the backend without a token and subscribes to every topic of bootstrap.topics', async () => {
         fetchMock
             .mockResolvedValueOnce(
-                // What the backend answers a guest (`AuthEventsController`): no personal topic.
                 bootstrapJson({
                     hubUrl: 'http://hub.test/.well-known/mercure',
                     impersonationTopic: null,
                     systemUpdateTopic: null,
                     syncTopics: [PUBLIC_TOPIC],
+                    topics: [{ topic: PUBLIC_TOPIC, events: ['changed'] }],
                     token: 'subscriber-jwt',
                     expiresIn: 3600,
                 }),
@@ -89,15 +90,20 @@ describe('GET /api/auth/events for a guest (P4-A5)', () => {
         expect((hubInit.headers as Record<string, string>).Authorization).toBe('Bearer subscriber-jwt');
     });
 
-    it('a signed-in user sends the token and subscribes to the personal and the sync topics once each', async () => {
+    it('a signed-in user sends the token and subscribes to every topic of bootstrap.topics once each', async () => {
         cookieValues.values[AUTH_COOKIE] = 'session-jwt';
         fetchMock
             .mockResolvedValueOnce(
                 bootstrapJson({
                     hubUrl: 'http://hub.test/.well-known/mercure',
-                    impersonationTopic: 'urn:imp:7',
-                    systemUpdateTopic: 'urn:sys:7',
-                    syncTopics: ['urn:sync:user:7', 'urn:sync:group:3', PUBLIC_TOPIC, 'urn:sync:group:3'],
+                    topics: [
+                        { topic: 'urn:imp:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', events: ['impersonation-status'] },
+                        { topic: 'urn:sys:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', events: ['system-update'] },
+                        { topic: 'urn:sync:user:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', events: ['changed'] },
+                        { topic: 'urn:sync:group:3', events: ['changed'] },
+                        { topic: PUBLIC_TOPIC, events: ['changed'] },
+                        { topic: 'urn:sync:group:3', events: ['changed'] },
+                    ],
                     token: 'subscriber-jwt',
                     expiresIn: 3600,
                 }),
@@ -111,12 +117,19 @@ describe('GET /api/auth/events for a guest (P4-A5)', () => {
         expect((bootstrapInit.headers as Record<string, string>).Authorization).toBe('Bearer session-jwt');
 
         const topics = new URL(String(fetchMock.mock.calls[1][0])).searchParams.getAll('topic');
-        expect(topics).toEqual(['urn:imp:7', 'urn:sys:7', 'urn:sync:user:7', 'urn:sync:group:3', PUBLIC_TOPIC]);
+        expect(topics).toEqual(['urn:imp:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', 'urn:sys:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', 'urn:sync:user:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', 'urn:sync:group:3', PUBLIC_TOPIC]);
     });
 
     it('answers 502 when the bootstrap names no topic at all', async () => {
         fetchMock.mockResolvedValueOnce(
-            bootstrapJson({ hubUrl: 'http://hub.test/.well-known/mercure', impersonationTopic: null, systemUpdateTopic: null, syncTopics: [], token: 't' }),
+            bootstrapJson({
+                hubUrl: 'http://hub.test/.well-known/mercure',
+                impersonationTopic: null,
+                systemUpdateTopic: null,
+                syncTopics: [],
+                topics: [],
+                token: 't',
+            }),
         );
 
         const res = await GET(request());
@@ -130,9 +143,7 @@ describe('GET /api/auth/events for a guest (P4-A5)', () => {
             new Response(
                 JSON.stringify({
                     hubUrl: 'http://hub.test/.well-known/mercure',
-                    impersonationTopic: null,
-                    systemUpdateTopic: null,
-                    syncTopics: [PUBLIC_TOPIC],
+                    topics: [{ topic: PUBLIC_TOPIC, events: ['changed'] }],
                     token: 't',
                 }),
                 { status: 200, headers: { 'Content-Type': 'application/json' } },

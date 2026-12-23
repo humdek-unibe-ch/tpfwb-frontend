@@ -4,9 +4,10 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import type { SyntheticEvent } from 'react';
+import type { MouseEvent, SyntheticEvent } from 'react';
 import { Stack } from '@mantine/core';
 import type { TStyle } from '../../../../types/common/styles.types';
+import { getActivitySession } from '../../../../utils/activity/activitySession';
 import BasicStyle from '../styles/BasicStyle';
 
 interface IPageContentRendererProps {
@@ -29,8 +30,16 @@ export function PageContentRenderer({ sections, onInputCapture }: IPageContentRe
                 {sections.map((section) => {
                     if (!section) return null;
                     const sectionId = `section-${section.id}`;
+                    const trackClicks =
+                        'track_clicks' in section && (section as { track_clicks?: boolean }).track_clicks === true;
+                    const onClickCapture = trackClicks
+                        ? (_event: MouseEvent<HTMLDivElement>) => {
+                              // Never stop the click: only queue for activity.
+                              getActivitySession()?.queueClick(section.id);
+                          }
+                        : undefined;
                     return (
-                        <div key={sectionId} id={sectionId}>
+                        <div key={sectionId} id={sectionId} onClickCapture={onClickCapture}>
                             <BasicStyle style={section} />
                         </div>
                     );

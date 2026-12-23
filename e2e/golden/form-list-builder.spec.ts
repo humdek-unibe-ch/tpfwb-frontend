@@ -40,6 +40,7 @@ import {
     type IListTarget,
 } from '../utils/formList';
 import { loginAs } from '../utils/loginAs';
+import { selectLocale } from '../utils/cmsApps';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
 
 const env = formListEnv();
@@ -182,6 +183,8 @@ test.describe('golden: an entry list built with the builders (web)', () => {
         adminContext = await browser.newContext({ baseURL: BASE_URL, locale: LOCALE, viewport: { width: 1366, height: 900 } });
         adminPage = await adminContext.newPage();
         await loginAs(adminPage, admin.email, admin.password, admin.loginKeyword);
+        // The account language wins over the browser locale; the last test reads English Delete on the public list.
+        await selectLocale(adminPage, LOCALE);
     });
 
     test.afterAll(async ({ browser }) => {
@@ -407,7 +410,12 @@ test.describe('golden: an entry list built with the builders (web)', () => {
         await addSection(page, 'entry-form-list', ADMIN_LIST_SECTION, null);
 
         const tableName = source?.data_table?.name ?? '';
-        await page.getByRole('combobox', { name: 'Data table' }).click();
+        const dataTable = page.getByRole('combobox', { name: 'Data table' });
+        await dataTable.click();
+        // The select shows at most 20 tables; the kept-alive stack already holds more.
+        if (tableName !== '') {
+            await dataTable.fill(tableName);
+        }
         // Prefer the table's name; fall back to an exact (#id) suffix so a short id
         // does not match another option that merely contains the digits.
         await page.getByRole('option', { name: tableName !== '' ? new RegExp(tableName) : new RegExp(`\\(${tableId}\\)\\s*$|#${tableId}\\b`) }).first().click();
@@ -526,6 +534,7 @@ async function signedInParticipant(browser: Browser): Promise<{ context: Browser
     const context = await browser.newContext({ baseURL: BASE_URL, locale: LOCALE });
     const page = await context.newPage();
     await loginAs(page, env.user.email, env.user.password, env.loginKeyword);
+    await selectLocale(page, LOCALE);
     await page.goto(PATH);
     await waitUntilSettled(page);
     return { context, page };

@@ -7,49 +7,33 @@ SPDX-License-Identifier: MPL-2.0
 import { Button } from '@mantine/core';
 import { IconEdit } from '@tabler/icons-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useMemo } from 'react';
-import { flattenMenuItems } from '@tpfwb/shared';
 import { useAuth } from '../../../../hooks/useAuth';
-import { useAppNavigation } from '../../../../hooks/useAppNavigation';
 import { usePreviewNavigation } from '../../cms/live-preview/PreviewNavigationContext';
+import type { IPageContent } from '../../../../shared';
+
+interface IAdminEditCornerButtonProps {
+    page: Pick<IPageContent, 'keyword' | 'can_edit' | 'should_fallback'> | null;
+}
 
 /**
- * Floating admin shortcut pinned to the right edge. Jumps straight
- * into the admin editor of the page currently being viewed
- * (`/admin/pages/{keyword}`); falls back to the admin dashboard when the
- * keyword cannot be resolved. Hidden for non-admins and inside the CMS Live
- * Preview pane (the preview has its own editing chrome).
+ * Floating admin shortcut pinned to the right edge. The server says whether
+ * this caller may edit the page (`can_edit`); the link opens that page's
+ * keyword. Hidden for a guest, a system fallback page, and inside the CMS
+ * Live Preview pane (the preview has its own editing chrome).
  */
-export function AdminEditCornerButton() {
+export function AdminEditCornerButton({ page }: IAdminEditCornerButtonProps) {
     const { hasAdminAccess } = useAuth();
-    const pathname = usePathname();
-    const { navigation } = useAppNavigation();
     const previewNav = usePreviewNavigation();
 
-    // Resolve the CMS keyword of the current URL: exact page-url match in the
-    // resolved menus first, else the last path segment (keywords are unique
-    // and nested URLs mirror the parent chain).
-    const keyword = useMemo(() => {
-        const cleanPath = pathname.split('#')[0].split('?')[0].replace(/\/+$/, '') || '/';
-        if (navigation) {
-            for (const menu of Object.values(navigation.menus)) {
-                for (const item of flattenMenuItems(menu?.items ?? [])) {
-                    if (item.page?.url === cleanPath) {
-                        return item.page.keyword;
-                    }
-                }
-            }
-        }
-        const segments = cleanPath.split('/').filter(Boolean);
-        return segments.length > 0 ? segments[segments.length - 1] : null;
-    }, [pathname, navigation]);
-
-    if (!hasAdminAccess() || previewNav !== null || pathname.startsWith('/admin')) {
+    if (!page || page.can_edit !== true || page.should_fallback !== undefined || previewNav !== null) {
+        return null;
+    }
+    // A page kept in the browser cache after a log out must show no button.
+    if (!hasAdminAccess()) {
         return null;
     }
 
-    const href = keyword ? `/admin/pages/${keyword}` : '/admin';
+    const href = `/admin/pages/${encodeURIComponent(page.keyword)}`;
 
     return (
         <Button

@@ -46,17 +46,17 @@ describe('getAssetUrl', () => {
     });
 
     it('re-addresses section-scoped list file URLs onto the BFF', () => {
-        expect(getAssetUrl('/lists/385/records/24/files/cover?page_id=107&index=0')).toBe(
-            '/api/lists/385/records/24/files/cover?page_id=107&index=0',
+        expect(getAssetUrl('/lists/385/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/cover?page_id=107&index=0')).toBe(
+            '/api/lists/385/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/cover?page_id=107&index=0',
         );
-        expect(getAssetUrl('/api/lists/385/records/24/files/cover?page_id=107&index=0')).toBe(
-            '/api/lists/385/records/24/files/cover?page_id=107&index=0',
+        expect(getAssetUrl('/api/lists/385/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/cover?page_id=107&index=0')).toBe(
+            '/api/lists/385/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/cover?page_id=107&index=0',
         );
     });
 
     it('undoes HTML-escaped ampersands in list file query strings', () => {
-        expect(getAssetUrl('/lists/385/records/24/files/cover?page_id=107&amp;index=0')).toBe(
-            '/api/lists/385/records/24/files/cover?page_id=107&index=0',
+        expect(getAssetUrl('/lists/385/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/cover?page_id=107&amp;index=0')).toBe(
+            '/api/lists/385/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/cover?page_id=107&index=0',
         );
     });
 });

@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
 import React, { useMemo, useState } from 'react';
 import { Button, Modal, Group } from '@mantine/core';
 import { useRouter } from 'next/navigation';
@@ -14,6 +15,8 @@ import {
 import parse from "html-react-parser";
 import DOMPurify from 'isomorphic-dompurify';
 import { resolveButtonHref } from '../../cms/cms-apps/cmsAppPages.utils';
+import { renderRichInline } from '../../../../utils/html-sanitizer.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
 
 /**
  * Props interface for ButtonStyle component
@@ -37,6 +40,7 @@ interface IButtonStyleProps {
  * @returns {JSX.Element} Rendered button with specified styling and action
  */
 const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass }) => {
+    const t = useSystemText();
     const router = useRouter();
     // Non-null only inside the CMS Live Preview web pane.
     const previewNav = usePreviewNavigation();
@@ -57,7 +61,7 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
     const open_in_new_tab = style.open_in_new_tab?.content;    const label_cancel = style.label_cancel?.content;
     const confirmation_title = style.confirmation_title?.content;
     const confirmation_continue = style.confirmation_continue?.content;
-    const confirmation_message = parse(DOMPurify.sanitize((style as { confirmation_message?: { content?: string } }).confirmation_message?.content as string));
+    const confirmation_message = parse(DOMPurify.sanitize((style as { confirmation_message?: { content?: string } }).confirmation_message?.content || t('web.button.confirmation_message')));
 
     // Modal state
     const [confirmationOpened, setConfirmationOpened] = useState(false);
@@ -160,13 +164,14 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
                 }}
                 target={open_in_new_tab === '1' ? '_blank' : undefined}
             >
-                {label}
+                {label ? renderRichInline(label) : label}
             </Button>
 
             <Modal
                 opened={confirmationOpened}
                 onClose={() => setConfirmationOpened(false)}
-                title={confirmation_title}
+                closeButtonProps={{ 'aria-label': t('web.form_list.close') }}
+                title={confirmation_title ? renderRichInline(confirmation_title) : confirmation_title}
                 centered
                 size="md"
             >
@@ -176,7 +181,7 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
                         variant="default"
                         onClick={() => setConfirmationOpened(false)}
                     >
-                        {label_cancel || 'Cancel'}
+                        {label_cancel ? renderRichInline(label_cancel) : t('web.form_list.cancel')}
                     </Button>
                     <Button
                         onClick={() => {
@@ -184,7 +189,7 @@ const ButtonStyle: React.FC<IButtonStyleProps> = ({ style, styleProps, cssClass 
                             executeAction();
                         }}
                     >
-                        {confirmation_continue || 'Continue'}
+                        {confirmation_continue ? renderRichInline(confirmation_continue) : t('web.button.continue')}
                     </Button>
                 </Group>
             </Modal>

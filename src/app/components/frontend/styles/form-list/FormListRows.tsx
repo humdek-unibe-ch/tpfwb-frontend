@@ -88,19 +88,23 @@ export function FormListTable({ state, renderActions, hasActions, busy, onSort, 
                         })}
                         {hasActions && (
                             <Table.Th>
-                                <VisuallyHidden>Actions</VisuallyHidden>
+                                <VisuallyHidden>{t('web.entry_table_style.actions')}</VisuallyHidden>
                             </Table.Th>
                         )}
                     </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
                     {state.rows.map((row) => {
-                        const label = rowLabel(row, state.columns);
+                        const label = rowLabel(row, state.columns, {
+                            yes: t('web.form_list.yes'),
+                            no: t('web.form_list.no'),
+                            entry: (id) => t('web.form_list.entry_fallback', { id }),
+                        });
                         return (
                             <Table.Tr key={row.record_id} data-record-id={row.record_id}>
                                 {state.columns.map((column) => (
                                     <Table.Td key={column.field} className={styles.cell}>
-                                        <FormListCell value={cellOf(row.values, column)} column={column} />
+                                        <FormListCell value={cellOf(row, column)} column={column} />
                                     </Table.Td>
                                 ))}
                                 {hasActions && (
@@ -145,10 +149,16 @@ export function FormListCustom({ state, busy }: Pick<IRowsBaseProps, 'state' | '
 
 /** The rows as cards: one card per record, label above value. */
 export function FormListCards({ state, renderActions, hasActions, busy }: IRowsBaseProps) {
+    const t = useSystemText();
+    const words = {
+        yes: t('web.form_list.yes'),
+        no: t('web.form_list.no'),
+        entry: (id: string) => t('web.form_list.entry_fallback', { id }),
+    };
     return (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="sm" aria-busy={busy} data-testid="form-list-cards">
             {state.rows.map((row) => {
-                const label = rowLabel(row, state.columns);
+                const label = rowLabel(row, state.columns, words);
                 return (
                     <Card key={row.record_id} withBorder padding="sm" data-record-id={row.record_id}>
                         <Stack gap="xs">
@@ -156,7 +166,7 @@ export function FormListCards({ state, renderActions, hasActions, busy }: IRowsB
                                 <div key={column.field}>
                                     <Text size="xs" c="dimmed" className={styles.cardLabel}>{column.label}</Text>
                                     <Text size="sm" className={styles.cell} component="div">
-                                        <FormListCell value={cellOf(row.values, column)} column={column} />
+                                        <FormListCell value={cellOf(row, column)} column={column} />
                                     </Text>
                                 </div>
                             ))}
