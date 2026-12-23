@@ -187,11 +187,11 @@ export function useAclEventStream(): void {
                 if (type === SYNC_EVENT_NAME) {
                     const message = parseSyncMessageJson(data);
                     if (message !== null) {
-                        dispatchRealtimeEvent(REALTIME_EVENTS.CHANGED, message);
                         const cancel = handleSyncMessage(queryClient, message.tags, () => {
                             pendingNotices.delete(cancel);
                         });
                         pendingNotices.add(cancel);
+                        dispatchRealtimeEvent(REALTIME_EVENTS.CHANGED, message);
                     }
                     return;
                 }

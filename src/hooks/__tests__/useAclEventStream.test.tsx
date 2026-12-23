@@ -374,5 +374,48 @@ describe('useAclEventStream — live sync (changed notices)', () => {
         expect(client.getQueryState(PAGE_PATH_KEY)?.isInvalidated).toBe(true);
         off();
     });
+
+    it('refreshes although a listener throws', async () => {
+        vi.useFakeTimers();
+        const client = createTestQueryClient();
+        client
+            .getQueryCache()
+            .build(client, { queryKey: ['navigation', 1], gcTime: Infinity })
+            .setData({ items: [] });
+        const { resetRealtimeHost, realtimeHost } = await import('../../utils/realtimeHost');
+        resetRealtimeHost();
+        const first = vi.fn(() => {
+            throw new Error('plugin listener failed');
+        });
+        const second = vi.fn();
+        const offFirst = realtimeHost.subscribe('plugin/p/x', 'changed', first);
+        const offSecond = realtimeHost.subscribe('plugin/p/y', 'changed', second);
+        const invalidate = vi.spyOn(client, 'invalidateQueries');
+        const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+        renderHook(() => useAclEventStream(), { wrapper: makeWrapper(client) });
+        const es = FakeEventSource.instances[0];
+        act(() => es.emit('open'));
+
+        act(() => {
+            es.emit('changed', JSON.stringify({ v: 1, tags: ['navigation'] }));
+        });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(300);
+        });
+
+        const navigationCalls = invalidate.mock.calls.filter((call) => {
+            const key = (call[0] as { queryKey?: unknown } | undefined)?.queryKey;
+            return Array.isArray(key) && key[0] === 'navigation';
+        });
+        expect(navigationCalls).toHaveLength(1);
+        expect(second).toHaveBeenCalledTimes(1);
+        expect(logged).toHaveBeenCalledTimes(1);
+        expect(logged).toHaveBeenCalledWith('A realtime listener failed', expect.any(Error));
+        offFirst();
+        offSecond();
+        logged.mockRestore();
+    });
 });
+
 

@@ -49,10 +49,18 @@ export function dispatchRealtimeEvent(event: string, data: unknown): void {
         if (entry.event !== event) {
             continue;
         }
-        entry.listener(data);
+        try {
+            entry.listener(data);
+        } catch (error) {
+            console.error('A realtime listener failed', error);
+        }
     }
     for (const listener of eventOnlyListeners.get(event) ?? []) {
-        listener(data);
+        try {
+            listener(data);
+        } catch (error) {
+            console.error('A realtime listener failed', error);
+        }
     }
 }
 
