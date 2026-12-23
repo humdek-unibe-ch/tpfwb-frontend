@@ -148,21 +148,21 @@ export type TCleanUserDataRemovedKey =
   | 'action_trigger_logs'
   | 'action_assignments'
   | 'attention_items'
-  | 'data_revisions'
-  | 'data_revision_changes'
-  | 'data_revision_values'
-  | 'data_revision_actor_links'
+  | 'revisions'
+  | 'revision_changes'
+  | 'revision_values'
   | 'data_cells'
   | 'data_rows'
   | 'user_navigation_state'
-  | 'transactions'
-  | 'data_access_audits'
   | 'api_request_logs'
   | 'form_files';
+
+export type TCleanUserDataDetachedKey = 'transactions' | 'data_access_audits' | 'revision_actor_links';
 
 export interface ICleanUserDataResult {
   cleaned: boolean;
   removed?: Partial<Record<TCleanUserDataRemovedKey, number>> & Record<string, number | undefined>;
+  detached?: Partial<Record<TCleanUserDataDetachedKey, number>>;
 }
 
 /**

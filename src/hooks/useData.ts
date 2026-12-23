@@ -27,7 +27,7 @@ import type {
   IEraseDataTableResponse,
 } from '../types/responses/admin/data.types';
 import { downloadBlobFile, generateExportFilename } from '../utils/export-import.utils';
-import { describeApiError } from '../utils/api-error-texts';
+import { describeApiError, getApiErrorStatus } from '../utils/api-error-texts';
 import { deletedFilterFor } from '../utils/deleted.utils';
 import { useRestoreMutation } from './mutations/useRestoreMutation';
 
@@ -208,6 +208,28 @@ export function useExportTable() {
       },
       onError: () => {
         notifications.show({ title: 'Export Failed', message: 'Could not export the data table', color: 'red' });
+      },
+    }
+  );
+}
+
+export function useDownloadAllFiles() {
+  return useMutation<Blob, unknown, { tableName: string; displayName?: string; params: { user_id?: number; include_test?: boolean; include_excluded?: boolean } }>(
+    {
+      mutationFn: ({ tableName, params }) => AdminDataApi.downloadAllFiles(tableName, params),
+      onSuccess: (blob, { tableName, displayName }) => {
+        const filename = generateExportFilename(displayName || tableName, 'zip');
+        downloadBlobFile(blob, filename);
+        notifications.show({ title: 'Export Successful', message: `"${filename}" downloaded`, color: 'green' });
+      },
+      onError: (error) => {
+        const status = getApiErrorStatus(error);
+        const message = status === 413
+          ? 'The files are larger than 500 MB together. Choose one participant and try again.'
+          : status === 404
+            ? 'These records have no files.'
+            : 'Could not download the files.';
+        notifications.show({ title: 'Download Failed', message, color: 'red' });
       },
     }
   );

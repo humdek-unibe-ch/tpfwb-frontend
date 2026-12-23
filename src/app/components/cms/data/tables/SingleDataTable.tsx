@@ -32,7 +32,7 @@ import { ModalWrapper } from '../../../shared/common/CustomModal/CustomModal';
 import { EmptyState } from '../../../shared/common/EmptyState';
 import { AdminDataTable, SortHeader, adminTableClasses as tableStyles } from '../../shared/admin-table';
 import { useAdminColumnVisibility } from '../../../../store/adminTableColumns.store';
-import { IconEdit, IconTrash, IconDatabaseOff, IconSearch, IconRefresh, IconDownload, IconFileZip, IconHistory, IconEraser, IconFilterOff, IconFilter } from '@tabler/icons-react';
+import { IconEdit, IconTrash, IconDatabaseOff, IconSearch, IconRefresh, IconDownload, IconFileZip, IconFolderDown, IconHistory, IconEraser, IconFilterOff, IconFilter } from '@tabler/icons-react';
 import { AdminDataHistoryModal } from '../modals/AdminDataHistoryModal';
 import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
 import { useAuthUser } from '../../../../../hooks/useUserData';
@@ -44,6 +44,7 @@ import {
   useDeleteTable,
   useEraseDataTable,
   useExportTable,
+  useDownloadAllFiles,
   useExcludeRecord,
   useIncludeRecord,
   useTableColumns,
@@ -165,6 +166,7 @@ export default function SingleDataTable({
   const deleteTable = useDeleteTable();
   const eraseTable = useEraseDataTable();
   const exportTable = useExportTable();
+  const downloadAllFiles = useDownloadAllFiles();
   const excludeRecord = useExcludeRecord(tableName);
   const includeRecord = useIncludeRecord(tableName);
   const canManageExclusion = dataTableCrudAllowsUpdate(tableCrud);
@@ -460,14 +462,36 @@ export default function SingleDataTable({
             </ActionIcon>
           </Tooltip>
           {shownRecordIdsWithFiles.length > 0 && (
-            <Tooltip label="Download all files (zip)">
+            <Tooltip label="Download the files of the shown records (zip)">
               <ActionIcon
                 variant="subtle"
-                aria-label="Download all files zip"
+                aria-label="Download the files of the shown records (zip)"
                 component="a"
                 href={`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.ADMIN_DATA_TABLE_FILES_ZIP.route(tableName, shownRecordIdsWithFiles)}`}
               >
                 <IconFileZip size={16} />
+              </ActionIcon>
+            </Tooltip>
+          )}
+          {fileColumnKeys.size > 0 && (
+            <Tooltip label="All records of this table, not only this page. The chosen participant and the two switches apply, your search does not.">
+              <ActionIcon
+                variant="subtle"
+                loading={downloadAllFiles.isPending}
+                aria-label="Download the files of all records (zip)"
+                onClick={() => {
+                  downloadAllFiles.mutate({
+                    tableName,
+                    displayName,
+                    params: {
+                      user_id: selectedUserId !== -1 ? selectedUserId : undefined,
+                      include_test: includeTest || undefined,
+                      include_excluded: includeExcluded || undefined,
+                    },
+                  });
+                }}
+              >
+                <IconFolderDown size={16} />
               </ActionIcon>
             </Tooltip>
           )}
@@ -510,7 +534,7 @@ export default function SingleDataTable({
 
       <Group mb="sm" gap="md" align="center">
         <TextInput aria-label="Search table data"
-          placeholder="Search all records (2+ characters)..."
+          placeholder="Search records (2+ characters)..."
           leftSection={<IconSearch size={16} />}
           value={globalFilter}
           onChange={(event) => setGlobalFilter(event.currentTarget.value)}
@@ -538,6 +562,9 @@ export default function SingleDataTable({
           onChange={(event) => setIncludeExcluded(event.currentTarget.checked)}
         />
       </Group>
+      {(columnsResp?.columns ?? []).length > 20 ? (
+        <Text size="xs" c="dimmed" mb="sm">Searches the first 20 columns.</Text>
+      ) : null}
 
       <AdminDataTable
         table={table}
@@ -599,6 +626,9 @@ export default function SingleDataTable({
         onClose={() => setExportModalOpen(false)}
         displayName={displayName}
         baseParams={exportBaseParams}
+        initialIncludeTest={includeTest}
+        initialIncludeExcluded={includeExcluded}
+        searchText={serverSearch}
         loading={exportTable.isPending}
         onExport={handleExport}
       />

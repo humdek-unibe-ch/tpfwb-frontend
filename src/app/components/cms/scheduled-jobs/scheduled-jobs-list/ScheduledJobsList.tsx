@@ -56,6 +56,7 @@ import { StatusTiles } from '../../shared/status-tiles';
 import { useLookups } from '../../../../../hooks/useLookups';
 import { getScheduledJobStatuses, getScheduledJobTypes, getScheduledJobSearchDateTypes } from '../../../../../utils/lookup-filters.utils';
 import { type IScheduledJobFilters, type IScheduledJob, type IScheduledJobTransaction } from '../../../../../types/responses/admin/scheduled-jobs.types';
+import { formatAdminDateTimeFull, localToday } from '../../../../../utils/date-time.utils';
 import classes from './ScheduledJobsList.module.css';
 import { getJobStatusColor } from '../utils/job-status';
 import { ScheduledJobActionsMenuItems } from '../utils/ScheduledJobActionsMenuItems';
@@ -65,7 +66,7 @@ import { EmptyState } from '../../../shared/common/EmptyState';
 import { PageHeader } from '../../../shared/common/PageHeader';
 import { SortHeader, AdminDataTable } from '../../shared/admin-table';
 import { AdminDateTime } from '../../shared/admin-date-time';
-import { formatAdminDateTimeFull } from '../../../../../utils/date-time.utils';
+
 interface IScheduledJobsListProps {
     onViewJob?: (jobId: number) => void;
     onExecuteJob?: (jobId: number) => void;
@@ -153,8 +154,8 @@ export function ScheduledJobsList({
         page: 1,
         pageSize: 20,
         dateType: 'date_to_be_executed',
-        dateFrom: new Date().toISOString().split('T')[0],
-        dateTo: new Date().toISOString().split('T')[0],
+        dateFrom: localToday(),
+        dateTo: localToday(),
         includeTransactions: true,
     });
 
@@ -215,8 +216,8 @@ export function ScheduledJobsList({
       page: 1,
       pageSize: 20,
       dateType: "date_to_be_executed",
-      dateFrom: new Date().toISOString().split("T")[0],
-      dateTo: new Date().toISOString().split("T")[0],
+      dateFrom: localToday(),
+      dateTo: localToday(),
       includeTransactions: true,
     };
     setFilterParams(defaultParams);

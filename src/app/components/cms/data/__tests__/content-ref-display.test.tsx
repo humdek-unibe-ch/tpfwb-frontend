@@ -46,6 +46,7 @@ vi.mock('../../../../../hooks/useData', () => ({
     useDeleteRecord: () => ({ mutate: vi.fn(), isPending: false }),
     useDeleteTable: () => ({ mutate: vi.fn(), isPending: false }),
     useExportTable: () => ({ mutate: vi.fn(), isPending: false }),
+    useDownloadAllFiles: () => ({ mutate: vi.fn(), isPending: false }),
     useEraseDataTable: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useExcludeRecord: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useIncludeRecord: () => ({ mutateAsync: vi.fn(), isPending: false }),

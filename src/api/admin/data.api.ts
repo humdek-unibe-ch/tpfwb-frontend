@@ -178,11 +178,30 @@ export const AdminDataApi = {
     if (params.exclude_deleted !== undefined) queryParams.exclude_deleted = String(params.exclude_deleted);
     appendBoolParam(queryParams, 'include_test', params.include_test);
     appendBoolParam(queryParams, 'include_excluded', params.include_excluded);
+    appendBoolParam(queryParams, 'spreadsheet_safe', params.spreadsheet_safe);
+    appendBoolParam(queryParams, 'without_names', params.without_names);
 
     const response = await permissionAwareApiClient.get<Blob>(
       API_CONFIG.ENDPOINTS.ADMIN_DATA_TABLE_EXPORT,
       tableName,
       { params: queryParams, responseType: 'blob' }
+    );
+    return response.data;
+  },
+
+  async downloadAllFiles(
+    tableName: string,
+    params: { user_id?: number; include_test?: boolean; include_excluded?: boolean },
+  ): Promise<Blob> {
+    const queryParams: Record<string, string> = { scope: 'all' };
+    if (params.user_id !== undefined) queryParams.user_id = String(params.user_id);
+    appendBoolParam(queryParams, 'include_test', params.include_test);
+    appendBoolParam(queryParams, 'include_excluded', params.include_excluded);
+
+    const response = await permissionAwareApiClient.get<Blob>(
+      API_CONFIG.ENDPOINTS.ADMIN_DATA_TABLE_FILES_ZIP,
+      tableName,
+      { params: queryParams, responseType: 'blob' },
     );
     return response.data;
   },

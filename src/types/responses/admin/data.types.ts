@@ -176,6 +176,8 @@ export interface IDataExportFilters {
   exclude_deleted?: boolean;
   include_test?: boolean;
   include_excluded?: boolean;
+  spreadsheet_safe?: boolean;
+  without_names?: boolean;
 }
 
 export interface IDataRowsParams {

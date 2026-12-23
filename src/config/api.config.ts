@@ -1149,8 +1149,11 @@ export const API_CONFIG = {
         },
         // Zip of the uploaded files of the given (shown) records (core 0.1.43).
         ADMIN_DATA_TABLE_FILES_ZIP: {
-            route: (tableName: string, recordIds: number[]) =>
-                `/admin/data/tables/${encodeURIComponent(tableName)}/files?record_ids=${recordIds.join(',')}`,
+            route: (tableName: string, recordIds?: number[]) => {
+                const path = `/admin/data/tables/${encodeURIComponent(tableName)}/files`;
+                if (!recordIds || recordIds.length === 0) return path;
+                return `${path}?record_ids=${recordIds.join(',')}`;
+            },
             permissions: [PERMISSIONS.ADMIN_DATA_READ]
         },
         ADMIN_DATA_QUERY_PREVIEW: {

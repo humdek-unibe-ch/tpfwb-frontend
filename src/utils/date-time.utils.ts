@@ -2,6 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+import dayjs from 'dayjs';
 
 /** The admin's date words are English, so the numbers follow one English style: "4 Dec", 24-hour clock. */
 const LOCALE = 'en-GB';
@@ -116,4 +117,9 @@ export function formatVisitorDate(
         dateStyle: 'medium',
         ...(options.withTime ? { timeStyle: 'short' } : {}),
     }).format(date);
+}
+
+/** The browser's local calendar day, `YYYY-MM-DD`. */
+export function localToday(now: Date = new Date()): string {
+    return dayjs(now).format('YYYY-MM-DD');
 }

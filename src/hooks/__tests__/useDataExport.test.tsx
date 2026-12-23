@@ -15,16 +15,17 @@ import { createTestQueryClient } from '../../test-utils/renderWithProviders';
  * test pins exactly that wiring: the right API call, a download on success with
  * a sensibly-named file, and an error notification on rejection.
  */
-const { exportTable, exportTablesZip, downloadBlobFile, generateExportFilename, notifyShow } = vi.hoisted(() => ({
+const { exportTable, exportTablesZip, downloadAllFiles, downloadBlobFile, generateExportFilename, notifyShow } = vi.hoisted(() => ({
     exportTable: vi.fn(),
     exportTablesZip: vi.fn(),
+    downloadAllFiles: vi.fn(),
     downloadBlobFile: vi.fn(),
     generateExportFilename: vi.fn((prefix: string, ext: string) => `${prefix}.${ext}`),
     notifyShow: vi.fn(),
 }));
 
 vi.mock('../../api/admin/data.api', () => ({
-    AdminDataApi: { exportTable, exportTablesZip },
+    AdminDataApi: { exportTable, exportTablesZip, downloadAllFiles },
 }));
 vi.mock('../../utils/export-import.utils', () => ({
     downloadBlobFile,
@@ -34,7 +35,7 @@ vi.mock('@mantine/notifications', () => ({
     notifications: { show: notifyShow },
 }));
 
-import { useExportTable, useExportTablesZip } from '../useData';
+import { useDownloadAllFiles, useExportTable, useExportTablesZip } from '../useData';
 
 function wrapper({ children }: { children: ReactNode }) {
     return <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>;
@@ -118,5 +119,39 @@ describe('useExportTablesZip', () => {
         await waitFor(() => expect(result.current.isError).toBe(true));
         expect(downloadBlobFile).not.toHaveBeenCalled();
         expect(notifyShow).toHaveBeenCalledWith(expect.objectContaining({ color: 'red' }));
+    });
+});
+
+describe('useDownloadAllFiles', () => {
+    beforeEach(() => {
+        downloadAllFiles.mockReset();
+        downloadBlobFile.mockReset();
+        notifyShow.mockReset();
+    });
+
+    it('says when the files are too large', async () => {
+        downloadAllFiles.mockRejectedValue({ response: { status: 413 } });
+
+        const { result } = renderHook(() => useDownloadAllFiles(), { wrapper });
+        result.current.mutate({ tableName: '218', params: {} });
+
+        await waitFor(() => expect(result.current.isError).toBe(true));
+        expect(downloadBlobFile).not.toHaveBeenCalled();
+        expect(notifyShow).toHaveBeenCalledWith(expect.objectContaining({
+            message: 'The files are larger than 500 MB together. Choose one participant and try again.',
+        }));
+    });
+
+    it('says when these records have no files', async () => {
+        downloadAllFiles.mockRejectedValue({ response: { status: 404 } });
+
+        const { result } = renderHook(() => useDownloadAllFiles(), { wrapper });
+        result.current.mutate({ tableName: '218', params: {} });
+
+        await waitFor(() => expect(result.current.isError).toBe(true));
+        expect(downloadBlobFile).not.toHaveBeenCalled();
+        expect(notifyShow).toHaveBeenCalledWith(expect.objectContaining({
+            message: 'These records have no files.',
+        }));
     });
 });

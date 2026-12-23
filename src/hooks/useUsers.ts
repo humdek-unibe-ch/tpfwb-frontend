@@ -461,9 +461,9 @@ const CLEAN_ERASED_LABELS: Record<string, [singular: string, plural: string]> = 
   action_trigger_logs: ['trigger log entry', 'trigger log entries'],
   action_assignments: ['randomization assignment', 'randomization assignments'],
   attention_items: ['needs-attention item', 'needs-attention items'],
-  data_revisions: ['history revision', 'history revisions'],
-  data_revision_changes: ['history revision change', 'history revision changes'],
-  data_revision_values: ['stored revision value', 'stored revision values'],
+  revisions: ['history revision', 'history revisions'],
+  revision_changes: ['history revision change', 'history revision changes'],
+  revision_values: ['stored revision value', 'stored revision values'],
   user_navigation_state: ['navigation state row', 'navigation state rows'],
   api_request_logs: ['request log entry', 'request log entries'],
   form_files: ['uploaded file', 'uploaded files'],
@@ -473,7 +473,7 @@ const CLEAN_ERASED_LABELS: Record<string, [singular: string, plural: string]> = 
 const CLEAN_DETACHED_LABELS: Record<string, [singular: string, plural: string]> = {
   transactions: ['activity entry', 'activity entries'],
   data_access_audits: ['access audit entry', 'access audit entries'],
-  data_revision_actor_links: ['history actor link', 'history actor links'],
+  revision_actor_links: ['history actor link', 'history actor links'],
 };
 
 const CLEAN_ERASED_ORDER = Object.keys(CLEAN_ERASED_LABELS);
@@ -498,9 +498,9 @@ function erasedPhrases(removed: NonNullable<ICleanUserDataResult['removed']>): s
   });
 }
 
-function detachedPhrases(removed: NonNullable<ICleanUserDataResult['removed']>): string[] {
+function detachedPhrases(detached: NonNullable<ICleanUserDataResult['detached']>): string[] {
   return CLEAN_DETACHED_ORDER.flatMap((key) => {
-    const count = removed[key];
+    const count = detached[key as keyof typeof detached];
     if (!count || count <= 0 || !(key in CLEAN_DETACHED_LABELS)) return [];
     return [countPhrase(count, CLEAN_DETACHED_LABELS[key])];
   });
@@ -526,10 +526,10 @@ function redactedPhrase(removed: NonNullable<ICleanUserDataResult['removed']>): 
  * so the admin can check counts rather than trusting a bare "success".
  * Zero counts are omitted; when nothing changed we say so plainly.
  */
-function summarizeCleanedData(removed: ICleanUserDataResult['removed']): string {
-  const map = removed ?? {};
+function summarizeCleanedData(result: ICleanUserDataResult): string {
+  const map = result.removed ?? {};
   const erased = erasedPhrases(map);
-  const detached = detachedPhrases(map);
+  const detached = detachedPhrases(result.detached ?? {});
   const redacted = redactedPhrase(map);
 
   if (erased.length === 0 && detached.length === 0 && !redacted) {
@@ -569,7 +569,7 @@ export function useCleanUserData() {
 
       notifications.show({
         title: 'User Data Cleaned',
-        message: summarizeCleanedData(result.removed),
+        message: summarizeCleanedData(result),
         icon: React.createElement(IconCheck, { size: '1rem' }),
         color: 'green',
         autoClose: 8000,

@@ -22,6 +22,14 @@ export function BulkExportModal({ open, onClose, tables }: IBulkExportModalProps
   const [format, setFormat] = useState<TDataExportFormat>('csv');
   const [includeTest, setIncludeTest] = useState(false);
   const [includeExcluded, setIncludeExcluded] = useState(false);
+  const [withoutNames, setWithoutNames] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setWithoutNames(false);
+    }
+  }
 
   const tableOptions = useMemo(
     () => tables.map((t) => ({ value: t.name, label: t.displayName || t.name })),
@@ -35,6 +43,7 @@ export function BulkExportModal({ open, onClose, tables }: IBulkExportModalProps
       format,
       include_test: includeTest || undefined,
       include_excluded: includeExcluded || undefined,
+      without_names: withoutNames || undefined,
     });
     setSelectedNames([]);
     onClose();
@@ -74,6 +83,12 @@ export function BulkExportModal({ open, onClose, tables }: IBulkExportModalProps
           label="Include excluded records"
           checked={includeExcluded}
           onChange={(event) => setIncludeExcluded(event.currentTarget.checked)}
+        />
+        <Switch
+          label="Leave out names"
+          description="Removes the name, the access code and the user number. A random id per person stays, so the answers of one person can be linked. What people typed is not changed."
+          checked={withoutNames}
+          onChange={(event) => setWithoutNames(event.currentTarget.checked)}
         />
         <SegmentedControl
           value={format}

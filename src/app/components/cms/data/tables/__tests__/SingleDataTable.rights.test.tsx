@@ -21,6 +21,7 @@ vi.mock('../../../../../../api/admin/data.api', () => ({
     deleteRecord: vi.fn(),
     deleteTable: vi.fn(),
     exportTable: vi.fn(),
+    downloadAllFiles: vi.fn(),
     eraseTable: vi.fn(),
     excludeRecord: vi.fn(),
     includeRecord: vi.fn(),

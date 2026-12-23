@@ -26,6 +26,7 @@ vi.mock('../../../../../../hooks/useData', () => ({
     useDeleteRecord: () => ({ mutate: vi.fn(), isPending: false }),
     useDeleteTable: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useExportTable: () => ({ mutate: vi.fn(), isPending: false }),
+    useDownloadAllFiles: () => ({ mutate: vi.fn(), isPending: false }),
     useEraseDataTable: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useExcludeRecord: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useIncludeRecord: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -81,20 +82,34 @@ describe('SingleDataTable file columns', () => {
         expect(screen.queryByRole('link', { name: /view|download/i })).not.toBeInTheDocument();
     });
 
-    it('offers "All files (zip)" only for records with uploads in a file column', async () => {
+    it('offers the shown files and all files', async () => {
         state.columns = [column('upload', true), column('comment', false)];
         state.rows = [
             { record_id: 165, upload: STORED_PATH, comment: 'fine' },
             { record_id: 164, upload: null, comment: STORED_PATH },
         ];
-        renderTable();
+        const view = renderTable();
         await screen.findByRole('link', { name: 'View report.pdf' });
 
-        const zip = screen.getByRole('link', { name: 'Download all files zip' });
+        const zip = screen.getByRole('link', { name: 'Download the files of the shown records (zip)' });
         const href = zip.getAttribute('href') ?? '';
-
         expect(href).toContain('165');
         expect(href).not.toContain('164');
+        expect(screen.getByRole('button', { name: 'Download the files of all records (zip)' })).toBeInTheDocument();
+
+        state.rows = [{ record_id: 164, upload: null, comment: STORED_PATH }];
+        view.rerender(
+            <SingleDataTable
+                formId={7}
+                tableName="0000004113"
+                displayName="Contact"
+                selectedUserId={-1}
+                showDeletedRows={false}
+                selectedLanguageId={1}
+            />,
+        );
+        expect(screen.queryByRole('link', { name: 'Download the files of the shown records (zip)' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Download the files of all records (zip)' })).toBeInTheDocument();
     });
 
     it('offers no zip when no column is a file column, even if a cell looks like a path', async () => {
@@ -103,6 +118,7 @@ describe('SingleDataTable file columns', () => {
         renderTable();
         await screen.findByText(STORED_PATH);
 
-        expect(screen.queryByRole('link', { name: 'Download all files zip' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Download the files of the shown records (zip)' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Download the files of all records (zip)' })).not.toBeInTheDocument();
     });
 });
