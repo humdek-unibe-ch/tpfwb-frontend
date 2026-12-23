@@ -3,8 +3,8 @@
 Audience: Frontend developers and testers.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-23 (the test database is MySQL 8.4, D345); 2026-12-22 (`e2e:up` opens no windows, drops an untrusted `next dev` cache, stops when the helpers run away); 2026-12-19 (access walk verbs `tick` and `untick`); 2026-12-17 (debug and Xdebug off); 2026-12-15 (own opcache per stack); 2026-12-10 (access walk: screens by `canOpenAdminScreen`, the language switch exception; earlier: kept-alive stack isolated from the profile runs; exclusive start, honest stop, console-rule self-test; profile build excludes `.next/dev`).
-Source of truth: `scripts/e2e-stack.mjs` (`PROFILES`, `up`, `down`), `scripts/e2e-stack-lifecycle.mjs`, `scripts/e2e-stack-shared.mjs`, `scripts/test-dev.mjs`, `e2e/utils/shots.ts`, `package.json`, `e2e/`.
+Last verified: 2026-12-23 (named spec replaces the folder; the empty `plugin` profile is gone; a request of two seconds or more is logged as `[slow request]`; the test database is MySQL 8.4, D345); 2026-12-22 (`e2e:up` opens no windows, drops an untrusted `next dev` cache, stops when the helpers run away); 2026-12-19 (access walk verbs `tick` and `untick`); 2026-12-17 (debug and Xdebug off); 2026-12-15 (own opcache per stack); 2026-12-10 (access walk: screens by `canOpenAdminScreen`, the language switch exception; earlier: kept-alive stack isolated from the profile runs; exclusive start, honest stop, console-rule self-test; profile build excludes `.next/dev`).
+Source of truth: `scripts/e2e-stack.mjs` (`PROFILES`, `up`, `down`), `scripts/e2e-playwright-args.mjs`, `scripts/php-server-router.php`, `scripts/e2e-stack-lifecycle.mjs`, `scripts/e2e-stack-shared.mjs`, `scripts/test-dev.mjs`, `e2e/utils/shots.ts`, `package.json`, `e2e/`.
 
 Every Playwright suite runs through one harness, `scripts/e2e-stack.mjs`. It starts the test services, resets the test database, starts the backend and the built frontend, runs the suite and stops everything again. A profile is a spec folder plus one line in `PROFILES` plus one npm script. For a quick look at a screen while you work, the same harness also keeps a stack alive between runs (next section).
 
@@ -14,8 +14,9 @@ Every Playwright suite runs through one harness, `scripts/e2e-stack.mjs`. It sta
 | a11y | `npm run test:a11y` | `e2e/a11y` | axe-core accessibility |
 | visual | `npm run test:visual` | `e2e/visual` | Visual regression against the committed Linux baselines |
 | admin | `node scripts/e2e-stack.mjs admin` | `e2e/admin` | Admin screens |
-| plugin | `node scripts/e2e-stack.mjs plugin` | none yet (`PROFILES` names a folder that has no specs) | Plugin host flows |
 | access | `npm run test:access` | `e2e/access` | Least privilege: restricted people see and open only what their rights allow |
+
+Name one spec to run only that: `npm run test:golden -- e2e/golden/form-list.spec.ts`. A request of two seconds or more is written to the backend log as `[slow request]`.
 
 Overrides (ports, external stack, skipping steps) are listed at the top of `scripts/e2e-stack.mjs`. The backend is found at `TPFWB_BACKEND_DIR`, else the sibling `../tpfwb-backend`. If port 3000 is taken (for example by `next dev`), set `TPFWB_E2E_FRONTEND_PORT`.
 
@@ -47,9 +48,9 @@ Every stack, profile run and `e2e:up` alike, runs its backend with `APP_DEBUG=0`
 
 A 500 then answers a general message; the cause is in the backend log. To read it in the browser, start the stack with `APP_DEBUG=1` in the shell.
 
-## Fixture plugins (golden / plugin profiles)
+## Fixture plugins (golden profiles)
 
-The golden and plugin profiles install every backend `tests/fixtures/plugins/*/scripts/install-qa-fixture.mjs` before `php -S` starts (skip with `TPFWB_E2E_SKIP_FIXTURE_PLUGINS=1`; uninstall again on exit unless `TPFWB_E2E_KEEP_FIXTURE_PLUGINS=1`). Install runs under `APP_ENV=dev` (unsigned reviewed plugins), so the harness sets `TPFWB_QA_LIVE_DATABASE_URL` to the final test schema name (suite `DATABASE_URL` plus the doctrine `_test` suffix). The path is lowercase `fixtures`, matching git, so Linux CI finds the scripts.
+The golden profile installs every backend `tests/fixtures/plugins/*/scripts/install-qa-fixture.mjs` before `php -S` starts (skip with `TPFWB_E2E_SKIP_FIXTURE_PLUGINS=1`; uninstall again on exit unless `TPFWB_E2E_KEEP_FIXTURE_PLUGINS=1`). Install runs under `APP_ENV=dev` (unsigned reviewed plugins), so the harness sets `TPFWB_QA_LIVE_DATABASE_URL` to the final test schema name (suite `DATABASE_URL` plus the doctrine `_test` suffix). The path is lowercase `fixtures`, matching git, so Linux CI finds the scripts.
 
 After the servers stop, the profile run and `e2e:down` leave the backend's caches usable (F543): they delete `var/cache/test` and `var/cache/dev` before the uninstall (a container compiled while the plugin was installed names classes that the uninstall removes), delete `var/cache/dev` again afterwards and run `php bin/console cache:clear --env=test --no-debug`. Afterwards `TEST_TOKEN=sl2t APP_DEBUG=0 python concepts/tools/ci-env.py tpfwb-backend -- php bin/console about --env=test --no-debug` works without a manual cache clear. The uninstall of `tpfwb-qa-live` still prints `[ERROR] Handling "…UninstallPluginMessage" failed: Class "Humdek\QaLiveBundle\QaLiveCatalogue" not found`; the operation has already succeeded then (the bundle list and the lock file are clean), so the harness carries on.
 

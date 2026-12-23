@@ -85,6 +85,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fixtureInstallDatabaseUrl } from './e2e-fixture-database-url.mjs';
+import { playwrightTargets } from './e2e-playwright-args.mjs';
 import {
     FRONTEND_ROOT,
     IS_WIN,
@@ -184,7 +185,6 @@ const PROFILES = {
     a11y: { dir: 'e2e/a11y', resetDb: true },
     visual: { dir: 'e2e/visual', resetDb: true },
     admin: { dir: 'e2e/admin', resetDb: true },
-    plugin: { dir: 'e2e/plugins', resetDb: true },
     // Least-privilege walk: restricted QA personas (backend QaBaselineFixture)
     // sign in and open every admin screen from the menu (F239).
     // One worker: every test signs in and walks the whole admin, and the
@@ -753,11 +753,18 @@ async function bringUpStack(o) {
     removeBackendTestCacheDir(backendDir, { alsoDev: true });
 
     log('Ensuring JWT test keys exist…');
-    await runSoft(
-        'php',
-        ['bin/console', 'lexik:jwt:generate-keypair', '--skip-if-exists', '--no-interaction'],
-        { cwd: backendDir, env: backendEnv },
-    );
+    if (
+        !fs.existsSync(path.join(backendDir, 'config/jwt/private.pem'))
+        || !fs.existsSync(path.join(backendDir, 'config/jwt/public.pem'))
+    ) {
+        await runSoft(
+            'php',
+            ['bin/console', 'lexik:jwt:generate-keypair', '--skip-if-exists', '--no-interaction'],
+            { cwd: backendDir, env: backendEnv },
+        );
+    } else {
+        log('JWT keys exist.');
+    }
 
     if (o.resetDb && !boolEnv('TPFWB_E2E_SKIP_RESET')) {
         log('Resetting + seeding the QA test database (composer test:reset-db)…');
@@ -968,7 +975,7 @@ async function runProfile(profileName, extraPlaywrightArgs) {
                 frontendHost,
                 frontendPort,
                 resetDb: profile.resetDb,
-                installFixtures: profileName === 'golden' || profileName === 'plugin',
+                installFixtures: profileName === 'golden',
                 frontendMode: 'start',
                 warmupSubmit: true,
             });
@@ -985,7 +992,7 @@ async function runProfile(profileName, extraPlaywrightArgs) {
                     ? [`--workers=${profile.workers}`]
                     : [];
             const child = spawnPlaywright(
-                ['test', profile.dir, ...workerArgs, ...extraPlaywrightArgs],
+                ['test', ...workerArgs, ...playwrightTargets(profile.dir, extraPlaywrightArgs)],
                 {
                     cwd: FRONTEND_ROOT,
                     env: suiteEnv(baseUrl, backendUrl),

@@ -65,6 +65,15 @@ foreach ([
     putenv($key . '=' . $value);
 }
 
+// A slow request stalls every request behind it on the one-process server: name it in the log (F545).
+$qaRequestStart = microtime(true);
+register_shutdown_function(static function () use ($qaRequestStart): void {
+    $seconds = microtime(true) - $qaRequestStart;
+    if ($seconds >= 2.0) {
+        error_log(sprintf('[slow request] %.1f s %s %s', $seconds, $_SERVER['REQUEST_METHOD'] ?? '', $_SERVER['REQUEST_URI'] ?? ''));
+    }
+});
+
 $docRoot = getenv('TPFWB_PUBLIC_DIR') ?: ($_SERVER['DOCUMENT_ROOT'] ?? '');
 if ($docRoot === '' || !is_dir($docRoot)) {
     $docRoot = getcwd() . DIRECTORY_SEPARATOR . 'public';
