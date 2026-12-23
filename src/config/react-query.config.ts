@@ -276,6 +276,7 @@ export const REACT_QUERY_CONFIG = {
         // Keyed by context (section|page|action|global) + target id so each
         // surface caches independently. Served fresh (REAL_TIME tier) so a data
         // column added by a later form submission shows up without re-saving.
+        INTERPOLATION_VARIABLES_ALL: ['admin', 'interpolation', 'variables'],
         INTERPOLATION_VARIABLES: (context: string, id: number | null) =>
             ['admin', 'interpolation', 'variables', context, id],
 
