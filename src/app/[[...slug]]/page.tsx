@@ -19,8 +19,8 @@ SPDX-License-Identifier: MPL-2.0
  *   2. Same fields from the `frontend-pages` nav list entry for this
  *      keyword — secondary safety net if the content payload is briefly
  *      unavailable or a translation row is missing.
- *   3. Next.js default metadata template (`'TPF Workbench'` from
- *      `src/app/layout.tsx`) for title, `undefined` for description.
+ *   3. The site name `'TPF Workbench'` (same default as `src/app/layout.tsx`)
+ *      so the document always has a title; `undefined` for description.
  *
  * The actual DOM output is produced by a small client component
  * (`DynamicPageClient`) because page content is interactive (forms, modals,
@@ -75,7 +75,7 @@ export async function generateMetadata({
             ? page.description.trim()
             : null;
 
-    const title = payloadTitle || navSeo.title || undefined;
+    const title = payloadTitle || navSeo.title || 'TPF Workbench';
     const description = payloadDescription || navSeo.description || undefined;
     const isHeadless: boolean = Boolean(page?.is_headless);
 

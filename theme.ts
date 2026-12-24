@@ -11,6 +11,8 @@ import { CloseButton, Collapse, createTheme, Modal, Pagination } from "@mantine/
 const closeButtonName: Pick<ComponentPropsWithoutRef<"button">, "aria-label"> = { "aria-label": "Close" };
 
 export const theme = createTheme({
+  // Darker primary so filled controls and links meet WCAG AA (D377).
+  primaryShade: { light: 8, dark: 8 },
   components: {
     // Mantine renders these icon-only buttons without an accessible name;
     // the CloseButton default also covers the close buttons inside Modal,
@@ -69,6 +71,18 @@ export const theme = createTheme({
       styles: {
         root: { maxWidth: 'none' },
         label: { overflow: 'visible', textOverflow: 'clip' },
+      },
+    },
+    // With a title, Mantine paints the description gray-6, which is under 4.5:1
+    // on white. Dimmed is gray-7 after D377.
+    Notification: {
+      styles: {
+        description: { color: 'var(--mantine-color-dimmed)' },
+      },
+    },
+    Switch: {
+      styles: {
+        trackLabel: { color: 'var(--mantine-color-text)' },
       },
     },
   },

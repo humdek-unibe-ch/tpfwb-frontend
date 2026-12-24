@@ -71,4 +71,68 @@ describe('VideoStyle', () => {
         expect(video.autoplay).toBe(true);
         expect(video.muted).toBe(true);
     });
+
+    it('draws the captions', () => {
+        const { container } = renderWithProviders(
+            <VideoStyle
+                style={makeStyle({
+                    video_src: { content: '/uploads/clip.mp4' },
+                    captions_src: { content: '/cms-api/v1/assets/x' },
+                })}
+                styleProps={{}}
+                cssClass="section-1"
+            />,
+        );
+        const tracks = container.querySelectorAll('track');
+        expect(tracks).toHaveLength(1);
+        expect(tracks[0]?.getAttribute('kind')).toBe('captions');
+    });
+
+    it('draws the transcript as rich text', () => {
+        const { container } = renderWithProviders(
+            <VideoStyle
+                style={makeStyle({
+                    video_src: { content: '/uploads/clip.mp4' },
+                    transcript: { content: '<p>One</p><p><strong>Two</strong></p><script>x</script>' },
+                })}
+                styleProps={{}}
+                cssClass="section-1"
+            />,
+        );
+        const details = container.querySelector('details');
+        expect(details).not.toBeNull();
+        const paragraphs = details?.querySelectorAll('p') ?? [];
+        expect(paragraphs).toHaveLength(2);
+        expect(details?.querySelector('strong')?.textContent).toBe('Two');
+        expect(details?.querySelector('script')).toBeNull();
+        expect(details?.textContent).not.toContain('<p>');
+    });
+
+    it('draws nothing for an empty transcript', () => {
+        const first = renderWithProviders(
+            <VideoStyle
+                style={makeStyle({
+                    video_src: { content: '/uploads/clip.mp4' },
+                    transcript: { content: null },
+                })}
+                styleProps={{}}
+                cssClass="section-1"
+            />,
+        );
+        expect(first.container.querySelector('details')).toBeNull();
+        first.unmount();
+
+        const second = renderWithProviders(
+            <VideoStyle
+                style={makeStyle({
+                    video_src: { content: '/uploads/clip.mp4' },
+                    transcript: { content: '<p></p>' },
+                })}
+                styleProps={{}}
+                cssClass="section-1"
+            />,
+        );
+        expect(second.container.querySelector('details')).toBeNull();
+    });
 });
+

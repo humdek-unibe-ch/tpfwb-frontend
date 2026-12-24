@@ -278,6 +278,7 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
             case 'select-page-keyword': return 'lime';
             case 'select-image': return 'lime';
             case 'select-video': return 'orange';
+            case 'select-captions': return 'orange';
             case 'color-picker': return 'pink';
             case 'slider': return 'yellow';
             case 'spacing_margin': return 'orange';
@@ -715,6 +716,39 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
                 value={fieldValue}
                 onChange={onChange}
                 placeholder="Search and select video..."
+                disabled={disabled}
+                dataVariables={dataVariables}
+            />
+        );
+    }
+
+    // Select captions field - for selecting a WebVTT caption file
+    if (field.type === 'select-captions') {
+        if (!field.config) {
+            return renderFieldWithBadge(
+                <Box>
+                    <Text size="sm" c="dimmed">No field configuration found</Text>
+                    <TextInputField
+                        fieldId={field.id}
+                        value={fieldValue}
+                        onChange={onChange}
+                        placeholder={field.default_value || ''}
+                        disabled={true}
+                    />
+                </Box>
+            );
+        }
+
+        return renderFieldWithBadge(
+            <SelectField
+                fieldId={field.id}
+                config={field.config}
+                creatable={field.config.creatable}
+                clearable={true}
+                searchable={true}
+                value={fieldValue}
+                onChange={onChange}
+                placeholder="Search and select captions..."
                 disabled={disabled}
                 dataVariables={dataVariables}
             />

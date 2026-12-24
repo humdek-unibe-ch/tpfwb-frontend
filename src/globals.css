@@ -16,6 +16,30 @@ SPDX-License-Identifier: MPL-2.0
 @source "./config/cms-tailwind-classes.json";
 @source "../examples/**/*.json";
 
+/* Contrast (D377): dimmed text and links at least 4.5:1 on the page background. */
+[data-mantine-color-scheme='light'] {
+    --mantine-color-dimmed: var(--mantine-color-gray-7);
+    --mantine-color-anchor: var(--mantine-color-blue-8);
+    --mantine-color-placeholder: var(--mantine-color-gray-7);
+    /* Text of the `light` variant (buttons, badges, alerts): shade 9 is under 4.5:1 on its own tint or its hover tint. */
+    --mantine-color-red-light-color: color-mix(in srgb, var(--mantine-color-red-9), black 15%);
+    --mantine-color-violet-light-color: color-mix(in srgb, var(--mantine-color-violet-9), black 5%);
+    --mantine-color-indigo-light-color: color-mix(in srgb, var(--mantine-color-indigo-9), black 10%);
+    --mantine-color-blue-light-color: color-mix(in srgb, var(--mantine-color-blue-9), black 10%);
+    --mantine-color-cyan-light-color: color-mix(in srgb, var(--mantine-color-cyan-9), black 10%);
+    --mantine-color-teal-light-color: color-mix(in srgb, var(--mantine-color-teal-9), black 10%);
+    --mantine-color-green-light-color: color-mix(in srgb, var(--mantine-color-green-9), black 20%);
+    --mantine-color-lime-light-color: color-mix(in srgb, var(--mantine-color-lime-9), black 20%);
+    --mantine-color-yellow-light-color: color-mix(in srgb, var(--mantine-color-yellow-9), black 30%);
+    --mantine-color-orange-light-color: color-mix(in srgb, var(--mantine-color-orange-9), black 20%);
+}
+
+[data-mantine-color-scheme='dark'] {
+    --mantine-color-dimmed: var(--mantine-color-gray-5);
+    --mantine-color-anchor: var(--mantine-color-blue-4);
+    --mantine-color-placeholder: var(--mantine-color-gray-5);
+}
+
 /* Smooth transitions for language changes */
 .page-content-transition {
     transition: opacity 0.2s ease-in-out;

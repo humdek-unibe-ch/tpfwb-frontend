@@ -50,11 +50,18 @@ export interface IPublishResponse {
 /**
  * Unpublished changes status response
  */
+export interface IMissingAltEntry {
+    section_id: number;
+    section_name: string;
+    style: string;
+}
+
 export interface IUnpublishedChangesResponse {
     page_id: number;
     has_unpublished_changes: boolean;
     current_published_version_id: number | null;
     current_published_version_number: number | null;
+    missing_alt: IMissingAltEntry[];
 }
 
 /**

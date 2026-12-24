@@ -45,7 +45,10 @@ describe('AuthButton texts', () => {
                 <AuthButton />
             </MantineProvider>,
         );
-        await user.click(screen.getByRole('button', { name: 'QA User' }));
+        const trigger = screen.getByRole('button', { name: /QA User/ });
+        // On a phone the visible name is hidden; this text names the button there.
+        expect(trigger.querySelector('.mantine-hidden-from-sm')).toHaveTextContent('QA User');
+        await user.click(trigger);
         expect(await screen.findByRole('menuitem', { name: 'web.account_menu.profile' })).toBeInTheDocument();
         expect(screen.getByRole('menuitem', { name: 'web.account_menu.logout' })).toBeInTheDocument();
     });

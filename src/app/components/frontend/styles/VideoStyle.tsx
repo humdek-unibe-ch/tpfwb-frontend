@@ -2,10 +2,14 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+'use client';
+
 import type React from 'react';
 import { Box } from '@mantine/core';
 import { type IVideoStyle } from '../../../../types/common/styles.types';
 import { getAssetUrl } from '../../../../utils/asset-url.utils';
+import { useSystemText } from '../../../../hooks/useSystemText';
+import { MediaTranscript } from './shared/MediaTranscript';
 
 /**
  * Props interface for IVideoStyle component
@@ -17,10 +21,14 @@ interface IVideoStyleProps {
 }
 
 const VideoStyle: React.FC<IVideoStyleProps> = ({ style, cssClass }) => {
+    const t = useSystemText();
     const rawSrc = style.video_src?.content;
     const src = rawSrc ? getAssetUrl(rawSrc) : undefined;
     const rawPoster = style.poster_src?.content;
     const poster = rawPoster ? getAssetUrl(rawPoster) : undefined;
+    const captions = style.captions_src?.content;
+    const transcript = style.transcript?.content;
+    const alt = style.alt?.content;
 
     // Playback toggles ('0' | '1'); controls default ON.
     const controls = style.has_controls?.content !== '0';
@@ -41,11 +49,16 @@ const VideoStyle: React.FC<IVideoStyleProps> = ({ style, cssClass }) => {
                 muted={muted}
                 className={isFluid ? 'w-full h-auto' : ''}
                 style={{ maxWidth: '100%', height: 'auto' }}
+                aria-label={alt || undefined}
             >
-                {style.alt?.content}
+                {captions ? (
+                    <track kind="captions" src={getAssetUrl(captions)} label={t('web.media.captions')} default />
+                ) : null}
+                {alt}
             </video>
+            <MediaTranscript html={transcript} />
         </Box>
     );
 };
 
-export default VideoStyle; 
+export default VideoStyle;

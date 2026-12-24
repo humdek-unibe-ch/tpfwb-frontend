@@ -74,8 +74,8 @@ test.describe('golden: account menu in the site header', () => {
         await page.goto('/');
         await waitUntilSettled(page);
 
-        // The trigger's accessible name is the user's display name (`QA User`).
-        // On phone the name text is hidden; the aria-label stays "QA User".
+        // The trigger's accessible name holds the user's display name (`QA User`).
+        // On phone the name is not drawn; a visually hidden text still names the button.
         const menuTrigger = page.getByRole('button', { name: 'QA User' });
         await expect(menuTrigger).toBeVisible({ timeout: 15_000 });
         await takeBoth(shots, 'signed-in-menu-closed');

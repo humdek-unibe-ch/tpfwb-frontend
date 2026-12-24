@@ -49,6 +49,7 @@ const ProgressStyle: React.FC<IProgressStyleProps> = ({ style, styleProps, cssCl
             striped={striped}
             animated={animated}
             transitionDuration={transitionDuration}
+            aria-label={`${value}%`}
             {...styleProps} className={cssClass}
         />
     );

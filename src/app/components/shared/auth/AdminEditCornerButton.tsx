@@ -43,7 +43,7 @@ export function AdminEditCornerButton({ page }: IAdminEditCornerButtonProps) {
             size="compact-sm"
             radius="xl"
             leftSection={<IconEdit size={16} />}
-            aria-label="Edit this page in Admin"
+            aria-label="Edit page"
             style={{
                 // Up from the bottom, clear of footers and cookie banners.
                 position: 'fixed',

@@ -53,6 +53,7 @@ const ProgressSectionStyle: React.FC<IProgressSectionStyleProps> = ({ style, sty
             color={color}
             striped={striped}
             animated={animated}
+            aria-label={label || `${value}%`}
             {...styleProps} className={cssClass}
         >
             {label && <Progress.Label>{renderRichInline(label)}</Progress.Label>}

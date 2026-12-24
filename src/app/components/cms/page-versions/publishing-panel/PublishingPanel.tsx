@@ -492,6 +492,7 @@ export function PublishingPanel({
                 isLoading={isPublishing}
                 affectedPublishedPages={affectedPublishedPages}
                 isCheckingAffectedPages={isCheckingAffectedPages}
+                missingAlt={changesStatus?.missing_alt ?? []}
             />
 
             {/* Version Comparison Modal */}

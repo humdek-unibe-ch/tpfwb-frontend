@@ -422,7 +422,7 @@ async function visitorCreatePage(page: Page): Promise<number> {
 }
 
 async function chooseVisitorLanguage(page: Page, prefix: 'DE' | 'EN'): Promise<void> {
-    await page.getByRole('button', { name: /^(Select language \(current: |Sprache wählen \(aktuell: )/ }).first().click();
+    await page.getByRole('button', { name: /^[A-Z]{2} (Select language \(current: |Sprache wählen \(aktuell: )/ }).first().click();
     await page.getByRole('menuitem', { name: new RegExp(`^${prefix}`) }).first().click();
     await waitUntilSettled(page);
 }

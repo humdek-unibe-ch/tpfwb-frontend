@@ -49,7 +49,7 @@ describe('AuthButton preview navigation', () => {
             </PreviewNavigationProvider>,
         );
 
-        await user.click(screen.getByRole('button', { name: 'QA Admin' }));
+        await user.click(screen.getByRole('button', { name: /QA Admin/ }));
         await user.click(await screen.findByText('Profile'));
 
         expect(navigate).toHaveBeenCalledWith('/profile');
@@ -60,7 +60,7 @@ describe('AuthButton preview navigation', () => {
         const user = userEvent.setup();
         renderWithProviders(<AuthButton />);
 
-        await user.click(screen.getByRole('button', { name: 'QA Admin' }));
+        await user.click(screen.getByRole('button', { name: /QA Admin/ }));
         await user.click(await screen.findByText('Profile'));
 
         expect(pushMock).toHaveBeenCalledWith('/profile');

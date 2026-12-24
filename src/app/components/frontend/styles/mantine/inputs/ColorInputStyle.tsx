@@ -107,6 +107,7 @@ const ColorInputStyle: React.FC<IColorInputStyleProps> = ({ style, styleProps, c
             disabled={disabled}
             required={isRequired}
             withEyeDropper={withEyeDropper}
+            eyeDropperButtonProps={{ 'aria-label': t('web.color_input.pick_color') }}
             disallowInput={disallowInput}
             withPreview={withPreview}
             {...styleProps} className={cssClass}

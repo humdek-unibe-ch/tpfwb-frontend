@@ -19,36 +19,52 @@ import { expect, type Page } from '@playwright/test';
 
 const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
 
-/**
- * Each check audits the page's MAIN content landmark only. Shared layout chrome
- * — the admin sidebar/header (Mantine `AppShell` nav + the `LinksGroup`
- * chevron toggles), the public site header/footer, and the floating debug-menu
- * trigger — is intentionally out of scope: it is identical on every page, has
- * its own pre-existing a11y debt we cannot fix from the test layer, and would
- * otherwise report the same violations on every surface. Scoping to `main`
- * keeps each check focused on the content that page actually exists for, while
- * still failing on any new serious/critical issue in that content.
- */
+/** Admin checks still audit `main`; public checks audit the whole page. */
 const CONTENT_SELECTOR = 'main';
 
-/**
- * Known, tracked accessibility debt: rules that are reported but do NOT block
- * the gate. Kept tiny + explicit so the suite still fails on any *new*
- * serious/critical issue while not being held hostage by pre-existing app-wide
- * debt that cannot be fixed from the test layer:
- *
- *   - `color-contrast`: the Mantine default primary palette (e.g. links and
- *     buttons in `#228be6`, dimmed text in `#868e96`) renders small text at
- *     ~3.3–3.6:1, below the 4.5:1 WCAG AA threshold. This is a theme-level
- *     decision in the app's Mantine theme, not a per-page defect.
- */
-const NON_BLOCKING_RULE_IDS = new Set(['color-contrast']);
+const NON_BLOCKING_RULE_IDS = new Set<string>();
 
-async function audit(page: Page, selector: string, label: string): Promise<void> {
-    const results = await new AxeBuilder({ page })
-        .include(selector)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
+/** Admin selectors that still fail `color-contrast` after the theme change; the rule itself stays blocking. */
+export const ADMIN_CONTRAST_EXCLUDE: string[] = [];
+
+/**
+ * Wait until fades and slides are over. A dialog that is still fading in has blended colours, so axe
+ * would measure a contrast nobody reads. Endless animations (a loader) are not waited for.
+ */
+async function waitForAnimationsToEnd(page: Page): Promise<void> {
+    await page.evaluate(
+        () => new Promise<void>((resolve) => {
+            const startedAt = performance.now();
+            let quietSince = startedAt;
+            const tick = (): void => {
+                const now = performance.now();
+                const moving = document.getAnimations().some((animation) =>
+                    animation.playState === 'running' && Number.isFinite(Number(animation.effect?.getComputedTiming().endTime)));
+                if (moving) {
+                    quietSince = now;
+                }
+                // A transition starts a few frames after its element is mounted, so one quiet frame is not enough.
+                if (now - quietSince >= 200 || now - startedAt >= 5_000) {
+                    resolve();
+                    return;
+                }
+                requestAnimationFrame(tick);
+            };
+            tick();
+        }),
+    );
+}
+
+async function audit(page: Page, selector: string | null, label: string, exclude: readonly string[] = []): Promise<void> {
+    await waitForAnimationsToEnd(page);
+    let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+    if (selector) {
+        builder = builder.include(selector);
+    }
+    for (const item of exclude) {
+        builder = builder.exclude(item);
+    }
+    const results = await builder.analyze();
 
     // `!= null` narrows out both null and undefined (axe types impact as
     // `ImpactValue | null`), leaving a plain string for Set.has().
@@ -68,14 +84,25 @@ async function audit(page: Page, selector: string, label: string): Promise<void>
     }
 
     const summary = blocking
-        .map((v) => `  - [${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} node(s)) ${v.helpUrl}`)
+        .map((v) => {
+            const nodes = v.nodes
+                .slice(0, 8)
+                .map((node) => `      ${node.target.join(' ')} :: ${(node.failureSummary ?? '').replace(/\s+/g, ' ').slice(0, 180)}`)
+                .join('\n');
+            return `  - [${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} node(s)) ${v.helpUrl}\n${nodes}`;
+        })
         .join('\n');
 
     expect(blocking, `Serious/critical accessibility violations on ${label}:\n${summary}`).toHaveLength(0);
 }
 
 export async function expectNoSeriousA11yViolations(page: Page, label: string): Promise<void> {
-    await audit(page, CONTENT_SELECTOR, label);
+    await audit(page, CONTENT_SELECTOR, label, ADMIN_CONTRAST_EXCLUDE);
+}
+
+/** Public pages: the whole document, including header, footer and skip link. */
+export async function expectNoSeriousA11yViolationsWhole(page: Page, label: string): Promise<void> {
+    await audit(page, null, label);
 }
 
 /**

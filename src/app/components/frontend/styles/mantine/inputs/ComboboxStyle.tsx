@@ -398,12 +398,15 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
                         handleToggleValue(val);
                     }}
                 >
-                    <Combobox.Target targetType="button">
+                    <Combobox.Target targetType="button" withAriaAttributes={false}>
                         <Input
                             component="div"
                             role="combobox"
                             tabIndex={disabled ? -1 : 0}
                             aria-labelledby={labelledBy}
+                            aria-haspopup="listbox"
+                            aria-expanded={combobox.dropdownOpened}
+                            aria-controls={combobox.listId ?? undefined}
                             pointer
                             rightSection={<IconChevronDown size={18} />}
                             onClick={() => combobox.toggleDropdown()}
@@ -516,12 +519,15 @@ const ComboboxStyle: React.FC<IComboboxStyleProps> = ({ style, styleProps, cssCl
                 withinPortal={false}
                 onOptionSubmit={handleToggleValue}
             >
-                <Combobox.Target targetType="button">
+                <Combobox.Target targetType="button" withAriaAttributes={false}>
                     <Input
                         component="div"
                         role="combobox"
                         tabIndex={disabled ? -1 : 0}
                         aria-labelledby={labelledBy}
+                        aria-haspopup="listbox"
+                        aria-expanded={combobox.dropdownOpened}
+                        aria-controls={combobox.listId ?? undefined}
                         pointer
                         rightSection={<IconChevronDown size={18} />}
                         onClick={() => combobox.toggleDropdown()}

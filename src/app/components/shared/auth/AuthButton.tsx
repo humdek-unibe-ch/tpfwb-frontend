@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import { useState } from 'react';
-import { ActionIcon, Button, Menu, Avatar, Group, Text, Box, UnstyledButton, Skeleton, Stack, Tooltip } from '@mantine/core';
+import { ActionIcon, Button, Menu, Avatar, Group, Text, Box, UnstyledButton, Skeleton, Stack, Tooltip, VisuallyHidden } from '@mantine/core';
 import { IconLogin, IconLogout, IconUser, IconSettings, IconChevronDown } from '@tabler/icons-react';
 import { useRouter } from 'next/navigation';
 import { useLogout } from '@refinedev/core';
@@ -118,14 +118,21 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
         );
     }
 
-    const triggerLabel = user?.name || t('web.account_menu.open');
+    const triggerName = user?.name || t('web.account_menu.open');
+    const triggerInitial = user?.name?.charAt(0)?.toUpperCase();
+    const triggerLabel = [triggerInitial, triggerName, user?.email].filter(Boolean).join(' ');
 
     const trigger = (
-        <UnstyledButton aria-label={triggerLabel} style={variant === 'navbar' ? { flex: 1, minWidth: 0 } : undefined}>
+        <UnstyledButton
+            aria-label={variant === 'navbar' ? triggerLabel : undefined}
+            style={variant === 'navbar' ? { flex: 1, minWidth: 0 } : undefined}
+        >
             <Group gap="xs" wrap="nowrap">
                 <Avatar radius="xl" size="sm" color="blue" aria-hidden="true">
                     {user?.name?.charAt(0)?.toUpperCase() || <IconUser size={14} />}
                 </Avatar>
+                {/* A phone shows only the decorative avatar: without this text the button would have no name. */}
+                <VisuallyHidden hiddenFrom="sm">{triggerName}</VisuallyHidden>
                 <Box style={{ flex: 1, minWidth: 0 }} visibleFrom="sm">
                     <Text size="sm" fw={500} lh={1.2} truncate>
                         {user?.name || t('web.account_menu.profile')}
@@ -166,9 +173,9 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
             <Stack gap={6} align="center">
                 <ThemeToggle />
                 <Menu position="right-end" withArrow>
-                    <Tooltip label={user?.email ? `${triggerLabel} (${user.email})` : triggerLabel} position="right" withArrow>
+                    <Tooltip label={user?.email ? `${triggerName} (${user.email})` : triggerName} position="right" withArrow>
                         <Menu.Target>
-                            <UnstyledButton aria-label={triggerLabel}>
+                            <UnstyledButton aria-label={triggerName}>
                                 <Avatar radius="xl" size="md" color="blue" aria-hidden="true">
                                     {user?.name?.charAt(0)?.toUpperCase() || <IconUser size={16} />}
                                 </Avatar>
