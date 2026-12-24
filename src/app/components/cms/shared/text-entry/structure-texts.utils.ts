@@ -15,9 +15,6 @@ export interface IStructureTextSlot {
     part: string | null;
 }
 
-/** The `id` of a declaration whose items are plain values that name themselves (the keys of `fields_map`). */
-const SELF_ID = '.';
-
 function tokens(path: string): string[] {
     return path.match(/\[\*\]|[A-Za-z0-9_]+/g) ?? [];
 }
@@ -40,9 +37,9 @@ function collect(node: unknown, steps: string[], found: unknown[]): void {
 }
 
 function idOf(item: unknown, idMember: string): string | null {
-    const raw = idMember === SELF_ID
-        ? item
-        : (item !== null && typeof item === 'object' && !Array.isArray(item) ? (item as Record<string, unknown>)[idMember] : null);
+    const raw = item !== null && typeof item === 'object' && !Array.isArray(item)
+        ? (item as Record<string, unknown>)[idMember]
+        : null;
     if ((typeof raw !== 'string' && typeof raw !== 'number') || String(raw).trim() === '') {
         return null;
     }

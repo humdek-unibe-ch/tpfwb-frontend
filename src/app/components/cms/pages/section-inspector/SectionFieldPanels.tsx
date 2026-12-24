@@ -37,7 +37,7 @@ import {
 import { classifySectionField, isPlatformCardVisible, isSectionSetting } from './section-field-classify';
 import { isListFieldShown, orderDataViewFields } from './list-field-visibility';
 import { getStylePlatformByName } from '../../../../../utils/style-platform.utils';
-import { type ISectionField, type ISectionDataTableInfo } from '../../../../../types/responses/admin/admin.types';
+import { type ISectionField } from '../../../../../types/responses/admin/admin.types';
 import { extractFieldHelpExample } from '../../../../../utils/field-help.utils';
 import type { GlobalFieldType } from '../../shared';
 import { useSectionFormStore } from '../../../../store/sectionFormStore';
@@ -55,7 +55,6 @@ interface ISectionFieldPanelsProps {
     fields: ISectionField[];
     /** Style name — drives the platform-aware Web / Mobile card visibility. */
     styleName?: string;
-    ownedDataTable?: ISectionDataTableInfo;
 
     languagesData: ILanguage[];
     /** The language visitors fall back to when the editing language has no text. */
@@ -105,7 +104,6 @@ export function SectionFieldPanels({
     sectionId,
     fields,
     styleName,
-    ownedDataTable,
     languagesData,
     defaultLanguage,
     activeLanguageTab,
@@ -373,7 +371,6 @@ export function SectionFieldPanels({
                         dataVariables={dataVariables}
                         sectionId={sectionId}
                         styleName={styleName}
-                        ownedDataTable={ownedDataTable}
                         fieldErrors={fieldErrors}
                     />
                     </ReadOnlyFieldset>

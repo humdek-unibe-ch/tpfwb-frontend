@@ -66,7 +66,6 @@ interface IFieldGroupProps {
     dataVariables?: Record<string, string>;
     sectionId?: number | null;
     styleName?: string;
-    ownedDataTable?: ISectionDataTableInfo;
     fieldErrors?: Record<string, string>;
 }
 
@@ -77,7 +76,6 @@ function PropertyFieldList({
     keySuffix,
     sectionId,
     styleName,
-    ownedDataTable,
     fieldErrors,
 }: IFieldGroupProps & { keySuffix: string }) {
     return (
@@ -90,7 +88,6 @@ function PropertyFieldList({
                     dataVariables={dataVariables}
                     sectionId={sectionId}
                     styleName={styleName}
-                    ownedDataTable={ownedDataTable}
                     error={fieldErrors?.[field.name]}
                 />
             ))}
@@ -109,7 +106,6 @@ export const SectionProperties = React.memo(function SectionProperties({
     dataVariables,
     sectionId,
     styleName,
-    ownedDataTable,
     fieldErrors,
 }: IFieldGroupProps) {
     const propertyFields = fields.filter((f) => classifySectionField(f) === 'property');
@@ -120,7 +116,6 @@ export const SectionProperties = React.memo(function SectionProperties({
             keySuffix="property"
             sectionId={sectionId}
             styleName={styleName}
-            ownedDataTable={ownedDataTable}
             fieldErrors={fieldErrors}
         />
     );

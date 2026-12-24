@@ -16,8 +16,8 @@ export interface ITextKeyChildDeclaration {
 
 /**
  * Where the texts of a structured property are (`config.text_keys`): `items` is the path to the items (`[*]` every
- * member of the list), `id` the member that names an item (`.`: the item is a plain value that names itself), `texts`
- * the members that are texts. The texts live in the text store, never inside the property.
+ * member of the list), `id` the member that names an item, `texts` the members that are texts. The texts live in
+ * the text store, never inside the property.
  */
 export interface ITextKeyDeclaration {
     items: string;
