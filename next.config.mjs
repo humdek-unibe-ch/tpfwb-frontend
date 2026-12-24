@@ -46,6 +46,8 @@ const createNextConfig = (phase) => {
 
   const nextConfig = {
     reactStrictMode: true,
+    // `next dev` would write its own instructions for coding agents into AGENTS.md at every start.
+    agentRules: false,
     allowedDevOrigins: ['127.0.0.1'],
 
     /**
@@ -104,6 +106,7 @@ const createNextConfig = (phase) => {
     outputFileTracingRoot: projectRoot,
 
     experimental: {
+      agentUpgrade: false,
       /**
        * Barrel-import optimisation. Next already defaults this on for
        * `@tabler/icons-react`, `date-fns`, etc., but NOT for `@mantine/*`.
