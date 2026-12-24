@@ -61,7 +61,7 @@ jobs:
   golden:
     name: Golden form→action→job (full stack)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     if: github.event_name == 'workflow_dispatch'
 
     services:
@@ -82,19 +82,23 @@ jobs:
       # Mercure hub for live events (/api/auth/events, /api/plugins/events), as in the
       # backend's backend-tests.yml. The key matches MERCURE_JWT_SECRET below (F677).
       mercure:
-        image: dunglas/mercure:v0.16
+        image: dunglas/mercure:v1.1.9
         env:
           SERVER_NAME: ":80"
           MERCURE_PUBLISHER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
           MERCURE_SUBSCRIBER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
+          # The hub takes only tokens of this issuer (`iss`) made for this address (`aud` = MERCURE_PUBLIC_URL).
+          MERCURE_TRUSTED_ISSUERS: "https://tpfwb.internal"
           MERCURE_EXTRA_DIRECTIVES: |
+            resource_identifier http://127.0.0.1:3002/.well-known/mercure
+            cookie_name mercure_access_token
             anonymous
             cors_origins *
             publish_origins *
             subscriptions
         ports: ['3002:80']
         options: >-
-          --health-cmd="wget --quiet --spider http://localhost/healthz"
+          --health-cmd="wget --quiet --spider http://127.0.0.1:2019/mercure/health/ready"
           --health-interval=5s --health-timeout=5s --health-retries=20
 
     env:
