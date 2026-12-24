@@ -57,6 +57,8 @@ export function FolderRow({ folder, depth }: IFolderRowProps) {
 
   const open = tree.expanded.has(folder.id);
   const renaming = tree.renamingId === folder.id;
+  // The name field takes the cursor; the menu must not take it back when it closes.
+  const naming = renaming || tree.creatingIn === folder.id;
   const hasSubfolders = tree.folders.some((other) => other.parent_id === folder.id);
   const hasContent = hasSubfolders || (folder.subtree_asset_count ?? folder.asset_count) > 0;
 
@@ -159,7 +161,7 @@ export function FolderRow({ folder, depth }: IFolderRowProps) {
         ) : null}
         {hasMenu && (
           <Group gap={2} wrap="nowrap" className={tableStyles.actionsCell}>
-            <Menu position="bottom-end" withinPortal>
+            <Menu position="bottom-end" withinPortal returnFocus={!naming}>
               <Menu.Target>
                 <ActionIcon variant="subtle" color="gray" aria-label={`Actions for folder ${folder.name}`}>
                   <IconDots size={16} />

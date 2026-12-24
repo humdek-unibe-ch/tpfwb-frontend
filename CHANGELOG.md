@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: "New subfolder" and "Rename" in the assets list leave the cursor in the name field; the closing menu took it away
 - Fixed: an audio section plays an uploaded file; it asked for the file at an address the website does not serve
 - Fixed: the text of the `code` style is black or white, whichever can be read on its colour; `next dev` no longer edits `AGENTS.md`; the `e2e-golden` job may take 60 minutes (F816)
 - Fixed: the account button has a name on a phone; light buttons, badges and alerts have enough contrast (D377)
