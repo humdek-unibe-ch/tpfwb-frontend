@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Raised the web packages, tools and GitHub Actions; Playwright CI jobs run on `ubuntu-latest` with Redis 8; Refine no longer uses a data provider (`@refinedev/simple-rest` is gone)
 - F52: the cache screen searches all users
 - F789: Needs attention links to a person only for staff who may open users
 - Changed: a second save of a one-record form shows `409 record_exists` and keeps the typed values; after a password change the site signs out and opens the sign-in page
