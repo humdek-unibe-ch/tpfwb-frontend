@@ -469,6 +469,8 @@ test('publish dialog names images without a description', async ({ page }) => {
         await expect(page.getByText('Images without a description')).toHaveCount(0);
         await shots.take('publish-dialog', 'desktop', 'without-alert');
     } finally {
+        // Leave the editor first: it keeps the page's lock, and asking for the lock of a deleted page is a 404.
+        await page.goto('about:blank');
         await removePage(persona, withAlert.id);
         await removePage(persona, withoutAlert.id);
     }
