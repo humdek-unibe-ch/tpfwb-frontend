@@ -6,13 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-    getCoreRowModel,
-    useReactTable,
-    type ColumnDef,
-    type SortingState,
-    type OnChangeFn,
-} from '@tanstack/react-table';
+import { type SortingState, type OnChangeFn } from '@tanstack/react-table';
+import { useAdminTable, type AdminColumnDef } from '../shared/admin-table/adminTable';
 import {
     Stack,
     Card,
@@ -180,7 +175,7 @@ export function RegistrationCodesPage() {
         );
     }, [generateCodes, generateCount, generateGroupIds, handleCloseGenerate]);
 
-    const columns = useMemo<ColumnDef<IRegistrationCode>[]>(() => [
+    const columns = useMemo<AdminColumnDef<IRegistrationCode>[]>(() => [
         {
             accessorKey: 'code',
             meta: { label: 'Code', pinned: true, width: 200 },
@@ -254,7 +249,7 @@ export function RegistrationCodesPage() {
                     onOpen={() => setHistoryOf({ id: row.original.id, label: row.original.code })}
                 />
             ),
-        } satisfies ColumnDef<IRegistrationCode>] : []),
+        } satisfies AdminColumnDef<IRegistrationCode>] : []),
     ], [canReadRegistrationCodes]);
 
      
@@ -262,11 +257,9 @@ export function RegistrationCodesPage() {
 
      
     const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility('registration-codes', ['consumed_at']);
-    // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable returns non-memoizable functions by design; React Compiler intentionally skips memoizing here
-    const table = useReactTable({
+    const table = useAdminTable({
         data: data?.codes ?? [],
         columns,
-        getCoreRowModel: getCoreRowModel(),
         manualSorting: true,
         manualPagination: true,
         state: { sorting, columnVisibility },

@@ -4,15 +4,9 @@ SPDX-License-Identifier: MPL-2.0
 */
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  useReactTable,
-  type ColumnDef,
-  type OnChangeFn,
-  type SortingState,
-} from '@tanstack/react-table';
+import { useCallback, useMemo, useState } from 'react';
+import { type OnChangeFn, type SortingState } from '@tanstack/react-table';
+import { useAdminTable, type AdminColumnDef } from '../../shared/admin-table/adminTable';
 import {
   ActionIcon,
   Badge,
@@ -140,15 +134,20 @@ export default function SingleDataTable({
   const canDeleteColumns = (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_DATA_DELETE_COLUMNS) ?? false) && mayDeleteTable;
   const canEditTable = canRenameTable || canRenameColumns || canDeleteColumns;
 
-  useEffect(() => {
+  const filterResetKey = [tableName, selectedUserId, showDeletedRows, selectedLanguageId, includeTest, includeExcluded].join('\0');
+  const [prevFilterResetKey, setPrevFilterResetKey] = useState(filterResetKey);
+  if (filterResetKey !== prevFilterResetKey) {
+    setPrevFilterResetKey(filterResetKey);
     setSorting([{ id: 'record_id', desc: true }]);
     setGlobalFilter('');
     setPage(1);
-  }, [tableName, selectedUserId, showDeletedRows, selectedLanguageId, includeTest, includeExcluded]);
+  }
 
-  useEffect(() => {
+  const [prevServerSearch, setPrevServerSearch] = useState(serverSearch);
+  if (serverSearch !== prevServerSearch) {
+    setPrevServerSearch(serverSearch);
     setPage(1);
-  }, [serverSearch]);
+  }
 
   const handleSortingChange = useCallback<OnChangeFn<SortingState>>((updaterOrValue) => {
     setSorting((prev) => (typeof updaterOrValue === 'function' ? updaterOrValue(prev) : updaterOrValue));
@@ -232,7 +231,7 @@ export default function SingleDataTable({
   );
 
   const rows = useMemo(() => data?.rows || [], [data?.rows]);
-  const columns = useMemo<ColumnDef<Record<string, unknown>>[]>(() => {
+  const columns = useMemo<AdminColumnDef<Record<string, unknown>>[]>(() => {
     // Render only declared columns from the server contract.
     const declaredKeys = (columnsResp?.columns ?? [])
       .map((col) => col.fieldKey)
@@ -240,7 +239,7 @@ export default function SingleDataTable({
     const allKeys = declaredKeys
       .filter((key) => !isRuntimeOptionLabelKey(key));
     if (allKeys.length === 0) return [];
-    const baseCols = allKeys.map((key): ColumnDef<Record<string, unknown>> => {
+    const baseCols = allKeys.map((key): AdminColumnDef<Record<string, unknown>> => {
       if (key === 'content_ref') {
         return {
           id: 'content_ref',
@@ -406,12 +405,9 @@ export default function SingleDataTable({
 
   // Each data table keeps its own column choice; the content version starts hidden.
   const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility(`data:${tableName}`, ['content_ref']);
-  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable returns non-memoizable functions by design; React Compiler intentionally skips memoizing here
-  const table = useReactTable({
+  const table = useAdminTable({
     data: rows,
     columns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     manualSorting: true,
     manualPagination: true,
     enableSortingRemoval: false,

@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table';
+import { useAdminTable, type AdminColumnDef } from '../adminTable';
 import { TableTd, TableTr } from '@mantine/core';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 import { useAdminColumnVisibility } from '../../../../../store/adminTableColumns.store';
@@ -13,7 +13,7 @@ import { AdminDataTable } from '../AdminDataTable';
 
 interface IRow { id: number; name: string; email: string }
 
-const columns: ColumnDef<IRow>[] = [
+const columns: AdminColumnDef<IRow>[] = [
   { accessorKey: 'id', header: 'ID', meta: { label: 'ID' } },
   { accessorKey: 'name', header: 'Name', meta: { label: 'Name', pinned: true }, enableHiding: false },
   { accessorKey: 'email', header: 'Email', meta: { label: 'Email' } },
@@ -23,11 +23,9 @@ const columns: ColumnDef<IRow>[] = [
 // Each test uses its own table id: the column choices live in one store for the whole run.
 function Harness({ tableId, defaultHidden = [] as string[], subRow = false }: { tableId: string; defaultHidden?: string[]; subRow?: boolean }) {
   const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility(tableId, defaultHidden);
-  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable returns non-memoizable functions by design
-  const table = useReactTable({
+  const table = useAdminTable({
     data: [{ id: 1, name: 'qa_group_a', email: 'qa.user@tpfwb.test' }],
     columns,
-    getCoreRowModel: getCoreRowModel(),
     state: { columnVisibility },
     onColumnVisibilityChange,
     initialState: { columnVisibility: defaultColumnVisibility },

@@ -4,14 +4,9 @@ SPDX-License-Identifier: MPL-2.0
 */
 "use client";
 
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import {
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
-  type SortingState,
-  type OnChangeFn,
-} from '@tanstack/react-table';
+import React, { useState, useMemo, useCallback } from 'react';
+import { type SortingState, type OnChangeFn } from '@tanstack/react-table';
+import { useAdminTable, type AdminColumnDef } from '../../shared/admin-table/adminTable';
 import {
   Table,
   TableTbody,
@@ -325,13 +320,15 @@ export function ScheduledJobsList({
     }, [expandedJobs]);
 
     // Close expanded on new set of data from api
-    useEffect(() => {
-    setExpandedJobs(new Set());
-    }, [scheduledJobsData]);
+    const [prevScheduledJobsData, setPrevScheduledJobsData] = useState(scheduledJobsData);
+    if (scheduledJobsData !== prevScheduledJobsData) {
+        setPrevScheduledJobsData(scheduledJobsData);
+        setExpandedJobs(new Set());
+    }
 
 
     // Define table columns
-    const allColumns = useMemo<ColumnDef<IScheduledJob>[]>(
+    const allColumns = useMemo<AdminColumnDef<IScheduledJob>[]>(
       () => [
         {
           id: "expand",
@@ -610,11 +607,9 @@ export function ScheduledJobsList({
     // Initialize table
     const statusTiles = useStatusTilesOpen('scheduled-jobs');
     const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility('scheduled-jobs', ['date_created', 'calculated_time', 'date_executed', 'origin', 'config_email_subject', 'user_timezone']);
-    // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable returns non-memoizable functions by design; React Compiler intentionally skips memoizing here
-    const table = useReactTable({
+    const table = useAdminTable({
         data: scheduledJobs,
         columns,
-        getCoreRowModel: getCoreRowModel(),
         manualSorting: true,
         manualPagination: true,
         state: {

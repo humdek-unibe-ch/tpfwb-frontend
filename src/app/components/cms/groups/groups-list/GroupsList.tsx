@@ -5,13 +5,8 @@ SPDX-License-Identifier: MPL-2.0
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import {
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
-  type SortingState,
-  type OnChangeFn,
-} from '@tanstack/react-table';
+import { type SortingState, type OnChangeFn } from '@tanstack/react-table';
+import { useAdminTable, type AdminColumnDef } from '../../shared/admin-table/adminTable';
 import {
   Card,
   Group,
@@ -186,7 +181,7 @@ export function GroupsList({
   }, []);
 
   // Define table columns
-  const columns = useMemo<ColumnDef<IGroupDetails>[]>(
+  const columns = useMemo<AdminColumnDef<IGroupDetails>[]>(
     () => [
       {
         accessorKey: "id",
@@ -359,11 +354,9 @@ export function GroupsList({
 
   // Initialize table
   const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility('groups');
-  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable returns non-memoizable functions by design; React Compiler intentionally skips memoizing here
-  const table = useReactTable({
+  const table = useAdminTable({
     data: groupsData?.groups || [],
     columns,
-    getCoreRowModel: getCoreRowModel(),
     manualSorting: true,
     manualPagination: true,
     state: {
