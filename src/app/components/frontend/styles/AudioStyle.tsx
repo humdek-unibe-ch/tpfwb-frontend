@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import React from 'react';
+import type React from 'react';
 import { Box } from '@mantine/core';
 import { type IAudioStyle } from '../../../../types/common/styles.types';
 import { useSystemText } from '../../../../hooks/useSystemText';

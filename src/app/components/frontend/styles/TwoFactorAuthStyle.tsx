@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import React from 'react';
+import type React from 'react';
 import { Box, Card, Title, Button, Alert, Group } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import { type ITwoFactorAuthStyle } from '../../../../types/common/styles.types';

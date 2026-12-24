@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import React, { useState, useContext } from 'react';
+import { type default as React, useState, useContext } from 'react';
 import { TextInput } from '@mantine/core';
 import IconComponent from '../../../../shared/common/IconComponent';
 import { type ITextInputStyle } from '../../../../../../types/common/styles.types';

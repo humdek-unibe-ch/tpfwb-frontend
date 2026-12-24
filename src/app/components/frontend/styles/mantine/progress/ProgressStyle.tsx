@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import React from 'react';
+import type React from 'react';
 import { Progress } from '@mantine/core';
 import { type IProgressStyle } from '../../../../../../types/common/styles.types';
 import { castMantineSize, castMantineRadius } from '../../../../../../utils/style-field-extractor';

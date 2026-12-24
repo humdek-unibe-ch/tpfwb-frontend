@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import React, { useMemo } from 'react';
+import { type default as React, useMemo } from 'react';
 import { Select, Group, Text, Box, type ComboboxItem, type ComboboxLikeRenderOptionInput } from '@mantine/core';
 import * as LucideIcons from 'lucide-react';
 import { MOBILE_ICON_SET } from '@tpfwb/shared';

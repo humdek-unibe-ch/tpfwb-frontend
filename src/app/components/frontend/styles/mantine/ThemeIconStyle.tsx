@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import React from 'react';
+import type React from 'react';
 import { ThemeIcon } from '@mantine/core';
 import IconComponent from '../../../shared/common/IconComponent';
 import { type IThemeIconStyle } from '../../../../../types/common/styles.types';

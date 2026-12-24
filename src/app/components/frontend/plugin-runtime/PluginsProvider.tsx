@@ -25,7 +25,7 @@ SPDX-License-Identifier: MPL-2.0
  *   directly so the optimistic refetch fires before the round-trip.
  */
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { type default as React, createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchPluginsManifest } from '../../../../api/plugins-manifest.api';
 import {

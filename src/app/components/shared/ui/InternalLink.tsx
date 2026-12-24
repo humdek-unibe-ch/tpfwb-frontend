@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import React from 'react';
+import type React from 'react';
 import Link from 'next/link';
 import { useAuth } from '../../../../hooks/useAuth';
 import { useIsClient } from '../../../../hooks/useIsClient';

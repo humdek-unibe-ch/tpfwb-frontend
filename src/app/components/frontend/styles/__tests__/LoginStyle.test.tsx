@@ -39,7 +39,7 @@ vi.mock('../../../../../api/auth.api', () => ({
     AuthApi: { login: vi.fn() },
 }));
 
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import LoginStyle from '../LoginStyle';
 import { AuthApi } from '../../../../../api/auth.api';
 import type * as AuthApiModule from '../../../../../api/auth.api';

@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import React, { useState, useContext } from 'react';
+import { type default as React, useState, useContext } from 'react';
 import { Checkbox, Input } from '@mantine/core';
 import IconComponent from '../../../../shared/common/IconComponent';
 import { type ICheckboxStyle } from '../../../../../../types/common/styles.types';

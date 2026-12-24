@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import { type default as React, useMemo, useState } from 'react';
 import {
     Alert,
     Badge,
