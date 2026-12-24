@@ -180,8 +180,8 @@ describe('DynamicPageClient branch navigation SSR fallback', () => {
             />,
         );
 
-        expect(screen.getAllByRole('link', { name: 'Resources' }).length).toBeGreaterThanOrEqual(1);
-        expect(screen.getAllByRole('link', { name: 'Guides' }).length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByRole('link', { name: /Resources/ }).length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByRole('link', { name: /Guides/ }).length).toBeGreaterThanOrEqual(1);
         expect(screen.getByText('Page body')).toBeInTheDocument();
     });
 });

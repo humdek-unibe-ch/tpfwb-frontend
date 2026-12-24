@@ -16,6 +16,38 @@ import { MantineProvider, type MantineThemeOverride } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PreviewModeProvider } from '../app/components/contexts/PreviewModeContext';
 
+/** jsdom has no layout, so Mantine would hide a detached dropdown. */
+const TEST_THEME: MantineThemeOverride = {
+    components: {
+        Popover: { defaultProps: { hideDetached: false } },
+        Menu: { defaultProps: { hideDetached: false, transitionProps: { duration: 0 } } },
+        Tooltip: { defaultProps: { hideDetached: false } },
+    },
+};
+
+function mergeTheme(theme?: MantineThemeOverride): MantineThemeOverride {
+    if (!theme) {
+        return TEST_THEME;
+    }
+    const components = { ...TEST_THEME.components } as Record<string, { defaultProps?: Record<string, unknown> }>;
+    for (const [name, value] of Object.entries(theme.components ?? {})) {
+        const base = components[name];
+        components[name] = {
+            ...base,
+            ...value,
+            defaultProps: {
+                ...base?.defaultProps,
+                ...(value as { defaultProps?: Record<string, unknown> }).defaultProps,
+            },
+        };
+    }
+    return {
+        ...TEST_THEME,
+        ...theme,
+        components,
+    };
+}
+
 export function createTestQueryClient(): QueryClient {
     return new QueryClient({
         defaultOptions: {
@@ -35,7 +67,7 @@ interface IProvidersProps {
 
 function AllProviders({ children, queryClient, previewMode, colorScheme, theme }: IProvidersProps): ReactElement {
     return (
-        <MantineProvider theme={theme} forceColorScheme={colorScheme}>
+        <MantineProvider theme={mergeTheme(theme)} forceColorScheme={colorScheme}>
             <QueryClientProvider client={queryClient}>
                 <PreviewModeProvider initialPreviewMode={previewMode}>{children}</PreviewModeProvider>
             </QueryClientProvider>

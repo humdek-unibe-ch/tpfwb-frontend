@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { afterEach, describe, expect, it } from 'vitest';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { server } from '../../test-utils/msw/server';
 import { apiEnvelope } from '../../test-utils/msw/createHandlers';
 import { permissionAwareApiClient } from '../base.api';

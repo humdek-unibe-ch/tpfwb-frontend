@@ -42,7 +42,9 @@ describe('AdminEditCornerButton', () => {
         renderWithProviders(<AdminEditCornerButton page={{ keyword: 'qa_pra4', can_edit: true }} />);
 
         const link = screen.getByRole('link', { name: 'Edit this page in Admin' });
-        expect(link).toHaveStyle({ position: 'fixed', bottom: '3vh', right: '16px' });
+        expect(link.style.position).toBe('fixed');
+        expect(link.style.bottom).toBe('3vh');
+        expect(link.style.right).toBe('16px');
     });
 
     it('draws nothing without the right', () => {

@@ -8,6 +8,7 @@ import { screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { notifications } from '@mantine/notifications';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
+import { NO_MENU_TRANSITIONS } from '../../../../../../test-utils/mantineTestTheme';
 import { PERMISSIONS } from '../../../../../../types/auth/jwt-payload.types';
 import type { IActionDetails, IActionsListResponse } from '../../../../../../types/responses/admin/actions.types';
 import { ARMS_HIDDEN_TEXT } from '../../../../../../utils/api-error-texts';
@@ -177,24 +178,22 @@ describe('ActionsPage lifecycle', () => {
     });
 
     it('hides edit and pause when can_update is false', async () => {
-        renderWithProviders(<ActionsPage />);
+        renderWithProviders(<ActionsPage />, { theme: NO_MENU_TRANSITIONS });
         const row = screen.getByText('Frozen').closest('tr');
         expect(row).toBeTruthy();
         expect(within(row!).queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();
         await userEvent.click(within(row!).getByRole('button', { name: 'More actions for Frozen' }));
-        // jsdom has no layout, so the menu's popover may count its button as scrolled away and hide the menu:
-        // look for the items whether shown or not.
-        expect(await screen.findByRole('menuitem', { name: 'Dry run', hidden: true })).toBeInTheDocument();
-        expect(screen.queryByRole('menuitem', { name: /Pause action|Resume action/, hidden: true })).not.toBeInTheDocument();
+        expect(await screen.findByRole('menuitem', { name: 'Dry run' })).toBeInTheDocument();
+        expect(screen.queryByRole('menuitem', { name: /Pause action|Resume action/ })).not.toBeInTheDocument();
     });
 
     it('keeps view, edit and history inline and puts the rest in the menu, delete last', async () => {
-        renderWithProviders(<ActionsPage />);
+        renderWithProviders(<ActionsPage />, { theme: NO_MENU_TRANSITIONS });
         const row = screen.getByText('Live').closest('tr')!;
         const inline = within(row).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
         expect(inline).toEqual(['Trigger log of Live', 'Edit Live', 'Versions of Live', 'More actions for Live']);
         await userEvent.click(within(row).getByRole('button', { name: 'More actions for Live' }));
-        const items = (await screen.findAllByRole('menuitem', { hidden: true })).map((item) => item.textContent);
+        const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent);
         expect(items).toEqual(['Dry run', 'Resume action', 'Delete action']);
     });
 

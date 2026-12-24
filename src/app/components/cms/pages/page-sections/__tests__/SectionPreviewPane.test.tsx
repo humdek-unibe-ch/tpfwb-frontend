@@ -39,7 +39,9 @@ function renderPane(props: Partial<React.ComponentProps<typeof SectionPreviewPan
 
 describe('SectionPreviewPane', () => {
     beforeEach(() => {
-        Element.prototype.scrollIntoView = vi.fn(); // jsdom has no scrollIntoView
+        // jsdom 31 ships scrollIntoView on HTMLElement; the instance lookup
+        // never reaches a spy placed only on Element.prototype.
+        HTMLElement.prototype.scrollIntoView = vi.fn();
     });
 
     afterEach(() => {
@@ -60,7 +62,7 @@ describe('SectionPreviewPane', () => {
     it('scrolls to the followed section and highlights it in its style accent', async () => {
         renderPane();
         await waitFor(
-            () => expect(Element.prototype.scrollIntoView).toHaveBeenCalled(),
+            () => expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalled(),
             { timeout: 2000 },
         );
         // The highlight accent is driven onto the anchor as an hsl() from the

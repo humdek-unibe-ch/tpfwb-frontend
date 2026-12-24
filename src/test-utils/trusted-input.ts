@@ -8,17 +8,26 @@ SPDX-License-Identifier: MPL-2.0
  * cannot be redefined, so the event is handed to jsdom's internal dispatch with the flag set.
  * Code that tells a person's typing from a script's prefill (`event.nativeEvent.isTrusted`) can
  * only be tested this way.
+ *
+ * jsdom 31 stores the implementation on a private field. `implForWrapper` is the package's own
+ * lookup for that field.
  */
+import { createRequire } from 'node:module';
 import { act, createEvent } from '@testing-library/react';
 
 type TJsdomImpl = { isTrusted: boolean; _dispatch?: (event: unknown) => void };
 
+const require = createRequire(import.meta.url);
+const { implForWrapper } = require('jsdom/lib/generated/idl/webidl2js-internals.js') as {
+    implForWrapper: (wrapper: object) => TJsdomImpl | null;
+};
+
 function implOf(object: object): TJsdomImpl {
-    const symbol = Object.getOwnPropertySymbols(object).find((entry) => entry.description === 'impl');
-    if (!symbol) {
+    const impl = implForWrapper(object);
+    if (!impl) {
         throw new Error('jsdom internal object not found; update test-utils/trusted-input.ts');
     }
-    return (object as Record<symbol, TJsdomImpl>)[symbol];
+    return impl;
 }
 
 export function typeLikeAPerson(input: HTMLInputElement, value: string): void {
