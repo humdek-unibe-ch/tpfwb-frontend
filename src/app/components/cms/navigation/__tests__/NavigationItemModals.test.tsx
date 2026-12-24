@@ -239,7 +239,10 @@ describe('AddMenuItemModal required fields', () => {
         const picker = screen.getByRole('combobox', { name: /Page/ });
         fireEvent.focus(picker);
         fireEvent.change(picker, { target: { value: 'home' } });
-        fireEvent.click(screen.getByRole('option', { name: 'home /home' }));
+        expect(screen.getByRole('option', { name: 'home /home' })).toBeInTheDocument();
+        // jsdom 31 does not deliver a click on this searchable option to Mantine;
+        // Enter submits the active option, which is the keyboard path.
+        fireEvent.keyDown(picker, { key: 'Enter' });
 
         expect(addButton()).toBeEnabled();
     });

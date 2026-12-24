@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { type default as React, useEffect, useState } from 'react';
 import { Anchor, Box, Paper, TextInput, PasswordInput, Button, Alert, Text, Title } from '@mantine/core';
 import { IconCheck, IconLock, IconMail, IconX } from '@tabler/icons-react';
 import { formatRateLimitMessage, getRateLimitRetryAfter } from '@tpfwb/shared';

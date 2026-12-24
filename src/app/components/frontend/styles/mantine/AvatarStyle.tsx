@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 'use client';
-import React from 'react';
+import type React from 'react';
 import { Avatar } from '@mantine/core';
 import { type IAvatarStyle } from '../../../../../types/common/styles.types';
 import { type TMantineAvatarVariant, type TMantineSize } from '../../../../../types/mantine/common.types';

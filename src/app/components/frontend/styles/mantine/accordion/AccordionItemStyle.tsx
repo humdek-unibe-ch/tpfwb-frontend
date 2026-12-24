@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 'use client';
-import React from 'react';
+import type React from 'react';
 import { Accordion, Stack, Text } from '@mantine/core';
 import IconComponent from '../../../../shared/common/IconComponent';
 import { type IAccordionItemStyle } from '../../../../../../types/common/styles.types';

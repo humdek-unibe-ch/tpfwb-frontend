@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * The browser cannot talk to the hub directly in a portable way — Mercure
  * authenticates subscribers with a JWT (Authorization header or
- * `mercureAuthorization` cookie), and `EventSource` cannot set custom
+ * an HttpOnly cookie), and `EventSource` cannot set custom
  * headers. Proxying through this same-origin route sidesteps that.
  *
  * ## Flow
@@ -181,7 +181,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
     const subscribeUrl =
         `${bootstrap.hubUrl}?` +
-        bootstrap.topics.map((topic) => `topic=${encodeURIComponent(topic)}`).join('&');
+        bootstrap.topics.map((topic) => `match=${encodeURIComponent(topic)}`).join('&');
 
     let hubResponse: Response;
     const hubStart = Date.now();

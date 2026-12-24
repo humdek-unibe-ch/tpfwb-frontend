@@ -67,7 +67,7 @@ export function LanguageSelector() {
             <Menu.Target>
                 <UnstyledButton
                     disabled={isUpdating}
-                    aria-label={t('web.language_selector.select_language_current', { language: currentLanguage.language })}
+                    aria-label={`${currentShort} ${t('web.language_selector.select_language_current', { language: currentLanguage.language })}`}
                 >
                     <Group gap={6} wrap="nowrap">
                         <Text size="sm" fw={500}>{currentShort}</Text>

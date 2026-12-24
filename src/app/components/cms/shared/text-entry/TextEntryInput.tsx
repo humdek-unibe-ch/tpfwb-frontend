@@ -7,7 +7,6 @@ SPDX-License-Identifier: MPL-2.0
 import { Button, Stack, Text, Textarea } from '@mantine/core';
 import { IconRestore } from '@tabler/icons-react';
 import { FieldRenderer, type IFieldData } from '../field-renderer/FieldRenderer';
-import type { ISectionDataTableInfo } from '../../../../../types/responses/admin/admin.types';
 
 export interface ITextEntryLanguage {
     id: number;
@@ -49,7 +48,6 @@ export interface ITextEntryInputProps {
     disabled?: boolean;
     sectionId?: number | null;
     styleName?: string;
-    ownedDataTable?: ISectionDataTableInfo | null;
 }
 
 /**
@@ -94,7 +92,6 @@ export function TextEntryInput({
     disabled = false,
     sectionId,
     styleName,
-    ownedDataTable,
 }: ITextEntryInputProps): React.ReactElement {
     const missing = value.trim() === '';
     const inheritedText = inherited && inherited.language.id !== language.id ? inherited.value.trim() : '';
@@ -127,7 +124,6 @@ export function TextEntryInput({
                     disabled={disabled}
                     sectionId={sectionId}
                     styleName={styleName}
-                    ownedDataTable={ownedDataTable}
                     emailStyles={emailStyles}
                 />
             )}

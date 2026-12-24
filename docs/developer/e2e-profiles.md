@@ -3,7 +3,7 @@
 Audience: Frontend developers and testers.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-23 (named spec replaces the folder; the empty `plugin` profile is gone; a request of two seconds or more is logged as `[slow request]`; the test database is MySQL 8.4, D345); 2026-12-22 (`e2e:up` opens no windows, drops an untrusted `next dev` cache, stops when the helpers run away); 2026-12-19 (access walk verbs `tick` and `untick`); 2026-12-17 (debug and Xdebug off); 2026-12-15 (own opcache per stack); 2026-12-10 (access walk: screens by `canOpenAdminScreen`, the language switch exception; earlier: kept-alive stack isolated from the profile runs; exclusive start, honest stop, console-rule self-test; profile build excludes `.next/dev`).
+Last verified: 2026-12-24 (accessibility profile: whole public page, `color-contrast` blocks, `e2e/a11y/styles.spec.ts` puts every public web style on a page or on the reasoned list); 2026-12-23 (CI jobs run on `ubuntu-latest`; workflows pin Redis 8; Node of `setup-node` is 26); 2026-12-23 (named spec replaces the folder; the empty `plugin` profile is gone; a request of two seconds or more is logged as `[slow request]`; the test database is MySQL 8.4, D345); 2026-12-22 (`e2e:up` opens no windows, drops an untrusted `next dev` cache, stops when the helpers run away); 2026-12-19 (access walk verbs `tick` and `untick`); 2026-12-17 (debug and Xdebug off); 2026-12-15 (own opcache per stack); 2026-12-10 (access walk: screens by `canOpenAdminScreen`, the language switch exception; earlier: kept-alive stack isolated from the profile runs; exclusive start, honest stop, console-rule self-test; profile build excludes `.next/dev`).
 Source of truth: `scripts/e2e-stack.mjs` (`PROFILES`, `up`, `down`), `scripts/e2e-playwright-args.mjs`, `scripts/php-server-router.php`, `scripts/e2e-stack-lifecycle.mjs`, `scripts/e2e-stack-shared.mjs`, `scripts/test-dev.mjs`, `e2e/utils/shots.ts`, `package.json`, `e2e/`.
 
 Every Playwright suite runs through one harness, `scripts/e2e-stack.mjs`. It starts the test services, resets the test database, starts the backend and the built frontend, runs the suite and stops everything again. A profile is a spec folder plus one line in `PROFILES` plus one npm script. For a quick look at a screen while you work, the same harness also keeps a stack alive between runs (next section).
@@ -11,12 +11,20 @@ Every Playwright suite runs through one harness, `scripts/e2e-stack.mjs`. It sta
 | Profile | Command | Folder | What it proves |
 | --- | --- | --- | --- |
 | golden | `npm run test:golden` | `e2e/golden` | The form → action → job golden flow |
-| a11y | `npm run test:a11y` | `e2e/a11y` | axe-core accessibility |
+| a11y | `npm run test:a11y` | `e2e/a11y` | axe-core accessibility of the four core screens and of every public web style |
 | visual | `npm run test:visual` | `e2e/visual` | Visual regression against the committed Linux baselines |
 | admin | `node scripts/e2e-stack.mjs admin` | `e2e/admin` | Admin screens |
 | access | `npm run test:access` | `e2e/access` | Least privilege: restricted people see and open only what their rights allow |
 
 Name one spec to run only that: `npm run test:golden -- e2e/golden/form-list.spec.ts`. A request of two seconds or more is written to the backend log as `[slow request]`.
+
+## The accessibility profile
+
+`npm run test:a11y` runs `e2e/a11y`. Public pages are audited whole (`expectNoSeriousA11yViolationsWhole`); admin pages still audit `main`. `color-contrast` blocks. Serious and critical findings fail the run.
+
+`e2e/a11y/a11y.spec.ts` checks the login page, the QA form page, the admin page editor and the plugin manager.
+
+`e2e/a11y/styles.spec.ts` reads the public web styles from `@tpfwb/shared/registry`, creates one published `qa_` page per style category through the admin API, opens each page as a guest, and deletes the pages. Nested styles sit inside their parent; form inputs sit inside `form-log`. A style that cannot stand on a public page is listed in `CANNOT_STAND_ALONE` with its reason. A new public web style that is in no page and not on that list fails the spec. The same file also checks the skip-link keyboard path, video captions with a transcript, and the publish warning for images without alternative text.
 
 Overrides (ports, external stack, skipping steps) are listed at the top of `scripts/e2e-stack.mjs`. The backend is found at `TPFWB_BACKEND_DIR`, else the sibling `../tpfwb-backend`. If port 3000 is taken (for example by `next dev`), set `TPFWB_E2E_FRONTEND_PORT`.
 
@@ -105,6 +113,6 @@ With `DATABASE_URL` set (CI) a profile run uses that URL, as before. Your edits 
 
 Example: `e2e/auth/authenticated-redirects.spec.ts` takes both sizes of five states. `e2e/shots/shots-helper.spec.ts` tests the helper itself: it starts a separate Playwright run (`e2e/shots/console-rule.fixture.config.ts`, with output in the temp folder) of `e2e/shots/console-rule.fixture.ts`, which logs a console error, throws an uncaught page error, fails for an unrelated reason and stays clean, and reads that run's JSON report. The self-test is red when the helper stops capturing the message, stops failing the test at its end, names the wrong message, or blames a failure that is not a console error (checked by turning each of capture and enforcement off). The fixture file does not match Playwright's spec pattern, so no normal run picks it up; none of its output lands in the repository, so `npm run headers:check` is clean right after the self-test (`license-check-and-add-config.json` also ignores `test-results`, `playwright-report`, `.e2e-stack` and `shots`). `TPFWB_E2E_SHOTS=<folder> npm run test:dev -- e2e/auth/authenticated-redirects.spec.ts`.
 
-Before a pull request, run the suites with the Node major of the workflows (`setup-node`, 22) and against the backend commit CI will use: the e2e workflows check out the pushed backend branch of the same name (else `main`), not your local checkout (workspace `concepts/commands/testing.md` section 8).
+Before a pull request, run the suites with the Node major of the workflows (`setup-node`, 26) and against the backend commit CI will use: the e2e workflows check out the pushed backend branch of the same name (else `main`), not your local checkout (workspace `concepts/commands/testing.md` section 8).
 
-CI: `.github/workflows/e2e-access.yml` runs the profile on pull requests that touch admin screens, the registry, the walk or the harness. Related checks: the route contract test (`src/config/__tests__/api-route-contract.test.ts`) compares the web's route rights with the backend's route table.
+CI: `.github/workflows/e2e-access.yml`, `e2e-a11y.yml`, `e2e-golden.yml`, `visual-snapshots.yml` and `lighthouse.yml` run on `ubuntu-latest`. `e2e-a11y.yml` runs the accessibility profile on pull requests that touch the public styles, the layout, the theme or the check itself. The check waits until fades have ended, so a dialog is measured in the colours a person reads. Their Redis service is `redis:8-alpine`. `.github/workflows/e2e-access.yml` runs the access profile on pull requests that touch admin screens, the registry, the walk or the harness. Related checks: the route contract test (`src/config/__tests__/api-route-contract.test.ts`) compares the web's route rights with the backend's route table.

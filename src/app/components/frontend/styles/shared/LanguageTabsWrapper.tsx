@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 'use client';
-import React, { useMemo, useState } from 'react';
+import { type default as React, useMemo, useState } from 'react';
 import { Box, Group, Input, SegmentedControl, Text, type BoxProps } from '@mantine/core';
 import { usePublicLanguages } from '../../../../../hooks/useLanguages';
 import { type ILanguage } from '../../../../../types/responses/admin/languages.types';

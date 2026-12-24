@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import React, { useState, useContext } from 'react';
+import { type default as React, useState, useContext } from 'react';
 import { type IInputStyle } from '../../../../types/common/styles.types';
 import { type ILanguage } from '../../../../types/responses/admin/languages.types';
 import { FormFieldValueContext } from './FormStyle';

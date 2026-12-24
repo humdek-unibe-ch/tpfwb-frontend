@@ -184,6 +184,10 @@ describe('FooterLinks', () => {
 });
 
 describe('FooterLinks icons and descriptions', () => {
+    beforeEach(() => {
+        mockUseMediaQuery.mockReturnValue(false);
+    });
+
     function menuWithRichLink(preset: 'columns' | 'inline'): INavigationMenu {
         const menu = footerMenu(preset);
         const group = menu.items[0];

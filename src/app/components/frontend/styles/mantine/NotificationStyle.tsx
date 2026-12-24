@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 'use client';
-import React, { useState } from 'react';
+import { type default as React, useState } from 'react';
 import { Notification } from '@mantine/core';
 import IconComponent from '../../../shared/common/IconComponent';
 import { type INotificationStyle } from '../../../../../types/common/styles.types';

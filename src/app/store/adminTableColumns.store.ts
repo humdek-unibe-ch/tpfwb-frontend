@@ -5,15 +5,15 @@ SPDX-License-Identifier: MPL-2.0
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { OnChangeFn, VisibilityState } from '@tanstack/react-table';
+import type { ColumnVisibilityState, OnChangeFn } from '@tanstack/react-table';
 
 /**
  * Which columns each admin list shows, per browser (like the collapsed sidebar). A first step: it moves to a
  * server-side user preference once the backend stores those.
  */
 interface IAdminTableColumnsState {
-    visibility: Record<string, VisibilityState>;
-    setVisibility: (tableId: string, visibility: VisibilityState) => void;
+    visibility: Record<string, ColumnVisibilityState>;
+    setVisibility: (tableId: string, visibility: ColumnVisibilityState) => void;
 }
 
 const useAdminTableColumnsStore = create<IAdminTableColumnsState>()(
@@ -29,19 +29,19 @@ const useAdminTableColumnsStore = create<IAdminTableColumnsState>()(
 );
 
 /**
- * Column visibility of one admin list, ready for `useReactTable({ state: { columnVisibility }, onColumnVisibilityChange })`.
+ * Column visibility of one admin list, ready for `useAdminTable({ state: { columnVisibility }, onColumnVisibilityChange })`.
  * `defaultHidden` are the columns a list starts without, so it opens on the few that matter; once the person picks
  * columns in the Columns menu, their choice is kept instead.
  */
 export function useAdminColumnVisibility(tableId: string, defaultHidden: readonly string[] = []): {
-    columnVisibility: VisibilityState;
-    onColumnVisibilityChange: OnChangeFn<VisibilityState>;
+    columnVisibility: ColumnVisibilityState;
+    onColumnVisibilityChange: OnChangeFn<ColumnVisibilityState>;
     /** For `initialState.columnVisibility`, so `table.resetColumnVisibility()` goes back to the list's defaults. */
-    defaultColumnVisibility: VisibilityState;
+    defaultColumnVisibility: ColumnVisibilityState;
 } {
     const stored = useAdminTableColumnsStore((state) => state.visibility[tableId]);
     const defaultKey = defaultHidden.join(',');
-    const defaults = useMemo<VisibilityState>(
+    const defaults = useMemo<ColumnVisibilityState>(
         () => Object.fromEntries(defaultKey.split(',').filter(Boolean).map((id) => [id, false])),
         [defaultKey],
     );
@@ -52,7 +52,7 @@ export function useAdminColumnVisibility(tableId: string, defaultHidden: readonl
         void useAdminTableColumnsStore.persist.rehydrate();
     }, []);
 
-    const onColumnVisibilityChange: OnChangeFn<VisibilityState> = (updater) => {
+    const onColumnVisibilityChange: OnChangeFn<ColumnVisibilityState> = (updater) => {
         const current = useAdminTableColumnsStore.getState().visibility[tableId] ?? defaults;
         setVisibility(tableId, typeof updater === 'function' ? updater(current) : updater);
     };

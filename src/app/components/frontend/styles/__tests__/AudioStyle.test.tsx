@@ -33,6 +33,17 @@ describe('AudioStyle', () => {
         expect(source).toHaveAttribute('type', 'audio/mpeg');
     });
 
+    it('asks for an uploaded file through the BFF, which adds the sign-in', () => {
+        const { container } = renderWithProviders(
+            <AudioStyle
+                style={makeStyle({ sources: { content: JSON.stringify([{ src: '/cms-api/v1/assets/x', type: 'audio/wav' }]) } })}
+                styleProps={{}}
+                cssClass="section-1"
+            />,
+        );
+        expect(container.querySelector('source')).toHaveAttribute('src', '/api/assets/x');
+    });
+
     it('renders an audio element without sources when the sources content is empty', () => {
         const { container } = renderWithProviders(
             <AudioStyle style={makeStyle({ sources: { content: '' } })} styleProps={{}} cssClass="section-1" />,
@@ -59,4 +70,22 @@ describe('AudioStyle', () => {
         expect(audio.loop).toBe(true);
         expect(audio.autoplay).toBe(true);
     });
+
+    it('draws the transcript', () => {
+        const { container } = renderWithProviders(
+            <AudioStyle
+                style={makeStyle({
+                    sources: { content: JSON.stringify([{ source: '/track.mp3', type: 'audio/mpeg' }]) },
+                    transcript: { content: '<p>One</p>' },
+                })}
+                styleProps={{}}
+                cssClass="section-1"
+            />,
+        );
+        const details = container.querySelector('details');
+        expect(details).not.toBeNull();
+        expect(details?.textContent).toContain('One');
+        expect(container.querySelectorAll('details')).toHaveLength(1);
+    });
 });
+

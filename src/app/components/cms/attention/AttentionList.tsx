@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 import { useCallback, useMemo, useState } from 'react';
 import { Select, Stack, Tabs, Text, Anchor, ActionIcon, Tooltip } from '@mantine/core';
 import Link from 'next/link';
-import { getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table';
+import { useAdminTable, type AdminColumnDef } from '../shared/admin-table/adminTable';
 import { IconCheck } from '@tabler/icons-react';
 import { PageHeader } from '../../shared/common/PageHeader';
 import { EmptyState } from '../../shared/common/EmptyState';
@@ -80,7 +80,7 @@ export function AttentionList() {
     setApplied((prev) => ({ ...prev, status, page: 1 }));
   };
 
-  const columns = useMemo<ColumnDef<IAttentionItem>[]>(
+  const columns = useMemo<AdminColumnDef<IAttentionItem>[]>(
     () => [
       {
         id: 'kind',
@@ -171,7 +171,7 @@ export function AttentionList() {
                   </Stack>
                 );
               },
-            } satisfies ColumnDef<IAttentionItem>,
+            } satisfies AdminColumnDef<IAttentionItem>,
           ]
         : []),
       ...(tab === 'open' && canManage
@@ -188,7 +188,7 @@ export function AttentionList() {
                   </ActionIcon>
                 </Tooltip>
               ),
-            } satisfies ColumnDef<IAttentionItem>,
+            } satisfies AdminColumnDef<IAttentionItem>,
           ]
         : []),
     ],
@@ -196,11 +196,9 @@ export function AttentionList() {
   );
 
   const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility('attention');
-  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable returns non-memoizable functions by design; React Compiler intentionally skips memoizing here
-  const table = useReactTable({
+  const table = useAdminTable({
     data: items,
     columns,
-    getCoreRowModel: getCoreRowModel(),
     getRowId: (item) => String(item.id),
     manualPagination: true,
     state: { columnVisibility },

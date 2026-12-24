@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 'use client';
-import React from 'react';
+import type React from 'react';
 import { Highlight } from '@mantine/core';
 import { type IHighlightStyle } from '../../../../../types/common/styles.types';
 import { stripHtmlTags } from '../../../../../utils/html-sanitizer.utils';

@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 'use client';
-import React, { useMemo, useState } from 'react';
+import { type default as React, useMemo, useState } from 'react';
 import { Button, Modal, Group } from '@mantine/core';
 import { useRouter } from 'next/navigation';
 import { type IButtonStyle } from '../../../../types/common/styles.types';

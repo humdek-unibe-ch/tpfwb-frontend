@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * a real backend (canonical Testing Rules 11 + 30). `apiEnvelope` mirrors the
  * backend `ApiResponseFormatter` shape so handler responses match production.
  */
-import { http, HttpResponse, type HttpHandler } from 'msw';
+import { http, HttpResponse, type HttpHandler } from 'msw/http';
 
 export interface IApiEnvelopeOverrides {
     status?: number;
@@ -54,4 +54,19 @@ export const defaultHandlers: HttpHandler[] = [
         const context = new URL(request.url).searchParams.get('context') ?? 'global';
         return HttpResponse.json(apiEnvelope({ context, data_variables: {} }));
     }),
+    // Public pages and admin rows read the language list. Specs that need more
+    // languages override this handler.
+    http.get('*/api/languages', () =>
+        HttpResponse.json(
+            apiEnvelope([
+                {
+                    id: 1,
+                    locale: 'en-GB',
+                    language: 'English (GB)',
+                    csvSeparator: ',',
+                    isDefault: true,
+                },
+            ]),
+        ),
+    ),
 ];

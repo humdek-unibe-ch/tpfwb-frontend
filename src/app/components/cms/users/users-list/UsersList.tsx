@@ -5,13 +5,8 @@ SPDX-License-Identifier: MPL-2.0
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import {
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
-  type SortingState,
-  type OnChangeFn,
-} from '@tanstack/react-table';
+import { type SortingState, type OnChangeFn } from '@tanstack/react-table';
+import { useAdminTable, type AdminColumnDef } from '../../shared/admin-table/adminTable';
 import {
   Card,
   Checkbox,
@@ -314,7 +309,7 @@ export function UsersList({
   const menuItemBelowDivider = permissions.canUpdate === true || permissions.canDelete === true;
 
   // Define table columns
-  const columns = useMemo<ColumnDef<IUserBasic>[]>(
+  const columns = useMemo<AdminColumnDef<IUserBasic>[]>(
     () => [
       ...(canSelectUsers ? [{
         id: "select",
@@ -335,7 +330,7 @@ export function UsersList({
           />
         ),
         enableSorting: false,
-      } satisfies ColumnDef<IUserBasic>] : []),
+      } satisfies AdminColumnDef<IUserBasic>] : []),
       {
         accessorKey: "id",
         meta: { label: 'ID', width: 70 },
@@ -682,11 +677,9 @@ export function UsersList({
   // Initialize table
   const statusTiles = useStatusTilesOpen('users');
   const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility('users', ['user_name', 'code', 'user_type', 'user_activity']);
-  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable returns non-memoizable functions by design; React Compiler intentionally skips memoizing here
-  const table = useReactTable({
+  const table = useAdminTable({
     data: usersData?.users || [],
     columns,
-    getCoreRowModel: getCoreRowModel(),
     manualSorting: true,
     manualPagination: true,
     state: {

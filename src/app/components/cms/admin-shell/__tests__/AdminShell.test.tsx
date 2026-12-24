@@ -5,6 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../../../test-utils/renderWithProviders';
+import { setJsdomScreenSize } from '../../../../../test-utils/jsdom-viewport';
 
 /**
  * Higher-risk subject (Slice 6): the AdminShell gate. It must render the admin
@@ -40,6 +41,20 @@ vi.mock('../../../shared/common/debug', () => ({
 }));
 
 import { AdminShell } from '../AdminShell';
+
+function stubMinWidthMatches(matches: boolean): () => void {
+    const native = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) => {
+        const list = native(query);
+        if (query.includes('min-width')) {
+            Object.defineProperty(list, 'matches', { configurable: true, get: () => matches });
+        }
+        return list;
+    };
+    return () => {
+        window.matchMedia = native;
+    };
+}
 
 describe('AdminShell gate', () => {
     beforeEach(() => {
@@ -86,7 +101,7 @@ describe('AdminShell gate', () => {
         );
 
         const fullHeightMain = screen.getByText('admin-content').closest('main');
-        expect(fullHeightMain).toHaveStyle({ height: '100dvh' });
+        expect(fullHeightMain?.style.height).toBe('100dvh');
         expect(fullHeightMain?.className).not.toContain('max-h-screen');
 
         unmount();
@@ -120,8 +135,7 @@ describe('AdminShell gate', () => {
 
     it('shows the navbar as a narrow rail when the sidebar is collapsed on a wide screen', () => {
         sidebarState.collapsed = true;
-        const narrowMatchMedia = window.matchMedia;
-        window.matchMedia = (query: string) => ({ ...narrowMatchMedia(query), matches: true });
+        const restore = stubMinWidthMatches(true);
 
         try {
             renderWithProviders(
@@ -135,20 +149,27 @@ describe('AdminShell gate', () => {
             expect(navbar.closest('nav')).toBeVisible();
             expect(navbar.closest('nav')).not.toHaveAttribute('inert');
         } finally {
-            window.matchMedia = narrowMatchMedia;
+            restore();
         }
     });
 
     it('keeps the full navbar on a narrow screen even when the sidebar is collapsed', () => {
         sidebarState.collapsed = true;
+        const restoreViewport = setJsdomScreenSize(375);
+        const restore = stubMinWidthMatches(false);
 
-        renderWithProviders(
-            <AdminShell>
-                <div>admin-content</div>
-            </AdminShell>,
-        );
+        try {
+            renderWithProviders(
+                <AdminShell>
+                    <div>admin-content</div>
+                </AdminShell>,
+            );
 
-        expect(screen.getByTestId('admin-navbar')).toHaveAttribute('data-collapsed', 'false');
+            expect(screen.getByTestId('admin-navbar')).toHaveAttribute('data-collapsed', 'false');
+        } finally {
+            restore();
+            restoreViewport();
+        }
     });
 
     it('toggles the sidebar with Ctrl+B', () => {
@@ -164,6 +185,8 @@ describe('AdminShell gate', () => {
     });
 
     it('keeps the closed narrow sidebar out of keyboard navigation', () => {
+        const restoreViewport = setJsdomScreenSize(375);
+        const restore = stubMinWidthMatches(false);
         const { rerender } = renderWithProviders(
             <AdminShell>
                 <div>admin-content</div>
@@ -186,5 +209,7 @@ describe('AdminShell gate', () => {
 
         expect(screen.getByRole('button', { name: 'Open navigation' })).toHaveAttribute('aria-expanded', 'false');
         expect(navbar).toHaveAttribute('inert');
+        restore();
+        restoreViewport();
     });
 });

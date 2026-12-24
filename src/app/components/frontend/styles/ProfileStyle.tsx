@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import React, { useState, Fragment } from 'react';
+import { type default as React, useState, Fragment } from 'react';
 import {
     Paper,
     Title,

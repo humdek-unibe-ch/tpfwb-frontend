@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import React, { type ReactNode } from 'react';
+import { type default as React, type ReactNode } from 'react';
 import { Text } from '@mantine/core';
 import { formatTime } from '../../../../hooks/useTwoFactorAuth';
 import { useSystemText } from '../../../../hooks/useSystemText';

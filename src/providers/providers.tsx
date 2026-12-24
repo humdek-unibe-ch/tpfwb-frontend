@@ -33,8 +33,6 @@ import { MantineProvider ,type  MantineColorScheme } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { Refine } from '@refinedev/core';
 import appRouter from '@refinedev/nextjs-router';
-import dataProvider from '@refinedev/simple-rest';
-import { API_CONFIG } from '../config/api.config';
 import { QueryClientProvider, HydrationBoundary, type DehydratedState ,type  QueryClient } from '@tanstack/react-query';
 
 import { useAppNavigation } from '../hooks/useAppNavigation';
@@ -102,7 +100,6 @@ function RefineWrapper({
     return (
         <Refine
             routerProvider={appRouter}
-            dataProvider={dataProvider(API_CONFIG.BASE_URL)}
             authProvider={authProvider}
             resources={resources}
             options={{

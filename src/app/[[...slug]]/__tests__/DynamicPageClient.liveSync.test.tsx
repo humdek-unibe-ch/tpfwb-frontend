@@ -195,11 +195,11 @@ describe('DynamicPageClient under live sync', () => {
         page.state.content = { ...payload([1]), can_edit: true };
         const { rerender } = mount();
 
-        const link = screen.getByRole('link', { name: 'Edit this page in Admin' });
+        const link = screen.getByRole('link', { name: 'Edit page' });
         expect(link).toHaveAttribute('href', '/admin/pages/survey');
 
         page.state.isPlaceholderData = true;
         rerender(<DynamicPageClient keyword="survey" initialPageId={12} path="/survey" />);
-        expect(screen.queryByRole('link', { name: 'Edit this page in Admin' })).toBeNull();
+        expect(screen.queryByRole('link', { name: 'Edit page' })).toBeNull();
     });
 });

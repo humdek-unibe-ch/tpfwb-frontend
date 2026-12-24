@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import { type default as React, useMemo, useState } from 'react';
 import { Select, Group, Text, Box, type ComboboxItem, type ComboboxLikeRenderOptionInput } from '@mantine/core';
 import * as TablerIcons from '@tabler/icons-react';
 import type { IFieldConfig } from '../../../../types/requests/admin/fields.types';

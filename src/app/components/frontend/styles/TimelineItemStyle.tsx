@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import React from 'react';
+import type React from 'react';
 import { Text } from '@mantine/core';
 import BasicStyle from './BasicStyle';
 import { type ITimelineItemStyle, type TStyle } from '../../../../types/common/styles.types';

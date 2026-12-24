@@ -5,11 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 "use client";
 
 import { useMemo } from 'react';
-import {
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
-} from '@tanstack/react-table';
+import { useAdminTable, type AdminColumnDef } from '../../shared/admin-table/adminTable';
 import {
   Text,
   Badge,
@@ -85,7 +81,7 @@ export function AuditLogsTable({
     }
   };
 
-  const columns = useMemo<ColumnDef<IAuditLogDetails>[]>(
+  const columns = useMemo<AdminColumnDef<IAuditLogDetails>[]>(
     () => [
       {
         accessorKey: 'createdAt',
@@ -219,11 +215,9 @@ export function AuditLogsTable({
     'audit-logs',
     ['resourceId', 'crudPermission', 'httpMethod', 'ipAddress'],
   );
-  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable returns non-memoizable functions by design; React Compiler intentionally skips memoizing here
-  const table = useReactTable({
+  const table = useAdminTable({
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
     enableSorting: false, // Sorting is server-side driven by the parent; the table renders rows as received.
     state: { columnVisibility },
     onColumnVisibilityChange,

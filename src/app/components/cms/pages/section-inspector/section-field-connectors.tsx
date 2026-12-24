@@ -23,7 +23,7 @@ import { isFormListEditorField } from '../../shared/field-components/form-list/F
 const STRUCTURE_HELP = 'The texts of its items (labels) are edited in the editing language beside the items; the JSON holds no texts.';
 import { LocaleTabBadges, type ILocaleTabLanguage } from '../../shared/locale-tabs/LocaleTabBadges';
 import { useSectionFormStore } from '../../../../store/sectionFormStore';
-import { type ISectionField, type ISectionDataTableInfo } from '../../../../../types/responses/admin/admin.types';
+import { type ISectionField } from '../../../../../types/responses/admin/admin.types';
 
 interface ISectionLanguage {
     id: number;
@@ -151,7 +151,6 @@ interface ISectionPropertyFieldProps {
     className?: string;
     sectionId?: number | null;
     styleName?: string;
-    ownedDataTable?: ISectionDataTableInfo;
     /** Refused-save message for this field (e.g. Allow add on a foreign-table list). */
     error?: string;
 }
@@ -167,7 +166,6 @@ export const SectionPropertyField = React.memo(function SectionPropertyField({
     className,
     sectionId,
     styleName,
-    ownedDataTable,
     error,
 }: ISectionPropertyFieldProps) {
     // Granular selector - subscribes only to this specific property's value
@@ -207,7 +205,7 @@ export const SectionPropertyField = React.memo(function SectionPropertyField({
         config,
         translations: field.translations
     };
-    const hasOwnTextEditor = field.name === 'data_config' || field.type === 'fields-map' || isFormListEditorField(styleName, field.name);
+    const hasOwnTextEditor = field.name === 'data_config' || isFormListEditorField(styleName, field.name);
 
     return (
         <Stack gap={4}>
@@ -220,7 +218,6 @@ export const SectionPropertyField = React.memo(function SectionPropertyField({
                 dataVariables={dataVariables}
                 sectionId={sectionId}
                 styleName={styleName}
-                ownedDataTable={ownedDataTable}
             />
             {isStructure && !hasOwnTextEditor ? (
                 <StructureTextsPanel fieldName={field.name} raw={String(value)} declarations={textKeys} />

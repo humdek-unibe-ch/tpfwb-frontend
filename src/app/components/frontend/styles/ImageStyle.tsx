@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import React, { useCallback, useState } from 'react';
+import { type default as React, useCallback, useState } from 'react';
 import { Image } from '@mantine/core';
 import { type IImageStyle } from '../../../../types/common/styles.types';
 import { getAssetUrl } from '../../../../utils/asset-url.utils';

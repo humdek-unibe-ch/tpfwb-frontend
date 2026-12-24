@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import React from 'react';
+import type React from 'react';
 import { ActionIcon } from '@mantine/core';
 import { useRouter } from 'next/navigation';
 import { type IActionIconStyle } from '../../../../../types/common/styles.types';

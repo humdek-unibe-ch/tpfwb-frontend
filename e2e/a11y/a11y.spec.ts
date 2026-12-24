@@ -11,8 +11,8 @@ SPDX-License-Identifier: MPL-2.0
  *   3. the admin page editor (auth required),
  *   4. the plugin manager admin page (auth required).
  *
- * Each check audits the page's `main` content landmark and fails only on
- * `serious`/`critical` WCAG A/AA violations (see `expectNoSeriousA11yViolations`).
+ * Public pages are checked whole; admin pages still audit `main`. The check
+ * fails on `serious`/`critical` WCAG A/AA violations, contrast included.
  * The harness (`scripts/e2e-stack.mjs`) exports the seeded QA + admin personas,
  * so all four surfaces run with no skips; the `isQaConfigured` /
  * `isAdminConfigured` guards only skip when the suite is run by hand against a
@@ -22,14 +22,14 @@ import { test } from '@playwright/test';
 import { qaEnv, isQaConfigured } from '../utils/env';
 import { adminCreds, isAdminConfigured, a11yTargets } from '../utils/targets';
 import { loginAs } from '../utils/loginAs';
-import { expectNoSeriousA11yViolations } from '../utils/a11y';
+import { expectNoSeriousA11yViolations, expectNoSeriousA11yViolationsWhole } from '../utils/a11y';
 
 test.describe('a11y: core public + admin surfaces have no serious/critical violations', () => {
     test.skip(!isQaConfigured(), 'Set the QA_* env (and run a QA stack) to execute the accessibility suite.');
 
     test('login page is accessible', async ({ page }) => {
         await page.goto(a11yTargets().loginPath);
-        await expectNoSeriousA11yViolations(page, 'login page');
+        await expectNoSeriousA11yViolationsWhole(page, 'login page');
     });
 
     test('QA form page is accessible', async ({ page }) => {
@@ -39,7 +39,7 @@ test.describe('a11y: core public + admin surfaces have no serious/critical viola
         const qa = qaEnv();
         await loginAs(page, qa.email, qa.password, qa.loginKeyword);
         await page.goto(`/${qa.formPageKeyword}`);
-        await expectNoSeriousA11yViolations(page, 'QA form page');
+        await expectNoSeriousA11yViolationsWhole(page, 'QA form page');
     });
 
     test('admin page editor is accessible', async ({ page }) => {

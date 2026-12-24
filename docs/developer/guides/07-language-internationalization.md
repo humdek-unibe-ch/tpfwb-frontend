@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-10.
+Last verified: 2026-12-23 (structured-property texts no longer name fields-map headers).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Language Architecture
@@ -109,7 +109,7 @@ propertyFields.forEach(field => {
 
 ### Texts of the items of a structured property
 
-Column headers, control and choice labels, quick-action buttons and questions, slider marks and fields-map headers
+Column headers, control and choice labels, quick-action buttons and questions, and slider marks
 are texts of their item, not members of the property's JSON. The inspector edits them through
 `StructureTextInput` (`src/app/components/cms/shared/text-entry/`) in the same editing language, and the save sends
 them as `itemTexts[{ fieldId, itemId, childId?, part?, languageId, value }]` (`buildStructureItemTextEntries` in

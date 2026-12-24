@@ -128,7 +128,7 @@ async function systemTextHashes(adminPage: Page, keys: readonly string[], langua
  * language chooses it, and does not rely on what an earlier run left on `qa.user`.
  */
 async function chooseLanguage(page: Page, prefix: 'DE' | 'EN'): Promise<void> {
-    await page.getByRole('button', { name: /^(Select language \(current: |Sprache wählen \(aktuell: )/ }).first().click();
+    await page.getByRole('button', { name: /^[A-Z]{2} (Select language \(current: |Sprache wählen \(aktuell: )/ }).first().click();
     await page.getByRole('menuitem', { name: new RegExp(`^${prefix}`) }).first().click();
     await waitUntilSettled(page);
 }
@@ -273,7 +273,8 @@ test.describe('golden: entry lists (web)', () => {
         await expect(confirmDialog).toContainText('Mark this entry done?');
         await confirmDialog.getByRole('button', { name: 'Mark done', exact: true }).click();
         await expect(confirmDialog).toBeHidden();
-        await expect(row).toContainText('done');
+        // The label of the option (D339), not its code: the row's own button says "Mark done".
+        await expect(row).toContainText('Done');
         await expect(list.getByRole('button', { name: `Mark done ${title}` })).toHaveCount(0);
 
         // History: the three versions are there; compare two; restore the first.

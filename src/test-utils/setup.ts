@@ -37,18 +37,48 @@ if (typeof globalThis.localStorage === 'undefined' || typeof globalThis.localSto
 }
 
 // --- jsdom polyfills Mantine relies on -------------------------------------
-if (typeof window !== 'undefined' && !window.matchMedia) {
-    window.matchMedia = (query: string): MediaQueryList =>
-        ({
-            matches: false,
-            media: query,
-            onchange: null,
-            addListener: () => {},
-            removeListener: () => {},
-            addEventListener: () => {},
-            removeEventListener: () => {},
-            dispatchEvent: () => false,
-        }) as MediaQueryList;
+if (typeof window !== 'undefined') {
+    const nativeMatchMedia = window.matchMedia?.bind(window);
+    window.matchMedia = (query: string): MediaQueryList => {
+        const list = nativeMatchMedia
+            ? nativeMatchMedia(query)
+            : ({
+                matches: false,
+                media: query,
+                onchange: null,
+            } as MediaQueryList);
+        if (typeof list.addEventListener !== 'function') {
+            list.addEventListener = () => {};
+            list.removeEventListener = () => {};
+        }
+        if (typeof list.addListener !== 'function') {
+            list.addListener = () => {};
+            list.removeListener = () => {};
+        }
+        if (typeof list.dispatchEvent !== 'function') {
+            list.dispatchEvent = () => false;
+        }
+        return list;
+    };
+
+    if (!HTMLElement.prototype.scrollIntoView) {
+        HTMLElement.prototype.scrollIntoView = () => {};
+    }
+
+    // jsdom 31 clips overflow and can give a 0-size box, which drops the text of
+    // a Mantine option from its accessible name.
+    if (typeof document !== 'undefined' && !document.getElementById('tpfwb-jsdom-a11y')) {
+        const style = document.createElement('style');
+        style.id = 'tpfwb-jsdom-a11y';
+        style.textContent = `
+            [data-scrollarea-viewport] {
+                overflow: visible !important;
+                max-height: none !important;
+                height: auto !important;
+            }
+        `;
+        document.head.appendChild(style);
+    }
 }
 
 class ResizeObserverStub {
@@ -71,6 +101,6 @@ if (typeof document !== 'undefined' && !document.fonts) {
 }
 
 // --- MSW: enforce "no real outbound" (canonical Testing Rule 30) -----------
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());

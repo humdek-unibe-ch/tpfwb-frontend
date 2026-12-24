@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Fixed: "New subfolder" and "Rename" in the assets list leave the cursor in the name field; the closing menu took it away
+- Fixed: an audio section plays an uploaded file; it asked for the file at an address the website does not serve
+- Fixed: the text of the `code` style is black or white, whichever can be read on its colour; `next dev` no longer edits `AGENTS.md`; the `e2e-golden` job may take 60 minutes (F816)
+- Fixed: the account button has a name on a phone; light buttons, badges and alerts have enough contrast (D377)
+- `e2e-a11y` runs the accessibility check on pull requests that touch the public site
+- `package-audit` fails a pull request on a high or critical hole in a shipped package; updates arrive as one pull request a week (D373)
+- Public pages can be zoomed; a skip link is the first Tab stop; focus moves to the main content after a page change; videos can carry captions and a transcript; publishing names images without alternative text; axe checks every public web style and contrast (F423, D376, D377)
+- Live updates subscribe with `match` (Mercure 1.0); the e2e workflows run hub 1.1.9 (D375)
+- Raised the web packages, tools and GitHub Actions; Playwright CI jobs run on `ubuntu-latest` with Redis 8; Refine no longer uses a data provider (`@refinedev/simple-rest` is gone)
 - F52: the cache screen searches all users
 - F789: Needs attention links to a person only for staff who may open users
 - Changed: a second save of a one-record form shows `409 record_exists` and keeps the typed values; after a password change the site signs out and opens the sign-in page

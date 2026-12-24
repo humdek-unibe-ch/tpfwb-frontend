@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import type { INavigationMenu, INavigationPayload } from '@tpfwb/shared';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
+import { setJsdomScreenSize } from '../../../../../../test-utils/jsdom-viewport';
 import { WebsiteHeaderLayout } from '../WebsiteHeaderLayout';
 
 const mockGet = vi.fn().mockResolvedValue({
@@ -107,10 +108,15 @@ describe('WebsiteHeaderLayout search mounting', () => {
 
     it('mounts exactly one search control on a mobile viewport', () => {
         mockIsCompact.value = true;
-        renderHeader(simpleMenu);
+        const restoreViewport = setJsdomScreenSize(375);
+        try {
+            renderHeader(simpleMenu);
 
-        // The compact surface renders the icon trigger, not an inline input.
-        expect(screen.queryAllByPlaceholderText('Search')).toHaveLength(0);
-        expect(screen.getAllByRole('button', { name: 'Search' })).toHaveLength(1);
+            // The compact surface renders the icon trigger, not an inline input.
+            expect(screen.queryAllByPlaceholderText('Search')).toHaveLength(0);
+            expect(screen.getAllByRole('button', { name: 'Search' })).toHaveLength(1);
+        } finally {
+            restoreViewport();
+        }
     });
 });

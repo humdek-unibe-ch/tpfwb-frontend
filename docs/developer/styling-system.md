@@ -7,8 +7,21 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-06-03.
+Last verified: 2026-12-24 (contrast of dimmed text, placeholders, links and the primary shade, D377).
 Source of truth: Runtime code, configuration, and tests in this repository.
+
+## Contrast (D377)
+
+Filled controls use `primaryShade: { light: 8, dark: 8 }` in `theme.ts`. Dimmed text, placeholders and links are set in `src/globals.css`:
+
+| Scheme | `--mantine-color-dimmed` | `--mantine-color-placeholder` | `--mantine-color-anchor` |
+| --- | --- | --- | --- |
+| light | `gray-7` | `gray-7` | `blue-8` |
+| dark | `gray-5` | `gray-5` | `blue-4` |
+
+In the light scheme the text of the `light` variant (`--mantine-color-<colour>-light-color`: buttons, badges, alerts) is shade 9 mixed with 5 to 30 % black, so it has at least 4.5:1 on its tint and on the hover tint. Gray, pink and grape reach it without the mix.
+
+Notification descriptions use `--mantine-color-dimmed`. Switch track labels use `--mantine-color-text`. A colour an author chose on a section is left as the author set it.
 
 ## CSS Architecture Overview
 
@@ -116,44 +129,7 @@ export const getFieldContent = (style: any, fieldName: string): string => {
 
 ### Safelist Configuration
 
-#### Static Classes (`src/utils/css-safelist.ts`)
-```typescript
-export const CSS_SAFELIST = {
-    layout: ['container', 'mx-auto', 'px-4', 'py-8', ...],
-    typography: ['text-sm', 'text-lg', 'font-bold', 'text-center', ...],
-    spacing: ['m-0', 'm-1', 'm-2', 'p-0', 'p-1', 'p-2', ...],
-    backgrounds: ['bg-white', 'bg-gray-100', 'bg-blue-500', ...],
-    borders: ['border', 'border-2', 'rounded-lg', 'rounded-full', ...],
-    // ... 15+ categories with 1000+ classes
-};
-```
-
-#### Dynamic Patterns (`tailwind.config.ts`)
-```typescript
-safelist: [
-    ...ALL_CSS_CLASSES, // All static classes
-
-    // Color system - ALL variants with states
-    {
-        pattern: /^(bg|text|border)-(slate|gray|red|blue|green|purple|...)-(50|100|200|300|400|500|600|700|800|900|950)$/,
-        variants: ['hover', 'focus', 'active', 'dark', 'dark:hover'],
-    },
-
-    // Spacing system - Complete responsive spacing
-    {
-        pattern: /^(p|m|px|py|pl|pr|pt|pb|mx|my|ml|mr|mt|mb)-(0|0\.5|1|1\.5|2|2\.5|3|3\.5|4|5|6|7|8|9|10|11|12|14|16|20|24|28|32|36|40|44|48|52|56|60|64|72|80|96)$/,
-        variants: ['sm', 'md', 'lg', 'xl', '2xl'],
-    },
-
-    // Grid system - Complete grid support
-    {
-        pattern: /^grid-cols-(1|2|3|4|5|6|7|8|9|10|11|12|none)$/,
-        variants: ['sm', 'md', 'lg', 'xl', '2xl'],
-    },
-
-    // ... 10+ more comprehensive patterns
-];
-```
+Tailwind v4 compiles CMS classes from `@source` in `src/globals.css`: `src/config/cms-tailwind-classes.json` (the backend dropdown catalogue) and `examples/**/*.json`.
 
 ## Theme System
 

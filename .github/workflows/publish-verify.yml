@@ -16,11 +16,11 @@
 #          prove the server boots (env wiring, runtime-only imports, BFF route
 #          crashes only surface at `next start`), so this is the core extra.
 #       2. Git tag <-> package.json version consistency.
-#       3. Supply-chain audit + host-singleton duplication.
+#       3. Host-singleton duplication (holes in packages: package-audit.yml).
 #
 # BLOCKING (must pass to go green): npm ci, license headers, tsc, ESLint,
 #   Vitest, next build, runtime smoke test.
-# ADVISORY (reported, do NOT fail the run yet): knip dead-code, npm audit,
+# ADVISORY (reported, do NOT fail the run yet): knip dead-code,
 #   host-singleton check, version/tag consistency. Each advisory step is marked
 #   `continue-on-error: true`. To promote one to a hard gate, delete its
 #   `continue-on-error: true` line.
@@ -55,10 +55,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node 26
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
           cache: npm
@@ -103,7 +103,7 @@ jobs:
           echo "Resolved tpfwb-backend ref: ${REF} (build ref: ${BRANCH})"
 
       - name: Checkout backend route table (for the route contract test)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: humdek-unibe-ch/tpfwb-backend
           ref: ${{ steps.backend-ref.outputs.ref }}
@@ -121,11 +121,6 @@ jobs:
       - name: Dead-code (knip)
         continue-on-error: true
         run: npm run dead
-
-      # --- ADVISORY: supply-chain audit (production deps) ------------------
-      - name: npm audit (high+)
-        continue-on-error: true
-        run: npm audit --omit=dev --audit-level=high
 
       # --- ADVISORY: host singleton tree is not duplicated -----------------
       # The plugin host must resolve exactly one copy of each shared singleton,

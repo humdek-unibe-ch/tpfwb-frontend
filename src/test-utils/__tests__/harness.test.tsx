@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { describe, it, expect } from 'vitest';
 import { screen } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { renderWithProviders } from '../renderWithProviders';
 import { server } from '../msw/server';
 import { apiEnvelope } from '../msw/createHandlers';

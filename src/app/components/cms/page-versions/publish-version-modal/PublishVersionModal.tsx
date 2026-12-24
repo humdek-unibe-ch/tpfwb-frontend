@@ -8,6 +8,7 @@ import { Modal, Stack, TextInput, Textarea, Button, Group, Text, Alert, List, Lo
 import { useForm } from '@mantine/form';
 import { IconDeviceFloppy, IconAlertTriangle } from '@tabler/icons-react';
 import type { ISectionPage } from '../../../../../types/responses/admin/section-utility.types';
+import type { IMissingAltEntry } from '../../../../../types/responses/admin/page-version.types';
 
 interface IPublishVersionModalProps {
     opened: boolean;
@@ -16,6 +17,7 @@ interface IPublishVersionModalProps {
     isLoading?: boolean;
     affectedPublishedPages?: ISectionPage[];
     isCheckingAffectedPages?: boolean;
+    missingAlt?: IMissingAltEntry[];
 }
 
 interface IPublishFormValues {
@@ -23,7 +25,9 @@ interface IPublishFormValues {
     description: string;
 }
 
-export function PublishVersionModal({ opened, onClose, onPublish, isLoading, affectedPublishedPages, isCheckingAffectedPages }: IPublishVersionModalProps) {
+export function PublishVersionModal({ opened, onClose, onPublish, isLoading, affectedPublishedPages, isCheckingAffectedPages, missingAlt }: IPublishVersionModalProps) {
+    const missingAltShown = missingAlt?.slice(0, 10) ?? [];
+    const missingAltMore = (missingAlt?.length ?? 0) - missingAltShown.length;
     const form = useForm<IPublishFormValues>({
         initialValues: {
             versionName: '',
@@ -65,6 +69,30 @@ export function PublishVersionModal({ opened, onClose, onPublish, isLoading, aff
                             <Loader size="xs" />
                             <Text size="sm" c="dimmed">Checking for affected pages...</Text>
                         </Group>
+                    )}
+
+                    {missingAlt && missingAlt.length > 0 && (
+                        <Alert
+                            color="yellow"
+                            title="Images without a description"
+                            icon={<IconAlertTriangle size={16} />}
+                        >
+                            <Stack gap="xs">
+                                <Text size="sm">
+                                    People who cannot see the images get no information. Add an alternative text, or publish as it is when the image is only decoration.
+                                </Text>
+                                <List size="sm" withPadding>
+                                    {missingAltShown.map((entry) => (
+                                        <List.Item key={entry.section_id}>
+                                            {entry.section_name}
+                                        </List.Item>
+                                    ))}
+                                </List>
+                                {missingAltMore > 0 && (
+                                    <Text size="sm">{`and ${missingAltMore} more`}</Text>
+                                )}
+                            </Stack>
+                        </Alert>
                     )}
 
                     {!isCheckingAffectedPages && affectedPublishedPages && affectedPublishedPages.length > 0 && (

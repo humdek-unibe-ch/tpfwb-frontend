@@ -2,10 +2,11 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import React, { useState } from 'react';
+import { type default as React, useState } from 'react';
 import { Indicator, Popover, Text, ScrollArea, Badge, Group, Box, useComputedColorScheme, ActionIcon, TextInput, Stack, Alert } from '@mantine/core';
 import { IconBug, IconSearch, IconX, IconChevronsDown, IconChevronsUp, IconAlertTriangle } from '@tabler/icons-react';
-import { JsonEditor, githubLightTheme, githubDarkTheme } from 'json-edit-react';
+import { JsonViewer } from 'json-edit-react';
+import { githubLightTheme, githubDarkTheme } from '@json-edit-react/themes';
 import type { TStyle } from '../../../../../../types/common/styles.types';
 import styles from './DebugWrapper.module.css';
 
@@ -221,14 +222,14 @@ const DebugWrapper: React.FC<IDebugWrapperProps> = ({ children, style }) => {
                                     p="xs"
                                     className={`${styles.jsonEditor} ${styles.smallFont}`}
                                 >
-                                    <JsonEditor
+                                    <JsonViewer
                                         key={computedColorScheme}
                                         data={style}
                                         theme={computedColorScheme === 'dark' ? githubDarkTheme : githubLightTheme}
                                         collapse={isExpanded ? false : 1}
-                                        enableClipboard={true}
+                                        showClipboardButton={true}
                                         showErrorMessages={false}
-                                        viewOnly={true}
+                                        showCollectionCount={true}
                                         searchText={searchText}
                                         searchFilter="all"
                                         searchDebounceTime={150}

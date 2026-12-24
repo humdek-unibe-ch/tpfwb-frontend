@@ -5,17 +5,18 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { flexRender, type RowData } from '@tanstack/react-table';
 import { Box, Button, Checkbox, Group, Pagination, Popover, Skeleton, Stack, Table, TableTbody, TableTd, TableTh, TableThead, TableTr, Text } from '@mantine/core';
 import { IconColumns } from '@tabler/icons-react';
-import { flexRender, type Row, type Table as TTable } from '@tanstack/react-table';
+import { type AdminRow, type AdminTable } from './adminTable';
 import './columnMeta';
 import { AdminTableFooter } from './AdminTableFooter';
 import { AdminTableSkeletonRows } from './AdminTableSkeletonRows';
 import { ariaSort } from './SortHeader';
 import classes from './AdminTable.module.css';
 
-interface IAdminDataTableProps<TData> {
-  table: TTable<TData>;
+interface IAdminDataTableProps<TData extends RowData> {
+  table: AdminTable<TData>;
   /** Plural noun for the count, e.g. "users". */
   itemLabel: string;
   /** No data yet: placeholder rows instead of rows. */
@@ -29,7 +30,7 @@ interface IAdminDataTableProps<TData> {
   aboveTable?: ReactNode;
   rowStyle?: (row: TData) => CSSProperties | undefined;
   /** A full-width row under a row, e.g. its details when expanded. */
-  renderSubRow?: (row: Row<TData>) => ReactNode;
+  renderSubRow?: (row: AdminRow<TData>) => ReactNode;
 }
 
 /**
@@ -39,7 +40,7 @@ interface IAdminDataTableProps<TData> {
  * sideways, placeholder rows on the first load and the empty state. The screen keeps its own columns, data and
  * filters; columns name themselves for the menu with `meta.label` and mark the identifying one with `meta.pinned`.
  */
-export function AdminDataTable<TData>({
+export function AdminDataTable<TData extends RowData>({
   table,
   itemLabel,
   isFirstLoad,

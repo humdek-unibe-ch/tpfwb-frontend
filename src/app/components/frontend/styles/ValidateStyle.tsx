@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 'use client';
-import React, { useState, useCallback, useRef } from 'react';
+import { type default as React, useState, useCallback, useRef } from 'react';
 import { Box, Card, Title, TextInput, Button, Group, Alert, Text, LoadingOverlay } from '@mantine/core';
 import { IconCheck, IconX } from '@tabler/icons-react';
 import { ROUTES } from '../../../../config/routes.config';

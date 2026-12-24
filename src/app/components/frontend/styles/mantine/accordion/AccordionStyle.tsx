@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import React from 'react';
+import type React from 'react';
 import { Accordion } from '@mantine/core';
 import BasicStyle from '../../BasicStyle';
 import { type IAccordionStyle } from '../../../../../../types/common/styles.types';

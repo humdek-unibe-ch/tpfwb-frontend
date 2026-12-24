@@ -32,7 +32,7 @@ describe('AdminEditCornerButton', () => {
     it('renders a labelled link into the admin editor of the current page', () => {
         renderWithProviders(<AdminEditCornerButton page={{ keyword: 'qa_pra4', can_edit: true }} />);
 
-        const link = screen.getByRole('link', { name: 'Edit this page in Admin' });
+        const link = screen.getByRole('link', { name: 'Edit page' });
         expect(link).toHaveAttribute('href', '/admin/pages/qa_pra4');
         // The visible label is what makes the shortcut self-explanatory.
         expect(link).toHaveTextContent('Edit page');
@@ -41,24 +41,26 @@ describe('AdminEditCornerButton', () => {
     it('sits in the bottom-right, clear of the site header', () => {
         renderWithProviders(<AdminEditCornerButton page={{ keyword: 'qa_pra4', can_edit: true }} />);
 
-        const link = screen.getByRole('link', { name: 'Edit this page in Admin' });
-        expect(link).toHaveStyle({ position: 'fixed', bottom: '3vh', right: '16px' });
+        const link = screen.getByRole('link', { name: 'Edit page' });
+        expect(link.style.position).toBe('fixed');
+        expect(link.style.bottom).toBe('3vh');
+        expect(link.style.right).toBe('16px');
     });
 
     it('draws nothing without the right', () => {
         const { rerender } = renderWithProviders(
             <AdminEditCornerButton page={{ keyword: 'qa_pra4', can_edit: false }} />,
         );
-        expect(screen.queryByRole('link', { name: 'Edit this page in Admin' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Edit page' })).not.toBeInTheDocument();
 
         rerender(<AdminEditCornerButton page={null} />);
-        expect(screen.queryByRole('link', { name: 'Edit this page in Admin' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Edit page' })).not.toBeInTheDocument();
 
         rerender(<AdminEditCornerButton page={{ keyword: 'qa_pra4', can_edit: true, should_fallback: false }} />);
-        expect(screen.queryByRole('link', { name: 'Edit this page in Admin' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Edit page' })).not.toBeInTheDocument();
 
         auth.hasAdminAccess = false;
         rerender(<AdminEditCornerButton page={{ keyword: 'qa_pra4', can_edit: true }} />);
-        expect(screen.queryByRole('link', { name: 'Edit this page in Admin' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Edit page' })).not.toBeInTheDocument();
     });
 });

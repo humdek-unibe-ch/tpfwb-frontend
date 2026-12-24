@@ -11,10 +11,13 @@ import DebugWrapper from '../DebugWrapper';
 const jsonEditorSpy = vi.fn();
 
 vi.mock('json-edit-react', () => ({
-    JsonEditor: (props: { theme: { displayName: string } }) => {
+    JsonViewer: (props: { theme: { displayName: string } }) => {
         jsonEditorSpy(props);
         return <div data-testid="json-editor" data-theme={props.theme.displayName} />;
     },
+}));
+
+vi.mock('@json-edit-react/themes', () => ({
     githubDarkTheme: { displayName: 'Github Dark', styles: {} },
     githubLightTheme: { displayName: 'Github Light', styles: {} },
 }));

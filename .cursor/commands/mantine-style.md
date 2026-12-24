@@ -326,7 +326,7 @@ This section documents every style defined in `styles.types` with their exact fi
 - Name Change: `profile_name_change_title?`, `profile_name_change_description?`, `profile_name_change_label?`, `profile_name_change_placeholder?`, `profile_name_change_button?`: IContentField<string>
 - Name Change Messages: `profile_name_change_success?`, `profile_name_change_error_required?`, `profile_name_change_error_invalid?`, `profile_name_change_error_general?`: IContentField<string>
 - Password Reset: `profile_password_reset_title?`, `profile_password_reset_description?`, `profile_password_reset_label_current?`, `profile_password_reset_label_new?`, `profile_password_reset_label_confirm?`, `profile_password_reset_placeholder_current?`, `profile_password_reset_placeholder_new?`, `profile_password_reset_placeholder_confirm?`, `profile_password_reset_button?`: IContentField<string>
-- Password Reset Messages: `profile_password_reset_success?`, `profile_password_reset_error_*?`: IContentField<string>
+- Password Reset Messages: `profile_password_reset_error_*?`: IContentField<string>
 - Account Deletion: `profile_delete_title?`, `profile_delete_description?`, `profile_delete_alert_text?`, `profile_delete_modal_warning?`, `profile_delete_label_email?`, `profile_delete_placeholder_email?`, `profile_delete_button?`: IContentField<string>
 - Account Deletion Messages: `profile_delete_success?`, `profile_delete_error_*?`: IContentField<string>
 - UI Config: `profile_gap?`, `profile_use_accordion?`, `profile_accordion_multiple?`, `profile_accordion_default_opened?`: IContentField<string>

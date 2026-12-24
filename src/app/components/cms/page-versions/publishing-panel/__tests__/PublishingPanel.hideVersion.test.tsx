@@ -9,7 +9,7 @@ import { renderWithProviders } from '../../../../../../test-utils/renderWithProv
 import type { IPageVersion } from '../../../../../../types/responses/admin/page-version.types';
 
 vi.mock('../../../../../../hooks/useUnpublishedChanges', () => ({
-    useUnpublishedChanges: () => ({ data: { has_unpublished_changes: false }, isLoading: false }),
+    useUnpublishedChanges: () => ({ data: { has_unpublished_changes: false, missing_alt: [] }, isLoading: false }),
 }));
 vi.mock('../../../../../../hooks/useSectionUtility', () => ({
     useSectionPages: () => ({ data: [], isLoading: false }),

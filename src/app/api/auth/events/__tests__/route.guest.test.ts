@@ -86,7 +86,7 @@ describe('GET /api/auth/events for a guest (P4-A5)', () => {
         expect((bootstrapInit.headers as Record<string, string>).Authorization).toBeUndefined();
 
         const [hubUrl, hubInit] = fetchMock.mock.calls[1];
-        expect(String(hubUrl)).toBe(`http://hub.test/.well-known/mercure?topic=${encodeURIComponent(PUBLIC_TOPIC)}`);
+        expect(String(hubUrl)).toBe(`http://hub.test/.well-known/mercure?match=${encodeURIComponent(PUBLIC_TOPIC)}`);
         expect((hubInit.headers as Record<string, string>).Authorization).toBe('Bearer subscriber-jwt');
     });
 
@@ -116,8 +116,14 @@ describe('GET /api/auth/events for a guest (P4-A5)', () => {
         const bootstrapInit = fetchMock.mock.calls[0][1];
         expect((bootstrapInit.headers as Record<string, string>).Authorization).toBe('Bearer session-jwt');
 
-        const topics = new URL(String(fetchMock.mock.calls[1][0])).searchParams.getAll('topic');
-        expect(topics).toEqual(['urn:imp:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', 'urn:sys:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', 'urn:sync:user:3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00', 'urn:sync:group:3', PUBLIC_TOPIC]);
+        expect(String(fetchMock.mock.calls[1][0])).toBe(
+            'http://hub.test/.well-known/mercure'
+            + '?match=urn%3Aimp%3A3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00'
+            + '&match=urn%3Asys%3A3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00'
+            + '&match=urn%3Async%3Auser%3A3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00'
+            + '&match=urn%3Async%3Agroup%3A3'
+            + '&match=urn%3Atpfwb%3Async%3Apublic',
+        );
     });
 
     it('answers 502 when the bootstrap names no topic at all', async () => {

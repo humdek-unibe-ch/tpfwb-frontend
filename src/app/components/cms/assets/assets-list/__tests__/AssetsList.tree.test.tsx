@@ -290,6 +290,20 @@ describe('AssetsList folder tree', () => {
             expect(toggle('Courses')).toHaveAttribute('aria-expanded', 'true');
         });
 
+        it.each([
+            ['New subfolder', 'Name of the new folder'],
+            ['Rename', 'Name of folder Team'],
+        ])('"%s" leaves the cursor in the name field after the menu has closed', async (item, field) => {
+            renderWithProviders(<AssetsList />, { theme: NO_MENU_TRANSITIONS });
+
+            await openMenu('Team');
+            await userEvent.click(menuItem(item));
+            // Mantine gives the focus back to the menu button 10 ms after the menu closes.
+            await new Promise((resolve) => setTimeout(resolve, 50));
+
+            expect(screen.getByRole('textbox', { name: field })).toHaveFocus();
+        });
+
         it('"Upload here" asks the page to open the upload form on that folder', async () => {
             const onUploadToFolder = vi.fn();
             renderWithProviders(<AssetsList onUploadToFolder={onUploadToFolder} />, { theme: NO_MENU_TRANSITIONS });

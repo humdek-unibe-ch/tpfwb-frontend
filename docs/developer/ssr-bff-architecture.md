@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-22 (security headers in `next.config.mjs`).
+Last verified: 2026-12-23 (Refine has no data provider; `@refinedev/simple-rest` is gone).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 This document explains **why** the TPF Workbench frontend is structured the
@@ -407,9 +407,9 @@ Refine is used **narrowly and on purpose**:
   the BFF and is the single entry point for `login`, `logout`, `check`,
   `getIdentity`, and `getPermissions`.
 - **`RefineWrapper`** (`src/providers/providers.tsx`) lives inside
-  `ClientProviders`. It wires the auth provider, the simple REST
-  `dataProvider` pointed at `/api`, and supplies admin resources
-  derived from the nav tree via `useAppNavigation`.
+  `ClientProviders`. It wires the auth provider and supplies admin
+  resources derived from the nav tree via `useAppNavigation`. It passes
+  no `dataProvider`: data goes through `src/api`.
 - **`routerProvider: @refinedev/nextjs-router`** — Refine never
   reaches for `history`; it goes through the Next.js router so
   navigation plays nicely with the App Router.

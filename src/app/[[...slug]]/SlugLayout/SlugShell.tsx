@@ -17,9 +17,12 @@ import { AppShell } from '@mantine/core';
 import { isDoubleWebHeaderPreset, resolveWebHeaderPreset } from '@tpfwb/shared';
 import { DebugMenu } from '../../components/shared/common/debug';
 import { PreviewModeIndicator } from '../../components/shared/common/PreviewModeIndicator';
+import { SkipLink } from '../../components/shared/a11y/SkipLink';
 import { WebStartupRedirect } from '../../components/frontend/navigation/WebStartupRedirect';
 import { usePreviewMode } from '../../components/contexts/PreviewModeContext';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
+import { useFocusMainOnNavigation } from '../../../hooks/useFocusMainOnNavigation';
+import { useSystemText } from '../../../hooks/useSystemText';
 import { resolveWebHeaderHeight } from '../../components/frontend/layout/header/headerLayout.utils';
 import type { INavigationBranding } from '../../../shared';
 import styles from './SlugLayout.module.css';
@@ -77,6 +80,8 @@ export default function SlugShell({
     children,
 }: ISlugShellProps) {
     const { isPreviewMode } = usePreviewMode();
+    const t = useSystemText();
+    useFocusMainOnNavigation();
     // Double header presets render two rows (top utility row + main nav), so
     // the AppShell offset must grow with them or the page content hides the
     // second row and the header links overlap the hero.
@@ -88,13 +93,14 @@ export default function SlugShell({
 
     return (
         <AppShell header={!isHeadless ? { height: headerHeight } : undefined}>
+            <SkipLink label={t('web.a11y.skip_to_content')} />
             {!isHeadless && header && (
                 <AppShell.Header>
                     {header}
                 </AppShell.Header>
             )}
 
-            <AppShell.Main className={styles.mainLayout}>
+            <AppShell.Main id="main-content" tabIndex={-1} className={styles.mainLayout}>
                 <WebStartupRedirect />
                 {isPreviewMode && <PreviewModeIndicator />}
                 <div className={styles.contentArea}>{children}</div>

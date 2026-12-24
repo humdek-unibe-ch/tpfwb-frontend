@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 'use client';
-import React from 'react';
+import type React from 'react';
 import { Alert, Text, Code, Group } from '@mantine/core';
 import { IconAlertTriangle, IconCode } from '@tabler/icons-react';
 import { type IBaseStyle } from '../../../../../types/common/styles.types';

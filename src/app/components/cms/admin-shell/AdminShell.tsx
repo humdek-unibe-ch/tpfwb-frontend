@@ -12,9 +12,11 @@ import { useEffect, useState } from 'react';
 import { ROUTES } from "../../../../config/routes.config";
 import { DebugMenu } from "../../shared/common/debug";
 import { BrandLogo } from "../../shared/common/BrandLogo";
+import { SkipLink } from "../../shared/a11y/SkipLink";
 import { useIsSidebarCollapsed, useToggleSidebarCollapsed } from "../../../store/ui.store";
 import { useAuthStatus } from "../../../../hooks/useUserData";
 import { useIsClient } from "../../../../hooks/useIsClient";
+import { useFocusMainOnNavigation } from "../../../../hooks/useFocusMainOnNavigation";
 import classes from './AdminShell.module.css';
 import { ADMIN_THEME } from './admin-theme';
 
@@ -50,6 +52,7 @@ export function AdminShell({ children, aside, asideWidth = 400, fullHeightMain =
         toggleSidebarCollapsed();
     };
     useHotkeys([['mod+B', toggleSidebar]]);
+    useFocusMainOnNavigation();
     // Derive auth from our SSR-hydrated `['user-data']` cache rather than
     // Refine's separate `useIsAuthenticated` query, which starts every
     // render with `isLoading: true` and caused the admin shell to flash
@@ -97,6 +100,7 @@ export function AdminShell({ children, aside, asideWidth = 400, fullHeightMain =
                 } : undefined}
                 padding={0}
             >
+                <SkipLink label="Skip to content" />
                 <AppShell.Header hiddenFrom="sm" px="md">
                     <Group h="100%" justify="space-between" wrap="nowrap">
                         <BrandLogo variant="compact" />
@@ -123,6 +127,8 @@ export function AdminShell({ children, aside, asideWidth = 400, fullHeightMain =
                 {/* `100dvh` (not `h-screen`) — Mantine pads Main by the
                     navbar/header offsets, which `h-screen` would overflow. */}
                 <AppShell.Main
+                    id="main-content"
+                    tabIndex={-1}
                     className={fullHeightMain ? 'flex flex-col overflow-hidden' : 'max-h-screen'}
                     style={fullHeightMain ? { height: '100dvh' } : undefined}
                 >

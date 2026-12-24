@@ -32,7 +32,6 @@ import {
 } from '../field-components';
 import { FieldLabelContext, useFieldLabel } from '../../../shared/common/field-label-context';
 import type { IFieldConfig } from '../../../../../types/requests/admin/fields.types';
-import type { ISectionDataTableInfo } from '../../../../../types/responses/admin/admin.types';
 import { extractFieldHelpExample } from '../../../../../utils/field-help.utils';
 import type { ILocaleTabLanguage } from '../locale-tabs/LocaleTabBadges';
 import { useLookupsByType } from '../../../../../hooks/useLookups';
@@ -93,7 +92,6 @@ interface IFieldRendererProps {
     emailStyles?: boolean;
     sectionId?: number | null;
     styleName?: string;
-    ownedDataTable?: ISectionDataTableInfo | null;
 }
 
 /**
@@ -211,10 +209,7 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
         emailStyles = false,
         sectionId: _sectionId,
         styleName,
-        // Kept on the props for callers; was only used by the removed entry-record-form picker.
-        ownedDataTable: _ownedDataTable,
     } = props;
-    void _ownedDataTable;
 
     // Plugin-supplied editor renderers take priority over host built-ins so
     // plugin-owned field types (e.g. `select-survey-js`) stay inside the
@@ -283,6 +278,7 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
             case 'select-page-keyword': return 'lime';
             case 'select-image': return 'lime';
             case 'select-video': return 'orange';
+            case 'select-captions': return 'orange';
             case 'color-picker': return 'pink';
             case 'slider': return 'yellow';
             case 'spacing_margin': return 'orange';
@@ -424,16 +420,6 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
                 disabled={disabled}
                 mode="single"
             />,
-        );
-    }
-
-    // fields-map belonged to the removed entry-table style; keep a quiet note if
-    // an old section still carries the type so the inspector does not crash.
-    if (field.type === 'fields-map') {
-        return renderFieldWithBadge(
-            <Text size="sm" c="dimmed">
-                This column mapping is no longer used.
-            </Text>,
         );
     }
 
@@ -730,6 +716,39 @@ export function FieldRenderer(props: IFieldRendererProps & { dataVariables?: Rec
                 value={fieldValue}
                 onChange={onChange}
                 placeholder="Search and select video..."
+                disabled={disabled}
+                dataVariables={dataVariables}
+            />
+        );
+    }
+
+    // Select captions field - for selecting a WebVTT caption file
+    if (field.type === 'select-captions') {
+        if (!field.config) {
+            return renderFieldWithBadge(
+                <Box>
+                    <Text size="sm" c="dimmed">No field configuration found</Text>
+                    <TextInputField
+                        fieldId={field.id}
+                        value={fieldValue}
+                        onChange={onChange}
+                        placeholder={field.default_value || ''}
+                        disabled={true}
+                    />
+                </Box>
+            );
+        }
+
+        return renderFieldWithBadge(
+            <SelectField
+                fieldId={field.id}
+                config={field.config}
+                creatable={field.config.creatable}
+                clearable={true}
+                searchable={true}
+                value={fieldValue}
+                onChange={onChange}
+                placeholder="Search and select captions..."
                 disabled={disabled}
                 dataVariables={dataVariables}
             />
