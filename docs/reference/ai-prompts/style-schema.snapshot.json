@@ -5283,11 +5283,6 @@
                     "type": "text",
                     "default": "Enter new password"
                 },
-                "profile_password_reset_success": {
-                    "scope": "content",
-                    "type": "text",
-                    "default": "Password updated successfully!"
-                },
                 "profile_password_reset_title": {
                     "scope": "content",
                     "type": "text",
