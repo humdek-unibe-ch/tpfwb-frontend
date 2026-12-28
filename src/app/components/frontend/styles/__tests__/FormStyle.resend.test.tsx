@@ -156,6 +156,39 @@ describe('FormStyle submission key', () => {
         expect(sent.update_based_on?.record_id).toBe(RECORD_ID);
     });
 
+    it('does not overwrite a change made by someone else after the lost answer', async () => {
+        submitFormMock.mockRejectedValueOnce(new Error('Network Error'));
+        submitFormMock.mockResolvedValueOnce({
+            data: { record_id: RECORD_ID, version: 2, repeated: true },
+        });
+        updateFormMock.mockRejectedValue({
+            response: {
+                status: 409,
+                data: {
+                    status: 409,
+                    data: { reason: 'stale_version', record_id: RECORD_ID, expected_version: 1, current_version: 2 },
+                },
+            },
+        });
+
+        const { container, findByTestId } = renderWithProviders(
+            <FormStyle style={logStyle} styleProps={{}} cssClass="" />,
+        );
+        const name = () => container.querySelector('input[name="name"]') as HTMLInputElement;
+        fireEvent.change(name(), { target: { value: 'Ada' } });
+        submit();
+        await waitFor(() => expect(submitFormMock).toHaveBeenCalledTimes(1));
+
+        fireEvent.change(name(), { target: { value: 'Grace' } });
+        submit();
+
+        expect(await findByTestId('form-stale-conflict')).toBeTruthy();
+        expect(updateFormMock).toHaveBeenCalledTimes(1);
+        const sent = updateFormMock.mock.calls[0]?.[0] as { expected_version?: number };
+        expect(sent.expected_version).toBe(1);
+        expect(name().value).toBe('Grace');
+    });
+
     it('uses a new key after a success', async () => {
         submitFormMock.mockResolvedValue({
             data: { record_id: RECORD_ID, version: 1, repeated: false },

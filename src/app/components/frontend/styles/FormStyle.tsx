@@ -38,7 +38,12 @@ import {
     withSubmissionKeyFormData,
     withSubmissionKeyJson,
 } from '../../../../utils/form-write.utils';
-import { newSubmissionKey, submissionFingerprint, type ISubmissionAttempt } from '../../../../utils/submission-key.utils';
+import {
+    CREATED_RECORD_VERSION,
+    newSubmissionKey,
+    submissionFingerprint,
+    type ISubmissionAttempt,
+} from '../../../../utils/submission-key.utils';
 import { useFormListForm } from './form-list/FormListFormContext';
 import { OnBehalfPicker } from './shared/on-behalf/OnBehalfPicker';
 import { isOnBehalfPickerVisible, ON_BEHALF_REFUSAL_CODES } from './shared/on-behalf/on-behalf.utils';
@@ -681,7 +686,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                     );
                 }
 
-                const created = (response as { data?: { record_id?: string; version?: number; repeated?: boolean } } | undefined)?.data;
+                const created = (response as { data?: { record_id?: string; repeated?: boolean } } | undefined)?.data;
                 // The first try was stored after all, but the person has changed the values since.
                 if (
                     created?.repeated === true
@@ -689,7 +694,6 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                     && createdNow !== null
                     && attemptRef.current.fingerprint !== createdNow
                     && typeof created.record_id === 'string'
-                    && typeof created.version === 'number'
                 ) {
                     if (hasFiles) {
                         const followUp = new FormData();
@@ -697,7 +701,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                             followUp.append(name, value);
                         });
                         followUp.append('update_based_on', JSON.stringify({ record_id: created.record_id }));
-                        followUp.append('expected_version', String(created.version));
+                        followUp.append('expected_version', String(CREATED_RECORD_VERSION));
                         response = await updateFormMutation.mutateAsync(
                             withPromptFormData(
                                 onBehalfUserId !== undefined
@@ -714,7 +718,7 @@ const FormStyle: React.FC<FormStyleProps> = ({ style, cssClass }) => {
                                         section_id: sectionId,
                                         form_data: processedFormData,
                                         update_based_on: { record_id: created.record_id },
-                                        expected_version: created.version,
+                                        expected_version: CREATED_RECORD_VERSION,
                                     },
                                     onBehalfParticipant?.userId ?? null,
                                 ),

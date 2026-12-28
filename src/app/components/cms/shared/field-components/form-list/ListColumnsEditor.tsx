@@ -69,7 +69,9 @@ interface IColumnRowsProps {
 
 function ColumnRows({ items, source, disabled, onItems }: IColumnRowsProps) {
     const used = items.map((item) => textOf(item.field));
-    const free = fieldOptions(source, 'column').filter((option) => !used.includes(option.value));
+    const fields = fieldOptions(source, 'column');
+    const free = fields.filter((option) => !used.includes(option.value));
+    const addPlaceholder = fields.length === 0 ? 'No fields to pick from yet' : free.length === 0 ? 'Every field is a column' : 'Add a column…';
     const atLimit = items.length >= FORM_LIST_LIMITS.columns;
     const [skippedLabels, setSkippedLabels] = useState<string[]>([]);
 
@@ -193,7 +195,7 @@ function ColumnRows({ items, source, disabled, onItems }: IColumnRowsProps) {
             <Group gap="xs">
                 <Select
                     size="xs"
-                    placeholder={free.length === 0 ? 'Every field is a column' : 'Add a column…'}
+                    placeholder={addPlaceholder}
                     aria-label="Add a column"
                     data={free.map((option) => ({ value: option.value, label: option.label }))}
                     value={null}

@@ -13,6 +13,12 @@ export interface ISubmissionAttempt {
     fingerprint: string | null;
 }
 
+/**
+ * The version a create writes. The answer to a repeat names the current version,
+ * which may already hold another person's change (rule 2.13).
+ */
+export const CREATED_RECORD_VERSION = 1;
+
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 /** UUID v4 in lower case. A page without HTTPS has no `crypto.randomUUID`. */

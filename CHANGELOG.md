@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: after another data table is chosen for a list, its pickers wait for that table's columns; "Add all fields" clicked too early added only the entry date (F831)
+- Fixed: a form sent again with changed values after a lost answer no longer overwrites a change someone else made in between; it shows the conflict and keeps what was typed (F810)
 - Fixed: "New subfolder" and "Rename" in the assets list leave the cursor in the name field; the closing menu took it away
 - Fixed: an audio section plays an uploaded file; it asked for the file at an address the website does not serve
 - Fixed: the text of the `code` style is black or white, whichever can be read on its colour; `next dev` no longer edits `AGENTS.md`; the `e2e-golden` job may take 60 minutes (F816)

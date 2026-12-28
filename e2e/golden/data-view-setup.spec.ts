@@ -52,6 +52,14 @@ async function expandTree(page: Page): Promise<void> {
     }
 }
 
+/** Every field is a column, so nothing is left to add. */
+async function expectColumns(page: Page, labels: string[]): Promise<void> {
+    for (const label of labels) {
+        await expect(page.getByRole('group', { name: `Column ${label}`, exact: true })).toBeVisible({ timeout: 10_000 });
+    }
+    await expect(page.getByRole('combobox', { name: 'Add a column' })).toBeDisabled();
+}
+
 async function waitForPageDetails(page: Page): Promise<void> {
     const details = page.getByText('Loading page details...');
     const navigation = page.getByText('Loading navigation…');
@@ -321,17 +329,8 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
         await page.getByRole('option', { name: new RegExp(`^${tableName}\\b`) }).first().click();
         await page.getByRole('textbox', { name: 'List name', exact: true }).fill(LIST_KEY);
         await page.getByRole('button', { name: /Add all fields/i }).click();
-        for (const field of ['title', 'body']) {
-            const addColumn = page.getByRole('combobox', { name: 'Add a column' });
-            await addColumn.click();
-            const option = page.getByRole('option', { name: field, exact: true });
-            if (await option.count()) {
-                await option.click();
-            } else {
-                await page.keyboard.press('Escape');
-            }
-        }
-        await expect(page.getByRole('group', { name: /^Column title/i })).toBeVisible({ timeout: 10_000 });
+        // The button waits for the table's columns, then adds every field at once (F831).
+        await expectColumns(page, ['title', 'body', 'Entry date']);
         await page.getByRole('checkbox', { name: /Allow CSV export/i }).check();
         await page.getByRole('checkbox', { name: /Show language preview/i }).check();
         await page.getByRole('spinbutton', { name: /Text length/i }).fill('50');
@@ -412,19 +411,7 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
 
         // Columns are required before a data-view of other people's records can save.
         await page.getByRole('button', { name: /Add all fields/i }).click();
-        for (const field of ['title', 'body']) {
-            const addColumn = page.getByRole('combobox', { name: 'Add a column' });
-            if ((await addColumn.count()) && (await addColumn.isEnabled())) {
-                await addColumn.click();
-                const option = page.getByRole('option', { name: field, exact: true });
-                if (await option.count()) {
-                    await option.click();
-                } else {
-                    await page.keyboard.press('Escape');
-                }
-            }
-        }
-        await expect(page.getByRole('group', { name: /^Column / }).first()).toBeVisible({ timeout: 10_000 });
+        await expectColumns(page, ['title', 'body', 'Entry date']);
         saved = await saveSection(page);
         expect(saved.status, `save detail with table+columns: ${saved.text}`).toBe(200);
 

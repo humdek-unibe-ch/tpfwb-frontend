@@ -44,12 +44,18 @@ export function useLiveFormListSource(saved: IFormListSource | null | undefined)
         if (!needsLive || pendingId === null) {
             return saved ?? null;
         }
-        if (pendingTable === null) {
-            // Table id chosen but list of tables not ready yet: keep the saved
-            // source rather than emptying the pickers mid-type.
-            return saved ?? null;
+        if (pendingTable === null || columnsResp === undefined) {
+            // The chosen table or its columns are not read yet: offer no field at all.
+            // The saved source names another table's fields, and with the row fields
+            // alone "Add all fields" would add only the entry date (F831).
+            return {
+                data_table: pendingTable === null ? null : { id: pendingId, name: pendingTable.name },
+                form_section_id: null,
+                columns: [],
+                row_fields: [],
+            };
         }
-        const columns = (columnsResp?.columns ?? [])
+        const columns = columnsResp.columns
             .filter((column) => !column.standard && (column.fieldKey?.trim() ?? '') !== '')
             .map((column) => {
                 const field = (column.fieldKey ?? '').trim();

@@ -17,6 +17,7 @@ vi.mock('../../../../../../hooks/useData', () => ({
             dataTables: [
                 { id: 7, name: '120', display_name: 'Own list' },
                 { id: 99, name: '55', display_name: 'Participant items' },
+                { id: 100, name: '56', display_name: 'Columns still loading' },
             ],
         },
         isLoading: false,
@@ -70,5 +71,20 @@ describe('useLiveFormListSource', () => {
         expect(result.current?.form_section_id).toBeNull();
         expect(result.current?.columns.map((column) => column.label)).toEqual(['title', 'status']);
         expect(result.current?.columns.every((column) => column.field.startsWith('section_'))).toBe(true);
+        expect(result.current?.row_fields).toEqual(SAVED.row_fields);
+    });
+
+    it('offers no field, the entry date included, while the columns of the pending table are loading (F831)', () => {
+        useSectionFormStore.getState().setPropertyField('data_table', '100');
+        const { result } = renderHook(() => useLiveFormListSource(SAVED), { wrapper });
+
+        expect(result.current).toEqual({ data_table: { id: 100, name: '56' }, form_section_id: null, columns: [], row_fields: [] });
+    });
+
+    it('does not offer the fields of the saved table while the pending table is not known yet (F831)', () => {
+        useSectionFormStore.getState().setPropertyField('data_table', '101');
+        const { result } = renderHook(() => useLiveFormListSource(SAVED), { wrapper });
+
+        expect(result.current).toEqual({ data_table: null, form_section_id: null, columns: [], row_fields: [] });
     });
 });

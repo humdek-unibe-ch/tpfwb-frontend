@@ -3,7 +3,7 @@
 Audience: frontend developers.
 Status: active.
 Applies to: frontend with `@tpfwb/shared` 0.1.2 and later.
-Last verified: 2026-12-22.
+Last verified: 2026-12-28.
 Source of truth: `src/app/components/frontend/styles/form-list/`, `src/hooks/useFormList.ts`, `src/hooks/useFormListUrlState.ts`, `src/hooks/useUnsavedChangesGuard.ts`, `src/utils/form-list*.ts`, the list editors under `src/app/components/cms/shared/field-components/form-list/`, and the backend contract in `tpfwb-backend/docs/reference/api/22-form-lists.md`. Applies to `@tpfwb/shared` 0.1.9.
 
 The styles `entry-form-list` (create, view, edit, delete over the generic data store) and `data-view` (the same list, read only, or one record from the address) are drawn by one component, `FormListStyle`. The server decides everything a person may see and do (rows, columns, buttons, history, export, language preview); this code draws what the server sent and never evaluates access. Backend concepts: `tpfwb-backend/docs/developer/form-lists.md`, `data-query-engine.md` and `record-history.md`; the person-facing description is `tpfwb-backend/docs/user/entry-lists.md`.
@@ -106,7 +106,7 @@ Escape needs care: Mantine closes modals with a window-level key listener, and t
 
 ## Authoring
 
-The section editor edits the five JSON fields of the two styles (`list_columns`, `list_sort`, `list_controls`, `list_fixed_filter`, `quick_actions`) as rows (`isFormListEditorField`). The columns editor offers **Add all fields** and **Show entry date**. For a data view, only the fields of the chosen `view_mode` are shown (`list-field-visibility.ts`); **Record from address** is a picker of the page's route parts (`RouteParameterField`). The rows use the data table's columns, which the admin section details deliver as `list_source` (columns with type, the row fields `entry_date` and `record_id`, the form section). Problems the server would refuse on save (`FormListConfigValidator`) are shown next to the field first (`form-list-config-problems.utils.ts`). Raw JSON stays available behind each editor as a fallback.
+The section editor edits the five JSON fields of the two styles (`list_columns`, `list_sort`, `list_controls`, `list_fixed_filter`, `quick_actions`) as rows (`isFormListEditorField`). The columns editor offers **Add all fields** and **Show entry date**. After another **Data table** is chosen and before the save, its columns are read live (`useLiveFormListSource`); until the table and its columns are known no field is offered and the pickers and **Add all fields** are disabled. For a data view, only the fields of the chosen `view_mode` are shown (`list-field-visibility.ts`); **Record from address** is a picker of the page's route parts (`RouteParameterField`). The rows use the data table's columns, which the admin section details deliver as `list_source` (columns with type, the row fields `entry_date` and `record_id`, the form section). Problems the server would refuse on save (`FormListConfigValidator`) are shown next to the field first (`form-list-config-problems.utils.ts`). Raw JSON stays available behind each editor as a fallback.
 
 ## Tests and commands
 
