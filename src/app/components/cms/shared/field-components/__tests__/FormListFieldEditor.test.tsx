@@ -157,6 +157,15 @@ describe('the columns editor', () => {
         expect(written[0]).toEqual({ field: 'section_121', sortable: true });
         expect(written[1]).toMatchObject({ field: 'section_122', format: 'number' });
         expect(written[3]).toMatchObject({ field: 'entry_date', format: 'datetime' });
+        expect(screen.getByRole('combobox', { name: 'Add a column' })).toBeDisabled();
+    });
+
+    it('adds nothing while the table has no known field yet (F831)', () => {
+        renderWithProviders(<Harness fieldName="list_columns" initial="[]" source={{ ...SOURCE, columns: [], row_fields: [] }} onText={vi.fn()} />);
+
+        expect(screen.getByRole('button', { name: 'Add all fields' })).toBeDisabled();
+        expect(screen.getByRole('combobox', { name: 'Add a column' })).toBeDisabled();
+        expect(screen.getByPlaceholderText('No fields to pick from yet')).toBeInTheDocument();
     });
 });
 
