@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.10.
-Last verified: 2026-12-22 (data exports take `spreadsheet_safe` and `without_names`; the files zip takes `record_ids` or `scope=all`); 2026-12-22 (`submission_key` on form submit; `repeated`; `409 record_exists`); 2026-12-19 (`can_edit` on the page answer; `created_at` and `last_login` on user-data); 2026-12-18 (activity settings history, preview rows, column `valueType`).
+Last verified: 2026-12-24 (the save after a lost answer sends version 1, F810); 2026-12-22 (data exports take `spreadsheet_safe` and `without_names`; the files zip takes `record_ids` or `scope=all`); 2026-12-22 (`submission_key` on form submit; `repeated`; `409 record_exists`); 2026-12-19 (`can_edit` on the page answer; `created_at` and `last_login` on user-data); 2026-12-18 (activity settings history, preview rows, column `valueType`).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 > **Routing.** All endpoints are reached by the browser through the
@@ -107,7 +107,7 @@ Permissions: `admin.data.read`, `admin.data.delete`, `admin.data.delete_columns`
 
 ## Forms
 
-The browser posts through the BFF. `FormStyle` sends one `submission_key` (UUID v4, lower case) per opened form, as a JSON field or a multipart text part. The same key after a lost answer is the same submit: the answer carries `repeated: true` and the stored `record_id` and `version`. If the person changed values after that lost answer, the client then `PUT`s `/forms/update`. A create of a one-record `form-record` that already has the owner's record answers `409` with `error` `record_exists` and `data` `{ reason, record_id, version }`; the form keeps the typed values and the next save is an update. `409 submission_in_progress` and a missing answer keep the same key.
+The browser posts through the BFF. `FormStyle` sends one `submission_key` (UUID v4, lower case) per opened form, as a JSON field or a multipart text part. The same key after a lost answer is the same submit: the answer carries `repeated: true` and the stored `record_id` and `version`. If the person changed values after that lost answer, the client then `PUT`s `/forms/update` with `expected_version` 1, the version a create writes, not the `version` of the repeat's answer. When someone else changed the record in between, the server answers `409` with `reason` `stale_version`: their change is kept, and the form shows the conflict and keeps the typed values. A create of a one-record `form-record` that already has the owner's record answers `409` with `error` `record_exists` and `data` `{ reason, record_id, version }`; the form keeps the typed values and the next save is an update. `409 submission_in_progress` and a missing answer keep the same key.
 
 | Method | Endpoint (Symfony) | Description |
 | --- | --- | --- |
