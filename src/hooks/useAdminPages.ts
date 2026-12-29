@@ -10,7 +10,6 @@ SPDX-License-Identifier: MPL-2.0
  * @module hooks/useAdminPages
  */
 
-import { useMemo } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { type IAdminPage } from '../types/responses/admin/admin.types';
 import { REACT_QUERY_CONFIG, refetchOnMountWhenInvalidated } from '../config/react-query.config';
@@ -18,9 +17,6 @@ import { useAuth } from './useAuth';
 import { parseCrudPermissions, type ICrudPermissions } from '../utils/permissions.utils';
 import { AdminApi } from '../api/admin';
 import { pageHasMenuMembership } from '../utils/admin-navigation-membership';
-import type { IAdminPagesListParams } from '../types/requests/admin/admin-pages-list.types';
-import { deletedFilterFor } from '../utils/deleted.utils';
-import { useShowDeletedPages } from '../app/store/admin.store';
 
 export interface ISystemPageLink {
     label: string;
@@ -83,23 +79,18 @@ function isInWebFooter(page: IPageHierarchy): boolean {
 }
 
 /**
- * Hook for fetching admin pages with hierarchical structure
+ * Hook for fetching the live admin pages with hierarchical structure. Marked-deleted pages come from
+ * `useDeletedAdminPages`.
  * @returns Object containing various categorized page data
  */
 export function useAdminPages() {
     const { isAuthenticated, user } = useAuth();
-    const showDeleted = useShowDeletedPages();
 
     const isActuallyAuthenticated = !!isAuthenticated && !!user;
 
-    const listParams = useMemo<IAdminPagesListParams>(() => {
-        const deleted = deletedFilterFor(showDeleted);
-        return deleted ? { deleted } : {};
-    }, [showDeleted]);
-
     const { data, isLoading, error, isFetching } = useQuery({
-        queryKey: ADMIN_PAGES_QUERY_KEYS.list(listParams),
-        queryFn: async () => AdminApi.getAdminPages(listParams),
+        queryKey: ADMIN_PAGES_QUERY_KEYS.list({}),
+        queryFn: async () => AdminApi.getAdminPages({}),
         enabled: isActuallyAuthenticated,
         staleTime: REACT_QUERY_CONFIG.CACHE_TIERS.ADMIN_PAGES.staleTime,
         gcTime: REACT_QUERY_CONFIG.CACHE_TIERS.ADMIN_PAGES.gcTime,
@@ -298,7 +289,6 @@ export function useAdminPages() {
             footer: [],
             other: [],
         },
-        showDeleted,
         isLoading,
         isFetching,
         error,

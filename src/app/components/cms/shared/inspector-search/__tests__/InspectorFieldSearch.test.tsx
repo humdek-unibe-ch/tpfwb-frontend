@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { describe, it, expect, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
@@ -83,17 +83,35 @@ describe('InspectorFieldSearch UI', () => {
         expect(screen.queryByText(/No field matches/)).not.toBeInTheDocument();
     });
 
-    it('focuses via / and Ctrl+K when focus is in the editor', async () => {
+    it('focuses via / when focus is in the editor', async () => {
         const user = userEvent.setup();
         renderWithProviders(<SearchHarness />);
 
         await user.click(screen.getByRole('button', { name: 'Outside' }));
         await user.keyboard('/');
         expect(screen.getByRole('textbox', { name: 'Search fields' })).toHaveFocus();
+    });
+
+    it('Ctrl+K leaves the field search alone', async () => {
+        const user = userEvent.setup();
+        renderWithProviders(<SearchHarness />);
 
         await user.click(screen.getByRole('button', { name: 'Outside' }));
         await user.keyboard('{Control>}k{/Control}');
-        expect(screen.getByRole('textbox', { name: 'Search fields' })).toHaveFocus();
+        expect(screen.getByRole('textbox', { name: 'Search fields' })).not.toHaveFocus();
+        expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
+    });
+
+    it('says on pointing what it searches and its key, and nothing while there is text', async () => {
+        const user = userEvent.setup();
+        renderWithProviders(<SearchHarness />);
+        const input = screen.getByRole('textbox', { name: 'Search fields' });
+
+        await user.hover(input);
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(/^Search the fields shown below \( \/ \)$/);
+
+        await user.type(input, 'url');
+        await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
     });
 
     it('does not steal / while typing in another input', async () => {

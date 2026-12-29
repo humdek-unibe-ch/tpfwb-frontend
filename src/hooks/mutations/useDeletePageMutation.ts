@@ -68,8 +68,8 @@ export function useDeletePageMutation(options: IDeletePageMutationOptions = {}) 
                 notifications.show({
                     title: 'Page marked deleted',
                     message: keyword
-                        ? `Page "${keyword}" was marked deleted. Turn on "Show deleted" in the page list to restore it.`
-                        : 'The page was marked deleted. Turn on "Show deleted" in the page list to restore it.',
+                        ? `Page "${keyword}" was marked deleted. You find it under "Deleted pages" at the end of the pages in the menu, to restore it.`
+                        : 'The page was marked deleted. You find it under "Deleted pages" at the end of the pages in the menu, to restore it.',
                     icon: React.createElement(IconCheck, { size: '1rem' }),
                     color: 'green',
                     autoClose: 5000,

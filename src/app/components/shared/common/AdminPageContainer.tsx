@@ -2,11 +2,15 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+import type { CSSProperties } from 'react';
 import { Box } from '@mantine/core';
 
 interface IAdminPageContainerProps {
     children: React.ReactNode;
 }
+
+/** The padding as a variable, so `PageHeader` can draw its line over the full width of the screen. */
+const PAGE_PAD = { '--admin-page-pad': 'var(--mantine-spacing-lg)' } as CSSProperties;
 
 /**
  * Shared outer container for admin content pages (users, roles, groups,
@@ -18,7 +22,7 @@ interface IAdminPageContainerProps {
  */
 export function AdminPageContainer({ children }: IAdminPageContainerProps) {
     return (
-        <Box p="lg" pb="xl" w="100%">
+        <Box p="var(--admin-page-pad)" pb="xl" w="100%" style={PAGE_PAD}>
             {children}
         </Box>
     );

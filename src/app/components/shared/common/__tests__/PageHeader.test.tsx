@@ -70,4 +70,29 @@ describe('PageHeader', () => {
         );
         expect(screen.getByRole('button', { name: '84 users, show counts' })).toHaveAttribute('aria-expanded', 'false');
     });
+
+    it('keeps one main heading, the count and every button with a long title and a back step', () => {
+        renderWithProviders(
+            <PageHeader
+                title="A participant page with a very long name that does not fit beside its buttons"
+                titleSuffix={<span>/ Sections</span>}
+                back={{ label: 'All pages', href: '/admin' }}
+                badge={12}
+                badgeAriaLabel="sections"
+            >
+                <button type="button">Export</button>
+                <button type="button">Add</button>
+            </PageHeader>,
+        );
+        expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+        // The place inside the page is beside the title, not part of its name.
+        expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+            'A participant page with a very long name that does not fit beside its buttons',
+        );
+        expect(screen.getByText('/ Sections')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'All pages' })).toHaveAttribute('href', '/admin');
+        expect(screen.getByLabelText('12 sections')).toHaveTextContent('12');
+        expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument();
+    });
 });

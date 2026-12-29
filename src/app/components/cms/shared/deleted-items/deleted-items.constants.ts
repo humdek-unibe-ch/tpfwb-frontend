@@ -12,5 +12,9 @@ import type { CSSProperties } from 'react';
 export const CAN_BE_RESTORED_TEXT =
     'It is only marked as deleted, not removed: it leaves the lists and does nothing any more, and it can be restored later with "Show deleted".';
 
+/** The same for a page: deleted pages have a group of their own in the menu instead of the switch (D398). */
+export const PAGE_CAN_BE_RESTORED_TEXT =
+    'It is only marked as deleted, not removed: it leaves the lists and does nothing any more, and it can be restored later from "Deleted pages" at the end of the pages in the menu.';
+
 /** The look of a marked-deleted row: muted, so the live rows stay the focus. */
 export const DELETED_ROW_STYLE: CSSProperties = { opacity: 0.65 };

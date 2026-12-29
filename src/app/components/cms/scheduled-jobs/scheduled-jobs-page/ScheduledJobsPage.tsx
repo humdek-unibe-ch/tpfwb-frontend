@@ -63,9 +63,8 @@ export function ScheduledJobsPage() {
 
     return (
         <>
-            <ScheduledJobsRunnerPanel />
-
             <ScheduledJobsList
+                belowHeader={<ScheduledJobsRunnerPanel />}
                 onViewJob={handleViewJob}
                 onExecuteJob={handleExecuteJob}
                 onDeleteJob={handleDeleteJob}

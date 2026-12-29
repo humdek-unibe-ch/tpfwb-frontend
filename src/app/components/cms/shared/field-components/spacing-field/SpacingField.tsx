@@ -176,7 +176,7 @@ export function SpacingField({
                                     <Menu.Item
                                         key={option}
                                         onClick={() => handleSpacingChange(property, option)}
-                                        bg={currentValue === option ? 'blue.1' : undefined}
+                                        bg={currentValue === option ? 'var(--admin-tint)' : undefined}
                                         fw={currentValue === option ? 600 : 500}
                                     >
                                         <Text size="xs">
@@ -231,7 +231,7 @@ export function SpacingField({
                                     <Menu.Item
                                         key={option}
                                         onClick={() => handleSpacingChange(property, option)}
-                                        bg={currentValue === option ? 'blue.1' : undefined}
+                                        bg={currentValue === option ? 'var(--admin-tint)' : undefined}
                                         fw={currentValue === option ? 600 : 500}
                                     >
                                         <Text size="xs">

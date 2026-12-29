@@ -48,7 +48,6 @@ import {
     Text,
     Textarea,
     TextInput,
-    Title,
     Tooltip,
 } from '@mantine/core';
 import { Dropzone, type FileWithPath } from '@mantine/dropzone';
@@ -80,6 +79,7 @@ import type { IAdminPluginAvailableUpdate } from '../../../../../types/responses
 import { useAuthUser } from '../../../../../hooks/useUserData';
 import { pluginAdminRights } from '../hooks/pluginAdminRights';
 import { formatPluginLifecycleError } from '../hooks/pluginLifecycleError';
+import { PageHeader } from '../../../shared/common/PageHeader';
 
 type TPluginsTab = 'installed' | 'available' | 'sources';
 const PLUGINS_TABS: readonly TPluginsTab[] = ['installed', 'available', 'sources'];
@@ -467,26 +467,23 @@ export function PluginsPage() {
 
     return (
         <Stack gap="md">
-            <Group justify="space-between" align="center">
-                <Title order={1} size="h2">Plugins</Title>
-                <Group gap="xs">
-                    {installMode && (
-                        <Tooltip label={`Plugin install mode: ${installMode}`}>
-                            <Badge variant="light" color={installMode === 'managed' ? 'blue' : installMode === 'development' ? 'orange' : 'grape'}>
-                                {installMode}
-                            </Badge>
-                        </Tooltip>
-                    )}
-                    <Badge variant="light" color="gray">
-                        {rows.length} installed / {sources?.length ?? 0} sources
-                    </Badge>
-                    {canExecute && (
-                        <Button leftSection={<IconDownload size={14} />} onClick={() => setInstallOpen(true)} data-testid="plugins-install-button">
-                            Install plugin
-                        </Button>
-                    )}
-                </Group>
-            </Group>
+            <PageHeader title="Plugins">
+                {installMode && (
+                    <Tooltip label={`Plugin install mode: ${installMode}`}>
+                        <Badge variant="light" color={installMode === 'managed' ? 'blue' : installMode === 'development' ? 'orange' : 'grape'}>
+                            {installMode}
+                        </Badge>
+                    </Tooltip>
+                )}
+                <Badge variant="light" color="gray">
+                    {rows.length} installed / {sources?.length ?? 0} sources
+                </Badge>
+                {canExecute && (
+                    <Button leftSection={<IconDownload size={14} />} onClick={() => setInstallOpen(true)} data-testid="plugins-install-button">
+                        Install plugin
+                    </Button>
+                )}
+            </PageHeader>
 
             {safeMode && (
                 <Alert color="orange" title="Safe mode active">
@@ -589,7 +586,6 @@ export function PluginsPage() {
                                                             <Button
                                                                 size="xs"
                                                                 variant="light"
-                                                                color="blue"
                                                                 loading
                                                                 disabled
                                                                 onClick={(e) => e.stopPropagation()}
@@ -610,7 +606,7 @@ export function PluginsPage() {
                                                                 >
                                                                     <Button
                                                                         size="xs"
-                                                                        color={p.availableUpdate.diffKind === 'major' ? 'red' : 'blue'}
+                                                                        color={p.availableUpdate.diffKind === 'major' ? 'red' : undefined}
                                                                         leftSection={<IconArrowUp size={12} />}
                                                                         onClick={() => setUpdateFor(p.availableUpdate ?? null)}
                                                                         data-testid="plugin-execute-update"
@@ -711,7 +707,7 @@ export function PluginsPage() {
                 customActions={
                     updateFor ? (
                         <Button
-                            color={updateFor.diffKind === 'major' ? 'red' : 'blue'}
+                            color={updateFor.diffKind === 'major' ? 'red' : undefined}
                             leftSection={<IconArrowUp size={14} />}
                             loading={updateMutation.isPending}
                             onClick={onUpdateConfirm}

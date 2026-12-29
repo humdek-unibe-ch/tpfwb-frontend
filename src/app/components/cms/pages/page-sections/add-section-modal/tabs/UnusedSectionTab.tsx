@@ -103,10 +103,10 @@ export function UnusedSectionTab({
                                             cursor: "pointer",
                                             transition: "all 0.1s ease",
                                             backgroundColor: isSelected
-                                                ? "var(--mantine-color-blue-light)"
+                                                ? "var(--admin-tint)"
                                                 : undefined,
                                             borderColor: isSelected
-                                                ? "var(--mantine-color-blue-filled)"
+                                                ? "var(--mantine-primary-color-filled)"
                                                 : undefined,
                                         }}
                                         onClick={(e) => {
@@ -124,7 +124,7 @@ export function UnusedSectionTab({
                                                     {section.name}
                                                 </Text>
                                                 {isSelected && (
-                                                    <Badge size="xs" color="blue" variant="filled">
+                                                    <Badge size="xs" variant="filled">
                                                         Selected
                                                     </Badge>
                                                 )}

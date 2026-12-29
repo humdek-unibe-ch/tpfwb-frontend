@@ -7,7 +7,10 @@ SPDX-License-Identifier: MPL-2.0
    Fills its splitter pane (`100%`, not `100vh`) as a flex column, so the
    section tree scrolls internally instead of scrolling the page. */
 .sectionsPanel {
-    background: var(--mantine-color-gray-0) !important;
+    /* The padding the title row takes back (`PageHeader`). */
+    --admin-page-pad: var(--mantine-spacing-lg);
+
+    background: var(--admin-page) !important;
     border: none !important;
     box-shadow: none !important;
     height: 100%;
@@ -32,26 +35,10 @@ SPDX-License-Identifier: MPL-2.0
     flex-direction: column;
 }
 
-[data-mantine-color-scheme='dark'] .sectionsPanel {
-    background: var(--mantine-color-dark-8) !important;
-}
-
-/* Breadcrumb-style page header title */
-.pageTitle {
-    font-weight: 700;
-    letter-spacing: -0.01em;
-}
-
-.titleSep {
-    font-size: 1.5rem;
-    font-weight: 400;
-    color: var(--mantine-color-dimmed);
-    line-height: 1;
-}
-
+/* "/ Sections" after the page's name. */
 .titleSub {
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: var(--mantine-h1-font-size);
+    font-weight: 600;
     color: var(--mantine-color-dimmed);
-    line-height: 1;
+    line-height: 1.35;
 }

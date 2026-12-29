@@ -74,7 +74,7 @@ export function ScheduledJobsRunnerPanel() {
 
     if (isLoading || !status) {
         return (
-            <Card withBorder radius="sm" p="md" mb="md">
+            <Card withBorder radius="sm" p="md">
                 <Skeleton height={120} />
             </Card>
         );
@@ -83,7 +83,7 @@ export function ScheduledJobsRunnerPanel() {
     const { settings, last_run: lastRun, queue, health } = status;
 
     return (
-        <Card withBorder radius="sm" p="md" mb="md">
+        <Card withBorder radius="sm" p="md">
             <Group justify="space-between" align="flex-start" wrap="nowrap">
                 <Stack gap={4}>
                     <Group gap="xs">

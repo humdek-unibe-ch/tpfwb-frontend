@@ -529,7 +529,7 @@ export function LivePreview({ keyword, initialPath, modal }: ILivePreviewProps) 
     }, [editorHref]);
 
     return (
-        <Box style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
+        <Box style={{ display: 'flex', flexDirection: 'column', height: 'calc(100dvh - var(--app-shell-header-offset, 0rem))', overflow: 'hidden' }}>
             <LivePreviewToolbar
                 onBack={() => router.push(editorHref)}
                 currentKeyword={currentKeyword}

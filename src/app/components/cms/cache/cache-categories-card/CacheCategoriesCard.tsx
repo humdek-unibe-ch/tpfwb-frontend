@@ -149,7 +149,7 @@ export function CacheCategoriesCard({ stats, isLoading }: ICacheCategoriesCardPr
                                             <Text size="xs" c="red">
                                                 {categoryStats.misses}M
                                             </Text>
-                                            <Text size="xs" c="blue">
+                                            <Text size="xs" c="var(--admin-accent-text)">
                                                 {categoryStats.sets}S
                                             </Text>
                                         </Group>

@@ -1,0 +1,688 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* The frame of the admin (D397, D400): three menus and the phone, drawn from the same rows. Colours, text sizes and
+   corners come from the variables of adminTheme.ts; the widths of the bars stand in frameSizes.ts too. */
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A slim scrollbar that keeps its own place beside the rows and shows only while one points at the list.
+   Chrome, Edge and Safari draw the first form (no arrows), Firefox the second. */
+.scroll,
+.flyoutScroll {
+    --admin-thumb: transparent;
+}
+
+.scroll:hover,
+.flyoutScroll:hover {
+    --admin-thumb: var(--mantine-color-default-border);
+}
+
+.scroll::-webkit-scrollbar,
+.flyoutScroll::-webkit-scrollbar {
+    width: 10px;
+}
+
+.scroll::-webkit-scrollbar-thumb,
+.flyoutScroll::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: var(--mantine-radius-default);
+    background-color: var(--admin-thumb);
+    background-clip: content-box;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .scroll,
+    .flyoutScroll {
+        scrollbar-color: var(--admin-thumb) transparent;
+        scrollbar-width: thin;
+    }
+}
+
+/* ---------- What holds other rows (HolderRow): strong, in the text colour, with an arrow ---------- */
+
+.holder {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 2px;
+}
+
+.holder[data-size='area'] {
+    margin-bottom: 4px;
+}
+
+.holder[data-size='group'] {
+    margin-inline-start: var(--admin-base, 0px);
+}
+
+.holderButton {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    height: var(--admin-control);
+    padding: 0 8px;
+    border-radius: var(--mantine-radius-default);
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+}
+
+.holder[data-size='group'] .holderButton {
+    gap: 8px;
+}
+
+.holderButton:hover {
+    background-color: var(--admin-hover);
+}
+
+.holderButton:active {
+    background-color: var(--admin-press);
+}
+
+.holder[data-current] .holderButton {
+    color: var(--admin-accent-text);
+}
+
+.holderButton > svg {
+    flex: none;
+}
+
+.holderLabel {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arrow {
+    flex: none;
+    color: var(--mantine-color-dimmed);
+}
+
+.holderActions {
+    position: absolute;
+    right: 26px;
+    display: flex;
+}
+
+/* ---------- Rows: a page or an entry. The mark starts at the icon, not at the edge of the menu ---------- */
+
+.group {
+    margin-top: 8px;
+}
+
+.group:first-child {
+    margin-top: 0;
+}
+
+.branch[data-shaded] {
+    border-radius: var(--mantine-radius-default);
+    background-color: var(--admin-shade);
+}
+
+.pageRow {
+    display: flex;
+    align-items: center;
+    height: var(--admin-control);
+    margin-bottom: 2px;
+    margin-inline-start: calc(var(--admin-base, 0px) + var(--admin-indent) - 4px);
+    padding-inline-end: 6px;
+    border-radius: var(--mantine-radius-default);
+    color: var(--mantine-color-dimmed);
+}
+
+.pageRow:hover,
+.entryRow:hover {
+    background-color: var(--admin-hover);
+}
+
+.pageRow:has(> a:active),
+.entryRow:active {
+    background-color: var(--admin-press);
+}
+
+.pageRow[data-parent] {
+    color: var(--mantine-color-text);
+    font-weight: 500;
+}
+
+.pageRow[data-open],
+.entryRow[data-open] {
+    background-color: var(--admin-tint);
+    color: var(--admin-tint-text);
+    font-weight: 600;
+}
+
+.iconSquare,
+.fold {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--mantine-radius-default);
+    color: inherit;
+}
+
+.fold {
+    position: relative;
+    z-index: 1;
+}
+
+.fold:hover {
+    background-color: var(--admin-press);
+}
+
+/* What a finger hits is larger than the folder. */
+@media (pointer: coarse) {
+    .fold::before {
+        content: '';
+        position: absolute;
+        inset: -10px;
+    }
+}
+
+.pageLink {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    height: 100%;
+    border-radius: var(--mantine-radius-default);
+    color: inherit;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: inherit;
+    text-decoration: none;
+}
+
+.fold + .pageLink {
+    padding-inline-start: 4px;
+}
+
+.entryRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: var(--admin-control);
+    margin-bottom: 2px;
+    margin-inline-start: var(--admin-base, 0px);
+    padding: 0 8px;
+    border-radius: var(--mantine-radius-default);
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+    text-decoration: none;
+}
+
+.entryRow > svg {
+    flex: none;
+}
+
+.entryName {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.empty {
+    padding: 4px 8px 4px calc(var(--admin-base, 0px) + 32px);
+}
+
+/* The ring lies inside a row: the list would cut it at its edge. */
+.holderButton:focus-visible,
+.entryRow:focus-visible,
+.pageLink:focus-visible,
+.fold:focus-visible,
+.barItem:focus-visible,
+.topArea:focus-visible,
+.expandButton:focus-visible {
+    outline: 2px solid var(--admin-accent-text);
+    outline-offset: -2px;
+}
+
+/* ---------- What one can start from an area ---------- */
+
+/* Each button is as wide as its words need; together they fill the row, or take a second one. The narrow space
+   lets "Create page" and "Import / export" stand side by side in the column. */
+.wordButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px 12px 0;
+}
+
+.wordButtons > * {
+    flex: 1 0 auto;
+    max-width: 100%;
+    padding-inline: 4px;
+}
+
+.wordButtons [data-position='left'] {
+    margin-inline-end: 4px;
+}
+
+/* ---------- The logo, and the foot ---------- */
+
+/* The logo row, the title row and the column heads are equally high: one line runs under all of them. */
+.brand,
+.columnHead,
+.barLogo {
+    box-sizing: border-box;
+    flex: none;
+    height: 56px;
+    border-bottom: 1px solid var(--admin-line);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+}
+
+.brand img,
+.barLogo img {
+    flex: none;
+}
+
+.product {
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.foot {
+    flex: none;
+    border-top: 1px solid var(--admin-line);
+}
+
+.footItems {
+    padding: 8px 12px 4px;
+}
+
+/* One look for Debug and preview mode: a row, an icon with its word under it, or a button of the top bar. */
+.footRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--admin-control);
+    margin-bottom: 4px;
+    padding: 0 8px;
+    border-radius: var(--mantine-radius-default);
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 500;
+}
+
+.footRow:hover {
+    background-color: var(--admin-hover);
+}
+
+.footRow:active {
+    background-color: var(--admin-press);
+}
+
+.footRow:focus-visible {
+    outline: 2px solid var(--admin-accent-text);
+    outline-offset: -2px;
+}
+
+/* ---------- Columns ---------- */
+
+.navbar {
+    display: flex;
+    flex-direction: row;
+    background-color: var(--admin-panel);
+}
+
+.column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    background-color: var(--admin-panel);
+}
+
+.columnHead {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+}
+
+.columnHead > .holder {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.columnHead > .product {
+    padding-inline-start: 4px;
+}
+
+.columnFirst {
+    padding: 8px 12px 0;
+}
+
+.columnSearch {
+    padding: 11px 12px 0;
+}
+
+.columnFirst + .columnSearch {
+    padding-top: 6px;
+}
+
+.scroll {
+    flex: 1;
+    min-height: 0;
+    margin-top: 8px;
+    padding: 2px 2px 10px 12px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+/* Inside the one menu everything of an area stands a step further in. */
+.inArea {
+    --admin-base: 14px;
+
+    padding-bottom: 8px;
+}
+
+.flyoutScroll {
+    max-height: min(70vh, 600px);
+    margin: 8px 2px 8px 12px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+/* ---------- Icon bar ---------- */
+
+.bar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 80px;
+}
+
+.bar[data-with-column] {
+    border-right: 1px solid var(--admin-line);
+}
+
+/* The bar is dark in light mode too, so what lies on it has colours of its own. */
+.bar[data-dark] {
+    --admin-line: var(--admin-rail-line);
+    --admin-hover: var(--admin-rail-hover);
+    --admin-press: var(--admin-rail-press);
+    --admin-tint: var(--admin-rail-tint);
+    --admin-tint-text: var(--admin-rail-tint-text);
+    --admin-accent-text: var(--admin-rail-tint-text);
+    --admin-bar-word: var(--admin-rail-word);
+    --admin-bar-open: var(--admin-rail-open);
+    --admin-bar-open-text: var(--admin-rail-open-text);
+
+    background-color: var(--admin-rail);
+}
+
+.barLogo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.barFirst,
+.barFoot {
+    flex: none;
+    padding: 8px 6px 0;
+}
+
+.barScroll {
+    flex: 1;
+    min-height: 0;
+    padding: 0 6px 8px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.barItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 52px;
+    margin-bottom: 4px;
+    padding: 6px 0;
+    border-radius: var(--mantine-radius-default);
+    color: var(--admin-bar-word, var(--mantine-color-dimmed));
+    font-size: var(--admin-rail-font);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+}
+
+.barItem:hover {
+    background-color: var(--admin-hover);
+}
+
+.barItem:active {
+    background-color: var(--admin-press);
+}
+
+.barItem[data-open] {
+    background-color: var(--admin-bar-open, var(--mantine-color-accent-filled));
+    color: var(--admin-bar-open-text, var(--admin-on-accent));
+}
+
+/* On a laptop the nine areas and the foot do not fit at full height: the items move together, so none is hidden. */
+@media (max-height: 820px) {
+    .barItem {
+        gap: 2px;
+        min-height: 44px;
+        margin-bottom: 2px;
+        padding: 2px 0;
+    }
+
+    .barFirst,
+    .barFoot {
+        padding-top: 4px;
+    }
+
+    .barScroll {
+        padding-bottom: 2px;
+    }
+}
+
+/* ---------- Top bar ---------- */
+
+.topBar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-inline-end: 12px;
+    background-color: var(--admin-panel);
+}
+
+.topBar .brand {
+    height: 100%;
+    padding-inline-end: 4px;
+    border-bottom: 0;
+}
+
+.topAreas {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.topFoot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+}
+
+.topPerson {
+    flex: none;
+    width: 40px;
+}
+
+.topArea {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: var(--admin-control);
+    padding: 0 10px;
+    border-radius: var(--mantine-radius-default);
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.topArea:hover {
+    background-color: var(--admin-hover);
+    color: var(--mantine-color-text);
+}
+
+.topArea:active {
+    background-color: var(--admin-press);
+}
+
+.topArea[data-open] {
+    background-color: var(--mantine-color-accent-filled);
+    color: var(--admin-on-accent);
+}
+
+/* Drafts are orange, also while one points at them: the button is what one has just clicked. */
+:is(.footRow, .barItem, .topArea)[data-tone='drafts'],
+:is(.footRow, .barItem, .topArea)[data-tone='drafts']:hover {
+    background-color: var(--admin-warn-bg);
+    color: var(--admin-warn);
+}
+
+/* The search gives up its width before the areas do. */
+.topSearch {
+    --admin-search-left: auto;
+    --admin-search-right: 0;
+
+    flex: 0 1000 220px;
+    min-width: 110px;
+}
+
+/* The place of `Collapse menu`, so folding and unfolding is one spot; the title moves aside (AdminShell.module.css). */
+.expandPlace {
+    position: absolute;
+    top: calc(56px + (56px - var(--admin-control)) / 2);
+    left: 12px;
+    z-index: 1;
+    padding-inline-end: 8px;
+    border-inline-end: 1px solid var(--admin-line);
+}
+
+.expandButton {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--admin-control);
+    padding: 0 8px;
+    border-radius: var(--mantine-radius-default);
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.expandButton:hover {
+    background-color: var(--admin-hover);
+}
+
+.expandButton:active {
+    background-color: var(--admin-press);
+}
+
+/* On a phone there is no menu to unfold. */
+@media (max-width: 47.99em) {
+    .expandPlace {
+        display: none;
+    }
+}
+
+@media (max-width: 1100px) {
+    .expandButton > span,
+    .topFoot [data-word='debug'] {
+        display: none;
+    }
+}
+
+/* ---------- Phone ---------- */
+
+.phoneBar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    background-color: var(--admin-panel);
+}
+
+.drawer {
+    background-color: var(--admin-panel);
+}
+
+.drawerBody {
+    --admin-search-width: 100%;
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+}
+
+.drawerContent {
+    display: flex;
+    flex-direction: column;
+}
+
+.drawerMenu {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* ---------- While the menu is being built ---------- */
+
+.bars {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 10px 8px;
+}
+
+.bar .bars {
+    align-items: center;
+    gap: 24px;
+}

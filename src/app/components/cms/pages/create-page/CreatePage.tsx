@@ -609,7 +609,7 @@ function CreatePageWizard({
                                 >
                                     <ActionIcon aria-label={form.values.customUrlEdit ? 'Lock URL editing' : 'Enable URL editing'}
                                         variant={form.values.customUrlEdit ? 'filled' : 'subtle'}
-                                        color={form.values.customUrlEdit ? 'blue' : 'gray'}
+                                        color={form.values.customUrlEdit ? 'accent' : 'gray'}
                                         onClick={toggleCustomUrlEdit}
                                         className="cursor-pointer"
                                     >
@@ -681,7 +681,7 @@ function CreatePageWizard({
                                             <Tabs.Tab
                                                 key={menuKey}
                                                 value={menuKey}
-                                                rightSection={assigned ? <Badge size="xs" circle color="blue" /> : null}
+                                                rightSection={assigned ? <Badge size="xs" circle /> : null}
                                             >
                                                 {MENU_LABELS[menuKey]}
                                             </Tabs.Tab>

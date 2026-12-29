@@ -38,7 +38,7 @@ function stepColor(state: TPluginStepState): string {
 }
 
 function StepBullet({ state }: { state: TPluginStepState }) {
-    if (state === 'active') return <Loader size={12} color="blue" />;
+    if (state === 'active') return <Loader size={12} />;
     if (state === 'error') return <IconAlertTriangle size={12} />;
     if (state === 'done') return <IconCheck size={12} />;
     return <IconClock size={12} />;

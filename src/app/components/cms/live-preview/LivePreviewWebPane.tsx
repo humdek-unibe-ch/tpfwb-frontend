@@ -11,8 +11,8 @@ SPDX-License-Identifier: MPL-2.0
  * It reuses the real public renderer (`DynamicPageClient`) plus a client
  * composition of the real website chrome (header menu + the in-app
  * theme/language/profile controls + footer links), so the editor sees the page
- * exactly as a visitor would — including header/footer — and can browse every
- * page. All navigation inside the pane is intercepted via
+ * exactly as a visitor would — including header/footer, in the website's own theme
+ * (`PublicThemeScope`) — and can browse every page. All navigation inside the pane is intercepted via
  * `PreviewNavigationProvider`: links/buttons call `onNavigate(path)` instead of
  * routing the admin app, so the shell can keep the keyword, the mobile frame,
  * and the master URL in sync.
@@ -37,6 +37,7 @@ import { PreviewModeIndicator } from '../../shared/common/PreviewModeIndicator';
 import { usePreviewMode } from '../../contexts/PreviewModeContext';
 import { useAppNavigation } from '../../../../hooks/useAppNavigation';
 import { PreviewNavigationProvider } from './PreviewNavigationContext';
+import { PublicThemeScope } from './PublicThemeScope';
 import { resolveWebHeaderHeight } from '../../frontend/layout/header/headerLayout.utils';
 
 /** Backend keyword used for the landing page (matches the public slug route). */
@@ -77,77 +78,79 @@ export function LivePreviewWebPane({ keyword, path, routeParams, onNavigate }: I
 
     return (
         <PreviewNavigationProvider value={navValue}>
-            <Box
-                style={{
-                    height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    background: 'var(--mantine-color-body)',
-                    border: '1px solid var(--mantine-color-default-border)',
-                    borderRadius: 'var(--mantine-radius-md)',
-                    overflow: 'hidden',
-                }}
-            >
-                {/* Website header — the REAL site header component, so the
-                    preview chrome matches production exactly (branding, single
-                    and double presets, utility cluster). Hidden on headless
-                    pages, mirroring `SlugShell`. */}
-                {!isHeadless && (
-                    <Box
-                        style={{
-                            flex: '0 0 auto',
-                            height: headerHeight,
-                            borderBottom: '1px solid var(--mantine-color-default-border)',
-                            background: 'var(--mantine-color-body)',
-                        }}
-                    >
-                        <WebsiteHeaderLayout
-                            initialHeaderMenu={headerMenu}
-                            initialNavigation={navigation}
-                            initialBranding={navigation?.branding ?? null}
-                        />
-                    </Box>
-                )}
-
-                {/* Page body + sticky footer — mirrors `SlugShell` so short pages
-                    keep the footer at the bottom of the preview pane. */}
+            <PublicThemeScope>
                 <Box
                     style={{
-                        flex: 1,
-                        minHeight: 0,
-                        overflow: 'auto',
+                        height: '100%',
                         display: 'flex',
                         flexDirection: 'column',
+                        background: 'var(--mantine-color-body)',
+                        border: '1px solid var(--mantine-color-default-border)',
+                        borderRadius: 'var(--mantine-radius-md)',
+                        overflow: 'hidden',
                     }}
                 >
-                    <div className={slugLayoutStyles.contentArea}>
-                        {isPreviewMode && <PreviewModeIndicator />}
-
-                        <DynamicPageClient
-                            keyword={effectiveKeyword}
-                            initialPageId={pageId}
-                            path={path ?? undefined}
-                            routeParams={routeParams}
-                        />
-                    </div>
-
-                    {!isHeadless && (footerMenu?.items?.length ?? 0) > 0 && (
-                        <div className={slugLayoutStyles.footerWrapper}>
-                            <Box
-                                component="footer"
-                                w="100%"
-                                py={{ base: 'lg', sm: 'xl' }}
-                                mt="xl"
-                                className={footerStyles.footer}
-                            >
-                                <Container size="xl">
-                                    <FooterLinks footerMenu={footerMenu} />
-                                </Container>
-                            </Box>
-                        </div>
+                    {/* Website header — the REAL site header component, so the
+                        preview chrome matches production exactly (branding, single
+                        and double presets, utility cluster). Hidden on headless
+                        pages, mirroring `SlugShell`. */}
+                    {!isHeadless && (
+                        <Box
+                            style={{
+                                flex: '0 0 auto',
+                                height: headerHeight,
+                                borderBottom: '1px solid var(--mantine-color-default-border)',
+                                background: 'var(--mantine-color-body)',
+                            }}
+                        >
+                            <WebsiteHeaderLayout
+                                initialHeaderMenu={headerMenu}
+                                initialNavigation={navigation}
+                                initialBranding={navigation?.branding ?? null}
+                            />
+                        </Box>
                     )}
+
+                    {/* Page body + sticky footer — mirrors `SlugShell` so short pages
+                        keep the footer at the bottom of the preview pane. */}
+                    <Box
+                        style={{
+                            flex: 1,
+                            minHeight: 0,
+                            overflow: 'auto',
+                            display: 'flex',
+                            flexDirection: 'column',
+                        }}
+                    >
+                        <div className={slugLayoutStyles.contentArea}>
+                            {isPreviewMode && <PreviewModeIndicator />}
+
+                            <DynamicPageClient
+                                keyword={effectiveKeyword}
+                                initialPageId={pageId}
+                                path={path ?? undefined}
+                                routeParams={routeParams}
+                            />
+                        </div>
+
+                        {!isHeadless && (footerMenu?.items?.length ?? 0) > 0 && (
+                            <div className={slugLayoutStyles.footerWrapper}>
+                                <Box
+                                    component="footer"
+                                    w="100%"
+                                    py={{ base: 'lg', sm: 'xl' }}
+                                    mt="xl"
+                                    className={footerStyles.footer}
+                                >
+                                    <Container size="xl">
+                                        <FooterLinks footerMenu={footerMenu} />
+                                    </Container>
+                                </Box>
+                            </div>
+                        )}
+                    </Box>
                 </Box>
-            </Box>
+            </PublicThemeScope>
         </PreviewNavigationProvider>
     );
 }

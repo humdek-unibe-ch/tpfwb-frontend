@@ -149,7 +149,7 @@ function stepColor(state: TStepState): string {
 }
 
 function StepBullet({ state }: { state: TStepState }) {
-    if (state === 'active') return <Loader size={12} color="blue" />;
+    if (state === 'active') return <Loader size={12} />;
     if (state === 'error') return <IconX size={12} />;
     if (state === 'done') return <IconCircleCheck size={12} />;
     return <IconClock size={12} />;
@@ -514,7 +514,7 @@ export function SystemMaintenancePage() {
     }
 
     return (
-        <Paper p="md" radius="md" pos="relative">
+        <Paper pos="relative" bg="transparent">
             <LoadingOverlay visible={version.isLoading} />
             <Stack gap="md">
                 <PageHeader
@@ -1243,7 +1243,6 @@ export function SystemMaintenancePage() {
                                 {canUpdate && (
                                     <Group justify="flex-end">
                                         <Button
-                                            color="blue"
                                             disabled={!canRequest}
                                             // Spin for the WHOLE operation, not just the POST, so the
                                             // button reads as in-progress (disabled alone is too subtle)
@@ -1358,7 +1357,6 @@ export function SystemMaintenancePage() {
                                 {canUpdate && (
                                     <Group justify="flex-end">
                                         <Button
-                                            color="blue"
                                             disabled={!canRequestFrontend}
                                             // Spin for the WHOLE operation (core or frontend), matching the
                                             // core button: while any update runs both paths are locked.

@@ -140,7 +140,6 @@ export function VersionHistoryList({
                                         <ActionIcon aria-label="View details"
                                             size="md"
                                             variant="light"
-                                            color="blue"
                                             onClick={() => onView(version.id)}
                                         >
                                             <IconEye size={16} />

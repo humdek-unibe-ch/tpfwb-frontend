@@ -33,6 +33,18 @@ interface IAdminDataTableProps<TData extends RowData> {
   renderSubRow?: (row: AdminRow<TData>) => ReactNode;
 }
 
+/** The icon button the screens measured their Actions column with. */
+const MEASURED_ICON_BUTTON = 22;
+
+/**
+ * A fixed column's width. The Actions column grows with the icon buttons of the theme, which are bigger for a
+ * finger than for a mouse, so no action is cut off.
+ */
+function columnWidth(id: string, width: number | undefined): string | undefined {
+  if (width === undefined) return undefined;
+  return id === 'actions' ? `calc(var(--admin-icon-button) * ${width / MEASURED_ICON_BUTTON})` : `${width}px`;
+}
+
 /**
  * The admin list table (DESIGN.md list screens): the page bar above and below the table, a Columns menu to hide
  * columns, column names that stay on top while the rows scroll inside a box no taller than the screen (so the
@@ -114,7 +126,9 @@ export function AdminDataTable<TData extends RowData>({
   // Fixed columns: the sized ones keep their width, the one without a width takes the rest (at least 200 px), so
   // nothing moves when the placeholder rows turn into rows or the page changes.
   const visible = table.getVisibleLeafColumns();
-  const minWidth = visible.reduce((sum, column) => sum + (column.columnDef.meta?.width ?? 200), 0);
+  const minWidth = visible
+    .map((column) => columnWidth(column.id, column.columnDef.meta?.width) ?? '200px')
+    .join(' + ');
 
   // Until the page data is there the bars keep their place, so the table does not jump when it arrives.
   const bar = (position: 'top' | 'bottom') =>
@@ -143,7 +157,7 @@ export function AdminDataTable<TData extends RowData>({
       {bar('top')}
 
       <Box ref={scrollRef} className={`${classes.tableScrollContainer} ${classes.fitScreen}`}>
-        <Table highlightOnHover stickyHeader verticalSpacing="sm" horizontalSpacing="md" className={classes.fixedLayout} miw={minWidth}>
+        <Table highlightOnHover stickyHeader verticalSpacing="sm" horizontalSpacing="md" className={classes.fixedLayout} miw={`calc(${minWidth})`}>
           <TableThead>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableTr key={headerGroup.id}>
@@ -151,7 +165,7 @@ export function AdminDataTable<TData extends RowData>({
                   <TableTh
                     key={header.id}
                     aria-sort={ariaSort(header.column)}
-                    w={header.column.columnDef.meta?.width}
+                    w={columnWidth(header.column.id, header.column.columnDef.meta?.width)}
                     className={`${classes.tableHeader} ${pinClass(header.column.columnDef.meta?.pinned) ?? ''} ${header.column.id === 'actions' ? classes.actionsHeader : ''}`}
                   >
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}

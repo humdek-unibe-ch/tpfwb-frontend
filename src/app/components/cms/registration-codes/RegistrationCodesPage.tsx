@@ -195,7 +195,7 @@ export function RegistrationCodesPage() {
                 return (
                     <Group gap={4} wrap="wrap">
                         {names.map((name, i) => (
-                            <Badge key={`${row.original.code}-${name}-${i}`} variant="light" color="blue" size="sm" radius="sm">{name}</Badge>
+                            <Badge key={`${row.original.code}-${name}-${i}`} variant="light" size="sm" radius="sm">{name}</Badge>
                         ))}
                     </Group>
                 );
@@ -321,7 +321,7 @@ export function RegistrationCodesPage() {
                     <StatusTiles
                         noun="codes"
                         tiles={[
-                            { key: undefined, label: 'Total codes', count: statsData?.total, color: 'blue', icon: IconTicket },
+                            { key: undefined, label: 'Total codes', count: statsData?.total, color: 'accent', icon: IconTicket },
                             { key: 'available', label: 'Available', count: statsData?.available, color: 'green', icon: IconCircleCheck },
                             { key: 'used', label: 'Used', count: statsData?.used, color: 'gray', icon: IconCircleDashed },
                         ]}

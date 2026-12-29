@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 "use client";
 
-import React, { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, type ReactNode } from 'react';
 import { type SortingState, type OnChangeFn } from '@tanstack/react-table';
 import { useAdminTable, type AdminColumnDef } from '../../shared/admin-table/adminTable';
 import {
@@ -63,6 +63,8 @@ import { SortHeader, AdminDataTable } from '../../shared/admin-table';
 import { AdminDateTime } from '../../shared/admin-date-time';
 
 interface IScheduledJobsListProps {
+    /** Stands under the title row, also when the list cannot be loaded: the runner panel. */
+    belowHeader?: ReactNode;
     onViewJob?: (jobId: number) => void;
     onExecuteJob?: (jobId: number) => void;
     onDeleteJob?: (jobId: number, description: string) => void;
@@ -139,6 +141,7 @@ function TransactionsSubTable({ transactions }: { transactions: IScheduledJobTra
 }
 
 export function ScheduledJobsList({
+    belowHeader,
     onViewJob,
     onExecuteJob,
     onDeleteJob,
@@ -624,11 +627,14 @@ export function ScheduledJobsList({
 
     if (error) {
         return (
-            <Card>
-                <Text c="red" ta="center">
-                    Failed to load scheduled jobs. Please try again.
-                </Text>
-            </Card>
+            <Stack gap="md">
+                {belowHeader}
+                <Card>
+                    <Text c="red" ta="center">
+                        Failed to load scheduled jobs. Please try again.
+                    </Text>
+                </Card>
+            </Stack>
         );
     }
 
@@ -656,10 +662,12 @@ export function ScheduledJobsList({
             )}
             </PageHeader>
 
+          {belowHeader}
+
           <StatusTiles
             noun="jobs"
             tiles={[
-              { key: undefined, label: 'Total jobs', count: statsData?.total, color: 'blue', icon: IconListDetails },
+              { key: undefined, label: 'Total jobs', count: statsData?.total, color: 'accent', icon: IconListDetails },
               { key: 'queued', label: 'Queued', count: statsData?.queued, color: 'blue', icon: IconClock },
               { key: 'done', label: 'Done', count: statsData?.done, color: 'green', icon: IconCircleCheck },
               { key: 'failed', label: 'Failed', count: statsData?.failed, color: 'red', icon: IconCircleX },

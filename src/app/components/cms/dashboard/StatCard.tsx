@@ -16,7 +16,7 @@ interface IStatCardProps {
 }
 
 /** Compact metric tile of the admin dashboard; a plain label like the operations panel beside it, no eyebrow label. */
-export function StatCard({ label, value, icon, color = 'blue', hint }: IStatCardProps) {
+export function StatCard({ label, value, icon, color = 'accent', hint }: IStatCardProps) {
     return (
         <Card withBorder radius="md" p="md">
             <Group justify="space-between" align="flex-start" wrap="nowrap">

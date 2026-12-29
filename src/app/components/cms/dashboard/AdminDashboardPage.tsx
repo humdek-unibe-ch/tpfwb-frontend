@@ -14,7 +14,6 @@ import {
     Skeleton,
     Stack,
     Text,
-    Title,
 } from '@mantine/core';
 import {
     IconChartAreaLine,
@@ -32,6 +31,7 @@ import { VisitsChart } from './VisitsChart';
 import { TopPagesTable } from './TopPagesTable';
 import { ReferrersCard } from './ReferrersCard';
 import { TodayOperationsPanel } from './TodayOperationsPanel';
+import { PageHeader } from '../../shared/common/PageHeader';
 
 type TRangeKey = '7d' | '30d' | '90d' | '12m' | 'all';
 
@@ -95,11 +95,7 @@ export function AdminDashboardPage() {
 
     return (
         <Stack gap="lg">
-            <Group justify="space-between" align="flex-end" wrap="wrap">
-                <div>
-                    <Title order={1} size="h2">Dashboard</Title>
-                    <Text size="sm" c="dimmed" mt={4}>{greeting} — here is how your site is doing.</Text>
-                </div>
+            <PageHeader title="Dashboard" subtitle={`${greeting} — here is how your site is doing.`}>
                 {canReadAnalytics ? (
                     <Group gap="xs" wrap="wrap">
                         <SegmentedControl
@@ -120,7 +116,7 @@ export function AdminDashboardPage() {
                         />
                     </Group>
                 ) : null}
-            </Group>
+            </PageHeader>
 
             {!canReadAnalytics ? (
                 <Alert icon={<IconInfoCircle size={16} />} color="blue" variant="light">
@@ -141,7 +137,6 @@ export function AdminDashboardPage() {
                                 label="Page views"
                                 value={summary.totals.views}
                                 icon={<IconEye size={20} />}
-                                color="blue"
                                 hint={`${summary.range.from} → ${summary.range.to}`}
                             />
                             <StatCard

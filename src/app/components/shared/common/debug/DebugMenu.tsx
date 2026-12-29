@@ -41,6 +41,7 @@ import { useAppNavigation } from '../../../../../hooks/useAppNavigation';
 import { useAdminPages } from '../../../../../hooks/useAdminPages';
 import { useLanguageContext } from '../../../contexts/LanguageContext';
 import { useAuth } from '../../../../../hooks/useAuth';
+import { FootItem, type TFootItemForm } from '../../../cms/admin-shell/frame/FootItem';
 import { notifications } from '@mantine/notifications';
 import { 
     getRenderStats, 
@@ -50,10 +51,11 @@ import {
 
 export interface IDebugMenuProps {
     /**
-     * `inline` — sits in the admin navbar header (no fixed positioning).
-     * `floating` — public pages / collapsed sidebar fallback (fixed corner).
+     * `item`: an item at the foot of the admin menu (FN20), in one of its forms.
+     * `floating`: a round button in the corner of a public page.
      */
-    variant?: 'inline' | 'floating';
+    variant?: 'item' | 'floating';
+    form?: TFootItemForm;
 }
 
 interface IDebugLogEntry {
@@ -107,41 +109,35 @@ if (typeof window !== 'undefined') {
  * `/admin/pages` round-trip never fires on public pages where the user
  * never opens the debug menu.
  */
-export function DebugMenu({ variant = 'floating' }: IDebugMenuProps) {
+export function DebugMenu({ variant = 'floating', form = 'row' }: IDebugMenuProps) {
     const [opened, { toggle, close }] = useDisclosure(false);
-
-    const floatingStyle =
-        variant === 'floating'
-            ? {
-                  position: 'fixed' as const,
-                  // Bottom-left: keeps the public-page trigger off the logo
-                  // and main content chrome (admin uses the navbar slot).
-                  bottom: 16,
-                  left: 16,
-                  zIndex: 1000,
-                  backgroundColor: 'var(--mantine-color-blue-6)',
-                  color: 'white',
-              }
-            : undefined;
+    if (!DEBUG_CONFIG.enabled) return null;
 
     return (
         <>
-            <Tooltip
-                label="Debug Menu"
-                position={variant === 'floating' ? 'right' : 'bottom'}
-                withArrow
-            >
-                <ActionIcon
-                    aria-label="Debug Menu"
-                    onClick={toggle}
-                    variant="subtle"
-                    size={variant === 'floating' ? 'lg' : 'md'}
-                    color={variant === 'inline' ? 'gray' : undefined}
-                    style={floatingStyle}
-                >
-                    <IconBug size={variant === 'floating' ? 20 : 18} />
-                </ActionIcon>
-            </Tooltip>
+            {variant === 'item' ? (
+                <FootItem icon={IconBug} label="Debug" form={form} ariaLabel="Debug Menu" onClick={toggle} />
+            ) : (
+                <Tooltip label="Debug Menu" position="right" withArrow>
+                    <ActionIcon
+                        aria-label="Debug Menu"
+                        onClick={toggle}
+                        variant="subtle"
+                        size="lg"
+                        // Bottom-left: off the logo and the main content of a public page.
+                        style={{
+                            position: 'fixed',
+                            bottom: 16,
+                            left: 16,
+                            zIndex: 1000,
+                            backgroundColor: 'var(--mantine-color-blue-6)',
+                            color: 'white',
+                        }}
+                    >
+                        <IconBug size={20} />
+                    </ActionIcon>
+                </Tooltip>
+            )}
 
             {opened && <DebugMenuPanel opened={opened} onClose={close} />}
         </>

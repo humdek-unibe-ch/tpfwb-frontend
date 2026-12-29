@@ -94,7 +94,7 @@ import {
     pageFieldToSearchable,
     PAGE_ROUTES_META,
 } from './pageInspectorSearch';
-import { CAN_BE_RESTORED_TEXT } from '../../shared/deleted-items';
+import { PAGE_CAN_BE_RESTORED_TEXT } from '../../shared/deleted-items';
 import { PageAccessHistoryButton } from '../page-access-history/PageAccessHistoryButton';
 
 interface PageInspectorProps {
@@ -396,7 +396,7 @@ export const PageInspector = React.memo(function PageInspector({ page, isConfigu
           <Group justify="space-between" align="center">
             <Group gap="xs">
               <Title order={2}>{page.keyword}</Title>
-              <Badge color="blue" variant="light">
+              <Badge variant="light">
                 ID: {pageDetails?.id}
               </Badge>
             </Group>
@@ -692,7 +692,6 @@ export const PageInspector = React.memo(function PageInspector({ page, isConfigu
                       <Button
                         leftSection={<IconFileExport size="1rem" />}
                         variant="outline"
-                        color="blue"
                         onClick={handleExportPageSections}
                       >
                         Export Sections
@@ -773,7 +772,7 @@ export const PageInspector = React.memo(function PageInspector({ page, isConfigu
         >
           <Stack gap="md">
             <Alert color="orange" title="Mark deleted">
-              {CAN_BE_RESTORED_TEXT} The page keeps its draft, versions and history on the server.
+              {PAGE_CAN_BE_RESTORED_TEXT} The page keeps its draft, versions and history on the server.
             </Alert>
 
             <Text>

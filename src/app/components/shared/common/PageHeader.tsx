@@ -4,14 +4,17 @@ SPDX-License-Identifier: MPL-2.0
 */
 "use client";
 
-import { Group, Text, Title, Badge, Skeleton, Stack, Tooltip } from '@mantine/core';
+import { Badge, Skeleton, Text, Title, Tooltip } from '@mantine/core';
 import { IconChevronDown } from '@tabler/icons-react';
 import { type ReactNode } from 'react';
+import themeClasses from '../../cms/admin-shell/theme/AdminTheme.module.css';
 import classes from './PageHeader.module.css';
 import { BackButton, type IBackButtonProps } from './BackButton';
 
 interface PageHeaderProps {
   title: string;
+  /** What stands right after the title and is not part of it: the place inside it ("/ Sections"), a state badge. */
+  titleSuffix?: ReactNode;
   subtitle?: string;
   /** Item count pilled next to the title. Shown even when 0; omit for no badge. */
   badge?: number;
@@ -29,12 +32,14 @@ interface PageHeaderProps {
 }
 
 /**
- * The header of an admin screen: the title row (back step, title, count) with the screen's actions on the same
- * row, and the subtitle on its own line below, so a long subtitle never pushes the actions onto a second row.
- * On a narrow screen the actions wrap under the title.
+ * The title row of an admin screen (D402): back step, title, count and, at the right, the screen's buttons. It is
+ * 56 px high like the logo row, so one line runs under both, over the full width of the screen: it takes back the
+ * padding that `AdminPageContainer` names in `--admin-page-pad`. When title and buttons do not fit in one line the
+ * buttons wrap below and the row grows. The subtitle stands under the line.
  */
 export function PageHeader({
   title,
+  titleSuffix,
   subtitle,
   badge,
   badgeLoading = false,
@@ -44,22 +49,18 @@ export function PageHeader({
   children
 }: PageHeaderProps) {
   return (
-    <Stack gap={4}>
-      <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-        <Group gap={8} align="center">
+    <div className={classes.header}>
+      <div className={classes.row} data-page-title-row>
+        <div className={classes.titleGroup}>
           {back && <BackButton {...back} />}
-          {/* The screen's main heading; kept at the h2 visual size. */}
-          <Title order={1} size="h2">{title}</Title>
+          <Title order={1} className={classes.title}>{title}</Title>
+          {titleSuffix}
           {badge !== undefined && !badgeLoading && badgeToggle ? (
             <Tooltip label={badgeToggle.opened ? 'Hide counts' : 'Show counts'} withArrow>
               <Badge
                 component="button"
                 type="button"
-                variant="light"
-                color="blue"
-                size="lg"
-                radius="xl"
-                className={classes.badgeToggle}
+                className={`${themeClasses.greyBadge} ${classes.badgeToggle}`}
                 rightSection={<IconChevronDown size={14} className={classes.chevron} data-opened={badgeToggle.opened || undefined} />}
                 aria-label={`${badge} ${badgeAriaLabel ?? title}, ${badgeToggle.opened ? 'hide' : 'show'} counts`}
                 aria-expanded={badgeToggle.opened}
@@ -70,31 +71,20 @@ export function PageHeader({
               </Badge>
             </Tooltip>
           ) : badge !== undefined && !badgeLoading ? (
-            <Badge
-              variant="light"
-              color="blue"
-              size="lg"
-              radius="xl"
-              aria-label={`${badge} ${badgeAriaLabel ?? title}`}
-            >
+            <Badge className={themeClasses.greyBadge} aria-label={`${badge} ${badgeAriaLabel ?? title}`}>
               {badge}
             </Badge>
           ) : badgeLoading ? (
-            <Skeleton height={26} width={40} radius="xl" aria-hidden="true" data-testid="page-header-badge-loading" />
+            <Skeleton height={20} width={36} aria-hidden="true" data-testid="page-header-badge-loading" />
           ) : null}
-        </Group>
-
-        {children && (
-          <Group gap="sm" align="center">
-            {children}
-          </Group>
-        )}
-      </Group>
+        </div>
+        {children && <div className={classes.buttons}>{children}</div>}
+      </div>
       {subtitle && (
-        <Text size="sm" c="dimmed">
+        <Text size="sm" c="dimmed" className={classes.subtitle}>
           {subtitle}
         </Text>
       )}
-    </Stack>
+    </div>
   );
 }

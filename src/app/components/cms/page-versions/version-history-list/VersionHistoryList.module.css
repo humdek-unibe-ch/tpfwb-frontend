@@ -7,18 +7,18 @@ SPDX-License-Identifier: MPL-2.0
 }
 
 .versionItem:hover {
-    border-color: var(--mantine-color-blue-3);
+    border-color: var(--mantine-primary-color-filled);
 }
 
 [data-mantine-color-scheme='dark'] .versionItem:hover {
-    border-color: var(--mantine-color-blue-7);
+    border-color: var(--mantine-primary-color-filled);
 }
 
 .publishedVersion {
     border-color: var(--mantine-color-green-5);
     background: linear-gradient(135deg, 
         var(--mantine-color-green-0) 0%, 
-        var(--mantine-color-blue-0) 100%);
+        var(--admin-tint) 100%);
 }
 
 [data-mantine-color-scheme='dark'] .publishedVersion {

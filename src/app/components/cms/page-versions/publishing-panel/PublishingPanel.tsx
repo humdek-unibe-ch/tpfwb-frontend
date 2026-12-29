@@ -250,7 +250,6 @@ export function PublishingPanel({
                             {publishedVersion && hasUnpublishedChanges && (
                                 <Button
                                     variant="light"
-                                    color="blue"
                                     leftSection={<IconGitCompare size={16} />}
                                     onClick={() => {
                                         setSelectedComparisonVersionId(-1); // Draft
@@ -340,7 +339,6 @@ export function PublishingPanel({
                                     <Tooltip label="View Info">
                                         <ActionIcon aria-label="View Info"
                                             variant="light"
-                                            color="blue"
                                             onClick={() => handleViewVersion(publishedVersion.id)}
                                         >
                                             <IconEye size={16} />
@@ -407,7 +405,6 @@ export function PublishingPanel({
                                         <Tooltip label="View Info">
                                             <ActionIcon aria-label="View Info"
                                                 variant="light"
-                                                color="blue"
                                                 onClick={() => handleViewVersion(version.id)}
                                             >
                                                 <IconEye size={16} />

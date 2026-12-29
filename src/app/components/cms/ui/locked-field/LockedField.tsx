@@ -51,7 +51,7 @@ export function LockedField({
                 >
                     <ActionIcon aria-label={isLocked ? lockedTooltip : unlockedTooltip}
                         variant={isLocked ? "subtle" : "filled"}
-                        color={isLocked ? "gray" : "blue"}
+                        color={isLocked ? "gray" : "accent"}
                         onClick={handleToggleLock}
                         className="cursor-pointer"
                     >

@@ -69,7 +69,7 @@ export function NewSectionTab({
                     {filteredStyleGroups.map((group: IStyleGroup) => (
                         <div key={group.id}>
                             <Group gap="xs" mb="xs">
-                                <Text fw={600} size="sm" c="blue">
+                                <Text fw={600} size="sm">
                                     {group.name}
                                 </Text>
                                 <Badge size="xs" variant="outline">
@@ -103,10 +103,10 @@ export function NewSectionTab({
                                             style={{
                                                 transition: "box-shadow 0.1s ease, background-color 0.1s ease, border-color 0.1s ease",
                                                 backgroundColor: isSelected
-                                                    ? "var(--mantine-color-blue-light)"
+                                                    ? "var(--admin-tint)"
                                                     : undefined,
                                                 borderColor: isSelected
-                                                    ? "var(--mantine-color-blue-filled)"
+                                                    ? "var(--mantine-primary-color-filled)"
                                                     : undefined,
                                                 cursor: "pointer",
                                             }}
@@ -133,7 +133,7 @@ export function NewSectionTab({
                                                             {platformBadge.label}
                                                         </Badge>
                                                         {isSelected && (
-                                                            <Badge size="xs" variant="filled" color="blue">
+                                                            <Badge size="xs" variant="filled">
                                                                 Selected
                                                             </Badge>
                                                         )}

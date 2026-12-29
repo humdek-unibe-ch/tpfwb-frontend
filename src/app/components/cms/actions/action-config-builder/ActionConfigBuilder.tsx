@@ -1190,7 +1190,7 @@ export function ActionConfigBuilder({ actionId, recordDataTableId, value, onChan
                                     </ActionIcon>
                                     {blocks.length > 0 && (
                                         <>
-                                            <ActionIcon aria-label="Copy block" variant="subtle" color="blue" onClick={() => copyBlock(Number(activeBlock) || 0)} title="Copy Block">
+                                            <ActionIcon aria-label="Copy block" variant="subtle" onClick={() => copyBlock(Number(activeBlock) || 0)} title="Copy Block">
                                                 <IconCopy size={16} />
                                             </ActionIcon>
                                             <ActionIcon aria-label="Remove block" variant="subtle" color="red" onClick={() => removeBlock(Number(activeBlock) || 0)} title="Remove Block">
@@ -1241,7 +1241,7 @@ export function ActionConfigBuilder({ actionId, recordDataTableId, value, onChan
                                                         </ActionIcon>
                                                         {ensureArray(block.jobs).length > 0 && (
                                                             <>
-                                                                <ActionIcon aria-label="Copy job" variant="subtle" color="blue" onClick={() => copyJob(bIndex, Number(activeJobByBlock[bIndex] || '0'))} title="Copy Job">
+                                                                <ActionIcon aria-label="Copy job" variant="subtle" onClick={() => copyJob(bIndex, Number(activeJobByBlock[bIndex] || '0'))} title="Copy Job">
                                                                     <IconCopy size={16} />
                                                                 </ActionIcon>
                                                                 <ActionIcon aria-label="Remove job" variant="subtle" color="red" onClick={() => removeJob(bIndex, Number(activeJobByBlock[bIndex] || '0'))} title="Remove Job">
@@ -1387,7 +1387,6 @@ export function ActionConfigBuilder({ actionId, recordDataTableId, value, onChan
                                                                                         <>
                                                                                             <ActionIcon aria-label="Copy reminder"
                                                                                                 variant="subtle"
-                                                                                                color="blue"
                                                                                                 onClick={() => copyReminder(bIndex, jIndex, Number(activeReminderByJobAndBlock[`${bIndex}-${jIndex}`] || '0'))}
                                                                                                 title="Copy Reminder"
                                                                                             >

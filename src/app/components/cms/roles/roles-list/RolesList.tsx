@@ -251,7 +251,7 @@ export function RolesList({
         meta: { label: 'Permissions', width: 140 },
         header: ({ column }) => <SortHeader label="Permissions" column={column} />,
         cell: ({ row }) => (
-          <Badge size="sm" variant="light" color="blue" radius="sm">
+          <Badge size="sm" variant="light" radius="sm">
             {row.original.permissions_count}
           </Badge>
         ),
@@ -262,7 +262,7 @@ export function RolesList({
         meta: { label: 'Users', width: 100 },
         header: ({ column }) => <SortHeader label="Users" column={column} />,
         cell: ({ row }) => (
-          <Badge size="sm" variant="light" color="blue" radius="sm">
+          <Badge size="sm" variant="light" radius="sm">
             {row.original.users_count}
           </Badge>
         ),
@@ -343,7 +343,6 @@ export function RolesList({
                     <ActionIcon aria-label={grantsReason ?? "Manage Page Permissions"}
                       variant="subtle"
                       size="sm"
-                      color="blue"
                       disabled={grantsReason !== null}
                       onClick={() =>
                         grantsReason === null &&

@@ -4,54 +4,69 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import { AppShell, Burger, Group, MantineThemeProvider, useMantineTheme } from "@mantine/core";
-import { AdminNavbar } from "./admin-navbar/AdminNavbar";
-import { useHotkeys, useMediaQuery } from '@mantine/hooks';
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { ROUTES } from "../../../../config/routes.config";
-import { DebugMenu } from "../../shared/common/debug";
-import { BrandLogo } from "../../shared/common/BrandLogo";
-import { SkipLink } from "../../shared/a11y/SkipLink";
-import { useIsSidebarCollapsed, useToggleSidebarCollapsed } from "../../../store/ui.store";
-import { useAuthStatus } from "../../../../hooks/useUserData";
-import { useIsClient } from "../../../../hooks/useIsClient";
-import { useFocusMainOnNavigation } from "../../../../hooks/useFocusMainOnNavigation";
+import { useEffect, useState, type ReactNode } from 'react';
+import { AppShell } from '@mantine/core';
+import { useHotkeys } from '@mantine/hooks';
+import { useRouter } from 'next/navigation';
+import { ROUTES } from '../../../../config/routes.config';
+import { useFocusMainOnNavigation } from '../../../../hooks/useFocusMainOnNavigation';
+import { useIsClient } from '../../../../hooks/useIsClient';
+import { useAuthStatus } from '../../../../hooks/useUserData';
+import { SkipLink } from '../../shared/a11y/SkipLink';
+import { hasList } from './frame/adminMenu.utils';
+import { FrameOne } from './frame/FrameOne';
+import { FramePhone } from './frame/FramePhone';
+import { FrameRail } from './frame/FrameRail';
+import { FrameTwo } from './frame/FrameTwo';
+import { menuWidth, ROW_HEIGHT } from './frame/frameSizes';
+import { NavigationSearch } from './frame/search/NavigationSearch';
+import { useAdminMenu } from './frame/useAdminMenu';
+import { useMenuAddress, useShownArea } from './frame/useShownArea';
+import { useAdminLook } from './look/AdminLookProvider';
+import { AdminThemeProvider } from './theme/AdminThemeProvider';
 import classes from './AdminShell.module.css';
-import { ADMIN_THEME } from './admin-theme';
 
-const NAVBAR_WIDTH = 340;
-const NAVBAR_RAIL_WIDTH = 72;
+const FRAMES = { rail: FrameRail, one: FrameOne, two: FrameTwo };
 
-interface AdminShellProps {
-    children: React.ReactNode;
-    aside?: React.ReactNode;
-    asideWidth?: number;
+interface IAdminShellProps {
+    children: ReactNode;
     /** Gives Main a definite height so `height: 100%` children resolve. */
     fullHeightMain?: boolean;
 }
 
-export function AdminShell({ children, aside, asideWidth = 400, fullHeightMain = false }: AdminShellProps) {
-    // Below `sm` the navbar is a drawer opened from the header's burger. It is
-    // open only on the page it was opened on, so following a link closes it.
-    const pathname = usePathname();
-    const [openedOn, setOpenedOn] = useState<string | null>(null);
-    const opened = openedOn === pathname;
-    const theme = useMantineTheme();
-    const isDesktop = useMediaQuery(`(min-width: ${theme.breakpoints.sm})`, undefined, { getInitialValueInEffect: false });
-    const isSidebarCollapsed = useIsSidebarCollapsed();
-    const toggleSidebarCollapsed = useToggleSidebarCollapsed();
-    // The persisted choice is applied only after hydration, so the server
-    // markup and the first client render agree (the store reads
-    // localStorage synchronously on the client).
+/**
+ * The frame every admin screen stands in: one menu list (`useAdminMenu`) in the layout the person chose, and the
+ * same drawer for all of them on a phone. Which of the two is seen is decided by CSS, not by a script, so the first
+ * paint is right on both.
+ */
+export function AdminShell({ children, fullHeightMain = false }: IAdminShellProps) {
     const isClient = useIsClient();
-    const collapsed = isClient && isSidebarCollapsed && isDesktop;
-    const [hasToggled, setHasToggled] = useState(false);
-    const toggleSidebar = () => {
-        setHasToggled(true);
-        toggleSidebarCollapsed();
+    const { pathname } = useMenuAddress();
+    const { look, update } = useAdminLook();
+    const { areas, isBusy, dialogs, searchData, deletedPages } = useAdminMenu();
+    const { shownAreaId, showArea } = useShownArea(areas);
+    const [isPersonOpen, setIsPersonOpen] = useState(false);
+    const [focusToken, setFocusToken] = useState(0);
+    const collapsed = look.menu_collapsed;
+
+    // A menu that is drawn anew draws a new search field: it must not take the cursor for a request already answered.
+    const toggle = () => {
+        setFocusToken(0);
+        update({ menu_collapsed: !collapsed });
     };
-    useHotkeys([['mod+B', toggleSidebar]]);
+    const openPerson = (isOpen: boolean) => {
+        setFocusToken(0);
+        setIsPersonOpen(isOpen);
+    };
+    const requestSearch = () => {
+        // An open dialog keeps the cursor.
+        if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+        // The top bar always shows its search field; the other two layouts only with the menu open.
+        if (collapsed && look.layout !== 'two') update({ menu_collapsed: false });
+        setFocusToken((token) => token + 1);
+    };
+    useHotkeys([['mod+B', toggle]]);
+    useHotkeys([['mod+K', requestSearch]], []);
     useFocusMainOnNavigation();
     // Derive auth from our SSR-hydrated `['user-data']` cache rather than
     // Refine's separate `useIsAuthenticated` query, which starts every
@@ -83,65 +98,51 @@ export function AdminShell({ children, aside, asideWidth = 400, fullHeightMain =
         return null;
     }
 
+    // While the menu is still loading the address says whether there will be a column.
+    const shownArea = areas.find((area) => area.id === shownAreaId);
+    const hasColumn = isBusy ? pathname !== '/admin' : shownArea !== undefined && hasList(shownArea);
+    const width = menuWidth(look.layout, collapsed, hasColumn);
+    const ariaBusy = isBusy || !isClient;
+    const menu = { areas, isBusy, ariaBusy, shownAreaId, hasColumn, shadeBranch: look.shade_branch };
+    const renderSearch = (token: number) => (
+        <NavigationSearch adminPagesData={searchData} deletedPages={deletedPages} focusToken={token} />
+    );
+    const Frame = FRAMES[look.layout];
+
     return (
-        <MantineThemeProvider theme={ADMIN_THEME}>
+        <AdminThemeProvider>
             <AppShell
-                navbar={{
-                    width: collapsed ? NAVBAR_RAIL_WIDTH : NAVBAR_WIDTH,
-                    breakpoint: 'sm',
-                    collapsed: { mobile: !opened, desktop: false },
-                }}
-                header={{ height: { base: 56, sm: 0 } }}
-                transitionDuration={hasToggled ? 200 : 0}
-                aside={aside ? {
-                    width: asideWidth,
-                    breakpoint: 'md',
-                    collapsed: { mobile: true, desktop: false }
-                } : undefined}
+                className={classes.shell}
+                navbar={{ width, breakpoint: 'sm', collapsed: { mobile: true, desktop: width === 0 } }}
+                header={{ height: { base: ROW_HEIGHT, sm: look.layout === 'two' ? ROW_HEIGHT : 0 } }}
+                transitionDuration={0}
                 padding={0}
             >
                 <SkipLink label="Skip to content" />
-                <AppShell.Header hiddenFrom="sm" px="md">
-                    <Group h="100%" justify="space-between" wrap="nowrap">
-                        <BrandLogo variant="compact" />
-                        <Burger
-                            opened={opened}
-                            onClick={() => {
-                                setHasToggled(true);
-                                setOpenedOn(opened ? null : pathname);
-                            }}
-                            size="sm"
-                            aria-label={opened ? 'Close navigation' : 'Open navigation'}
-                            aria-expanded={opened}
-                            aria-controls="admin-navbar"
-                        />
-                    </Group>
-                </AppShell.Header>
-                <AppShell.Navbar
-                    id="admin-navbar"
-                    className={classes.navbar}
-                    inert={isClient && !isDesktop && !opened}
-                >
-                    <AdminNavbar collapsed={collapsed} onToggleCollapsed={toggleSidebar} />
-                </AppShell.Navbar>
-                {/* `100dvh` (not `h-screen`) — Mantine pads Main by the
+                <FramePhone {...menu} search={renderSearch(0)} />
+                <Frame
+                    {...menu}
+                    onShowArea={showArea}
+                    search={renderSearch(focusToken)}
+                    onSearch={requestSearch}
+                    collapsed={collapsed}
+                    onToggle={toggle}
+                    isPersonOpen={isPersonOpen}
+                    onPersonOpenChange={openPerson}
+                />
+                {/* `100dvh` (not `h-screen`): Mantine pads Main by the
                     navbar/header offsets, which `h-screen` would overflow. */}
                 <AppShell.Main
                     id="main-content"
                     tabIndex={-1}
-                    className={fullHeightMain ? 'flex flex-col overflow-hidden' : 'max-h-screen'}
+                    className={`${classes.main} ${fullHeightMain ? 'flex flex-col overflow-hidden' : 'max-h-screen'}`}
                     style={fullHeightMain ? { height: '100dvh' } : undefined}
+                    data-folded={(look.layout === 'two' && collapsed && hasColumn) || undefined}
                 >
                     {children}
                 </AppShell.Main>
-                {aside && (
-                    <AppShell.Aside p={0}>
-                        {aside}
-                    </AppShell.Aside>
-                )}
             </AppShell>
-            {/* The collapsed rail has no header row; keep the debug menu reachable. */}
-            {collapsed ? <DebugMenu /> : null}
-        </MantineThemeProvider>
+            {dialogs}
+        </AdminThemeProvider>
     );
 }

@@ -1,36 +1,45 @@
 ---
 name: TPF Workbench admin
-description: The admin look is Mantine 9 defaults plus a small set of shared parts; screens are built from them, never restyled.
+description: One theme file sets the look of the admin in three accents, light and dark; screens are built from shared parts and set no colour, font size, corner or shadow of their own.
 colors:
-  action-blue: "#228be6"
-  destructive-red: "#fa5252"
-  waiting-yellow: "#fab005"
-  done-green: "#40c057"
-  quiet-gray: "#868e96"
-  ink: "#212529"
-  rule-gray: "#dee2e6"
-  paper: "#ffffff"
-  paper-dark: "#242424"
+  ink: "#18181B"
+  indigo: "#4F46E5"
+  teal: "#0B7285"
+  page: "#F4F5F7"
+  panel: "#FFFFFF"
+  line: "#E4E6EA"
+  field-border: "#C9CED6"
+  hover: "#EEF0F3"
+  press: "#E1E3E7"
+  text: "#18181B"
+  dimmed: "#5F6672"
+  good: "#267A36"
+  warn: "#B45309"
+  bad: "#C92A2A"
 typography:
   title:
-    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif"
-    fontSize: "1.625rem"
-    fontWeight: 700
+    fontFamily: "Inter Variable, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
     lineHeight: 1.35
+  heading:
+    fontFamily: "Inter Variable, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
   body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "Inter Variable, system-ui, sans-serif"
     fontSize: "0.875rem"
-    lineHeight: 1.45
+    lineHeight: 1.55
   secondary:
-    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "Inter Variable, system-ui, sans-serif"
     fontSize: "0.75rem"
-    lineHeight: 1.4
+    lineHeight: 1.55
   mono:
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace"
     fontSize: "0.75rem"
 rounded:
   sm: "4px"
-  md: "8px"
+  md: "6px"
 spacing:
   xs: "10px"
   sm: "12px"
@@ -39,24 +48,23 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.action-blue}"
-    textColor: "{colors.paper}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.panel}"
     rounded: "{rounded.md}"
-    height: "36px"
+    height: "32px"
   button-destructive:
-    backgroundColor: "{colors.destructive-red}"
-    textColor: "{colors.paper}"
+    textColor: "{colors.bad}"
     rounded: "{rounded.md}"
-    height: "36px"
+    height: "32px"
   card:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.panel}"
     rounded: "{rounded.md}"
     padding: "16px"
   input:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.text}"
     rounded: "{rounded.md}"
-    height: "36px"
+    height: "32px"
 ---
 
 # Design System: TPF Workbench admin
@@ -65,54 +73,74 @@ components:
 
 **Creative North Star: "The Lab Notebook"**
 
-A working tool for research teams: calm, plain and exact. It is dense where the data is dense, and the words are short and plain. Like a lab notebook, every page is an orderly record that a researcher can trust and come back to. The look is Mantine's defaults. The identity lives in structure and wording, not in decoration.
+A working tool for research teams: calm, plain and exact. It is dense where the data is dense, and the words are short and plain. Like a lab notebook, every page is an orderly record that a researcher can trust and come back to.
 
-The root theme (`theme.ts`) sets only component defaults: accessible names, modals that do not close by accident, badges that are never cut off. It sets no colours, fonts or radii, so do not add any in a screen; a theme change is its own task. The admin shell adds `cms/admin-shell/admin-theme.ts` (docked dropdowns, hue kept in dark mode). There is one look across all admin screens (rule 12.2): if a screen needs something a shared part cannot do, extend the shared part for everyone.
+**One theme file sets the look:** `src/app/components/cms/admin-shell/theme/adminTheme.ts` with its `AdminTheme.module.css`. It holds every colour, font size, corner, control size and state. `AdminThemeProvider` applies it to the admin only; participant pages keep the root `theme.ts`, also where they are drawn inside the admin (`PublicThemeScope`). A screen sets none of these itself. The gate `src/app/components/cms/__tests__/admin-look.test.ts` refuses it in the files that `src/config/admin-look-files.json` lists as redesigned; a redesign round adds its files there. There is one look across all admin screens (rule 12.2): if a screen needs something a shared part cannot do, extend the shared part for everyone.
 
 **Key Characteristics:**
-- Mantine 9 defaults, no custom palette or fonts.
-- Flat, one surface level, borders instead of shadows.
-- Colour carries state only, always with a word or icon.
-- Shared parts for every repeated pattern: filter card, admin table, page header, modal, count tiles.
+- Three accents a person chooses from, Ink (the start), Indigo and Teal, each in light, dark and auto. The choice is kept in their account.
+- An accent changes only what is marked or acted on. Surfaces, text and status colours are the same in all.
+- Flat: white panels on a light grey page, thin lines instead of shadows.
+- Sizes for a mouse and bigger ones for a finger.
+- Shared parts for every repeated pattern: title row, filter card, admin table, modal, count tiles.
 - Light and dark, laptop and phone width are all first-class.
 
 ## Colors
 
-A neutral working palette. Colour appears only to say what state something is in.
+### The accent
+Buttons, links, the open menu entry, a ticked box, the open tab. It is the default colour of every Mantine part (`primaryColor: 'accent'`), so a screen passes no `color` for it. Where a choice marks the selected thing, it is `color={isActive ? 'accent' : 'gray'}`.
 
-### Primary
-- **Action Blue**: information and the one primary action of a screen or modal.
+| Accent | Mode | Fill | Pointed at | Pressed | Text on the fill | Selected background | Text on it | As text, ring, field border |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ink | light | `#18181B` | `#2E2E33` | `#47474F` | `#FFFFFF` | `#E1E3E7` | `#18181B` | `#18181B` |
+| Ink | dark | `#F4F4F5` | `#E4E4E7` | `#CFCFD4` | `#18181B` | white, 14 % | `#F4F4F5` | `#F4F4F5` |
+| Indigo | light | `#4F46E5` | `#4338CA` | `#3730A3` | `#FFFFFF` | `#E0E7FF` | `#3730A3` | `#4F46E5` |
+| Indigo | dark | `#5B5BD6` | `#5151C6` | `#4545AE` | `#FFFFFF` | the fill, 25 % | `#F4F4F5` | `#A9AEF5` |
+| Teal | light | `#0B7285` | `#095C6B` | `#074A56` | `#FFFFFF` | `#D9F0F4` | `#095C6B` | `#0B7285` |
+| Teal | dark | `#0E7C86` | `#0C6D76` | `#0A5C64` | `#FFFFFF` | the fill, 28 % | `#F4F4F5` | `#7CC5CC` |
+| Variable | | `--mantine-primary-color-filled` | `--mantine-primary-color-filled-hover` | `--admin-fill-press` | `--admin-on-accent` | `--admin-tint` | `--admin-tint-text` | `--admin-accent-text` |
 
-### Secondary
-- **Destructive Red**: errors and destructive actions (delete last, in red).
-- **Waiting Yellow**: waiting or warning states.
-- **Done Green**: done, success, and the one notification per successful action.
+### Surfaces and text
 
-### Neutral
-- **Quiet Gray**: off, neutral states and secondary text (`c="dimmed"`).
-- **Ink**: main text in light mode.
-- **Rule Gray**: borders of cards, tables and inputs.
-- **Paper / Paper Dark**: the surface in light and dark mode.
+| What | Variable | Light | Dark |
+| --- | --- | --- | --- |
+| The page behind the panels | `--admin-page` | `#F4F5F7` | `#101113` |
+| Panel: card, table, dialog, menu, title row | `--mantine-color-body`, `--admin-panel` | `#FFFFFF` | `#1A1B1E` |
+| A list that opens over the page | `--admin-raised` | `#FFFFFF` | `#232428` |
+| Line | `--admin-line` | `#E4E6EA` | `#2E3035` |
+| Border of a field or a default button | `--mantine-color-default-border` | `#C9CED6` | `#3F4249` |
+| Pointed at | `--admin-hover` | `#EEF0F3` | `#25262B` |
+| Pressed | `--admin-press` | `#E1E3E7` | `#33353B` |
+| Text | `--mantine-color-text` | `#18181B` | `#F4F4F5` |
+| Secondary text (`c="dimmed"`) | `--mantine-color-dimmed` | `#5F6672` | `#A1A1AA` |
+
+### Status colours
+The same in every accent: green (`--admin-good`) is done, yellow or orange (`--admin-warn`) is waiting or warning, red (`--admin-bad`) is error or destructive, blue is information or a state such as "queued", gray is off or neutral.
 
 ### Named Rules
-**The State-Only Rule.** Red = error or destructive, yellow = waiting or warning, green = done, blue = information or the primary action, gray = off, neutral or secondary text. Colour never decorates.
+**The Accent-Is-Not-A-Status Rule.** Blue is a state or a kind, never "the main colour". A button, a link, a count or a selected thing takes the accent. The gate lists the files that may use blue.
 
 **The Word-and-Colour Rule.** Always pair a colour with a word or an icon. Colour alone never says a state.
 
-**The No-Hex Rule.** Screens use Mantine props (`c="dimmed"`, `color="red"`) or `var(--mantine-color-*)` in CSS modules, never hex values. Every colour in a CSS module goes through `light-dark(...)` or a Mantine variable that already switches; never a colour that only works on white.
+**The No-Hex Rule.** Screens use Mantine props (`c="dimmed"`, `color="red"`) or the variables above, never hex values. Text on a background in the accent is `--admin-on-accent`, never white: in dark Ink the fill is nearly white.
 
 ## Typography
 
-**Body Font:** Mantine's system stack (-apple-system, Segoe UI, Roboto, with Helvetica and Arial as fallbacks)
+**Body Font:** Inter, from our own server (`@fontsource-variable/inter`), then the system font
 **Mono Font:** ui-monospace stack, only for ids and code
 
-**Character:** The platform's own sans-serif: familiar, legible and neutral. It lets the data and the wording carry the screen.
-
 ### Hierarchy
-- **Title**: the page title from `PageHeader`, an `h1` rendered at `h2` size. Sections use `Title order={2..4}` in order.
-- **Body**: Mantine `sm`, for all text in tables, forms and descriptions.
-- **Secondary**: Mantine `xs` with `c="dimmed"`, for help text, meta lines and counts.
-- **Mono**: ids and code only.
+
+| Size | Mantine | Use |
+| --- | --- | --- |
+| 18 px, 600 | `xl`, `h1`, `h2` | the title of a screen, from `PageHeader` |
+| 16 px, 600 | `lg`, `h3`, `h4` | the heading of a block |
+| 14 px | `sm`, `md`, `h5`, `h6` | normal text, buttons, fields, menu entries, tables, labels |
+| 12 px | `xs` | hints, badges, dates, errors under a field |
+| 11 px | `--admin-rail-font` | only the words under the icons of the icon bar |
+| 16 px in a field, touch only | | so a phone does not zoom the page |
+
+Weights: 400, 500 for buttons and labels, 600 for headings and the open entry. Badges are written in normal letters, not in capitals.
 
 ### Named Rules
 **The Tabular Figures Rule.** Numbers in table columns use tabular figures (set in a CSS module), so columns line up.
@@ -129,36 +157,74 @@ Spacing scale: `xs` inside a control group, `sm` between related fields, `md` be
 - **Every width, from phone up:** rows of fields and filter rows wrap; side-by-side fields stack; a wide table scrolls sideways inside its own card, never the whole page; nothing important is only reachable by hover.
 - **Modals:** a modal never scrolls. Widen it and use columns; on a phone it may go full screen. If a list inside can grow without limit, only that list scrolls in a fixed-height area.
 
+### The title row
+Every screen starts with `PageHeader` inside `AdminPageContainer`: 56 px high, as high as the logo row, with a line over the full width of the screen. It holds the back step, the title (`h1`), what belongs right after it (`titleSuffix`), the count and, at the right, the screen's buttons. When they do not fit, the buttons wrap below and the row grows. The subtitle stands under the line. Nothing stands above the title row.
+
+### Control sizes
+The size depends on mouse or finger (`pointer: coarse`), not on the width. The theme sets it; a `size` a screen passes changes nothing.
+
+| Control | Variable | Mouse | Finger |
+| --- | --- | --- | --- |
+| Button, field, menu entry | `--admin-control` | 32 px | 44 px |
+| Small button in a row (`size="compact-*"`) | `--admin-control-small` | 28 px | 44 px |
+| Icon button | `--admin-icon-button` | 28 px | 44 px |
+| Table row, at least | `--admin-row` | 40 px | 52 px |
+| Checkbox, radio, switch | `--admin-box` | 20 px | 24 px |
+| What one hits around them | `--admin-hit` | 28 px | 44 px |
+| Text in a field | `--admin-field-text` | 14 px | 16 px |
+
 ### Named Rules
 **The First Screen Rule.** Real content is visible without scrolling on a laptop screen.
 
 ## Elevation & Depth
 
-Flat. There is one surface level: `Paper withBorder` (or `Card withBorder`). Depth comes from borders, not shadows. Mantine's shadows are left to its own floating parts (dropdowns, menus, notifications, modals).
+Flat. White panels (`Paper withBorder`, `Card withBorder`) lie on the grey page. Depth comes from the thin line, not from shadows. Only what floats has a shadow: dropdowns, menus, notifications, modals.
 
 ### Named Rules
 **The One Surface Rule.** No shadows for decoration, no nested cards, no side-stripe borders.
 
 ## Shapes
 
-Gently rounded corners at Mantine's default radius `md` on cards, inputs, buttons and modals. Pills only for small controls such as badges. Borders are thin and neutral (Rule Gray, or its dark-mode variable).
+Corners are 6 px on cards, fields, buttons and modals (the default; `radius="md"` is the same). Pills only for small things such as badges. Lines are 1 px and neutral.
+
+**How a selected thing is marked:** by its whole background (`--admin-tint` with `--admin-tint-text`), never by a coloured line at its edge.
 
 ## Components
 
 Use the shared parts; do not copy them (paths under `src/app/components/`).
 
+### States
+The theme draws them; a screen adds none.
+
+| State | How it looks |
+| --- | --- |
+| Pointed at | a light grey background; a filled button one step darker (in dark Ink, less white) |
+| Pressed | one step stronger; a red quiet button gets a thin red line inside. Nothing moves |
+| Keyboard | a 2 px ring, 2 px away, in the accent; only after Tab, never after a click |
+| Selected | the whole background |
+| Off | faded to 45 %, normal arrow, no reaction |
+| Loading | a spinner in the button, the width stays |
+
 ### Buttons
 - **Primary:** one filled button for the main action of a screen or modal.
-- **Others:** `default` or `subtle` variant.
+- **Others:** `default`, `light` or `subtle` variant.
 - **Destructive:** red only for destructive actions.
-- **Icon-only:** `ActionIcon` with an `aria-label`.
+- **Icon-only:** `ActionIcon` with an `aria-label`; it is grey and quiet by default, red for delete.
 - **Saving:** a button that saves shows its own loader.
 
 ### Inputs / Fields
 - **Style:** label above the field, required fields marked by Mantine's `withAsterisk`, help in `description`, the error under the field; no placeholder as the only label.
-- **Dropdowns and date pickers:** the admin shell applies `cms/admin-shell/admin-theme.ts`, so every Select, MultiSelect, Autocomplete, TagsInput and date picker opens docked flush under its input at its width, like the admin search. Participant pages are not affected.
+- **States:** pointed at, the border gets darker; while typing, border and a 1 px line in the accent, no ring; error, a red border and red 12 px text below; off, faded.
+- **Dropdowns and date pickers:** the admin theme (`theme/admin-theme.ts`) opens every Select, MultiSelect, Autocomplete, TagsInput and date picker docked flush under its input at its width, like the admin search. Participant pages are not affected.
 
 ### Navigation
+- **One menu list, three layouts** (`cms/admin-shell/frame/`; `useAdminMenu` is the list). Each person chooses: *Icon bar* (the start: a dark bar of 80 px, beside it the entries of one area in 270 px), *One menu* (300 px, the areas fold in place) or *Two levels* (areas in a top bar of 56 px, entries at the left in 270 px). All three show the same entries with the same rights; on a phone everybody has the same drawer. A change of the menu is made in the list, never in one layout.
+- **An entry is a link** with an icon and one line of text: cut with dots when it is too long, the full name in a tooltip. The open one has the tint over its whole row. Pages stand in groups that fold; a level is 16 px further in. An area without an entry the person may open is not drawn.
+- **Collapse** is the first item of the left menu in every layout, at one place on every screen; "Expand menu" stands left of the title in *Two levels*. Ctrl+B does the same, Ctrl+K opens the search.
+- **What one can start from an area** ("Create page") stands with words above its entries, as icons in *One menu*. No title repeats the name of the area.
+- **The foot** (`FootItem`): Debug (only while debug is on), then preview mode with its word, "Published" or "Drafts" in the orange of a warning, then the person. In *Two levels* the same three stand at the right of the top bar.
+- **`More`** appears in the top bar only when an area finds no room (`areasBehindMore` in `frameSizes.ts`).
+- **The list at the name** (`cms/account/AccountMenu.tsx`): how the admin looks for this person (menu, colour, mode, collapsed menu, shade behind the open branch), Profile and Log out.
 - **Back:** `PageHeader` with `back={{ label, href }}` (or `BackButton` from `shared/common/BackButton.tsx` where there is no `PageHeader`) is the one back control. It is a subtle button with an arrow left of the page title, named after the list it returns to ("All users", "All apps", "All plugins").
 - **Tabs:** Mantine `Tabs` with a 16 px icon on the left and a count `Badge` on the right where the tab is a list. The selected tab is in the URL (`?tab=`) and panels use `pt="md"` (Audit Logs, Plugin detail, Participant timeline).
 
@@ -180,7 +246,8 @@ Use the shared parts; do not copy them (paths under `src/app/components/`).
 - The page bar sits above and below the table.
 - A Columns panel: core columns such as ID and name are always shown; each screen picks a useful default set, not only the core; "Reset to default"; the choice is kept per browser.
 - Column names stay on top inside a box no taller than the screen.
-- The identifying column and Actions stay pinned when the table scrolls sideways.
+- The identifying column and Actions stay pinned when the table scrolls sideways; on a phone only the identifying column does.
+- The Actions column grows with the icon buttons: its `meta.width` is measured with 22 px buttons.
 - Fixed column widths (`meta.width`, one flexible column), so nothing moves when rows arrive.
 - Row actions in a fixed order: view, download, edit, delete. Rare or destructive ones go in a `Menu`, with delete last and red.
 
@@ -207,7 +274,7 @@ For page sections and asset folders:
 - Dragging is a shortcut only: every move can also be done from a menu.
 
 ### Edit-in-place
-`AdminShell` with an `aside` and `InspectorLayout` (the page editor is the reference). Also:
+`PageEditorSplitter` with `InspectorLayout` (the page editor is the reference). Also:
 - `DecisionDialog` when the server asks before it writes;
 - `LockedField`, `FieldLabelWithTooltip`, `collapsible-section`, `locale-tabs`.
 
@@ -231,7 +298,7 @@ Common mistakes in admin screens; check for them before finishing.
 - **Don't** start an expanded row's details at the cell edge or under the icon. They start where the row's text starts (past its icon and indent).
 - **Don't** add a second style of something shared: another back link, a raw `Modal`, a one-off table or empty message.
 - **Don't** set `comboboxProps` or `popoverProps` that undo the docked dropdowns (offset, width) without a reason.
-- **Don't** use hex colours, `style={{}}` for spacing or colour, colour as the only sign of a state, or new UI or icon libraries.
+- **Don't** use hex colours, `color="blue"` for a button or a mark, `style={{}}` for spacing or colour, colour as the only sign of a state, or new UI or icon libraries.
 - **Don't** repeat the same sentence in a badge, a column and a title, or show technical values (ids, hashes, enum names) as the main text.
 - **Don't** open a modal from a modal, or let a modal scroll.
 - **Don't** check a layout at only one desktop width. Watch for fields that overflow, a page that scrolls sideways, and actions hidden on a phone.

@@ -78,7 +78,7 @@ SPDX-License-Identifier: MPL-2.0
     border-radius: var(--mantine-radius-sm);
     background: var(--mantine-color-body);
     box-shadow: 0 3px 10px light-dark(rgba(15, 23, 42, 0.16), rgba(0, 0, 0, 0.5)),
-        0 0 0 1px var(--section-accent, var(--mantine-color-blue-5));
+        0 0 0 1px var(--section-accent, var(--mantine-primary-color-filled));
 }
 
 .sectionItem.selected .sectionPaper {
@@ -93,7 +93,7 @@ SPDX-License-Identifier: MPL-2.0
 
 /* Selected: icon chip flips to the full saturated hue with a light glyph. */
 .sectionItem.selected .styleIcon {
-    background: var(--section-accent, var(--mantine-color-blue-6)) !important;
+    background: var(--section-accent, var(--mantine-primary-color-filled)) !important;
     color: var(--mantine-color-white) !important;
     transform: scale(1.05);
 }
@@ -195,7 +195,7 @@ SPDX-License-Identifier: MPL-2.0
 /* Selected: the style tag flips to the full saturated hue too, matching the icon
    chip so the whole row's colour identity confirms the selection. */
 .sectionItem.selected .styleBadge {
-    background-color: var(--section-accent, var(--mantine-color-blue-6)) !important;
+    background-color: var(--section-accent, var(--mantine-primary-color-filled)) !important;
     color: var(--mantine-color-white) !important;
 }
 

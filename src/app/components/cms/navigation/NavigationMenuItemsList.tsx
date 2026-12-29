@@ -275,7 +275,7 @@ function MenuItemRow({
         <Box
             pos="relative"
             pl={item.depth * 24}
-            style={{ borderLeft: item.depth > 0 ? '2px solid var(--mantine-color-blue-8)' : undefined }}
+            style={{ borderLeft: item.depth > 0 ? '2px solid var(--mantine-primary-color-filled)' : undefined }}
         >
             <Box className={wrapperClass}>
                 {closestEdge && !isDropZoneHover ? <DropIndicator edge={closestEdge} gap="6px" /> : null}
@@ -287,8 +287,8 @@ function MenuItemRow({
                     mb="xs"
                     style={{
                         opacity: isDragging ? 0.45 : 1,
-                        borderColor: highlighted ? 'var(--mantine-color-blue-5)' : undefined,
-                        background: highlighted ? 'var(--mantine-color-blue-light)' : undefined,
+                        borderColor: highlighted ? 'var(--mantine-primary-color-filled)' : undefined,
+                        background: highlighted ? 'var(--admin-tint)' : undefined,
                     }}
                 >
                 <Group justify="space-between" align="center" wrap="nowrap" gap="sm">
@@ -359,7 +359,6 @@ function MenuItemRow({
                                     component={Link}
                                     href={pageEditorPath}
                                     variant="subtle"
-                                    color="blue"
                                     size="sm"
                                     aria-label={`Open page editor for ${display.primary}`}
                                 >

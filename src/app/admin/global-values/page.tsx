@@ -23,7 +23,7 @@ export default async function AdminGlobalValuesPage() {
         <AdminShell>
             <Suspense fallback={<LoadingScreen />}>
                 <AdminPageContainer>
-                    <ConfigGlobalValuesPanel />
+                    <ConfigGlobalValuesPanel asScreen />
                 </AdminPageContainer>
             </Suspense>
         </AdminShell>

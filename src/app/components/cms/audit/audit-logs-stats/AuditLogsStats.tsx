@@ -146,7 +146,7 @@ export function AuditLogsStats() {
                 <Text size="sm" c="dimmed">Total Logs</Text>
                 <Text fw={700} size="xl">{totalLogs.toLocaleString()}</Text>
               </div>
-              <IconDatabase size={24} style={{ color: 'var(--mantine-color-blue-6)' }} />
+              <IconDatabase size={24} style={{ color: 'var(--admin-accent-text)' }} />
             </Group>
           </Card>
 
@@ -302,7 +302,7 @@ export function AuditLogsStats() {
                     </div>
                   </Group>
                   <Group gap="xs">
-                    <Badge color="blue" variant="light">
+                    <Badge variant="light">
                       {resource.accessCount} accesses
                     </Badge>
                     {index === 0 && <Badge color="yellow" variant="light">Top</Badge>}
@@ -323,7 +323,7 @@ export function AuditLogsStats() {
             <Stack gap="sm">
               <Group justify="space-between">
                 <Text size="sm">Active Users:</Text>
-                <Badge color="blue" variant="light">{uniqueUsers}</Badge>
+                <Badge variant="light">{uniqueUsers}</Badge>
               </Group>
               <Group justify="space-between">
                 <Text size="sm">Resources Accessed:</Text>

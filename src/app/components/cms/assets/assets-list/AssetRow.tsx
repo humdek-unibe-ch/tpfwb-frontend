@@ -37,7 +37,7 @@ function AccessBadges({ asset }: { asset: IAsset }) {
   return (
     <Group gap={4}>
       {asset.groups.map((group) => (
-        <Badge key={group.id} variant="light" color="blue" size="sm">{group.name}</Badge>
+        <Badge key={group.id} variant="light" size="sm">{group.name}</Badge>
       ))}
     </Group>
   );
@@ -166,7 +166,6 @@ export function AssetRow({ asset, depth, folderLink }: IAssetRowProps) {
               <Tooltip label="View">
                 <ActionIcon
                   variant="subtle"
-                  color="blue"
                   component="a"
                   href={deliveryUrl}
                   target="_blank"

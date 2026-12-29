@@ -5,25 +5,20 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import { useState } from 'react';
-import { ActionIcon, Button, Menu, Avatar, Group, Text, Box, UnstyledButton, Skeleton, Stack, Tooltip, VisuallyHidden } from '@mantine/core';
+import { Button, Menu, Avatar, Group, Text, Box, UnstyledButton, Skeleton, VisuallyHidden } from '@mantine/core';
 import { IconLogin, IconLogout, IconUser, IconSettings, IconChevronDown } from '@tabler/icons-react';
 import { useRouter } from 'next/navigation';
 import { useLogout } from '@refinedev/core';
 import { useAuthStatus, useAuthUser } from '../../../../hooks/useUserData';
 import { ROUTES } from '../../../../config/routes.config';
-import { ThemeToggle } from '../common/ThemeToggle';
 import {
     isPreviewInternalPath,
     usePreviewNavigation,
 } from '../../cms/live-preview/PreviewNavigationContext';
 import { useSystemText } from '../../../../hooks/useSystemText';
 
-interface IAuthButtonProps {
-    /** `'navbar'` renders inside the admin sidebar footer with ThemeToggle pinned to the right. */
-    variant?: 'navbar' | 'navbar-rail';
-}
-
-export function AuthButton({ variant }: IAuthButtonProps = {}) {
+/** The account menu of the website header. The admin has its own (`cms/account/AccountMenu`). */
+export function AuthButton() {
     const t = useSystemText();
     // Derive auth state from the SSR-hydrated `['user-data']` cache rather
     // than Refine's `useIsAuthenticated`. The latter has its own internal
@@ -57,60 +52,12 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
     };
 
     if (isAuthLoading || isLoggingOut) {
-        if (variant === 'navbar-rail') {
-            return (
-                <Stack gap={6} align="center">
-                    <ThemeToggle />
-                    <Skeleton height={28} circle />
-                </Stack>
-            );
-        }
-        if (variant === 'navbar') {
-            // Match the skeleton width to the flex-1 trigger so there's no layout jump.
-            return (
-                <Box p="sm">
-                    <Group wrap="nowrap" gap="xs">
-                        <Skeleton height={36} radius="sm" style={{ flex: 1 }} />
-                        <ThemeToggle />
-                    </Group>
-                </Box>
-            );
-        }
         // Match the rendered authenticated trigger so we don't get a width
         // jump on hydration: Avatar (~24px) + name/email column + chevron.
         return <Skeleton height={36} width={180} radius="sm" />;
     }
 
     if (!isAuthenticated) {
-        if (variant === 'navbar-rail') {
-            return (
-                <Stack gap={6} align="center">
-                    <ThemeToggle />
-                    <Tooltip label={t('web.account_menu.login')} position="right" withArrow>
-                        <ActionIcon variant="subtle" size="lg" aria-label={t('web.account_menu.login')} onClick={handleLogin}>
-                            <IconLogin size={18} />
-                        </ActionIcon>
-                    </Tooltip>
-                </Stack>
-            );
-        }
-        if (variant === 'navbar') {
-            return (
-                <Box p="sm">
-                    <Group wrap="nowrap" gap="xs">
-                        <Button
-                            onClick={handleLogin}
-                            leftSection={<IconLogin size={14} />}
-                            variant="subtle"
-                            style={{ flex: 1 }}
-                        >
-                            {t('web.account_menu.login')}
-                        </Button>
-                        <ThemeToggle />
-                    </Group>
-                </Box>
-            );
-        }
         return (
             <Button onClick={handleLogin} leftSection={<IconLogin size={14} />} variant="subtle">
                 {t('web.account_menu.login')}
@@ -119,14 +66,9 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
     }
 
     const triggerName = user?.name || t('web.account_menu.open');
-    const triggerInitial = user?.name?.charAt(0)?.toUpperCase();
-    const triggerLabel = [triggerInitial, triggerName, user?.email].filter(Boolean).join(' ');
 
     const trigger = (
-        <UnstyledButton
-            aria-label={variant === 'navbar' ? triggerLabel : undefined}
-            style={variant === 'navbar' ? { flex: 1, minWidth: 0 } : undefined}
-        >
+        <UnstyledButton>
             <Group gap="xs" wrap="nowrap">
                 <Avatar radius="xl" size="sm" color="blue" aria-hidden="true">
                     {user?.name?.charAt(0)?.toUpperCase() || <IconUser size={14} />}
@@ -167,42 +109,6 @@ export function AuthButton({ variant }: IAuthButtonProps = {}) {
             </Menu.Item>
         </Menu.Dropdown>
     );
-
-    if (variant === 'navbar-rail') {
-        return (
-            <Stack gap={6} align="center">
-                <ThemeToggle />
-                <Menu position="right-end" withArrow>
-                    <Tooltip label={user?.email ? `${triggerName} (${user.email})` : triggerName} position="right" withArrow>
-                        <Menu.Target>
-                            <UnstyledButton aria-label={triggerName}>
-                                <Avatar radius="xl" size="md" color="blue" aria-hidden="true">
-                                    {user?.name?.charAt(0)?.toUpperCase() || <IconUser size={16} />}
-                                </Avatar>
-                            </UnstyledButton>
-                        </Menu.Target>
-                    </Tooltip>
-                    {dropdown}
-                </Menu>
-            </Stack>
-        );
-    }
-
-    if (variant === 'navbar') {
-        return (
-            <Box p="sm">
-                <Group wrap="nowrap" gap="xs">
-                    <Box style={{ flex: 1, minWidth: 0 }}>
-                        <Menu position="top-start" withArrow>
-                            <Menu.Target>{trigger}</Menu.Target>
-                            {dropdown}
-                        </Menu>
-                    </Box>
-                    <ThemeToggle />
-                </Group>
-            </Box>
-        );
-    }
 
     return (
         <Menu position="bottom-end" withArrow>

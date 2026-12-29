@@ -76,7 +76,7 @@ function FormFileLinks({ recordId, fieldKey, path, index }: { recordId: number; 
     <Group gap={4} wrap="nowrap">
       <Text size="sm" truncate maw={260}>{name}</Text>
       <Tooltip label="View">
-        <ActionIcon variant="subtle" color="blue" component="a" href={href} target="_blank" rel="noopener noreferrer" aria-label={`View ${name}`}>
+        <ActionIcon variant="subtle" component="a" href={href} target="_blank" rel="noopener noreferrer" aria-label={`View ${name}`}>
           <IconEye size={16} />
         </ActionIcon>
       </Tooltip>

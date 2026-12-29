@@ -106,7 +106,8 @@ import { useAuthUser } from '../../../../../hooks/useUserData';
 import { pluginAdminRights } from '../hooks/pluginAdminRights';
 import { formatPluginLifecycleError } from '../hooks/pluginLifecycleError';
 import { PluginSettingsForm } from '../plugin-settings-form/PluginSettingsForm';
-import { BackButton } from '../../../shared/common/BackButton';
+import { AdminPageContainer } from '../../../shared/common/AdminPageContainer';
+import { PageHeader } from '../../../shared/common/PageHeader';
 
 interface IPluginDetailPageProps {
     pluginId: string;
@@ -441,22 +442,22 @@ export function PluginDetailPage({ pluginId }: IPluginDetailPageProps) {
     const p = detail.data;
 
     return (
-        <Stack gap="lg">
-            <Group justify="space-between" wrap="nowrap" align="flex-start">
-                <Stack gap={2}>
-                    <Group gap="sm">
-                        <BackButton label="All plugins" href="/admin/plugins" />
-                        <Title order={2}>{p.name}</Title>
-                        <Code>{p.pluginId}</Code>
-                        <Badge color={p.enabled ? 'green' : 'gray'} variant="filled">
-                            {p.enabled ? 'enabled' : 'disabled'}
-                        </Badge>
-                        <CompatibilityBadge compat={p.compatibility ?? null} />
-                    </Group>
-                    {p.description && <Text c="dimmed">{p.description}</Text>}
-                </Stack>
-
-                <Group gap="xs" wrap="nowrap">
+        <AdminPageContainer>
+            <Stack gap="lg">
+                <PageHeader
+                    title={p.name}
+                    subtitle={p.description || undefined}
+                    back={{ label: 'All plugins', href: '/admin/plugins' }}
+                    titleSuffix={
+                        <>
+                            <Code>{p.pluginId}</Code>
+                            <Badge color={p.enabled ? 'green' : 'gray'} variant="filled">
+                                {p.enabled ? 'enabled' : 'disabled'}
+                            </Badge>
+                            <CompatibilityBadge compat={p.compatibility ?? null} />
+                        </>
+                    }
+                >
                     {canExecute && (p.enabled ? (
                         <Button variant="default" loading={disableMutation.isPending} onClick={onDisable} data-testid="plugin-execute-disable">
                             Disable
@@ -485,644 +486,644 @@ export function PluginDetailPage({ pluginId }: IPluginDetailPageProps) {
                             </Button>
                         </Tooltip>
                     )}
-                </Group>
-            </Group>
+                </PageHeader>
 
-            <Tabs defaultValue="overview" variant="outline">
-                <Tabs.List style={{ flexWrap: 'wrap' }}>
-                    <Tabs.Tab value="overview" leftSection={<IconReceipt size={14} />}>Overview</Tabs.Tab>
-                    <Tabs.Tab value="manifest" leftSection={<IconFileText size={14} />}>Manifest</Tabs.Tab>
-                    <Tabs.Tab value="changelog" leftSection={<IconHistory size={14} />}>Changelog</Tabs.Tab>
-                    <Tabs.Tab value="files" leftSection={<IconFile size={14} />}>Files</Tabs.Tab>
-                    <Tabs.Tab value="dependencies" leftSection={<IconPackage size={14} />}>Dependencies</Tabs.Tab>
-                    <Tabs.Tab value="events" leftSection={<IconLink size={14} />}>Events</Tabs.Tab>
-                    <Tabs.Tab value="recurring-jobs" leftSection={<IconClock size={14} />}>Recurring jobs</Tabs.Tab>
-                    {canManage && (
-                        <Tabs.Tab value="settings" leftSection={<IconKey size={14} />} data-testid="plugin-settings-tab">Settings</Tabs.Tab>
-                    )}
-                    <Tabs.Tab value="conflicts" leftSection={<IconAlertTriangle size={14} />}>Conflicts</Tabs.Tab>
-                    <Tabs.Tab value="permissions" leftSection={<IconShield size={14} />}>Permissions</Tabs.Tab>
-                    <Tabs.Tab value="capabilities" leftSection={<IconShieldLock size={14} />}>Capabilities</Tabs.Tab>
-                    <Tabs.Tab value="styles" leftSection={<IconPalette size={14} />}>Styles</Tabs.Tab>
-                    <Tabs.Tab value="api-routes" leftSection={<IconApi size={14} />}>API routes</Tabs.Tab>
-                    <Tabs.Tab value="migrations" leftSection={<IconDatabase size={14} />}>Migrations</Tabs.Tab>
-                    <Tabs.Tab value="feature-flags" leftSection={<IconFlag size={14} />}>Feature flags</Tabs.Tab>
-                    <Tabs.Tab value="realtime" leftSection={<IconRouter size={14} />}>Realtime</Tabs.Tab>
-                    <Tabs.Tab value="lookups" leftSection={<IconList size={14} />}>Lookups</Tabs.Tab>
-                    <Tabs.Tab value="data-ownership" leftSection={<IconKey size={14} />}>Data ownership</Tabs.Tab>
-                    <Tabs.Tab value="operations" leftSection={<IconHistory size={14} />}>Operation history</Tabs.Tab>
-                    <Tabs.Tab value="logs" leftSection={<IconClock size={14} />}>Logs</Tabs.Tab>
-                    <Tabs.Tab value="health" leftSection={<IconStethoscope size={14} />}>Health</Tabs.Tab>
-                </Tabs.List>
+                <Tabs defaultValue="overview" variant="outline">
+                    <Tabs.List style={{ flexWrap: 'wrap' }}>
+                        <Tabs.Tab value="overview" leftSection={<IconReceipt size={14} />}>Overview</Tabs.Tab>
+                        <Tabs.Tab value="manifest" leftSection={<IconFileText size={14} />}>Manifest</Tabs.Tab>
+                        <Tabs.Tab value="changelog" leftSection={<IconHistory size={14} />}>Changelog</Tabs.Tab>
+                        <Tabs.Tab value="files" leftSection={<IconFile size={14} />}>Files</Tabs.Tab>
+                        <Tabs.Tab value="dependencies" leftSection={<IconPackage size={14} />}>Dependencies</Tabs.Tab>
+                        <Tabs.Tab value="events" leftSection={<IconLink size={14} />}>Events</Tabs.Tab>
+                        <Tabs.Tab value="recurring-jobs" leftSection={<IconClock size={14} />}>Recurring jobs</Tabs.Tab>
+                        {canManage && (
+                            <Tabs.Tab value="settings" leftSection={<IconKey size={14} />} data-testid="plugin-settings-tab">Settings</Tabs.Tab>
+                        )}
+                        <Tabs.Tab value="conflicts" leftSection={<IconAlertTriangle size={14} />}>Conflicts</Tabs.Tab>
+                        <Tabs.Tab value="permissions" leftSection={<IconShield size={14} />}>Permissions</Tabs.Tab>
+                        <Tabs.Tab value="capabilities" leftSection={<IconShieldLock size={14} />}>Capabilities</Tabs.Tab>
+                        <Tabs.Tab value="styles" leftSection={<IconPalette size={14} />}>Styles</Tabs.Tab>
+                        <Tabs.Tab value="api-routes" leftSection={<IconApi size={14} />}>API routes</Tabs.Tab>
+                        <Tabs.Tab value="migrations" leftSection={<IconDatabase size={14} />}>Migrations</Tabs.Tab>
+                        <Tabs.Tab value="feature-flags" leftSection={<IconFlag size={14} />}>Feature flags</Tabs.Tab>
+                        <Tabs.Tab value="realtime" leftSection={<IconRouter size={14} />}>Realtime</Tabs.Tab>
+                        <Tabs.Tab value="lookups" leftSection={<IconList size={14} />}>Lookups</Tabs.Tab>
+                        <Tabs.Tab value="data-ownership" leftSection={<IconKey size={14} />}>Data ownership</Tabs.Tab>
+                        <Tabs.Tab value="operations" leftSection={<IconHistory size={14} />}>Operation history</Tabs.Tab>
+                        <Tabs.Tab value="logs" leftSection={<IconClock size={14} />}>Logs</Tabs.Tab>
+                        <Tabs.Tab value="health" leftSection={<IconStethoscope size={14} />}>Health</Tabs.Tab>
+                    </Tabs.List>
 
-                {/* 1) Overview */}
-                <Tabs.Panel value="overview" pt="md">
-                    <Grid>
-                        <Grid.Col span={{ base: 12, md: 6 }}>
+                    {/* 1) Overview */}
+                    <Tabs.Panel value="overview" pt="md">
+                        <Grid>
+                            <Grid.Col span={{ base: 12, md: 6 }}>
+                                <Card withBorder>
+                                    <Stack gap="xs">
+                                        <Title order={5}>Identity</Title>
+                                        <StatusRow label="Plugin ID" value={<Code>{p.pluginId}</Code>} />
+                                        <StatusRow label="Name" value={p.name} />
+                                        <StatusRow label="Version" value={p.version} />
+                                        <StatusRow label="Plugin API version" value={p.pluginApiVersion} />
+                                        <StatusRow label="Trust level" value={<Badge color={p.trustLevel === 'official' ? 'green' : p.trustLevel === 'reviewed' ? 'blue' : 'gray'}>{p.trustLevel}</Badge>} />
+                                        <StatusRow label="Install mode" value={<Badge variant="outline">{p.installMode}</Badge>} />
+                                    </Stack>
+                                </Card>
+                            </Grid.Col>
+                            <Grid.Col span={{ base: 12, md: 6 }}>
+                                <Card withBorder>
+                                    <Stack gap="xs">
+                                        <Title order={5}>Lifecycle</Title>
+                                        <StatusRow label="Installed at" value={p.installedAt} />
+                                        <StatusRow label="Updated at" value={p.updatedAt} />
+                                        <StatusRow label="Enabled at" value={p.enabledAt ?? '—'} />
+                                        <StatusRow label="Disabled at" value={p.disabledAt ?? '—'} />
+                                        <StatusRow label="Capabilities" value={(p.capabilities ?? []).length === 0 ? '—' : (p.capabilities ?? []).join(', ')} />
+                                        <StatusRow label="Compatibility" value={<CompatibilityBadge compat={p.compatibility ?? null} />} />
+                                    </Stack>
+                                </Card>
+                            </Grid.Col>
+                        </Grid>
+                    </Tabs.Panel>
+
+                    {/* 2) Manifest */}
+                    <Tabs.Panel value="manifest" pt="md">
+                        <JsonInput aria-label="Plugin manifest"
+                            value={JSON.stringify(manifest, null, 2)}
+                            readOnly
+                            minRows={20}
+                            autosize
+                            formatOnBlur
+                        />
+                    </Tabs.Panel>
+
+                    {/* 3) Changelog */}
+                    <Tabs.Panel value="changelog" pt="md">
+                        {changelog ? (
+                            <Card withBorder>
+                                <ScrollArea h={400}>
+                                    <Box component="pre" style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>
+                                        {changelog}
+                                    </Box>
+                                </ScrollArea>
+                            </Card>
+                        ) : (
+                            <EmptyTab message="Manifest does not declare a changelog." />
+                        )}
+                    </Tabs.Panel>
+
+                    {/* 4) Files */}
+                    <Tabs.Panel value="files" pt="md">
+                        {files.length === 0 ? (
+                            <EmptyTab message="No package locations reported." />
+                        ) : (
                             <Card withBorder>
                                 <Stack gap="xs">
-                                    <Title order={5}>Identity</Title>
-                                    <StatusRow label="Plugin ID" value={<Code>{p.pluginId}</Code>} />
-                                    <StatusRow label="Name" value={p.name} />
-                                    <StatusRow label="Version" value={p.version} />
-                                    <StatusRow label="Plugin API version" value={p.pluginApiVersion} />
-                                    <StatusRow label="Trust level" value={<Badge color={p.trustLevel === 'official' ? 'green' : p.trustLevel === 'reviewed' ? 'blue' : 'gray'}>{p.trustLevel}</Badge>} />
-                                    <StatusRow label="Install mode" value={<Badge variant="outline">{p.installMode}</Badge>} />
+                                    {files.map((f) => (
+                                        <StatusRow key={f.label} label={f.label} value={<Code>{f.value}</Code>} />
+                                    ))}
                                 </Stack>
                             </Card>
-                        </Grid.Col>
-                        <Grid.Col span={{ base: 12, md: 6 }}>
-                            <Card withBorder>
-                                <Stack gap="xs">
-                                    <Title order={5}>Lifecycle</Title>
-                                    <StatusRow label="Installed at" value={p.installedAt} />
-                                    <StatusRow label="Updated at" value={p.updatedAt} />
-                                    <StatusRow label="Enabled at" value={p.enabledAt ?? '—'} />
-                                    <StatusRow label="Disabled at" value={p.disabledAt ?? '—'} />
-                                    <StatusRow label="Capabilities" value={(p.capabilities ?? []).length === 0 ? '—' : (p.capabilities ?? []).join(', ')} />
-                                    <StatusRow label="Compatibility" value={<CompatibilityBadge compat={p.compatibility ?? null} />} />
-                                </Stack>
-                            </Card>
-                        </Grid.Col>
-                    </Grid>
-                </Tabs.Panel>
+                        )}
+                    </Tabs.Panel>
 
-                {/* 2) Manifest */}
-                <Tabs.Panel value="manifest" pt="md">
-                    <JsonInput aria-label="Plugin manifest"
-                        value={JSON.stringify(manifest, null, 2)}
-                        readOnly
-                        minRows={20}
-                        autosize
-                        formatOnBlur
-                    />
-                </Tabs.Panel>
+                    {/* 5) Dependencies */}
+                    <Tabs.Panel value="dependencies" pt="md">
+                        {dependencies.length === 0 ? (
+                            <EmptyTab message="Plugin does not declare any dependencies." />
+                        ) : (
+                            <div className={tableStyles.tableWrapper} data-testid="plugin-dependencies">
+                              <Box className={tableStyles.tableScrollContainer}>
+                                <Table verticalSpacing="sm" horizontalSpacing="md">
+                                    <Table.Thead>
+                                        <Table.Tr>
+                                            <Table.Th className={tableStyles.tableHeader}>Plugin</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Version range</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Required</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>State</Table.Th>
+                                        </Table.Tr>
+                                    </Table.Thead>
+                                    <Table.Tbody>
+                                        {dependencies.map((dep) => (
+                                            <Table.Tr key={dep.pluginId}>
+                                                <Table.Td className={tableStyles.tableCell}><Code>{dep.pluginId}</Code></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{dep.version}</Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{dep.required ? 'yes' : 'optional'}</Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{dependencyState(dep.pluginId)}</Table.Td>
+                                            </Table.Tr>
+                                        ))}
+                                    </Table.Tbody>
+                                </Table>
+                              </Box>
+                            </div>
+                        )}
+                    </Tabs.Panel>
 
-                {/* 3) Changelog */}
-                <Tabs.Panel value="changelog" pt="md">
-                    {changelog ? (
-                        <Card withBorder>
-                            <ScrollArea h={400}>
-                                <Box component="pre" style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>
-                                    {changelog}
-                                </Box>
-                            </ScrollArea>
-                        </Card>
-                    ) : (
-                        <EmptyTab message="Manifest does not declare a changelog." />
-                    )}
-                </Tabs.Panel>
-
-                {/* 4) Files */}
-                <Tabs.Panel value="files" pt="md">
-                    {files.length === 0 ? (
-                        <EmptyTab message="No package locations reported." />
-                    ) : (
-                        <Card withBorder>
-                            <Stack gap="xs">
-                                {files.map((f) => (
-                                    <StatusRow key={f.label} label={f.label} value={<Code>{f.value}</Code>} />
+                    <Tabs.Panel value="events" pt="md">
+                        {listens.length === 0 ? (
+                            <EmptyTab message="Plugin does not listen to domain events." />
+                        ) : (
+                            <Stack gap="xs" data-testid="plugin-listens">
+                                {listens.map((name) => (
+                                    <Badge key={name} variant="light">{name}</Badge>
                                 ))}
                             </Stack>
-                        </Card>
-                    )}
-                </Tabs.Panel>
+                        )}
+                    </Tabs.Panel>
 
-                {/* 5) Dependencies */}
-                <Tabs.Panel value="dependencies" pt="md">
-                    {dependencies.length === 0 ? (
-                        <EmptyTab message="Plugin does not declare any dependencies." />
-                    ) : (
-                        <div className={tableStyles.tableWrapper} data-testid="plugin-dependencies">
-                          <Box className={tableStyles.tableScrollContainer}>
-                            <Table verticalSpacing="sm" horizontalSpacing="md">
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th className={tableStyles.tableHeader}>Plugin</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Version range</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Required</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>State</Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>
-                                    {dependencies.map((dep) => (
-                                        <Table.Tr key={dep.pluginId}>
-                                            <Table.Td className={tableStyles.tableCell}><Code>{dep.pluginId}</Code></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{dep.version}</Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{dep.required ? 'yes' : 'optional'}</Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{dependencyState(dep.pluginId)}</Table.Td>
+                    <Tabs.Panel value="recurring-jobs" pt="md">
+                        {recurringJobs.length === 0 ? (
+                            <EmptyTab message="Plugin has no recurring jobs." />
+                        ) : (
+                            <div className={tableStyles.tableWrapper} data-testid="plugin-recurring-jobs">
+                              <Box className={tableStyles.tableScrollContainer}>
+                                <Table verticalSpacing="sm" horizontalSpacing="md">
+                                    <Table.Thead>
+                                        <Table.Tr>
+                                            <Table.Th className={tableStyles.tableHeader}>Name</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Type</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Cron (UTC)</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Description</Table.Th>
                                         </Table.Tr>
-                                    ))}
-                                </Table.Tbody>
-                            </Table>
-                          </Box>
-                        </div>
-                    )}
-                </Tabs.Panel>
+                                    </Table.Thead>
+                                    <Table.Tbody>
+                                        {recurringJobs.map((job) => (
+                                            <Table.Tr key={job.name}>
+                                                <Table.Td className={tableStyles.tableCell}><Code>{job.name}</Code></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{job.type}</Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}><Code>{job.cron}</Code></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{job.description || '—'}</Table.Td>
+                                            </Table.Tr>
+                                        ))}
+                                    </Table.Tbody>
+                                </Table>
+                              </Box>
+                            </div>
+                        )}
+                    </Tabs.Panel>
 
-                <Tabs.Panel value="events" pt="md">
-                    {listens.length === 0 ? (
-                        <EmptyTab message="Plugin does not listen to domain events." />
-                    ) : (
-                        <Stack gap="xs" data-testid="plugin-listens">
-                            {listens.map((name) => (
-                                <Badge key={name} variant="light">{name}</Badge>
-                            ))}
-                        </Stack>
+                    {canManage && (
+                        <Tabs.Panel value="settings" pt="md">
+                            <Card withBorder>
+                                <Stack gap="sm">
+                                    <Title order={5}>Settings</Title>
+                                    <PluginSettingsForm pluginId={pluginId} />
+                                </Stack>
+                            </Card>
+                        </Tabs.Panel>
                     )}
-                </Tabs.Panel>
 
-                <Tabs.Panel value="recurring-jobs" pt="md">
-                    {recurringJobs.length === 0 ? (
-                        <EmptyTab message="Plugin has no recurring jobs." />
-                    ) : (
-                        <div className={tableStyles.tableWrapper} data-testid="plugin-recurring-jobs">
-                          <Box className={tableStyles.tableScrollContainer}>
-                            <Table verticalSpacing="sm" horizontalSpacing="md">
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th className={tableStyles.tableHeader}>Name</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Type</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Cron (UTC)</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Description</Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>
-                                    {recurringJobs.map((job) => (
-                                        <Table.Tr key={job.name}>
-                                            <Table.Td className={tableStyles.tableCell}><Code>{job.name}</Code></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{job.type}</Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}><Code>{job.cron}</Code></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{job.description || '—'}</Table.Td>
+                    {/* 6) Conflicts */}
+                    <Tabs.Panel value="conflicts" pt="md">
+                        {conflicts.length === 0 ? (
+                            <EmptyTab message="No conflicts declared." />
+                        ) : (
+                            <div className={tableStyles.tableWrapper}>
+                              <Box className={tableStyles.tableScrollContainer}>
+                                <Table verticalSpacing="sm" horizontalSpacing="md">
+                                    <Table.Thead>
+                                        <Table.Tr>
+                                            <Table.Th className={tableStyles.tableHeader}>Plugin</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Version</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Reason</Table.Th>
                                         </Table.Tr>
-                                    ))}
-                                </Table.Tbody>
-                            </Table>
-                          </Box>
-                        </div>
-                    )}
-                </Tabs.Panel>
+                                    </Table.Thead>
+                                    <Table.Tbody>
+                                        {conflicts.map((c, idx) => (
+                                            <Table.Tr key={`${c.pluginId ?? 'conflict'}-${idx}`}>
+                                                <Table.Td className={tableStyles.tableCell}><Code>{c.pluginId ?? '—'}</Code></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{c.version ?? '—'}</Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{c.reason ?? '—'}</Table.Td>
+                                            </Table.Tr>
+                                        ))}
+                                    </Table.Tbody>
+                                </Table>
+                              </Box>
+                            </div>
+                        )}
+                    </Tabs.Panel>
 
-                {canManage && (
-                    <Tabs.Panel value="settings" pt="md">
+                    {/* 7) Permissions */}
+                    <Tabs.Panel value="permissions" pt="md">
+                        {requestedPermissions.length === 0 ? (
+                            <EmptyTab message="Plugin does not request any host permissions." />
+                        ) : (
+                            <Stack gap="xs">
+                                {requestedPermissions.map((perm) => (
+                                    <Group key={perm} justify="space-between">
+                                        <Code>{perm}</Code>
+                                        <Badge color="blue" variant="light">requested</Badge>
+                                    </Group>
+                                ))}
+                            </Stack>
+                        )}
+                    </Tabs.Panel>
+
+                    {/* 8) Capabilities */}
+                    <Tabs.Panel value="capabilities" pt="md">
+                        {(p.capabilities ?? []).length === 0 ? (
+                            <EmptyTab message="Plugin has no granted capabilities." />
+                        ) : (
+                            <Stack gap="xs">
+                                {(p.capabilities ?? []).map((cap) => (
+                                    <Group key={cap} justify="space-between">
+                                        <Code>{cap}</Code>
+                                        <Badge color="green" variant="light">granted</Badge>
+                                    </Group>
+                                ))}
+                            </Stack>
+                        )}
+                    </Tabs.Panel>
+
+                    {/* 9) Styles */}
+                    <Tabs.Panel value="styles" pt="md">
+                        {stylesContributed.length === 0 ? (
+                            <EmptyTab message="Plugin does not contribute any styles." />
+                        ) : (
+                            <div className={tableStyles.tableWrapper}>
+                              <Box className={tableStyles.tableScrollContainer}>
+                                <Table verticalSpacing="sm" horizontalSpacing="md">
+                                    <Table.Thead>
+                                        <Table.Tr>
+                                            <Table.Th className={tableStyles.tableHeader}>Style name</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Type</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Group</Table.Th>
+                                        </Table.Tr>
+                                    </Table.Thead>
+                                    <Table.Tbody>
+                                        {stylesContributed.map((s, idx) => (
+                                            <Table.Tr key={`${s.name ?? 'style'}-${idx}`}>
+                                                <Table.Td className={tableStyles.tableCell}><Code>{s.name ?? '—'}</Code></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{s.type ?? '—'}</Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{s.group ?? '—'}</Table.Td>
+                                            </Table.Tr>
+                                        ))}
+                                    </Table.Tbody>
+                                </Table>
+                              </Box>
+                            </div>
+                        )}
+                    </Tabs.Panel>
+
+                    {/* 10) API routes */}
+                    <Tabs.Panel value="api-routes" pt="md">
+                        {apiRoutes.length === 0 ? (
+                            <EmptyTab message="Plugin does not contribute any API routes." />
+                        ) : (
+                            <div className={tableStyles.tableWrapper}>
+                              <Box className={tableStyles.tableScrollContainer}>
+                                <Table verticalSpacing="sm" horizontalSpacing="md">
+                                    <Table.Thead>
+                                        <Table.Tr>
+                                            <Table.Th className={tableStyles.tableHeader}>Route name</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Method</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Path</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Controller</Table.Th>
+                                        </Table.Tr>
+                                    </Table.Thead>
+                                    <Table.Tbody>
+                                        {apiRoutes.map((r, idx) => (
+                                            <Table.Tr key={`${r.name ?? 'route'}-${idx}`}>
+                                                <Table.Td className={tableStyles.tableCell}><Code>{r.name ?? '—'}</Code></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}><Badge variant="light">{r.method ?? '—'}</Badge></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}><Code>{r.path ?? '—'}</Code></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}><Text size="xs" c="dimmed">{r.controller ?? '—'}</Text></Table.Td>
+                                            </Table.Tr>
+                                        ))}
+                                    </Table.Tbody>
+                                </Table>
+                              </Box>
+                            </div>
+                        )}
+                    </Tabs.Panel>
+
+                    {/* 11) Migrations */}
+                    <Tabs.Panel value="migrations" pt="md">
+                        {migrations.length === 0 ? (
+                            <EmptyTab message="Plugin does not ship any database migrations." />
+                        ) : (
+                            <div className={tableStyles.tableWrapper}>
+                              <Box className={tableStyles.tableScrollContainer}>
+                                <Table verticalSpacing="sm" horizontalSpacing="md">
+                                    <Table.Thead>
+                                        <Table.Tr>
+                                            <Table.Th className={tableStyles.tableHeader}>Version</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Description</Table.Th>
+                                        </Table.Tr>
+                                    </Table.Thead>
+                                    <Table.Tbody>
+                                        {migrations.map((m, idx) => (
+                                            <Table.Tr key={`${m.version ?? 'migration'}-${idx}`}>
+                                                <Table.Td className={tableStyles.tableCell}><Code>{m.version ?? '—'}</Code></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{m.description ?? '—'}</Table.Td>
+                                            </Table.Tr>
+                                        ))}
+                                    </Table.Tbody>
+                                </Table>
+                              </Box>
+                            </div>
+                        )}
+                    </Tabs.Panel>
+
+                    {/* 12) Feature flags */}
+                    <Tabs.Panel value="feature-flags" pt="md">
+                        {(p.featureFlags ?? []).length === 0 ? (
+                            <EmptyTab message="Plugin does not declare any feature flags." />
+                        ) : (
+                            <Stack gap="xs">
+                                {(p.featureFlags ?? []).map((flag) => (
+                                    <Card key={`${flag.flagKey}|${flag.scope}|${flag.scopeValue}`} withBorder>
+                                        <Group justify="space-between">
+                                            <Stack gap={2}>
+                                                <Text fw={600}>{flag.flagKey}</Text>
+                                                <Text size="xs" c="dimmed">
+                                                    scope={flag.scope}{flag.scopeValue ? ` / ${flag.scopeValue}` : ''}
+                                                </Text>
+                                            </Stack>
+                                            <Switch
+                                                checked={flag.enabled}
+                                                onChange={() => onFlagToggle(flag)}
+                                                label={flag.enabled ? 'on' : 'off'}
+                                            />
+                                        </Group>
+                                    </Card>
+                                ))}
+                            </Stack>
+                        )}
+                    </Tabs.Panel>
+
+                    {/* 13) Realtime topics */}
+                    <Tabs.Panel value="realtime" pt="md">
+                        {realtimeTopics.length === 0 ? (
+                            <EmptyTab message="Plugin does not declare any Mercure realtime topics." />
+                        ) : (
+                            <Stack gap="xs">
+                                {realtimeTopics.map((t, idx) => (
+                                    <Card key={`${t.topicKey ?? 'topic'}-${idx}`} withBorder>
+                                        <Group justify="space-between" wrap="nowrap">
+                                            <Stack gap={2}>
+                                                <Group gap="xs">
+                                                    <IconRouter size={14} />
+                                                    <Code>{t.topicKey ?? '—'}</Code>
+                                                </Group>
+                                                <Text size="xs" c="dimmed">{t.description ?? '—'}</Text>
+                                            </Stack>
+                                            <Code>{t.topicTemplate ?? '—'}</Code>
+                                        </Group>
+                                    </Card>
+                                ))}
+                            </Stack>
+                        )}
+                    </Tabs.Panel>
+
+                    {/* 14) Lookups */}
+                    <Tabs.Panel value="lookups" pt="md">
+                        {lookups.length === 0 ? (
+                            <EmptyTab message="Plugin does not contribute any lookup rows." />
+                        ) : (
+                            <div className={tableStyles.tableWrapper}>
+                              <Box className={tableStyles.tableScrollContainer}>
+                                <Table verticalSpacing="sm" horizontalSpacing="md">
+                                    <Table.Thead>
+                                        <Table.Tr>
+                                            <Table.Th className={tableStyles.tableHeader}>Type code</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Lookup code</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Value</Table.Th>
+                                        </Table.Tr>
+                                    </Table.Thead>
+                                    <Table.Tbody>
+                                        {lookups.map((l, idx) => (
+                                            <Table.Tr key={`${l.typeCode ?? 'lookup'}-${idx}`}>
+                                                <Table.Td className={tableStyles.tableCell}><Code>{l.typeCode ?? '—'}</Code></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{l.lookupCode ?? '—'}</Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{l.lookupValue ?? '—'}</Table.Td>
+                                            </Table.Tr>
+                                        ))}
+                                    </Table.Tbody>
+                                </Table>
+                              </Box>
+                            </div>
+                        )}
+                    </Tabs.Panel>
+
+                    {/* 15) Data ownership */}
+                    <Tabs.Panel value="data-ownership" pt="md">
                         <Card withBorder>
-                            <Stack gap="sm">
-                                <Title order={5}>Settings</Title>
-                                <PluginSettingsForm pluginId={pluginId} />
+                            <Stack gap="xs">
+                                <StatusRow label="Owned data table prefix" value={dataAccess.ownedDataTablePrefix ? <Code>{dataAccess.ownedDataTablePrefix}</Code> : '—'} />
+                                <Divider />
+                                <Text c="dimmed">Owned tables</Text>
+                                {(dataAccess.ownedTables ?? []).length === 0 ? (
+                                    <Text c="dimmed">—</Text>
+                                ) : (
+                                    <Stack gap={4}>
+                                        {(dataAccess.ownedTables ?? []).map((tableName) => (
+                                            <Code key={tableName}>{tableName}</Code>
+                                        ))}
+                                    </Stack>
+                                )}
+                                <Divider />
+                                <Text c="dimmed">Write access (host tables the plugin may insert into)</Text>
+                                {(dataAccess.writeTables ?? []).length === 0 ? (
+                                    <Text c="dimmed">—</Text>
+                                ) : (
+                                    <Stack gap={4}>
+                                        {(dataAccess.writeTables ?? []).map((tableName) => (
+                                            <Code key={tableName}>{tableName}</Code>
+                                        ))}
+                                    </Stack>
+                                )}
+                                <Divider />
+                                <Text c="dimmed">Read-only access</Text>
+                                {(dataAccess.readOnlyTables ?? []).length === 0 ? (
+                                    <Text c="dimmed">—</Text>
+                                ) : (
+                                    <Stack gap={4}>
+                                        {(dataAccess.readOnlyTables ?? []).map((tableName) => (
+                                            <Code key={tableName}>{tableName}</Code>
+                                        ))}
+                                    </Stack>
+                                )}
                             </Stack>
                         </Card>
                     </Tabs.Panel>
-                )}
 
-                {/* 6) Conflicts */}
-                <Tabs.Panel value="conflicts" pt="md">
-                    {conflicts.length === 0 ? (
-                        <EmptyTab message="No conflicts declared." />
-                    ) : (
-                        <div className={tableStyles.tableWrapper}>
-                          <Box className={tableStyles.tableScrollContainer}>
-                            <Table verticalSpacing="sm" horizontalSpacing="md">
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th className={tableStyles.tableHeader}>Plugin</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Version</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Reason</Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>
-                                    {conflicts.map((c, idx) => (
-                                        <Table.Tr key={`${c.pluginId ?? 'conflict'}-${idx}`}>
-                                            <Table.Td className={tableStyles.tableCell}><Code>{c.pluginId ?? '—'}</Code></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{c.version ?? '—'}</Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{c.reason ?? '—'}</Table.Td>
+                    {/* 16) Operation history */}
+                    <Tabs.Panel value="operations" pt="md">
+                        {operations.isLoading ? (
+                            <Loader />
+                        ) : (operations.data ?? []).length === 0 ? (
+                            <EmptyTab message="No operations recorded for this plugin." />
+                        ) : (
+                            <div className={tableStyles.tableWrapper}>
+                              <Box className={tableStyles.tableScrollContainer}>
+                                <Table verticalSpacing="sm" horizontalSpacing="md">
+                                    <Table.Thead>
+                                        <Table.Tr>
+                                            <Table.Th className={tableStyles.tableHeader}>#</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Type</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Status</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>From → To</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Created</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Finished</Table.Th>
+                                            <Table.Th className={tableStyles.tableHeader}>Actions</Table.Th>
                                         </Table.Tr>
-                                    ))}
-                                </Table.Tbody>
-                            </Table>
-                          </Box>
-                        </div>
-                    )}
-                </Tabs.Panel>
-
-                {/* 7) Permissions */}
-                <Tabs.Panel value="permissions" pt="md">
-                    {requestedPermissions.length === 0 ? (
-                        <EmptyTab message="Plugin does not request any host permissions." />
-                    ) : (
-                        <Stack gap="xs">
-                            {requestedPermissions.map((perm) => (
-                                <Group key={perm} justify="space-between">
-                                    <Code>{perm}</Code>
-                                    <Badge color="blue" variant="light">requested</Badge>
-                                </Group>
-                            ))}
-                        </Stack>
-                    )}
-                </Tabs.Panel>
-
-                {/* 8) Capabilities */}
-                <Tabs.Panel value="capabilities" pt="md">
-                    {(p.capabilities ?? []).length === 0 ? (
-                        <EmptyTab message="Plugin has no granted capabilities." />
-                    ) : (
-                        <Stack gap="xs">
-                            {(p.capabilities ?? []).map((cap) => (
-                                <Group key={cap} justify="space-between">
-                                    <Code>{cap}</Code>
-                                    <Badge color="green" variant="light">granted</Badge>
-                                </Group>
-                            ))}
-                        </Stack>
-                    )}
-                </Tabs.Panel>
-
-                {/* 9) Styles */}
-                <Tabs.Panel value="styles" pt="md">
-                    {stylesContributed.length === 0 ? (
-                        <EmptyTab message="Plugin does not contribute any styles." />
-                    ) : (
-                        <div className={tableStyles.tableWrapper}>
-                          <Box className={tableStyles.tableScrollContainer}>
-                            <Table verticalSpacing="sm" horizontalSpacing="md">
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th className={tableStyles.tableHeader}>Style name</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Type</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Group</Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>
-                                    {stylesContributed.map((s, idx) => (
-                                        <Table.Tr key={`${s.name ?? 'style'}-${idx}`}>
-                                            <Table.Td className={tableStyles.tableCell}><Code>{s.name ?? '—'}</Code></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{s.type ?? '—'}</Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{s.group ?? '—'}</Table.Td>
-                                        </Table.Tr>
-                                    ))}
-                                </Table.Tbody>
-                            </Table>
-                          </Box>
-                        </div>
-                    )}
-                </Tabs.Panel>
-
-                {/* 10) API routes */}
-                <Tabs.Panel value="api-routes" pt="md">
-                    {apiRoutes.length === 0 ? (
-                        <EmptyTab message="Plugin does not contribute any API routes." />
-                    ) : (
-                        <div className={tableStyles.tableWrapper}>
-                          <Box className={tableStyles.tableScrollContainer}>
-                            <Table verticalSpacing="sm" horizontalSpacing="md">
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th className={tableStyles.tableHeader}>Route name</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Method</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Path</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Controller</Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>
-                                    {apiRoutes.map((r, idx) => (
-                                        <Table.Tr key={`${r.name ?? 'route'}-${idx}`}>
-                                            <Table.Td className={tableStyles.tableCell}><Code>{r.name ?? '—'}</Code></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}><Badge variant="light">{r.method ?? '—'}</Badge></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}><Code>{r.path ?? '—'}</Code></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}><Text size="xs" c="dimmed">{r.controller ?? '—'}</Text></Table.Td>
-                                        </Table.Tr>
-                                    ))}
-                                </Table.Tbody>
-                            </Table>
-                          </Box>
-                        </div>
-                    )}
-                </Tabs.Panel>
-
-                {/* 11) Migrations */}
-                <Tabs.Panel value="migrations" pt="md">
-                    {migrations.length === 0 ? (
-                        <EmptyTab message="Plugin does not ship any database migrations." />
-                    ) : (
-                        <div className={tableStyles.tableWrapper}>
-                          <Box className={tableStyles.tableScrollContainer}>
-                            <Table verticalSpacing="sm" horizontalSpacing="md">
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th className={tableStyles.tableHeader}>Version</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Description</Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>
-                                    {migrations.map((m, idx) => (
-                                        <Table.Tr key={`${m.version ?? 'migration'}-${idx}`}>
-                                            <Table.Td className={tableStyles.tableCell}><Code>{m.version ?? '—'}</Code></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{m.description ?? '—'}</Table.Td>
-                                        </Table.Tr>
-                                    ))}
-                                </Table.Tbody>
-                            </Table>
-                          </Box>
-                        </div>
-                    )}
-                </Tabs.Panel>
-
-                {/* 12) Feature flags */}
-                <Tabs.Panel value="feature-flags" pt="md">
-                    {(p.featureFlags ?? []).length === 0 ? (
-                        <EmptyTab message="Plugin does not declare any feature flags." />
-                    ) : (
-                        <Stack gap="xs">
-                            {(p.featureFlags ?? []).map((flag) => (
-                                <Card key={`${flag.flagKey}|${flag.scope}|${flag.scopeValue}`} withBorder>
-                                    <Group justify="space-between">
-                                        <Stack gap={2}>
-                                            <Text fw={600}>{flag.flagKey}</Text>
-                                            <Text size="xs" c="dimmed">
-                                                scope={flag.scope}{flag.scopeValue ? ` / ${flag.scopeValue}` : ''}
-                                            </Text>
-                                        </Stack>
-                                        <Switch
-                                            checked={flag.enabled}
-                                            onChange={() => onFlagToggle(flag)}
-                                            label={flag.enabled ? 'on' : 'off'}
-                                        />
-                                    </Group>
-                                </Card>
-                            ))}
-                        </Stack>
-                    )}
-                </Tabs.Panel>
-
-                {/* 13) Realtime topics */}
-                <Tabs.Panel value="realtime" pt="md">
-                    {realtimeTopics.length === 0 ? (
-                        <EmptyTab message="Plugin does not declare any Mercure realtime topics." />
-                    ) : (
-                        <Stack gap="xs">
-                            {realtimeTopics.map((t, idx) => (
-                                <Card key={`${t.topicKey ?? 'topic'}-${idx}`} withBorder>
-                                    <Group justify="space-between" wrap="nowrap">
-                                        <Stack gap={2}>
-                                            <Group gap="xs">
-                                                <IconRouter size={14} />
-                                                <Code>{t.topicKey ?? '—'}</Code>
-                                            </Group>
-                                            <Text size="xs" c="dimmed">{t.description ?? '—'}</Text>
-                                        </Stack>
-                                        <Code>{t.topicTemplate ?? '—'}</Code>
-                                    </Group>
-                                </Card>
-                            ))}
-                        </Stack>
-                    )}
-                </Tabs.Panel>
-
-                {/* 14) Lookups */}
-                <Tabs.Panel value="lookups" pt="md">
-                    {lookups.length === 0 ? (
-                        <EmptyTab message="Plugin does not contribute any lookup rows." />
-                    ) : (
-                        <div className={tableStyles.tableWrapper}>
-                          <Box className={tableStyles.tableScrollContainer}>
-                            <Table verticalSpacing="sm" horizontalSpacing="md">
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th className={tableStyles.tableHeader}>Type code</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Lookup code</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Value</Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>
-                                    {lookups.map((l, idx) => (
-                                        <Table.Tr key={`${l.typeCode ?? 'lookup'}-${idx}`}>
-                                            <Table.Td className={tableStyles.tableCell}><Code>{l.typeCode ?? '—'}</Code></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{l.lookupCode ?? '—'}</Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{l.lookupValue ?? '—'}</Table.Td>
-                                        </Table.Tr>
-                                    ))}
-                                </Table.Tbody>
-                            </Table>
-                          </Box>
-                        </div>
-                    )}
-                </Tabs.Panel>
-
-                {/* 15) Data ownership */}
-                <Tabs.Panel value="data-ownership" pt="md">
-                    <Card withBorder>
-                        <Stack gap="xs">
-                            <StatusRow label="Owned data table prefix" value={dataAccess.ownedDataTablePrefix ? <Code>{dataAccess.ownedDataTablePrefix}</Code> : '—'} />
-                            <Divider />
-                            <Text c="dimmed">Owned tables</Text>
-                            {(dataAccess.ownedTables ?? []).length === 0 ? (
-                                <Text c="dimmed">—</Text>
-                            ) : (
-                                <Stack gap={4}>
-                                    {(dataAccess.ownedTables ?? []).map((tableName) => (
-                                        <Code key={tableName}>{tableName}</Code>
-                                    ))}
-                                </Stack>
-                            )}
-                            <Divider />
-                            <Text c="dimmed">Write access (host tables the plugin may insert into)</Text>
-                            {(dataAccess.writeTables ?? []).length === 0 ? (
-                                <Text c="dimmed">—</Text>
-                            ) : (
-                                <Stack gap={4}>
-                                    {(dataAccess.writeTables ?? []).map((tableName) => (
-                                        <Code key={tableName}>{tableName}</Code>
-                                    ))}
-                                </Stack>
-                            )}
-                            <Divider />
-                            <Text c="dimmed">Read-only access</Text>
-                            {(dataAccess.readOnlyTables ?? []).length === 0 ? (
-                                <Text c="dimmed">—</Text>
-                            ) : (
-                                <Stack gap={4}>
-                                    {(dataAccess.readOnlyTables ?? []).map((tableName) => (
-                                        <Code key={tableName}>{tableName}</Code>
-                                    ))}
-                                </Stack>
-                            )}
-                        </Stack>
-                    </Card>
-                </Tabs.Panel>
-
-                {/* 16) Operation history */}
-                <Tabs.Panel value="operations" pt="md">
-                    {operations.isLoading ? (
-                        <Loader />
-                    ) : (operations.data ?? []).length === 0 ? (
-                        <EmptyTab message="No operations recorded for this plugin." />
-                    ) : (
-                        <div className={tableStyles.tableWrapper}>
-                          <Box className={tableStyles.tableScrollContainer}>
-                            <Table verticalSpacing="sm" horizontalSpacing="md">
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th className={tableStyles.tableHeader}>#</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Type</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Status</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>From → To</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Created</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Finished</Table.Th>
-                                        <Table.Th className={tableStyles.tableHeader}>Actions</Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>
-                                    {(operations.data ?? []).map((op) => (
-                                        <Table.Tr key={op.id}>
-                                            <Table.Td className={tableStyles.tableCell}>{op.id}</Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}><Badge variant="light">{op.type}</Badge></Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>
-                                                <Badge color={op.status === 'succeeded' ? 'green' : op.status === 'failed' ? 'red' : op.status === 'running' ? 'blue' : 'gray'}>
-                                                    {op.status}
-                                                </Badge>
-                                            </Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{op.fromVersion ?? '—'} → {op.toVersion ?? '—'}</Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{op.createdAt}</Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>{op.finishedAt ?? '—'}</Table.Td>
-                                            <Table.Td className={tableStyles.tableCell}>
-                                                {op.status === 'succeeded' && op.type !== 'rollback' && (
-                                                    <Button size="xs" variant="light" color="yellow" leftSection={<IconHistory size={12} />} loading={rollbackMutation.isPending} onClick={() => onRollbackOperation(op)}>
-                                                        Rollback
-                                                    </Button>
-                                                )}
-                                            </Table.Td>
-                                        </Table.Tr>
-                                    ))}
-                                </Table.Tbody>
-                            </Table>
-                          </Box>
-                        </div>
-                    )}
-                </Tabs.Panel>
-
-                {/* 17) Logs */}
-                <Tabs.Panel value="logs" pt="md">
-                    {operations.isLoading ? (
-                        <Loader />
-                    ) : (
-                        (() => {
-                            const allLogs = (operations.data ?? [])
-                                .flatMap((op) => (op.logs ?? []).map((entry) => ({ ...entry, operationId: op.id, operationType: op.type })))
-                                .sort((a, b) => (b.ts ?? '').localeCompare(a.ts ?? ''));
-                            if (allLogs.length === 0) return <EmptyTab message="No log entries available." />;
-                            return (
-                                <ScrollArea h={400}>
-                                    <Stack gap="xs">
-                                        {allLogs.map((entry, idx) => (
-                                            <Card key={`${entry.operationId}-${idx}`} withBorder padding="xs">
-                                                <Group gap="xs">
-                                                    <Code>#{entry.operationId}</Code>
-                                                    <Badge variant="light">{entry.operationType}</Badge>
-                                                    {entry.stage && <Badge variant="outline">{entry.stage}</Badge>}
-                                                    <Text size="xs" c="dimmed">{entry.ts}</Text>
-                                                </Group>
-                                                {entry.data !== undefined && (
-                                                    <Box component="pre" style={{ whiteSpace: 'pre-wrap', margin: 0, fontSize: 11 }}>
-                                                        {JSON.stringify(entry.data, null, 2)}
-                                                    </Box>
-                                                )}
-                                            </Card>
+                                    </Table.Thead>
+                                    <Table.Tbody>
+                                        {(operations.data ?? []).map((op) => (
+                                            <Table.Tr key={op.id}>
+                                                <Table.Td className={tableStyles.tableCell}>{op.id}</Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}><Badge variant="light">{op.type}</Badge></Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>
+                                                    <Badge color={op.status === 'succeeded' ? 'green' : op.status === 'failed' ? 'red' : op.status === 'running' ? 'blue' : 'gray'}>
+                                                        {op.status}
+                                                    </Badge>
+                                                </Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{op.fromVersion ?? '—'} → {op.toVersion ?? '—'}</Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{op.createdAt}</Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>{op.finishedAt ?? '—'}</Table.Td>
+                                                <Table.Td className={tableStyles.tableCell}>
+                                                    {op.status === 'succeeded' && op.type !== 'rollback' && (
+                                                        <Button size="xs" variant="light" color="yellow" leftSection={<IconHistory size={12} />} loading={rollbackMutation.isPending} onClick={() => onRollbackOperation(op)}>
+                                                            Rollback
+                                                        </Button>
+                                                    )}
+                                                </Table.Td>
+                                            </Table.Tr>
                                         ))}
-                                    </Stack>
-                                </ScrollArea>
-                            );
-                        })()
-                    )}
-                </Tabs.Panel>
+                                    </Table.Tbody>
+                                </Table>
+                              </Box>
+                            </div>
+                        )}
+                    </Tabs.Panel>
 
-                {/* 18) Health */}
-                <Tabs.Panel value="health" pt="md">
-                    {health.isLoading ? (
-                        <Loader />
-                    ) : health.error || !health.data ? (
-                        <Alert color="yellow" title="Health check unavailable" icon={<IconAlertTriangle size={16} />}>
-                            {health.error instanceof Error ? health.error.message : 'No health endpoint registered for this plugin.'}
-                        </Alert>
-                    ) : (
-                        <Stack gap="xs">
-                            {(health.data.checks ?? []).map((check, idx) => (
-                                <Card key={`${check.name}-${idx}`} withBorder>
-                                    <Group justify="space-between">
-                                        <Stack gap={2}>
-                                            <Group gap="xs">
-                                                {check.status === 'ok' ? (
-                                                    <IconCheck size={14} color="green" />
-                                                ) : check.status === 'warning' ? (
-                                                    <IconAlertTriangle size={14} color="orange" />
-                                                ) : (
-                                                    <IconAlertTriangle size={14} color="red" />
-                                                )}
-                                                <Text fw={600}>{check.name}</Text>
-                                            </Group>
-                                            <Text size="xs" c="dimmed">{check.message}</Text>
+                    {/* 17) Logs */}
+                    <Tabs.Panel value="logs" pt="md">
+                        {operations.isLoading ? (
+                            <Loader />
+                        ) : (
+                            (() => {
+                                const allLogs = (operations.data ?? [])
+                                    .flatMap((op) => (op.logs ?? []).map((entry) => ({ ...entry, operationId: op.id, operationType: op.type })))
+                                    .sort((a, b) => (b.ts ?? '').localeCompare(a.ts ?? ''));
+                                if (allLogs.length === 0) return <EmptyTab message="No log entries available." />;
+                                return (
+                                    <ScrollArea h={400}>
+                                        <Stack gap="xs">
+                                            {allLogs.map((entry, idx) => (
+                                                <Card key={`${entry.operationId}-${idx}`} withBorder padding="xs">
+                                                    <Group gap="xs">
+                                                        <Code>#{entry.operationId}</Code>
+                                                        <Badge variant="light">{entry.operationType}</Badge>
+                                                        {entry.stage && <Badge variant="outline">{entry.stage}</Badge>}
+                                                        <Text size="xs" c="dimmed">{entry.ts}</Text>
+                                                    </Group>
+                                                    {entry.data !== undefined && (
+                                                        <Box component="pre" style={{ whiteSpace: 'pre-wrap', margin: 0, fontSize: 11 }}>
+                                                            {JSON.stringify(entry.data, null, 2)}
+                                                        </Box>
+                                                    )}
+                                                </Card>
+                                            ))}
                                         </Stack>
-                                        <Badge color={check.status === 'ok' ? 'green' : check.status === 'warning' ? 'yellow' : 'red'}>
-                                            {check.status}
-                                        </Badge>
-                                    </Group>
-                                </Card>
-                            ))}
-                            {(health.data.checks ?? []).length === 0 && (
-                                <EmptyTab message="Plugin reported no health checks." />
-                            )}
-                        </Stack>
-                    )}
-                </Tabs.Panel>
-            </Tabs>
+                                    </ScrollArea>
+                                );
+                            })()
+                        )}
+                    </Tabs.Panel>
 
-            <Modal opened={purgeOpen} onClose={() => { setPurgeOpen(false); setPurgeConfirm(''); }} title={`Purge ${pluginId}`} size="lg">
-                <Stack gap="sm">
-                    <Alert color="red" title="Destructive operation" icon={<IconAlertTriangle size={16} />}>
-                        Purging drops every plugin-owned table and deletes every row tagged with this plugin. Plugin data is unrecoverable unless you took a backup first.
-                    </Alert>
-                    <TextInput
-                        label={`Type "${pluginId}" to confirm`}
-                        value={purgeConfirm}
-                        onChange={(e) => setPurgeConfirm(e.currentTarget.value)}
-                        placeholder={pluginId}
-                    />
-                    <Group justify="flex-end">
-                        <Button variant="default" onClick={() => { setPurgeOpen(false); setPurgeConfirm(''); }}>Cancel</Button>
-                        <Button color="red" disabled={purgeConfirm !== pluginId} loading={purgeMutation.isPending} onClick={onPurgeConfirm}>
-                            Purge plugin
-                        </Button>
-                    </Group>
-                </Stack>
-            </Modal>
+                    {/* 18) Health */}
+                    <Tabs.Panel value="health" pt="md">
+                        {health.isLoading ? (
+                            <Loader />
+                        ) : health.error || !health.data ? (
+                            <Alert color="yellow" title="Health check unavailable" icon={<IconAlertTriangle size={16} />}>
+                                {health.error instanceof Error ? health.error.message : 'No health endpoint registered for this plugin.'}
+                            </Alert>
+                        ) : (
+                            <Stack gap="xs">
+                                {(health.data.checks ?? []).map((check, idx) => (
+                                    <Card key={`${check.name}-${idx}`} withBorder>
+                                        <Group justify="space-between">
+                                            <Stack gap={2}>
+                                                <Group gap="xs">
+                                                    {check.status === 'ok' ? (
+                                                        <IconCheck size={14} color="green" />
+                                                    ) : check.status === 'warning' ? (
+                                                        <IconAlertTriangle size={14} color="orange" />
+                                                    ) : (
+                                                        <IconAlertTriangle size={14} color="red" />
+                                                    )}
+                                                    <Text fw={600}>{check.name}</Text>
+                                                </Group>
+                                                <Text size="xs" c="dimmed">{check.message}</Text>
+                                            </Stack>
+                                            <Badge color={check.status === 'ok' ? 'green' : check.status === 'warning' ? 'yellow' : 'red'}>
+                                                {check.status}
+                                            </Badge>
+                                        </Group>
+                                    </Card>
+                                ))}
+                                {(health.data.checks ?? []).length === 0 && (
+                                    <EmptyTab message="Plugin reported no health checks." />
+                                )}
+                            </Stack>
+                        )}
+                    </Tabs.Panel>
+                </Tabs>
 
-            <Modal opened={updateOpen} onClose={() => { setUpdateOpen(false); setUpdateManifest(''); setUpdateForceMajor(false); }} title={`Update ${pluginId}`} size="xl">
-                <Stack gap="sm">
-                    <Alert color="blue" icon={<IconLink size={16} />}>
-                        Paste the target version&apos;s <Code>plugin.json</Code>. The host validates compatibility, capabilities,
-                        and signature, then dispatches an <Code>UpdatePluginMessage</Code> on the <Code>plugin_ops</Code> Messenger
-                        transport. The worker runs <Code>composer require</Code>, runs Doctrine migrations, and rewrites the
-                        lock file. Progress streams over Mercure on <Code>tpfwb/plugins/state</Code>; see the
-                        <strong> Operation history</strong> tab.
-                    </Alert>
-                    <JsonInput
-                        label="Target plugin.json"
-                        value={updateManifest}
-                        onChange={setUpdateManifest}
-                        minRows={12}
-                        autosize
-                        validationError="Invalid JSON"
-                        formatOnBlur
-                    />
-                    <Switch
-                        label="Force major version bump (use with caution)"
-                        checked={updateForceMajor}
-                        onChange={(e) => setUpdateForceMajor(e.currentTarget.checked)}
-                    />
-                    <Group justify="flex-end">
-                        <Button variant="default" onClick={() => { setUpdateOpen(false); setUpdateManifest(''); setUpdateForceMajor(false); }}>Cancel</Button>
-                        <Button loading={updateMutation.isPending} onClick={onUpdate}>Update</Button>
-                    </Group>
-                </Stack>
-            </Modal>
-        </Stack>
+                <Modal opened={purgeOpen} onClose={() => { setPurgeOpen(false); setPurgeConfirm(''); }} title={`Purge ${pluginId}`} size="lg">
+                    <Stack gap="sm">
+                        <Alert color="red" title="Destructive operation" icon={<IconAlertTriangle size={16} />}>
+                            Purging drops every plugin-owned table and deletes every row tagged with this plugin. Plugin data is unrecoverable unless you took a backup first.
+                        </Alert>
+                        <TextInput
+                            label={`Type "${pluginId}" to confirm`}
+                            value={purgeConfirm}
+                            onChange={(e) => setPurgeConfirm(e.currentTarget.value)}
+                            placeholder={pluginId}
+                        />
+                        <Group justify="flex-end">
+                            <Button variant="default" onClick={() => { setPurgeOpen(false); setPurgeConfirm(''); }}>Cancel</Button>
+                            <Button color="red" disabled={purgeConfirm !== pluginId} loading={purgeMutation.isPending} onClick={onPurgeConfirm}>
+                                Purge plugin
+                            </Button>
+                        </Group>
+                    </Stack>
+                </Modal>
+
+                <Modal opened={updateOpen} onClose={() => { setUpdateOpen(false); setUpdateManifest(''); setUpdateForceMajor(false); }} title={`Update ${pluginId}`} size="xl">
+                    <Stack gap="sm">
+                        <Alert color="blue" icon={<IconLink size={16} />}>
+                            Paste the target version&apos;s <Code>plugin.json</Code>. The host validates compatibility, capabilities,
+                            and signature, then dispatches an <Code>UpdatePluginMessage</Code> on the <Code>plugin_ops</Code> Messenger
+                            transport. The worker runs <Code>composer require</Code>, runs Doctrine migrations, and rewrites the
+                            lock file. Progress streams over Mercure on <Code>tpfwb/plugins/state</Code>; see the
+                            <strong> Operation history</strong> tab.
+                        </Alert>
+                        <JsonInput
+                            label="Target plugin.json"
+                            value={updateManifest}
+                            onChange={setUpdateManifest}
+                            minRows={12}
+                            autosize
+                            validationError="Invalid JSON"
+                            formatOnBlur
+                        />
+                        <Switch
+                            label="Force major version bump (use with caution)"
+                            checked={updateForceMajor}
+                            onChange={(e) => setUpdateForceMajor(e.currentTarget.checked)}
+                        />
+                        <Group justify="flex-end">
+                            <Button variant="default" onClick={() => { setUpdateOpen(false); setUpdateManifest(''); setUpdateForceMajor(false); }}>Cancel</Button>
+                            <Button loading={updateMutation.isPending} onClick={onUpdate}>Update</Button>
+                        </Group>
+                    </Stack>
+                </Modal>
+            </Stack>
+        </AdminPageContainer>
     );
 }

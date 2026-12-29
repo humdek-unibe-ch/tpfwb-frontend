@@ -48,7 +48,7 @@ function Pill({ label, variant = 'link', suffix, title }: IPillProps): React.Rea
     const badge = (
         <Badge
             variant={variant === 'group' ? 'filled' : 'light'}
-            color={variant === 'group' ? 'gray' : variant === 'muted' ? 'gray' : 'blue'}
+            color={variant === 'group' ? 'gray' : variant === 'muted' ? 'gray' : 'accent'}
             radius="sm"
             styles={{ root: { textTransform: 'none', fontWeight: 500, maxWidth: 180 } }}
         >

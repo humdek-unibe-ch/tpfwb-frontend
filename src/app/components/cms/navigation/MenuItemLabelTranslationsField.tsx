@@ -122,7 +122,7 @@ export function MenuItemLabelTranslationsField({
                                     ? 'light'
                                     : 'outline'}
                             color={activeLanguage === String(language.id)
-                                ? 'blue'
+                                ? 'accent'
                                 : language.hasTranslation
                                     ? 'green'
                                     : 'gray'}

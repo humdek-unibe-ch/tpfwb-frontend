@@ -207,7 +207,7 @@ export const SectionInfoPanel = React.memo(function SectionInfoPanel({
             <Box p="md">
                 <Group gap="xs" mb="md" justify="space-between">
                     <Group gap="xs">
-                        <IconInfoCircle size={18} style={{ color: 'var(--mantine-color-blue-6)' }} />
+                        <IconInfoCircle size={18} style={{ color: 'var(--admin-accent-text)' }} />
                         <Text size="sm" fw={600}>Section Information</Text>
                     </Group>
                     <Badge color={badge.color} variant="light" radius="sm" aria-label={`Platform: ${badge.label}`}>

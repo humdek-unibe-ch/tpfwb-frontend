@@ -7,7 +7,6 @@ SPDX-License-Identifier: MPL-2.0
 import { useState, useMemo } from 'react';
 import {
     Container,
-    Title,
     Text,
     Stack,
     Group,
@@ -19,15 +18,13 @@ import {
     Badge,
     Alert,
     Loader,
-    Box,
-    Divider
+    Box
 } from '@mantine/core';
 import {
     IconSearch,
     IconX,
     IconTrash,
     IconAlertTriangle,
-    IconDatabase,
     IconInfoCircle
 } from '@tabler/icons-react';
 import { useUnusedSections } from '../../../../../hooks/useSectionUtility';
@@ -36,6 +33,7 @@ import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
 import { DeleteUnusedSectionModal } from '../delete-unused-section-modal/DeleteUnusedSectionModal';
 import { DeleteAllUnusedSectionsModal } from '../delete-all-unused-sections-modal/DeleteAllUnusedSectionsModal';
 import type { IUnusedSection } from '../../../../../types/responses/admin/section-utility.types';
+import { PageHeader } from '../../../shared/common/PageHeader';
 
 export function UnusedSectionsPage() {
     const [searchQuery, setSearchQuery] = useState('');
@@ -88,20 +86,10 @@ export function UnusedSectionsPage() {
             {/* Outer padding comes from AdminPageContainer in the route. */}
             <Container size="xl" p={0} m={0} maw="100%">
                 <Stack gap="lg">
-                    {/* Header */}
-                    <Group justify="space-between" align="flex-start">
-                        <Box>
-                            <Group gap="sm" align="center">
-                                <IconDatabase size={28} color="var(--mantine-color-blue-6)" />
-                                <Title order={1} size="h2">
-                                    Unused Sections
-                                </Title>
-                            </Group>
-                            <Text c="dimmed" mt="xs">
-                                Manage sections that are not currently assigned to any page or parent section
-                            </Text>
-                        </Box>
-
+                    <PageHeader
+                        title="Unused Sections"
+                        subtitle="Manage sections that are not currently assigned to any page or parent section"
+                    >
                         {canDeleteSections && filteredSections.length > 0 && (
                             <Button
                                 leftSection={<IconTrash size={16} />}
@@ -113,9 +101,7 @@ export function UnusedSectionsPage() {
                                 Delete All ({filteredSections.length})
                             </Button>
                         )}
-                    </Group>
-
-                    <Divider />
+                    </PageHeader>
 
                     {/* Search */}
                     <Group gap="md">

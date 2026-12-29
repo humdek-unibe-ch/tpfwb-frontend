@@ -82,8 +82,8 @@ SPDX-License-Identifier: MPL-2.0
 }
 
 .row[data-selected] {
-  border-left-color: var(--mantine-color-blue-6);
-  background: light-dark(var(--mantine-color-blue-0), var(--mantine-color-dark-5));
+  border-left-color: var(--mantine-primary-color-filled);
+  background: var(--admin-tint);
 }
 
 .statusDot {

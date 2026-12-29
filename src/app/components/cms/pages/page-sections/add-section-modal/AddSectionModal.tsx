@@ -651,12 +651,12 @@ export function AddSectionModal({
                   key={item.style.id}
                   withBorder
                   p="xs"
-                  bg="var(--mantine-color-blue-light)"
-                  style={{ borderColor: 'var(--mantine-color-blue-filled)' }}
+                  bg="var(--admin-tint)"
+                  style={{ borderColor: 'var(--mantine-primary-color-filled)' }}
                 >
                   <Group justify="space-between" align="center">
                     <Group gap="xs">
-                      <Text size="sm" fw={500} c="var(--mantine-color-blue-light-color)">
+                      <Text size="sm" fw={500} c="var(--admin-tint-text)">
                         {item.style.name}
                       </Text>
                     </Group>
@@ -676,7 +676,6 @@ export function AddSectionModal({
                       <ActionIcon aria-label={`Remove ${item.style.name}`}
                         size="sm"
                         variant="subtle"
-                        color="blue"
                         onClick={() =>
                           setSelectedStyles((prev) =>
                             prev.filter((s) => s.style.id !== item.style.id),

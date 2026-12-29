@@ -223,7 +223,7 @@ export function GroupsList({
         meta: { label: 'Users', width: 100 },
         header: () => <span className={tableStyles.colHeader}>Users</span>,
         cell: ({ row }) => (
-          <Badge size="sm" variant="light" color="blue" radius="sm">
+          <Badge size="sm" variant="light" radius="sm">
             {row.original.users_count}
           </Badge>
         ),
@@ -293,7 +293,6 @@ export function GroupsList({
                   <ActionIcon
                     variant="subtle"
                     size="sm"
-                    color="blue"
                     aria-label={`Page access of ${group.name}`}
                     onClick={() => onManageAcls?.(group.id, group.name)}
                   >

@@ -103,6 +103,18 @@ describe('ConfigGlobalValuesPanel', () => {
         expect(api.saveGlobalTexts.mock.calls[0][0]).toEqual({ entries: [{ key: 'study_name', language_id: 2, content: 'Sleep lab', seen_hash: STUDY_EN_HASH }] });
     });
 
+    it('has one title in the title row, with every button, on its own screen', async () => {
+        renderWithProviders(<ConfigGlobalValuesPanel asScreen />);
+        expect(await screen.findByText('{{globals.study_name}}')).toBeInTheDocument();
+        expect(screen.getAllByRole('heading', { name: 'Global values' })).toHaveLength(1);
+        expect(screen.getByRole('heading', { level: 1, name: 'Global values' })).toBeInTheDocument();
+        const card = within(screen.getByTestId('config-global-values'));
+        expect(screen.getByRole('button', { name: 'Save values' })).toBeInTheDocument();
+        expect(card.queryByRole('button', { name: 'Save values' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /history/i })).toBeInTheDocument();
+        expect(screen.getByText('en-GB')).toBeInTheDocument();
+    });
+
     it('a stale save shows the conflict and reload refetches', async () => {
         api.saveGlobalTexts.mockRejectedValue({
             response: {

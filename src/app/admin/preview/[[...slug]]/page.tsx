@@ -10,7 +10,8 @@ SPDX-License-Identifier: MPL-2.0
  * client-side `useCanViewMobilePreview()` on the editor entry point), so a user
  * without it is bounced to the no-access page before the client renders. This
  * route deliberately does NOT use `AdminShell` — it is a dedicated, chrome-free
- * surface for testing the real flow.
+ * surface for testing the real flow. Its toolbar still has the admin's theme
+ * (`AdminThemeProvider`); the drawn page keeps the website's (`PublicThemeScope`).
  *
  * The optional catch-all slug carries the page keyword to launch on
  * (`/admin/preview/<keyword>`); with no slug it defaults to `home`.
@@ -20,6 +21,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { requireAdminPermission } from '../../../_lib/admin-guard';
 import { PERMISSIONS } from '../../../../types/auth/jwt-payload.types';
+import { AdminThemeProvider } from '../../../components/cms/admin-shell/theme/AdminThemeProvider';
 import { LivePreview } from '../../../components/cms/live-preview/LivePreview';
 import type { TPreviewModalMode } from '../../../components/cms/pages/mobile-preview/mobilePreviewUrl';
 
@@ -54,10 +56,12 @@ export default async function AdminLivePreviewPage({
     const keyword = slug?.[0]?.trim() || DEFAULT_PREVIEW_KEYWORD;
 
     return (
-        <LivePreview
-            keyword={keyword}
-            initialPath={parsePath(path)}
-            modal={parseModal(modal)}
-        />
+        <AdminThemeProvider>
+            <LivePreview
+                keyword={keyword}
+                initialPath={parsePath(path)}
+                modal={parseModal(modal)}
+            />
+        </AdminThemeProvider>
     );
 }

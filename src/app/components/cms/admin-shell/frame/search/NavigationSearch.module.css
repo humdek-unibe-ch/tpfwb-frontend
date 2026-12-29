@@ -1,0 +1,91 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* Anchor for the absolutely-positioned results panel. */
+.root {
+  position: relative;
+}
+
+.keys {
+  white-space: nowrap;
+}
+
+/* The results lie over the menu and the screen, so the menu does not jump on every keystroke. Where the field is
+   narrow the list is wider than it; `--admin-search-width` narrows it again inside the drawer. */
+.panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: var(--admin-search-left, 0);
+  right: var(--admin-search-right, auto);
+  z-index: 10;
+  overflow: hidden;
+  width: var(--admin-search-width, 340px);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--mantine-radius-default);
+  background-color: var(--admin-raised);
+  color: var(--mantine-color-text);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.panelList {
+  padding: 4px;
+}
+
+.searchItem {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--mantine-radius-default);
+  color: var(--mantine-color-text);
+}
+
+.searchItem:hover {
+  background-color: var(--admin-hover);
+}
+
+/* What Enter opens from the field. */
+.searchItem[data-first],
+.searchItem:focus-visible {
+  background-color: var(--admin-tint);
+  color: var(--admin-tint-text);
+}
+
+.panelList:has(:focus-visible) .searchItem[data-first]:not(:focus-visible, :hover) {
+  background-color: transparent;
+}
+
+.searchItem[data-deleted] {
+  color: var(--mantine-color-dimmed);
+}
+
+.searchItemIcon {
+  display: flex;
+  flex: none;
+}
+
+.searchItemText {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+/* Category as quiet meta text: a badge per row turned the list into visual noise. */
+.searchItemCategory {
+  color: var(--mantine-color-dimmed);
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 20px 12px;
+  text-align: center;
+}
+
+.emptyStateIcon {
+  margin-bottom: 4px;
+  color: var(--mantine-color-dimmed);
+}

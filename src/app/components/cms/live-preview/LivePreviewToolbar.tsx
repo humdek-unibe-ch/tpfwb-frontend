@@ -99,7 +99,7 @@ export function LivePreviewToolbar({
                     <Text fw={600} size="sm">
                         Live preview
                     </Text>
-                    <Badge size="sm" variant="light" color="blue">
+                    <Badge size="sm" variant="light">
                         {currentKeyword || 'home'}
                     </Badge>
                     {versionInfo?.version && (

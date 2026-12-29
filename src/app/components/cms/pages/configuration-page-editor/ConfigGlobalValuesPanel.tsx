@@ -18,6 +18,7 @@ import { REACT_QUERY_CONFIG } from '../../../../../config/react-query.config';
 import { LocaleTabBadges } from '../../shared/locale-tabs/LocaleTabBadges';
 import { TextEntryInput, textField } from '../../shared/text-entry/TextEntryInput';
 import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
+import { PageHeader } from '../../../shared/common/PageHeader';
 
 /** The name rule of the server (`IGlobalTextsSaveEntry.key`). */
 const GLOBAL_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]{0,99}$/;
@@ -63,7 +64,12 @@ export function changedGlobalEntries(entries: readonly IGlobalTextEntry[], draft
  * text. "Delete" removes the text in every language. Saves send only changed texts (`PUT /admin/texts/global`). Read
  * only without `admin.text.update`.
  */
-export function ConfigGlobalValuesPanel() {
+interface IConfigGlobalValuesPanelProps {
+    /** On its own screen the title, the history and the buttons stand in the title row, not in the card. */
+    asScreen?: boolean;
+}
+
+export function ConfigGlobalValuesPanel({ asScreen = false }: IConfigGlobalValuesPanelProps) {
     const { permissionChecker } = useAuthUser();
     const canEdit = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_TEXT_UPDATE) ?? false;
     const { languages, defaultLanguage: publicDefault } = usePublicLanguages();
@@ -201,36 +207,42 @@ export function ConfigGlobalValuesPanel() {
         );
     };
 
-    return (
+    const history = <HistoryActionIcon itemLabel="global values" onOpen={() => setHistoryOpen(true)} />;
+    const actions = (
+        <>
+            {language && languages.length > 1 ? (
+                <LocaleTabBadges
+                    languages={languages.map((item) => ({ id: item.id, language: item.language, locale: item.locale }))}
+                    activeLanguageId={String(language.id)}
+                    onActiveLanguageChange={setActiveLanguageId}
+                />
+            ) : null}
+            {canEdit ? (
+                <Button
+                    size="xs"
+                    leftSection={<IconDeviceFloppy size="1rem" />}
+                    onClick={handleSave}
+                    disabled={changes.length === 0}
+                    loading={save.isPending}
+                >
+                    Save values
+                </Button>
+            ) : null}
+        </>
+    );
+    const card = (
         <Card shadow="sm" withBorder radius="md" data-testid="config-global-values">
             <Stack gap="md">
-                <Group justify="space-between" align="center">
-                    <Group gap="sm">
-                        <IconVariable size={18} color="var(--mantine-color-blue-6)" />
-                        <Title order={4}>Global values</Title>
-                        <HistoryActionIcon itemLabel="global values" onOpen={() => setHistoryOpen(true)} />
+                {asScreen ? null : (
+                    <Group justify="space-between" align="center">
+                        <Group gap="sm">
+                            <IconVariable size={18} color="var(--admin-accent-text)" />
+                            <Title order={4}>Global values</Title>
+                            {history}
+                        </Group>
+                        <Group gap="sm">{actions}</Group>
                     </Group>
-                    <Group gap="sm">
-                        {language && languages.length > 1 ? (
-                            <LocaleTabBadges
-                                languages={languages.map((item) => ({ id: item.id, language: item.language, locale: item.locale }))}
-                                activeLanguageId={String(language.id)}
-                                onActiveLanguageChange={setActiveLanguageId}
-                            />
-                        ) : null}
-                        {canEdit ? (
-                            <Button
-                                size="xs"
-                                leftSection={<IconDeviceFloppy size="1rem" />}
-                                onClick={handleSave}
-                                disabled={changes.length === 0}
-                                loading={save.isPending}
-                            >
-                                Save values
-                            </Button>
-                        ) : null}
-                    </Group>
-                </Group>
+                )}
                 <Text size="sm" c="dimmed">
                     Texts every page, mail and action can use as {'{{globals.<name>}}'}. A language without a text shows the
                     {` ${defaultLanguage?.language ?? 'default language'}`} text.
@@ -276,5 +288,15 @@ export function ConfigGlobalValuesPanel() {
                 title="History · global values"
             />
         </Card>
+    );
+
+    if (!asScreen) return card;
+    return (
+        <Stack gap="md">
+            <PageHeader title="Global values" titleSuffix={history}>
+                {actions}
+            </PageHeader>
+            {card}
+        </Stack>
     );
 }

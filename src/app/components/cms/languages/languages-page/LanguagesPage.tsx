@@ -131,7 +131,7 @@ export function LanguagesPage() {
     };
 
     return (
-      <Paper radius="md">
+      <Paper bg="transparent">
         <Stack gap="md">
           {/* Standardized Header */}
           <PageHeader

@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Admin screen registry: the one home of "which static core admin screen
  * opens with which read permission" (workspace rules 1.5, 4.13, 4.14).
  *
- * - `AdminNavbar` and `NavigationSearch` take their static entries and gates
+ * - `useAdminMenu` and `NavigationSearch` take their static entries and gates
  *   from here: each entry shows on its own `read_permission`, a menu group
  *   shows when any of its entries is allowed.
  * - The least-privilege e2e walk derives its personas and expected menu from
@@ -31,7 +31,7 @@ import { PERMISSIONS } from '../types/auth/jwt-payload.types';
 /** A permission name from `PERMISSIONS`. */
 export type TAdminScreenPermission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
-/** Menu group a screen belongs to (the accordion group id of `AdminNavbar`). */
+/** Menu group a screen belongs to (the area id of `useAdminMenu`). */
 export type TAdminScreenGroup =
     | 'dashboard'
     | 'cms-apps'

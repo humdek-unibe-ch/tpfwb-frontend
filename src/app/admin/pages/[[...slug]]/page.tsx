@@ -83,8 +83,6 @@ function AdminPagesContent() {
     isLoading: isPageLoading,
   } = useSelectedAdminPage(keyword);
 
-  const hasAnyPages = Boolean(selectedPage) || (configurationPages?.length ?? 0) > 0;
-
   // Reflect the selected page in the browser tab. When no page is selected
   // we leave the title alone so the server-rendered fallback from
   // `/admin/pages/layout.tsx` ("Pages · Admin · TPF Workbench") keeps showing.
@@ -150,8 +148,8 @@ function AdminPagesContent() {
       );
     }
 
-    // Show loading spinner on initial load when no data exists
-    if (isPageLoading && !hasAnyPages) {
+    // Until the live list and, for holders of the delete right, the deleted one are read, a page is not "not found".
+    if (isPageLoading && !selectedPage) {
       return (
         <Stack align="center" py="xl">
           <Loader size="lg" />

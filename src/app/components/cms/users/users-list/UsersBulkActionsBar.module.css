@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 .bar {
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
   border-bottom: 1px solid var(--mantine-color-default-border);
-  background-color: var(--mantine-color-blue-0);
+  background-color: var(--admin-tint);
 }
 
 [data-mantine-color-scheme='dark'] .bar {

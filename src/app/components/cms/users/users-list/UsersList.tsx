@@ -461,7 +461,7 @@ export function UsersList({
           return (
             <Group gap={4} wrap="wrap">
               {roles.map((r) => (
-                <Badge key={r} variant="light" color="blue" size="sm" radius="sm">
+                <Badge key={r} variant="light" size="sm" radius="sm">
                   {r}
                 </Badge>
               ))}
@@ -510,7 +510,7 @@ export function UsersList({
       },
       {
         id: "actions",
-        meta: { width: 150 },
+        meta: { width: 165 },
         header: () => <span className={tableStyles.colHeader}>Actions</span>,
         cell: ({ row }) => (
           <Group gap={2} wrap="nowrap" className={tableStyles.actionsCell}>
@@ -747,7 +747,7 @@ export function UsersList({
         <StatusTiles
           noun="users"
           tiles={[
-            { key: undefined, label: 'Total users', count: statsData?.total, color: 'blue', icon: IconUsers },
+            { key: undefined, label: 'Total users', count: statsData?.total, color: 'accent', icon: IconUsers },
             { key: 'active', label: USER_STATUS_LABELS.active, count: statsData?.active, color: 'green', icon: IconCircleCheck },
             { key: 'invited', label: USER_STATUS_LABELS.invited, count: statsData?.invited, color: 'orange', icon: IconClock },
             { key: 'imported', label: USER_STATUS_LABELS.imported, count: statsData?.imported, color: 'grape', icon: IconFileImport },

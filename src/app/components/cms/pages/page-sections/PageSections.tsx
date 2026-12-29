@@ -18,7 +18,6 @@ import {
     Tooltip,
     Box,
     Stack,
-    Title,
     Text,
     LoadingOverlay
 } from '@mantine/core';
@@ -50,6 +49,7 @@ import { AddSectionModal } from './add-section-modal/AddSectionModal';
 import { calculateSiblingBelowPosition } from '../../../../../utils/position-calculator';
 import { publicPageHref } from '../../../../../utils/public-page-href.utils';
 import { BulkRemoveModal } from './BulkRemoveModal';
+import { PageHeader } from '../../../shared/common/PageHeader';
 import pageStyles from './PageSections.module.css';
 import { PageReadOnlyBanner, usePageEditRights } from '../page-rights/PageRightsContext';
 
@@ -725,29 +725,15 @@ function PageSections({ pageId, pageName, pageUrl = null, initialSelectedSection
    return (
      <Paper p="lg" radius="md" className={pageStyles.sectionsPanel}>
        <Stack gap="md" className={pageStyles.panelStack}>
-         {/* Page header — breadcrumb-style title + count, subtitle, wrapping toolbar */}
+         {/* Title row with the count, subtitle, wrapping toolbar */}
          <Stack gap="sm">
-           <Box>
-             <Group gap={8} align="center" wrap="nowrap">
-               <Title order={1} size="h2" className={pageStyles.pageTitle}>
-                 {pageName || "Page"}
-               </Title>
-               <Text span className={pageStyles.titleSep}>/</Text>
-               <Text span className={pageStyles.titleSub}>Sections</Text>
-               <Badge
-                 variant="light"
-                 color="blue"
-                 size="lg"
-                 radius="xl"
-                 aria-label={`${data?.sections?.length ?? 0} sections`}
-               >
-                 {data?.sections?.length ?? 0}
-               </Badge>
-             </Group>
-             <Text size="sm" c="dimmed" mt={4}>
-               Manage page structure, sections, and their relationships.
-             </Text>
-           </Box>
+           <PageHeader
+             title={pageName || "Page"}
+             titleSuffix={<Text span className={pageStyles.titleSub}>/ Sections</Text>}
+             subtitle="Manage page structure, sections, and their relationships."
+             badge={data?.sections?.length ?? 0}
+             badgeAriaLabel="sections"
+           />
 
            <PageReadOnlyBanner />
 
@@ -888,47 +874,49 @@ function PageSections({ pageId, pageName, pageUrl = null, initialSelectedSection
 
          {/* 2. Advanced Search Bar with match counter + Prev/Next navigation */}
          <Group gap="xs" wrap="nowrap" align="center">
-           <TextInput aria-label="Search sections"
-             placeholder="Search sections by name, ID, or style..."
-             value={searchQuery}
-             onChange={(e) => handleSearchQueryChange(e.currentTarget.value)}
-             onKeyDown={(e) => {
-               if (e.key === "Enter" && searchResults.length > 0) {
-                 e.preventDefault();
-                 if (e.shiftKey) {
-                   handleSearchPrevious();
-                 } else {
-                   handleSearchNext();
+           <Tooltip label="Search the sections of this page" openDelay={400} position="top-start" disabled={Boolean(searchQuery)}>
+             <TextInput aria-label="Search sections"
+               placeholder="Search sections by name, ID, or style..."
+               value={searchQuery}
+               onChange={(e) => handleSearchQueryChange(e.currentTarget.value)}
+               onKeyDown={(e) => {
+                 if (e.key === "Enter" && searchResults.length > 0) {
+                   e.preventDefault();
+                   if (e.shiftKey) {
+                     handleSearchPrevious();
+                   } else {
+                     handleSearchNext();
+                   }
                  }
+                 if (e.key === "Escape") {
+                   e.preventDefault();
+                   handleSearchClear();
+                 }
+               }}
+               leftSection={<IconSearch size={16} />}
+               rightSection={
+                 searchQuery && (
+                   <ActionIcon
+                     size="sm"
+                     variant="subtle"
+                     color="gray"
+                     onClick={handleSearchClear}
+                     aria-label="Clear search"
+                   >
+                     <IconX size={14} />
+                   </ActionIcon>
+                 )
                }
-               if (e.key === "Escape") {
-                 e.preventDefault();
-                 handleSearchClear();
-               }
-             }}
-             leftSection={<IconSearch size={16} />}
-             rightSection={
-               searchQuery && (
-                 <ActionIcon
-                   size="sm"
-                   variant="subtle"
-                   color="gray"
-                   onClick={handleSearchClear}
-                   aria-label="Clear search"
-                 >
-                   <IconX size={14} />
-                 </ActionIcon>
-               )
-             }
-             size="md"
-             style={{ flex: 1 }}
-             // Autofill / form-helper extensions (SharkID, 1Password,
-             // Bitwarden, Dashlane, …) decorate <input> elements with
-             // custom data-* attributes (e.g. `data-sharkid`) before React
-             // hydrates, producing a hydration-mismatch warning. Suppress
-             // the check on this single input only.
-             suppressHydrationWarning
-           />
+               size="md"
+               style={{ flex: 1 }}
+               // Autofill / form-helper extensions (SharkID, 1Password,
+               // Bitwarden, Dashlane, …) decorate <input> elements with
+               // custom data-* attributes (e.g. `data-sharkid`) before React
+               // hydrates, producing a hydration-mismatch warning. Suppress
+               // the check on this single input only.
+               suppressHydrationWarning
+             />
+           </Tooltip>
 
            {searchQuery && (
              <Badge

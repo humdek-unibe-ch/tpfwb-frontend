@@ -3,13 +3,63 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 
+/* The title row takes back the padding of the page container (`--admin-page-pad`, set by AdminPageContainer), so
+   its line reaches both edges of the screen. */
+.header {
+  flex: none;
+  margin: calc(var(--admin-page-pad, 0px) * -1) calc(var(--admin-page-pad, 0px) * -1) 0;
+}
+
+/* As high as the logo row: one line runs under both. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 4px var(--admin-page-pad, 0px);
+  /* The frame moves the title aside while "Expand menu" stands left of it. */
+  padding-inline-start: var(--admin-title-start, var(--admin-page-pad, 0px));
+  border-bottom: 1px solid var(--admin-line);
+  background-color: var(--admin-panel);
+}
+
+.titleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.title {
+  min-width: 0;
+  font-size: var(--mantine-h1-font-size);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.subtitle {
+  padding: 12px var(--admin-page-pad, 0px) 0;
+}
+
 /* The header count as the fold button of the count tiles. */
 .badgeToggle {
   cursor: pointer;
 }
 
 .badgeToggle:focus-visible {
-  outline: 2px solid var(--mantine-primary-color-filled);
+  outline: 2px solid var(--admin-accent-text);
   outline-offset: 2px;
 }
 

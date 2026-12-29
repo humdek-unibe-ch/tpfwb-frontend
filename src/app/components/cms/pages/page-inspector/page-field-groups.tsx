@@ -53,7 +53,7 @@ export const PageInfoPanel = React.memo(function PageInfoPanel({
         <Paper withBorder radius="md" className={styles.pageInfoCard}>
             <Box p="md">
                 <Group gap="xs" mb="md">
-                    <IconInfoCircle size={18} style={{ color: 'var(--mantine-color-blue-6)' }} />
+                    <IconInfoCircle size={18} style={{ color: 'var(--admin-accent-text)' }} />
                     <Text size="sm" fw={600}>Page Information</Text>
                 </Group>
 
@@ -108,7 +108,7 @@ export const PageBasicInfoFields = React.memo(function PageBasicInfoFields() {
     return (
         <Paper p="md" withBorder>
             <Stack gap="md">
-                <Text size="sm" fw={500} c="blue">Basic Information</Text>
+                <Text size="sm" fw={500}>Basic Information</Text>
                 <LockedField
                     label={
                         <FieldLabelWithTooltip
@@ -248,7 +248,7 @@ export const PageNavigationMembership = React.memo(function PageNavigationMember
         <Paper p="md" withBorder>
             <Stack gap="sm">
                 <Group gap="xs" justify="space-between">
-                    <Text size="sm" fw={500} c="blue">Navigation membership</Text>
+                    <Text size="sm" fw={500}>Navigation membership</Text>
                     <Group gap="xs">
                         {canUpdateNavigation ? (
                         <Menu withinPortal position="bottom-end">
@@ -339,7 +339,7 @@ export const PageSettings = React.memo(function PageSettings() {
         <Paper p="md" withBorder>
             <Stack gap="md">
                 <Group gap="xs">
-                    <Text size="sm" fw={500} c="blue">Page Settings</Text>
+                    <Text size="sm" fw={500}>Page Settings</Text>
                     <Tooltip
                         label="Configure special page behaviors and access controls."
                         multiline
@@ -426,7 +426,7 @@ export const PageAdditionalProperties = React.memo(function PageAdditionalProper
         <Paper p="md" withBorder>
             <Stack gap="md">
                 <Group gap="xs">
-                    <Text size="sm" fw={500} c="blue">Additional Properties</Text>
+                    <Text size="sm" fw={500}>Additional Properties</Text>
                     <Tooltip
                         label="Additional configuration fields specific to this page type."
                         multiline

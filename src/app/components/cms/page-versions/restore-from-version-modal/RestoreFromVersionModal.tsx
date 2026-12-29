@@ -50,7 +50,7 @@ export function RestoreFromVersionModal({
                 <Box p="md" bg="gray.0" style={{ borderRadius: 'var(--mantine-radius-sm)' }}>
                     <Group justify="space-between" mb="xs">
                         <Text size="sm" fw={500}>Version to restore from:</Text>
-                        <Badge color="blue" variant="light">
+                        <Badge variant="light">
                             v{version.version_number}
                         </Badge>
                     </Group>
@@ -91,9 +91,9 @@ export function RestoreFromVersionModal({
                 </Alert>
 
                 {/* Action Description */}
-                <Box p="sm" bg="blue.0" style={{ borderRadius: 'var(--mantine-radius-sm)', border: '1px solid var(--mantine-color-blue-3)' }}>
-                    <Text size="sm" fw={500} c="blue.9" mb={4}>What happens next:</Text>
-                    <Text size="sm" c="blue.9">
+                <Box p="sm" bg="var(--admin-tint)" style={{ borderRadius: 'var(--mantine-radius-sm)', border: '1px solid var(--admin-line)' }}>
+                    <Text size="sm" fw={500} c="var(--admin-tint-text)" mb={4}>What happens next:</Text>
+                    <Text size="sm" c="var(--admin-tint-text)">
                         After restoration, you&apos;ll have a fresh draft containing the sections from version &quot;{version.version_name || `v${version.version_number}`}&quot;
                         that you can modify and publish when ready.
                     </Text>

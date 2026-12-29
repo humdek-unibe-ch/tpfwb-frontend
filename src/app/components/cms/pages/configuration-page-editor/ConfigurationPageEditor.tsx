@@ -5,7 +5,6 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import {
-    Paper,
     Title,
     Text,
     Group,
@@ -40,6 +39,8 @@ import { REACT_QUERY_CONFIG } from '../../../../../config/react-query.config';
 import { useUpdatePageMutation } from '../../../../../hooks/mutations/useUpdatePageMutation';
 import { usePublicLanguages } from '../../../../../hooks/useLanguages';
 import { type IUpdatePageData, type IUpdatePageRequest } from '../../../../../types/requests/admin/update-page.types';
+import { AdminPageContainer } from '../../../shared/common/AdminPageContainer';
+import { PageHeader } from '../../../shared/common/PageHeader';
 import styles from './ConfigurationPageEditor.module.css';
 import { FieldRenderer, type IFieldData } from '../../shared/field-renderer/FieldRenderer';
 import { useQueryClient } from '@tanstack/react-query';
@@ -54,7 +55,7 @@ import { useInterpolationVariables } from '../../../../../hooks/useInterpolation
 import { PageReadOnlyBanner, ReadOnlyFieldset, usePageEditRights } from '../page-rights/PageRightsContext';
 import { useDeletePageMutation } from '../../../../../hooks/mutations/useDeletePageMutation';
 import { useRouter } from 'next/navigation';
-import { CAN_BE_RESTORED_TEXT } from '../../shared/deleted-items';
+import { PAGE_CAN_BE_RESTORED_TEXT } from '../../shared/deleted-items';
 import { CONFIG_PAGE_SYSTEM_TEXTS, GLOBAL_VALUES_KEYWORD, MAIL_CONFIG_KEYWORD } from './configurationFieldGroups';
 import { ConfigSystemTextsPanel } from './ConfigSystemTextsPanel';
 import { ConfigGlobalValuesPanel } from './ConfigGlobalValuesPanel';
@@ -348,171 +349,160 @@ export function ConfigurationPageEditor({ page }: ConfigurationPageEditorProps) 
         // The admin page route gives its editors a fixed-height, overflow-hidden
         // main (`AdminShell fullHeightMain`): this editor scrolls itself.
         <Box className={styles.backgroundGray} data-testid="configuration-page-scroll">
-            <Container size="xl" p="md">
-                <Stack gap="lg">
-                    {/* Info Alert - moved to top */}
-                    <Alert
-                        icon={<IconInfoCircle size="1.2rem" />}
-                        color="blue"
-                        variant="light"
-                        radius="md"
-                    >
-                        <Text size="sm">
-                            Configuration pages control system-wide settings and behaviors.
-                            The <strong>title</strong> and <strong>description</strong> fields are system-managed and cannot be edited directly.
-                        </Text>
-                    </Alert>
+            <AdminPageContainer>
+                <PageHeader
+                    title={page.keyword}
+                    subtitle={descriptionValue || undefined}
+                    titleSuffix={
+                        <>
+                            <Badge color="purple" variant="filled">Configuration Page</Badge>
+                            {page.is_settings && canReadHistory && (
+                                <HistoryActionIcon itemLabel={page.keyword} onOpen={() => setHistoryOpen(true)} />
+                            )}
+                        </>
+                    }
+                >
+                    {canUpdate && hasPageFields && (
+                        <Button
+                            leftSection={<IconDeviceFloppy size="1rem" />}
+                            onClick={handleSave}
+                            loading={updatePageMutation.isPending}
+                        >
+                            Save
+                        </Button>
+                    )}
+                </PageHeader>
+                <Container size="xl" p={0} mt="md">
+                    <Stack gap="lg">
+                        {/* Info Alert - moved to top */}
+                        <Alert
+                            icon={<IconInfoCircle size="1.2rem" />}
+                            color="blue"
+                            variant="light"
+                            radius="md"
+                        >
+                            <Text size="sm">
+                                Configuration pages control system-wide settings and behaviors.
+                                The <strong>title</strong> and <strong>description</strong> fields are system-managed and cannot be edited directly.
+                            </Text>
+                        </Alert>
 
-                    <PageReadOnlyBanner />
+                        <PageReadOnlyBanner />
 
-                    {/* Header Section - made smaller */}
-                    <Paper shadow="md" p="md" withBorder radius="md" className={styles.headerSection}>
-                        <Group justify="space-between" align="center">
-                            <Group gap="xs">
-                                <Badge color="purple" variant="filled" size="md" radius="md">
-                                    Configuration Page
-                                </Badge>
-                                <Title order={2} fw={600}>
-                                    {page.keyword}
-                                </Title>
-                                {page.is_settings && canReadHistory && (
-                                    <HistoryActionIcon itemLabel={page.keyword} onOpen={() => setHistoryOpen(true)} />
-                                )}
-                            </Group>
-                            {canUpdate && hasPageFields && (
-                                <Button
-                                    leftSection={<IconDeviceFloppy size="1rem" />}
-                                    onClick={handleSave}
-                                    size="sm"
-                                    loading={updatePageMutation.isPending}
-                                    radius="sm"
+                        {/* Content Section */}
+                        {contentFields.length > 0 && (
+                            <Card shadow="sm" withBorder radius="md">
+                                <Card.Section
+                                    p="md"
+                                    className={styles.contentSectionHeader}
+                                    onClick={() => setContentExpanded(!contentExpanded)}
                                 >
-                                    Save
-                                </Button>
-                            )}
-                        </Group>
-                        <Group>
-                            {descriptionValue && (
-                                <Text c="dimmed" size="sm" ml="xs" mt="xs">
-                                    {descriptionValue}
-                                </Text>
-                            )}
-                        </Group>
-                    </Paper>
-
-                    {/* Content Section */}
-                    {contentFields.length > 0 && (
-                        <Card shadow="sm" withBorder radius="md">
-                            <Card.Section
-                                p="md"
-                                className={styles.contentSectionHeader}
-                                onClick={() => setContentExpanded(!contentExpanded)}
-                            >
-                                <Group justify="space-between">
-                                    <Group gap="sm">
-                                        <IconLanguage size={20} color="var(--mantine-color-blue-6)" />
-                                        <Title order={4}>Content</Title>
-                                        <Badge color="blue" variant="light" size="sm">{contentFields.length} fields</Badge>
+                                    <Group justify="space-between">
+                                        <Group gap="sm">
+                                            <IconLanguage size={20} color="var(--admin-accent-text)" />
+                                            <Title order={4}>Content</Title>
+                                            <Badge variant="light" size="sm">{contentFields.length} fields</Badge>
+                                        </Group>
+                                        <ActionIcon aria-label={contentExpanded ? 'Collapse Content' : 'Expand Content'} aria-expanded={contentExpanded} variant="subtle" size="md">
+                                            {contentExpanded ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
+                                        </ActionIcon>
                                     </Group>
-                                    <ActionIcon aria-label={contentExpanded ? 'Collapse Content' : 'Expand Content'} aria-expanded={contentExpanded} variant="subtle" size="md">
-                                        {contentExpanded ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
-                                    </ActionIcon>
-                                </Group>
-                            </Card.Section>
+                                </Card.Section>
 
-                            <Collapse expanded={contentExpanded}>
-                                <Card.Section p="lg">
-                                    {hasMultipleLanguages ? (
-                                        <Tabs value={activeLanguageTab} onChange={(value) => setActiveLanguageTab(value || languagesData[0]?.id.toString() || '')}>
-                                            <Tabs.List mb="md">
+                                <Collapse expanded={contentExpanded}>
+                                    <Card.Section p="lg">
+                                        {hasMultipleLanguages ? (
+                                            <Tabs value={activeLanguageTab} onChange={(value) => setActiveLanguageTab(value || languagesData[0]?.id.toString() || '')}>
+                                                <Tabs.List mb="md">
+                                                    {languagesData.map(lang => {
+                                                        const langId = lang.id.toString();
+                                                        return (
+                                                            <Tabs.Tab key={langId} value={langId} fw={500}>
+                                                                {lang.language}
+                                                            </Tabs.Tab>
+                                                        );
+                                                    })}
+                                                </Tabs.List>
+
                                                 {languagesData.map(lang => {
                                                     const langId = lang.id.toString();
                                                     return (
-                                                        <Tabs.Tab key={langId} value={langId} fw={500}>
-                                                            {lang.language}
-                                                        </Tabs.Tab>
+                                                        <Tabs.Panel key={langId} value={langId}>
+                                                            <ReadOnlyFieldset readOnly={!canUpdate}>{renderContentLayout(lang.id)}</ReadOnlyFieldset>
+                                                        </Tabs.Panel>
                                                     );
                                                 })}
-                                            </Tabs.List>
+                                            </Tabs>
+                                        ) : (
+                                            <ReadOnlyFieldset readOnly={!canUpdate}>{renderContentLayout(languagesData[0]?.id || 1)}</ReadOnlyFieldset>
+                                        )}
+                                    </Card.Section>
+                                </Collapse>
+                            </Card>
+                        )}
 
-                                            {languagesData.map(lang => {
-                                                const langId = lang.id.toString();
-                                                return (
-                                                    <Tabs.Panel key={langId} value={langId}>
-                                                        <ReadOnlyFieldset readOnly={!canUpdate}>{renderContentLayout(lang.id)}</ReadOnlyFieldset>
-                                                    </Tabs.Panel>
-                                                );
-                                            })}
-                                        </Tabs>
-                                    ) : (
-                                        <ReadOnlyFieldset readOnly={!canUpdate}>{renderContentLayout(languagesData[0]?.id || 1)}</ReadOnlyFieldset>
-                                    )}
-                                </Card.Section>
-                            </Collapse>
-                        </Card>
-                    )}
+                        {CONFIG_PAGE_SYSTEM_TEXTS[page.keyword] ? (
+                            <ConfigSystemTextsPanel keyword={page.keyword} dataVariables={pageDataVariables} />
+                        ) : null}
 
-                    {CONFIG_PAGE_SYSTEM_TEXTS[page.keyword] ? (
-                        <ConfigSystemTextsPanel keyword={page.keyword} dataVariables={pageDataVariables} />
-                    ) : null}
+                        {page.keyword === GLOBAL_VALUES_KEYWORD ? <ConfigGlobalValuesPanel /> : null}
 
-                    {page.keyword === GLOBAL_VALUES_KEYWORD ? <ConfigGlobalValuesPanel /> : null}
-
-                    {/* Properties Section */}
-                    {propertyFields.length > 0 && (
-                        <Card shadow="sm" withBorder radius="md">
-                            <Card.Section
-                                p="md"
-                                className={styles.propertiesSectionHeader}
-                                onClick={() => setPropertiesExpanded(!propertiesExpanded)}
-                            >
-                                <Group justify="space-between">
-                                    <Group gap="sm">
-                                        <IconSettings size={20} color="var(--mantine-color-purple-6)" />
-                                        <Title order={4}>Properties</Title>
-                                        <Badge color="purple" variant="light" size="sm">{propertyFields.length} properties</Badge>
-                                    </Group>
-                                    <ActionIcon aria-label={propertiesExpanded ? 'Collapse Properties' : 'Expand Properties'} aria-expanded={propertiesExpanded} variant="subtle" size="md">
-                                        {propertiesExpanded ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
-                                    </ActionIcon>
-                                </Group>
-                            </Card.Section>
-
-                            <Collapse expanded={propertiesExpanded}>
-                                <Card.Section p="lg">
-                                    <ReadOnlyFieldset readOnly={!canUpdate}>
-                                    <div className={styles.fieldGrid}>
-                                        {propertyFields.map(field => (
-                                            <div key={field.id}>
-                                                {renderPropertyField(field)}
-                                            </div>
-                                        ))}
-                                    </div>
-                                    </ReadOnlyFieldset>
-                                </Card.Section>
-                            </Collapse>
-                        </Card>
-                    )}
-
-                    {allowDelete && (
-                        <Card shadow="sm" withBorder radius="md" p="md">
-                            <Stack gap="sm">
-                                <Title order={4}>Actions</Title>
-                                <Button
-                                    leftSection={<IconTrash size="1rem" />}
-                                    color="red"
-                                    variant="outline"
-                                    onClick={() => setDeleteModalOpened(true)}
-                                    disabled={!canDelete}
-                                    data-testid="page-delete-button"
+                        {/* Properties Section */}
+                        {propertyFields.length > 0 && (
+                            <Card shadow="sm" withBorder radius="md">
+                                <Card.Section
+                                    p="md"
+                                    className={styles.propertiesSectionHeader}
+                                    onClick={() => setPropertiesExpanded(!propertiesExpanded)}
                                 >
-                                    Delete Page
-                                </Button>
-                            </Stack>
-                        </Card>
-                    )}
-                </Stack>
-            </Container>
+                                    <Group justify="space-between">
+                                        <Group gap="sm">
+                                            <IconSettings size={20} color="var(--mantine-color-purple-6)" />
+                                            <Title order={4}>Properties</Title>
+                                            <Badge color="purple" variant="light" size="sm">{propertyFields.length} properties</Badge>
+                                        </Group>
+                                        <ActionIcon aria-label={propertiesExpanded ? 'Collapse Properties' : 'Expand Properties'} aria-expanded={propertiesExpanded} variant="subtle" size="md">
+                                            {propertiesExpanded ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
+                                        </ActionIcon>
+                                    </Group>
+                                </Card.Section>
+
+                                <Collapse expanded={propertiesExpanded}>
+                                    <Card.Section p="lg">
+                                        <ReadOnlyFieldset readOnly={!canUpdate}>
+                                        <div className={styles.fieldGrid}>
+                                            {propertyFields.map(field => (
+                                                <div key={field.id}>
+                                                    {renderPropertyField(field)}
+                                                </div>
+                                            ))}
+                                        </div>
+                                        </ReadOnlyFieldset>
+                                    </Card.Section>
+                                </Collapse>
+                            </Card>
+                        )}
+
+                        {allowDelete && (
+                            <Card shadow="sm" withBorder radius="md" p="md">
+                                <Stack gap="sm">
+                                    <Title order={4}>Actions</Title>
+                                    <Button
+                                        leftSection={<IconTrash size="1rem" />}
+                                        color="red"
+                                        variant="outline"
+                                        onClick={() => setDeleteModalOpened(true)}
+                                        disabled={!canDelete}
+                                        data-testid="page-delete-button"
+                                    >
+                                        Delete Page
+                                    </Button>
+                                </Stack>
+                            </Card>
+                        )}
+                    </Stack>
+                </Container>
+            </AdminPageContainer>
 
             <Modal
                 opened={deleteModalOpened}
@@ -525,7 +515,7 @@ export function ConfigurationPageEditor({ page }: ConfigurationPageEditorProps) 
             >
                 <Stack gap="md">
                     <Alert color="orange" title="Mark deleted">
-                        {CAN_BE_RESTORED_TEXT} The page keeps its draft, versions and history on the server.
+                        {PAGE_CAN_BE_RESTORED_TEXT} The page keeps its draft, versions and history on the server.
                     </Alert>
                     <Text size="sm">
                         Type the page keyword <Text span fw={700}>{page.keyword}</Text> to confirm.

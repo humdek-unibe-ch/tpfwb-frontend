@@ -155,7 +155,7 @@ export function CachePerformanceCard({ stats, isLoading }: ICachePerformanceCard
                                                 <Text size="xs" c="red">
                                                     {categoryStats.misses} misses
                                                 </Text>
-                                                <Text size="xs" c="blue">
+                                                <Text size="xs" c="var(--admin-accent-text)">
                                                     {categoryStats.total_operations} total
                                                 </Text>
                                             </Group>

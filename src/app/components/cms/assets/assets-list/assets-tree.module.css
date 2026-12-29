@@ -21,38 +21,38 @@ SPDX-License-Identifier: MPL-2.0
 
 /* A folder that can take this drag: a quiet dashed frame says "you may drop here". */
 .rowAvailable {
-  outline: 1px dashed var(--mantine-color-blue-4);
+  outline: 1px dashed var(--mantine-primary-color-filled);
   outline-offset: -1px;
 }
 
 /* The folder under the pointer: unmistakable. */
 .rowTarget {
-  background-color: var(--mantine-color-blue-light-hover) !important;
-  outline: 2px solid var(--mantine-color-blue-filled);
+  background-color: var(--admin-hover) !important;
+  outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: -2px;
 }
 
 .rowTarget > td:first-child {
-  box-shadow: inset 5px 0 0 var(--mantine-color-blue-filled);
+  box-shadow: inset 5px 0 0 var(--mantine-primary-color-filled);
 }
 
 /* What the target folder holds (its subfolders and assets): tinted with a bar, so the whole block reads as "inside". */
 .rowInside {
-  background-color: color-mix(in srgb, var(--mantine-color-blue-filled) 7%, transparent);
+  background-color: color-mix(in srgb, var(--mantine-primary-color-filled) 7%, transparent);
 }
 
 .rowInside > td:first-child {
-  box-shadow: inset 3px 0 0 var(--mantine-color-blue-4);
+  box-shadow: inset 3px 0 0 var(--mantine-primary-color-filled);
 }
 
 /* The pointer is on the top or bottom edge of a folder: the drop lands beside it (in the folder that holds it).
    A thick line between the rows says where, the way a list shows an insertion point. */
 .rowEdgeTop > td {
-  box-shadow: inset 0 3px 0 var(--mantine-color-blue-filled);
+  box-shadow: inset 0 3px 0 var(--mantine-primary-color-filled);
 }
 
 .rowEdgeBottom > td {
-  box-shadow: inset 0 -3px 0 var(--mantine-color-blue-filled);
+  box-shadow: inset 0 -3px 0 var(--mantine-primary-color-filled);
 }
 
 /* The label that appears on the target folder. */
@@ -95,7 +95,8 @@ SPDX-License-Identifier: MPL-2.0
 }
 
 .statusReady {
-  background-color: var(--mantine-color-blue-filled);
+  color: var(--admin-on-accent);
+  background-color: var(--mantine-primary-color-filled);
 }
 
 .dragPreview {

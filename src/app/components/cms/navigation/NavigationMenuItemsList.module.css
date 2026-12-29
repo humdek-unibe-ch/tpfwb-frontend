@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 }
 
 .rowWrapper.isDropTarget {
-    outline: 1px dashed var(--mantine-color-blue-5);
+    outline: 1px dashed var(--mantine-primary-color-filled);
     outline-offset: 2px;
     border-radius: var(--mantine-radius-md);
 }

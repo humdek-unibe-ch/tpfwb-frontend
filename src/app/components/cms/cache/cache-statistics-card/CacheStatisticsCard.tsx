@@ -76,7 +76,7 @@ export function CacheStatisticsCard({ stats, isLoading }: ICacheStatisticsCardPr
                     </Stack>
 
                     <Stack gap="xs" align="center">
-                        <Text size="lg" fw={700} c="blue">
+                        <Text size="lg" fw={700} c="var(--admin-accent-text)">
                             {globalStats.sets.toLocaleString()}
                         </Text>
                         <Text size="xs" c="dimmed" ta="center">Sets</Text>

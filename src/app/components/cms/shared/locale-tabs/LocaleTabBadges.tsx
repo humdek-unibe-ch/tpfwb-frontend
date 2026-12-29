@@ -41,7 +41,7 @@ export function LocaleTabBadges({
                         type="button"
                         size={size}
                         variant={isActive ? 'filled' : hasTranslation ? 'light' : 'outline'}
-                        color={isActive ? 'blue' : hasTranslation ? 'green' : 'gray'}
+                        color={isActive ? 'accent' : hasTranslation ? 'green' : 'gray'}
                         style={{ cursor: 'pointer', minWidth: 24, textAlign: 'center' }}
                         onClick={() => onActiveLanguageChange(String(language.id))}
                         aria-pressed={isActive}

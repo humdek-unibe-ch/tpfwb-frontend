@@ -7,7 +7,6 @@ SPDX-License-Identifier: MPL-2.0
 import { useState } from 'react';
 import {
     Stack,
-    Title,
     Text,
     Button,
     Group,
@@ -32,6 +31,7 @@ import { adminTableClasses as tableStyles } from '../shared/admin-table';
 import { ShowDeletedSwitch, DeletedBadge, DELETED_ROW_STYLE, RestoreActionIcon } from '../shared/deleted-items';
 import { HistoryActionIcon, RevisionHistoryModal } from '../../shared/history';
 import type { ICmsAppListItem } from '../../../../types/requests/admin/cms-app.types';
+import { PageHeader } from '../../shared/common/PageHeader';
 
 export function CmsAppsPage() {
     const { permissionChecker } = useAuth();
@@ -70,20 +70,13 @@ export function CmsAppsPage() {
 
     return (
         <Stack gap="md">
-            <Group justify="space-between" align="flex-start">
-                <div>
-                    <Title order={1} size="h2">CMS Apps</Title>
-                    <Text c="dimmed" size="sm">
-                        Structure authoring only. Editors manage records via{' '}
-                        <strong>Manage content</strong>.
-                    </Text>
-                </div>
+            <PageHeader title="CMS Apps" subtitle="Structure authoring only. Editors manage records via Manage content.">
                 {permissionChecker?.canCreateCmsApps() && (
                     <Button leftSection={<IconPlus size="1rem" />} onClick={() => setCreateOpen(true)}>
                         Create app
                     </Button>
                 )}
-            </Group>
+            </PageHeader>
 
             {canDelete ? (
                 <Card withBorder p="md">

@@ -107,7 +107,7 @@ export function SelectField({
             {(config.multiSelect ?
                 (value ?? '').split(separator).includes(option.value) :
                 (value ?? '') === option.value
-            ) && <IconCheck size={16} color="var(--mantine-color-blue-6)" />}
+            ) && <IconCheck size={16} color="var(--admin-accent-text)" />}
         </Group>
     );
 

@@ -10,6 +10,7 @@ import {
     Group,
     Text,
     TextInput,
+    Tooltip,
     Button,
 } from '@mantine/core';
 import { IconSearch, IconX } from '@tabler/icons-react';
@@ -51,33 +52,36 @@ export function InspectorFieldSearch({
                 position: 'sticky',
                 top: 0,
                 zIndex: 2,
-                background: 'var(--mantine-color-body)',
+                background: 'var(--admin-page)',
                 paddingBottom: 4,
             }}
         >
-            <TextInput
-                ref={inputRef}
-                aria-label="Search fields"
-                placeholder="Search fields…"
-                value={query}
-                onChange={(event) => onQueryChange(event.currentTarget.value)}
-                onKeyDown={onInputKeyDown}
-                leftSection={<IconSearch size={14} />}
-                rightSection={
-                    query ? (
-                        <ActionIcon
-                            size="sm"
-                            variant="subtle"
-                            color="gray"
-                            onClick={onClear}
-                            aria-label="Clear search"
-                        >
-                            <IconX size={12} />
-                        </ActionIcon>
-                    ) : undefined
-                }
-                size="sm"
-            />
+            <Tooltip label="Search the fields shown below ( / )" openDelay={400} position="top-start" disabled={Boolean(query)}>
+                <TextInput
+                    aria-keyshortcuts="/"
+                    ref={inputRef}
+                    aria-label="Search fields"
+                    placeholder="Search fields…"
+                    value={query}
+                    onChange={(event) => onQueryChange(event.currentTarget.value)}
+                    onKeyDown={onInputKeyDown}
+                    leftSection={<IconSearch size={14} />}
+                    rightSection={
+                        query ? (
+                            <ActionIcon
+                                size="sm"
+                                variant="subtle"
+                                color="gray"
+                                onClick={onClear}
+                                aria-label="Clear search"
+                            >
+                                <IconX size={12} />
+                            </ActionIcon>
+                        ) : undefined
+                    }
+                    size="sm"
+                />
+            </Tooltip>
             {isActive ? (
                 <Group justify="space-between" mt={6} gap="xs" wrap="nowrap">
                     <Text

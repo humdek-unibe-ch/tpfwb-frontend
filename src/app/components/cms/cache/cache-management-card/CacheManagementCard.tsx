@@ -214,7 +214,6 @@ export function CacheManagementCard() {
                         />
                         <Button
                             variant="filled"
-                            color="blue"
                             leftSection={<IconUser size={16} />}
                             onClick={handleClearUserCache}
                             loading={clearUserCacheMutation.isPending}

@@ -209,14 +209,14 @@ export const PageRoutesPanel = React.memo(function PageRoutesPanel({
 
             <Accordion variant="contained">
                 <Accordion.Item value="guide">
-                    <Accordion.Control icon={<IconHelpCircle size="1.1rem" color="var(--mantine-color-blue-6)" />}>
+                    <Accordion.Control icon={<IconHelpCircle size="1.1rem" color="var(--admin-accent-text)" />}>
                         <Text fw={600} size="sm">How web addresses work — a quick guide</Text>
                     </Accordion.Control>
                     <Accordion.Panel>
                         <Stack gap="md">
                             <Box>
                                 <Group gap="xs" mb={4}>
-                                    <ThemeIcon variant="light" size="sm" color="blue"><IconWorldWww size="0.8rem" /></ThemeIcon>
+                                    <ThemeIcon variant="light" size="sm"><IconWorldWww size="0.8rem" /></ThemeIcon>
                                     <Text fw={600} size="sm">The address (path pattern)</Text>
                                 </Group>
                                 <Text size="sm" c="dimmed">

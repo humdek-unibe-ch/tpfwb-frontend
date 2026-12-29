@@ -21,7 +21,7 @@ SPDX-License-Identifier: MPL-2.0
 }
 
 .fieldGroup {
-    border-left: 2px solid var(--mantine-color-blue-4);
+    border-left: 2px solid var(--admin-line);
     padding-left: var(--mantine-spacing-md);
     margin-left: var(--mantine-spacing-xs);
 }

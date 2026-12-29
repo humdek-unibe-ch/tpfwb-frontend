@@ -20,6 +20,7 @@ import { PreviewModeIndicator } from '../../components/shared/common/PreviewMode
 import { SkipLink } from '../../components/shared/a11y/SkipLink';
 import { WebStartupRedirect } from '../../components/frontend/navigation/WebStartupRedirect';
 import { usePreviewMode } from '../../components/contexts/PreviewModeContext';
+import { useAuth } from '../../../hooks/useAuth';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useFocusMainOnNavigation } from '../../../hooks/useFocusMainOnNavigation';
 import { useSystemText } from '../../../hooks/useSystemText';
@@ -80,6 +81,7 @@ export default function SlugShell({
     children,
 }: ISlugShellProps) {
     const { isPreviewMode } = usePreviewMode();
+    const { hasAdminAccess } = useAuth();
     const t = useSystemText();
     useFocusMainOnNavigation();
     // Double header presets render two rows (top utility row + main nav), so
@@ -112,7 +114,8 @@ export default function SlugShell({
                 )}
             </AppShell.Main>
 
-            <DebugMenu />
+            {/* For people who may open the admin, never for visitors and participants (F153). */}
+            {hasAdminAccess() && <DebugMenu />}
         </AppShell>
     );
 }

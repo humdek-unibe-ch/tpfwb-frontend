@@ -70,6 +70,6 @@ SPDX-License-Identifier: MPL-2.0
         box-shadow: 0 0 0 0 transparent;
     }
     50% {
-        box-shadow: 0 0 0 4px var(--section-preview-accent, var(--mantine-color-blue-5));
+        box-shadow: 0 0 0 4px var(--section-preview-accent, var(--mantine-primary-color-filled));
     }
 }

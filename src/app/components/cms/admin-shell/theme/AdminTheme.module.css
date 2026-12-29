@@ -1,0 +1,339 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* The look of the Mantine parts inside the admin (rule 12.7, D404). Colours and sizes come from the variables of
+   adminTheme.ts. Mantine's own styles are in a cascade layer, so a class here wins over them. */
+
+/* ---------- Keyboard ring: only after Tab, in the accent, 2 px away ---------- */
+
+.focus:focus-visible,
+.checkbox:focus-visible,
+.radio:focus-visible,
+.switchInput:focus-visible + .switchTrack,
+.segments input:focus-visible + label {
+    outline: 2px solid var(--admin-accent-text);
+    outline-offset: 2px;
+}
+
+/* ---------- Buttons: pressed is one step stronger than pointed at; off is faded; nothing moves ---------- */
+
+.button {
+    --admin-own-hover: var(--button-hover);
+}
+
+.actionIcon {
+    --admin-own-hover: var(--ai-hover);
+}
+
+.button:active:where(:not(:disabled, [data-disabled], [data-loading])),
+.actionIcon:active:where(:not(:disabled, [data-disabled], [data-loading])) {
+    background-color: var(--admin-own-press, var(--admin-own-hover));
+    box-shadow: var(--admin-own-press-line, none);
+}
+
+.button:where(:disabled, [data-disabled]):not([data-loading]) {
+    border: var(--button-bd, 1px solid transparent);
+    background: var(--button-bg, var(--mantine-primary-color-filled));
+    color: var(--button-color, var(--admin-on-accent));
+    opacity: 0.45;
+    cursor: default;
+}
+
+.actionIcon:where(:disabled, [data-disabled]):not([data-loading]) {
+    border: var(--ai-bd, 1px solid transparent);
+    background: var(--ai-bg, transparent);
+    color: var(--ai-color);
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* ---------- Fields: the border says pointed at, typing and error; no ring ---------- */
+
+.field:not([data-variant='unstyled']) {
+    border-color: var(--mantine-color-default-border);
+    background-color: var(--mantine-color-default);
+}
+
+.field:not([data-variant='unstyled'], :disabled, [data-disabled]):hover {
+    border-color: var(--mantine-color-dimmed);
+}
+
+.field:not([data-variant='unstyled'], :disabled, [data-disabled]):is(:focus, :focus-within, [data-expanded]) {
+    border-color: var(--admin-accent-text);
+    box-shadow: 0 0 0 1px var(--admin-accent-text);
+}
+
+.field[data-error]:not([data-variant='unstyled'], :disabled, [data-disabled]) {
+    border-color: var(--mantine-color-error);
+}
+
+.field[data-error]:not([data-variant='unstyled'], :disabled, [data-disabled]):is(:focus, :focus-within, [data-expanded]) {
+    border-color: var(--mantine-color-error);
+    box-shadow: 0 0 0 1px var(--mantine-color-error);
+}
+
+.field:is(:disabled, [data-disabled]),
+.field:has(input:disabled) {
+    background-color: var(--mantine-color-default);
+    color: var(--mantine-color-text);
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* ---------- Checkbox, radio, switch: the box is small, what one hits around it is not ---------- */
+
+.choiceBox,
+.switchTrack {
+    flex: none;
+    margin-block: calc((var(--admin-hit) - var(--admin-box)) / 2);
+}
+
+.choiceLabel {
+    padding-block: calc((var(--admin-hit) - var(--admin-box)) / 2);
+    font-size: var(--mantine-font-size-sm);
+    line-height: var(--admin-box);
+}
+
+.checkbox::before,
+.radio::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--admin-box) - var(--admin-hit)) / 2);
+}
+
+.checkbox:not(:checked, [data-indeterminate]),
+.radio:not(:checked) {
+    border-color: var(--mantine-color-default-border);
+    background-color: var(--mantine-color-default);
+}
+
+.checkbox:not(:checked, [data-indeterminate], :disabled):hover,
+.radio:not(:checked, :disabled):hover {
+    border-color: var(--mantine-color-dimmed);
+}
+
+.checkbox[data-error]:not(:checked, [data-indeterminate]),
+.radio[data-error]:not(:checked) {
+    border-color: var(--mantine-color-error);
+}
+
+.checkbox:disabled,
+.radio:disabled,
+.switchInput:disabled + .switchTrack {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.checkbox:disabled:is(:checked, [data-indeterminate]) {
+    border-color: var(--checkbox-color);
+    background-color: var(--checkbox-color);
+}
+
+.checkbox:disabled:is(:checked, [data-indeterminate]) + * {
+    color: var(--checkbox-icon-color);
+}
+
+.radio:disabled:checked {
+    border-color: var(--radio-color);
+    background-color: var(--radio-color);
+}
+
+.radio:disabled:checked + * {
+    --radio-icon-color: var(--admin-on-accent);
+}
+
+.switchTrack {
+    --switch-bg: var(--mantine-color-default-border);
+}
+
+.switchInput:checked + .switchTrack {
+    --switch-bg: var(--switch-color, var(--mantine-primary-color-filled));
+}
+
+.switchInput:not(:checked) + * > .switchThumb {
+    background-color: #ffffff;
+}
+
+.switchInput:checked + * > .switchThumb {
+    background-color: var(--admin-on-accent);
+}
+
+/* ---------- Small parts ---------- */
+
+.keys {
+    border: 1px solid var(--admin-line);
+    background-color: var(--admin-hover);
+    color: var(--mantine-color-dimmed);
+    font-family: inherit;
+    font-weight: 500;
+}
+
+/* 12 px like every hint, and in the words as they are written. */
+.badge {
+    --badge-fz: var(--mantine-font-size-xs);
+
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.greyBadge {
+    flex: none;
+    background-color: var(--admin-hover);
+    color: var(--mantine-color-dimmed);
+    border: 1px solid var(--admin-line);
+    border-radius: 4px;
+    font-weight: 500;
+    text-transform: none;
+}
+
+.pageNumber[data-active] {
+    color: var(--admin-on-accent);
+}
+
+.segments {
+    padding: 3px;
+    background-color: var(--admin-hover);
+}
+
+.segmentOpen {
+    box-shadow: none;
+    background-color: var(--mantine-color-accent-filled);
+}
+
+.segment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--admin-control) - 6px);
+    padding-block: 0;
+    color: var(--mantine-color-text);
+}
+
+.segment[data-active],
+.segment[data-active]:hover {
+    color: var(--admin-on-accent);
+}
+
+.segment[data-active]::before {
+    box-shadow: none;
+    background-color: var(--mantine-color-accent-filled);
+}
+
+.tabs {
+    --tab-border-color: var(--admin-line);
+    --tab-hover-color: var(--admin-hover);
+}
+
+.tab {
+    min-height: var(--admin-control);
+    color: var(--mantine-color-dimmed);
+}
+
+.tab[data-active] {
+    color: var(--admin-accent-text);
+    border-color: var(--admin-accent-text);
+}
+
+/* The filled form of the tabs: its open tab lies on the accent. */
+.tabs[data-variant='pills'] .tab[data-active] {
+    color: var(--admin-on-accent);
+}
+
+/* ---------- Lists that open ---------- */
+
+.floating {
+    --menu-item-hover: var(--admin-hover);
+
+    background-color: var(--admin-raised);
+    border-color: var(--admin-line);
+}
+
+.menuItem {
+    min-height: var(--admin-control);
+    padding-block: 4px;
+    font-size: var(--mantine-font-size-sm);
+}
+
+.menuItem + .menuItem {
+    margin-top: 2px;
+}
+
+.menuItem:active:where(:not(:disabled, [data-disabled])) {
+    background-color: var(--admin-press);
+}
+
+.menuItem:is(:disabled, [data-disabled]) {
+    color: var(--menu-item-color, var(--mantine-color-text));
+    opacity: 0.45;
+    cursor: default;
+}
+
+.menuItem[data-open] {
+    background-color: var(--admin-tint);
+    color: var(--admin-tint-text);
+    font-weight: 600;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    min-height: var(--admin-control);
+    padding-block: 4px;
+    font-size: var(--mantine-font-size-sm);
+}
+
+.option:hover:where(:not([data-combobox-selected], [data-combobox-disabled])) {
+    background-color: var(--admin-hover);
+}
+
+.option:active:where(:not([data-combobox-selected], [data-combobox-disabled])) {
+    background-color: var(--admin-press);
+}
+
+.option[data-combobox-selected] {
+    background-color: var(--admin-tint);
+    color: var(--admin-tint-text);
+}
+
+.option[data-combobox-disabled] {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* ---------- Surfaces ---------- */
+
+.panel {
+    --paper-border-color: var(--admin-line);
+}
+
+/* A card says its own dark grey; it is a panel like every other. A colour a screen passes (`bg`) still wins. */
+.panel:where(:global(.mantine-Card-root)) {
+    background-color: var(--admin-panel);
+}
+
+.cardSection {
+    --border-color: var(--admin-line);
+}
+
+.divider {
+    --divider-color: var(--admin-line);
+}
+
+.table {
+    --table-border-color: var(--admin-line);
+    --table-hover-color: var(--admin-hover);
+    --table-striped-color: var(--admin-shade);
+}
+
+.shell {
+    --app-shell-border-color: var(--admin-line);
+}
+
+/* The page behind the panels. */
+.page {
+    background-color: var(--admin-page);
+}

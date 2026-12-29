@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
-import { CAN_BE_RESTORED_TEXT } from '../../../shared/deleted-items';
+import { PAGE_CAN_BE_RESTORED_TEXT } from '../../../shared/deleted-items';
 import { Alert, Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { useState } from 'react';
 
@@ -22,7 +22,7 @@ function PageDeleteConfirmFixture({ keyword }: { keyword: string }) {
             <Modal opened={opened} onClose={() => setOpened(false)} title="Delete Page" centered>
                 <Stack gap="md">
                     <Alert color="orange" title="Mark deleted">
-                        {CAN_BE_RESTORED_TEXT} The page keeps its draft, versions and history on the server.
+                        {PAGE_CAN_BE_RESTORED_TEXT} The page keeps its draft, versions and history on the server.
                     </Alert>
                     <Text size="sm">
                         Type the page keyword: <Text span fw={700}>{keyword}</Text>
@@ -40,10 +40,10 @@ function PageDeleteConfirmFixture({ keyword }: { keyword: string }) {
 }
 
 describe('Page delete dialog wording', () => {
-    it('says the page can be restored with Show deleted', async () => {
+    it('says the page can be restored from the menu', async () => {
         const user = userEvent.setup();
         renderWithProviders(<PageDeleteConfirmFixture keyword="about" />);
         await user.click(screen.getByTestId('page-delete-button'));
-        expect(screen.getByText(CAN_BE_RESTORED_TEXT, { exact: false })).toBeInTheDocument();
+        expect(screen.getByText(PAGE_CAN_BE_RESTORED_TEXT, { exact: false })).toBeInTheDocument();
     });
 });

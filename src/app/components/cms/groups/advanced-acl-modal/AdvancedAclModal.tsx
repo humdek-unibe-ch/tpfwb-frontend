@@ -219,7 +219,7 @@ export function AclManagement({
                         <Text size="sm" fw={500}>
                             Page access
                         </Text>
-                        <Badge variant="light" color="blue">
+                        <Badge variant="light">
                             {selectedPages.length} pages selected
                         </Badge>
                     </Group>

@@ -32,8 +32,8 @@ function memberTitle(key: string): string {
 
 function groupIcon(icon: TConfigGroupIcon) {
     return icon === 'mobile'
-        ? <IconDeviceMobile size={18} color="var(--mantine-color-blue-6)" />
-        : <IconMail size={18} color="var(--mantine-color-blue-6)" />;
+        ? <IconDeviceMobile size={18} color="var(--admin-accent-text)" />
+        : <IconMail size={18} color="var(--admin-accent-text)" />;
 }
 
 /**

@@ -100,10 +100,10 @@ SPDX-License-Identifier: MPL-2.0
 }
 
 .spacingValueActive {
-  background-color: var(--mantine-color-blue-6) !important;
-  color: var(--mantine-color-white) !important;
-  border-color: var(--mantine-color-blue-6) !important;
-  box-shadow: 0 0 0 1px var(--mantine-color-blue-6) !important;
+  background-color: var(--mantine-primary-color-filled) !important;
+  color: var(--admin-on-accent) !important;
+  border-color: var(--mantine-primary-color-filled) !important;
+  box-shadow: 0 0 0 1px var(--mantine-primary-color-filled) !important;
 }
 
 /* Margin controls positioning - centered on margin border */

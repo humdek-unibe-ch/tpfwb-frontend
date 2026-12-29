@@ -14,6 +14,7 @@ SPDX-License-Identifier: MPL-2.0
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   overflow: hidden;
+  background-color: var(--mantine-color-body);
 }
 
 .tableScrollContainer {
@@ -92,11 +93,8 @@ td.pinnedCell {
 }
 
 .tableHeader {
-  background-color: var(--mantine-color-gray-0);
-}
-
-[data-mantine-color-scheme='dark'] .tableHeader {
-  background-color: var(--mantine-color-dark-6);
+  /* The shade is see-through in dark; it lies on the panel, so nothing shows through a sticky bar. */
+  background: linear-gradient(var(--admin-shade), var(--admin-shade)), var(--mantine-color-body);
 }
 
 /* ── Footer bar ─────────────────────────────────────────────────────────── */
@@ -105,25 +103,25 @@ td.pinnedCell {
 .tableFooter {
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
   border-top: 1px solid var(--mantine-color-default-border);
-  background-color: var(--mantine-color-gray-0);
-}
-
-[data-mantine-color-scheme='dark'] .tableFooter {
-  background-color: var(--mantine-color-dark-6);
+  /* The shade is see-through in dark; it lies on the panel, so nothing shows through a sticky bar. */
+  background: linear-gradient(var(--admin-shade), var(--admin-shade)), var(--mantine-color-body);
 }
 
 /* The same bar above the table (AdminTableFooter position="top"). */
 .tableTopBar {
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
   border-bottom: 1px solid var(--mantine-color-default-border);
-  background-color: var(--mantine-color-gray-0);
-}
-
-[data-mantine-color-scheme='dark'] .tableTopBar {
-  background-color: var(--mantine-color-dark-6);
+  /* The shade is see-through in dark; it lies on the panel, so nothing shows through a sticky bar. */
+  background: linear-gradient(var(--admin-shade), var(--admin-shade)), var(--mantine-color-body);
 }
 
 /* ── Body cells ─────────────────────────────────────────────────────────── */
+/* A row is at least as high as the theme says: more for a finger than for a mouse (D404). On a table cell
+   `height` is a smallest height. */
+.tableScrollContainer tbody td {
+  height: var(--admin-row);
+}
+
 .tableCell {
   vertical-align: middle;
 }
@@ -157,4 +155,14 @@ td.pinnedCell {
   font-family: var(--mantine-font-family-monospace);
   font-size: var(--mantine-font-size-xs);
   color: var(--mantine-color-dimmed);
+}
+
+/* On a phone the Actions column would cover the rows: there it scrolls with them. */
+@media (max-width: 48em) {
+  .tableScrollContainer th.actionsHeader,
+  .tableScrollContainer td:has(.actionsCell),
+  .tableScrollContainer table:has(td .actionsCell) thead tr th:last-child {
+    position: static;
+    box-shadow: none;
+  }
 }

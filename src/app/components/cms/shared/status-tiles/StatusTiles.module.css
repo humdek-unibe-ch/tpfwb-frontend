@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
 }
 
 .tile[data-active] {
-  border-color: var(--mantine-color-blue-filled);
+  border-color: var(--mantine-primary-color-filled);
 }
 
 /* Let the number/label column shrink so long labels ellipsize instead of pushing the icon out of the card. */

@@ -24,7 +24,6 @@ vi.mock('../../api/admin', () => ({
 }));
 
 import { useAdminPages } from '../useAdminPages';
-import { useAdminStore } from '../../app/store/admin.store';
 
 function wrapper({ children }: { children: ReactNode }) {
     const client = createTestQueryClient();
@@ -51,7 +50,6 @@ function page(overrides: Partial<IAdminPage> & Pick<IAdminPage, 'id_pages' | 'ke
 describe('useAdminPages kinds (is_settings / is_system)', () => {
     beforeEach(() => {
         hoisted.getAdminPages.mockClear();
-        useAdminStore.setState({ showDeletedPages: false });
     });
 
     it('groups by server flags, not by id_page_types numbers', async () => {

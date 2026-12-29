@@ -91,7 +91,6 @@ export function FilterActions({
     <Group gap="sm" justify="flex-end" wrap="wrap">
       <Button
         variant="filled"
-        color="blue"
         onClick={onApply}
         disabled={isApplyDisabled}
       >

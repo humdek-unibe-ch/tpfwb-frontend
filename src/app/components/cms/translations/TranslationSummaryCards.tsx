@@ -45,7 +45,7 @@ export function TranslationSummaryCards({
                         radius="md"
                         style={{
                             cursor: 'pointer',
-                            outline: selected ? '2px solid var(--mantine-color-blue-5)' : undefined,
+                            outline: selected ? '2px solid var(--mantine-primary-color-filled)' : undefined,
                         }}
                         onClick={() => onSelectLanguage(lang.language_id)}
                         data-testid={`translation-summary-${lang.language_id}`}

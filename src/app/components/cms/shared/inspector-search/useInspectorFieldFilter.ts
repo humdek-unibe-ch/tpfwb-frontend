@@ -27,7 +27,8 @@ export interface IUseInspectorFieldFilterResult {
 
 /**
  * Per-inspector search state: not persisted, resets on selection change,
- * focuses via `/` or Ctrl/Cmd+K when focus is inside the page editor.
+ * focuses via `/` when focus is inside the page editor. Ctrl/Cmd+K belongs to
+ * the admin search on every screen (D409).
  */
 export function useInspectorFieldFilter(
     options: IUseInspectorFieldFilterOptions = {},
@@ -77,12 +78,7 @@ export function useInspectorFieldFilter(
             }
 
             const isSlash = event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey;
-            const isFind =
-                (event.ctrlKey || event.metaKey) &&
-                !event.altKey &&
-                event.key.toLowerCase() === 'k';
-
-            if (!isSlash && !isFind) {
+            if (!isSlash) {
                 return;
             }
 

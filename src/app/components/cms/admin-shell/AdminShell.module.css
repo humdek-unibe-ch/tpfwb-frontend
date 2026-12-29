@@ -3,15 +3,24 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 
-/* Mantine animates Main's padding but not the navbar's width; slide both
-   together so collapsing and expanding reads as one motion. */
-.navbar {
-  transition: width var(--app-shell-transition-duration, 200ms) ease;
-  overflow: hidden;
+.shell {
+    position: relative;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .navbar {
-    transition: none;
-  }
+/* Two levels with a folded menu: "Expand menu" stands left of the screen's title, which moves aside
+   (`--admin-title-start`, PageHeader.module.css). A screen without a title row keeps a row free for it. */
+@media (min-width: 48em) {
+    .main[data-folded] {
+        --admin-title-start: 172px;
+    }
+
+    .main[data-folded]:not(:has([data-page-title-row])) {
+        padding-top: calc(var(--app-shell-header-offset, 0rem) + 56px);
+    }
+}
+
+@media (min-width: 48em) and (max-width: 1100px) {
+    .main[data-folded] {
+        --admin-title-start: 70px;
+    }
 }
