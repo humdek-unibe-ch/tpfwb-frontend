@@ -3,6 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { create } from 'zustand';
+import { isSame, keepTyped } from './typedValues';
 
 /**
  * The key of one text of an item inside a structured property (`itemTexts[field]`): the lasting id of the item (an
@@ -55,6 +56,17 @@ interface ISectionFormStore extends ISectionFormState {
     // Bulk actions
     setFormValues: (values: ISectionFormState) => void;
     reset: () => void;
+
+    /** The section `saved` belongs to; null = nothing loaded yet. */
+    sectionId: number | null;
+    /** What the server holds. */
+    saved: ISectionFormState | null;
+    /** Takes the server's values. Of the same section, what was typed and not saved stays. */
+    load: (sectionId: number, values: ISectionFormState) => void;
+    /** These values were saved; what was typed meanwhile stays unsaved. */
+    markSaved: (values: ISectionFormState) => void;
+    /** Back to what the server holds. */
+    discard: () => void;
 }
 
 const defaultState: ISectionFormState = {
@@ -64,8 +76,20 @@ const defaultState: ISectionFormState = {
     itemTexts: {},
 };
 
+/** The values alone, without the actions. */
+export function sectionValues({ sectionName, properties, fields, itemTexts }: ISectionFormState): ISectionFormState {
+    return { sectionName, properties, fields, itemTexts };
+}
+
+/** Whether something is typed in the open section that is not saved. */
+export function isSectionUnsaved(state: ISectionFormStore): boolean {
+    return state.saved !== null && !isSame(sectionValues(state), state.saved);
+}
+
 export const useSectionFormStore = create<ISectionFormStore>((set) => ({
     ...defaultState,
+    sectionId: null,
+    saved: null,
 
     setSectionName: (name: string) => set((state) => ({
         ...state,
@@ -101,7 +125,17 @@ export const useSectionFormStore = create<ISectionFormStore>((set) => ({
 
     setFormValues: (values: ISectionFormState) => set(() => values),
 
-    reset: () => set(() => defaultState)
+    reset: () => set(() => ({ ...defaultState, sectionId: null, saved: null })),
+
+    load: (sectionId, values) => set((state) => ({
+        ...(state.saved && state.sectionId === sectionId ? keepTyped(values, sectionValues(state), state.saved) : values),
+        sectionId,
+        saved: values,
+    })),
+
+    markSaved: (values) => set({ saved: values }),
+
+    discard: () => set((state) => state.saved ?? {}),
 }));
 
 export type { ISectionFormState };

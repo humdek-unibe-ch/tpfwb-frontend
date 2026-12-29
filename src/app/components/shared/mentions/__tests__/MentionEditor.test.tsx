@@ -29,6 +29,7 @@ const editorMock = vi.hoisted(() => {
         getHTML: ReturnType<typeof vi.fn>;
         getText: ReturnType<typeof vi.fn>;
         commands: { setContent: ReturnType<typeof vi.fn> };
+        setEditable: ReturnType<typeof vi.fn>;
     } = {
         isDestroyed: false,
         html: '<p></p>',
@@ -43,12 +44,17 @@ const editorMock = vi.hoisted(() => {
         // so the value-sync skip path is exercised the same way the editor does.
         getText: vi.fn(() => editor.text),
         commands: { setContent },
+        setEditable: vi.fn(),
     };
-    return { editor, setContent };
+    const options: { onUpdate?: (event: { editor: unknown }) => void } = {};
+    return { editor, setContent, options };
 });
 
 vi.mock('@tiptap/react', () => ({
-    useEditor: () => editorMock.editor,
+    useEditor: (options: typeof editorMock.options) => {
+        editorMock.options.onUpdate = options.onUpdate;
+        return editorMock.editor;
+    },
 }));
 
 vi.mock('@mantine/tiptap', () => ({
@@ -58,6 +64,7 @@ vi.mock('@mantine/tiptap', () => ({
     Link: {},
 }));
 
+import { ReadOnlyContext } from '../../common/read-only-context';
 import { MentionEditor } from '../MentionEditor';
 
 describe('MentionEditor external value sync', () => {
@@ -92,7 +99,30 @@ describe('MentionEditor external value sync', () => {
             <MentionEditor value="new value" onChange={() => {}} singleLineMode showToolbar={false} />,
         );
 
-        expect(editorMock.setContent).toHaveBeenCalledWith('new value');
+        expect(editorMock.setContent).toHaveBeenCalledWith('new value', { emitUpdate: false });
+    });
+
+    it('keeps what is typed at the moment a new value was set', () => {
+        editorMock.editor.text = 'old';
+        const onChange = vi.fn();
+        renderWithProviders(<MentionEditor value="new value" onChange={onChange} singleLineMode showToolbar={false} />);
+        expect(editorMock.setContent).toHaveBeenCalled();
+
+        editorMock.editor.text = 'typed';
+        editorMock.options.onUpdate?.({ editor: editorMock.editor });
+        expect(onChange).toHaveBeenCalledWith('typed');
+    });
+
+    it('follows the right to edit, which comes after the editor is drawn', () => {
+        const inBlock = (isReadOnly: boolean) => (
+            <ReadOnlyContext.Provider value={isReadOnly}>
+                <MentionEditor value="" onChange={() => {}} singleLineMode showToolbar={false} />
+            </ReadOnlyContext.Provider>
+        );
+        const { rerender } = renderWithProviders(inBlock(true));
+        expect(editorMock.editor.setEditable).toHaveBeenLastCalledWith(false, false);
+        rerender(inBlock(false));
+        expect(editorMock.editor.setEditable).toHaveBeenLastCalledWith(true, false);
     });
 
     it('leaves a live editor untouched when the value already matches', () => {

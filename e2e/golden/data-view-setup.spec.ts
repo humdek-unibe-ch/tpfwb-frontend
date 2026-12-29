@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Requires the kept-alive QA stack and QA_ADMIN_EMAIL + QA_ADMIN_PASSWORD.
  */
-import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { waitForAdminMenu } from '../utils/access';
 import { qaEnv } from '../utils/env';
 import {
@@ -23,6 +23,7 @@ import { selectLocale, setLanguage, waitForAdminButton } from '../utils/cmsApps'
 import { loginAs } from '../utils/loginAs';
 import { expect as shotExpect, pageShots, test, type IPageShots } from '../utils/shots';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
+import { addSection as addByTree, editIn, fillBothLanguages, openSection, sectionRow, pageAddress } from '../utils/pageEditor';
 
 const admin = adminCreds();
 const SUFFIX = Date.now().toString(36);
@@ -87,13 +88,6 @@ async function ensureDraftEditing(page: Page): Promise<void> {
     }
 }
 
-async function openSection(page: Page, name: string): Promise<void> {
-    const link = page.getByRole('link', { name: new RegExp(`${name} `) }).first();
-    await expect(link).toBeVisible({ timeout: 90_000 });
-    await link.click();
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 30_000 });
-}
-
 async function saveSection(page: Page): Promise<{ status: number; text: string }> {
     const [response] = await Promise.all([
         page.waitForResponse((candidate) => candidate.request().method() === 'PUT' && /\/admin\/pages\/\d+\/sections\/\d+$/.test(candidate.url())),
@@ -102,35 +96,9 @@ async function saveSection(page: Page): Promise<{ status: number; text: string }
     return { status: response.status(), text: await response.text().catch(() => '') };
 }
 
-function translatedField(page: Page, label: string): { container: Locator; box: Locator } {
-    const box = page.getByRole('textbox', { name: label, exact: true });
-    return { box, container: box.locator('xpath=ancestor::*[.//button[contains(@aria-label,"English")]][1]') };
-}
-
-async function fillBothLanguages(page: Page, label: string, text: string): Promise<void> {
-    const { box, container } = translatedField(page, label);
-    await container.getByRole('button', { name: /Deutsch/ }).click();
-    await box.fill(text);
-    await container.getByRole('button', { name: /English/ }).click();
-    await box.fill(text);
-}
-
 async function addSection(page: Page, style: string, name: string, parent: string | null): Promise<void> {
     await ensureDraftEditing(page);
-    if (parent === null) {
-        await page.getByRole('button', { name: 'Add Section' }).first().click();
-    } else {
-        await page.getByRole('button', { name: `Add a section near ${parent}` }).click();
-        await page.getByRole('menuitem', { name: 'Add child' }).click();
-    }
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('textbox', { name: 'Search styles' }).fill(style);
-    await dialog.getByText(style, { exact: true }).first().click();
-    await dialog.getByRole('textbox', { name: 'Section Name (Optional)' }).fill(name);
-    const add = dialog.getByRole('button', { name: 'Add Section' });
-    await expect(add).toBeEnabled({ timeout: 20_000 });
-    await add.click();
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 30_000 });
+    await addByTree(page, style, name, parent);
 }
 
 async function createPage(page: Page, keyword: string, route?: string): Promise<number> {
@@ -161,7 +129,7 @@ async function createPage(page: Page, keyword: string, route?: string): Promise<
     expect(response.status(), `create ${keyword}`).toBe(201);
     const id = ((await response.json()) as { data?: { id?: number } }).data?.id;
     expect(id, 'page id').toEqual(expect.any(Number));
-    await page.waitForURL(`**/admin/pages/${keyword}`);
+    await page.waitForURL(pageAddress(keyword));
     return id as number;
 }
 
@@ -416,9 +384,8 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
         expect(saved.status, `save detail with table+columns: ${saved.text}`).toBe(200);
 
         // Clear load_record_from so the yellow "no changing part" Alert appears.
-        const detailSectionLabel = await page.getByRole('link', { name: /dv-detail / }).first().innerText();
-        const detailSectionId = Number(detailSectionLabel.match(/#(\d+)/)?.[1] ?? 0);
-        expect(detailSectionId, `detail section id from "${detailSectionLabel}"`).toBeGreaterThan(0);
+        const detailSectionId = Number(await sectionRow(page, 'dv-detail').getAttribute('data-section-row'));
+        expect(detailSectionId, 'detail section id').toBeGreaterThan(0);
         const cleared = await page.evaluate(
             async ({ pageId, sectionId }) => {
                 const read = await fetch(`/api/admin/pages/${pageId}/sections/${sectionId}`, { credentials: 'same-origin' });
@@ -599,20 +566,17 @@ test.describe('golden: data-view setup (list, detail, loop)', () => {
         await nameCells.nth(1).fill('Grace');
         await bothSizes(shots, 'loop-items-editor', 'two-items');
 
-        // Translated role: section "Editing language" badges (aria-label "Edit English (EN-GB), …").
+        // Translated role: written in the language chosen in the head of the settings.
         const roleCells = page.getByRole('textbox', { name: 'role', exact: true });
         await expect(roleCells).toHaveCount(2);
-        const editEn = page.getByRole('button', { name: /Edit .*EN-GB/i });
-        const editDe = page.getByRole('button', { name: /Edit .*DE-CH/i });
-        await editEn.scrollIntoViewIfNeeded();
-        await editEn.click();
+        await editIn(page, 'English');
         await roleCells.nth(0).fill('Mathematician');
         await roleCells.nth(1).fill('Admiral');
-        await editDe.click();
+        await editIn(page, 'Deutsch');
         await roleCells.nth(0).fill('Mathematikerin');
         await roleCells.nth(1).fill('Admiralin');
         await bothSizes(shots, 'loop-items-editor', 'translated-de');
-        await editEn.click();
+        await editIn(page, 'English');
 
         saved = await saveSection(page);
         expect(saved.status, `save loop: ${saved.text}`).toBe(200);

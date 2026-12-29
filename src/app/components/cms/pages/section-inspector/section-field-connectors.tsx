@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import React, { useCallback, useMemo } from 'react';
-import { Group, Stack, Text } from '@mantine/core';
+import { Stack, Text } from '@mantine/core';
 import { FieldRenderer, type IFieldData } from '../../shared/field-renderer/FieldRenderer';
 import { OptionCatalogEditor } from '../../shared/field-components/OptionCatalogEditor';
 import {
@@ -21,7 +21,6 @@ import { StructureTextsPanel } from '../../shared/text-entry/StructureTextInput'
 import { isFormListEditorField } from '../../shared/field-components/form-list/FormListFieldEditor';
 
 const STRUCTURE_HELP = 'The texts of its items (labels) are edited in the editing language beside the items; the JSON holds no texts.';
-import { LocaleTabBadges, type ILocaleTabLanguage } from '../../shared/locale-tabs/LocaleTabBadges';
 import { useSectionFormStore } from '../../../../store/sectionFormStore';
 import { type ISectionField } from '../../../../../types/responses/admin/admin.types';
 
@@ -32,49 +31,6 @@ interface ISectionLanguage {
 }
 
 const EMPTY_ITEM_TEXTS: Record<string, Record<number, string>> = {};
-
-interface ISectionLanguageSwitchProps {
-    languages: ISectionLanguage[];
-    activeLanguageId: string;
-    onActiveLanguageChange: (languageId: string) => void;
-}
-
-/**
- * The one language switch of the section inspector: it picks the editing language of every text input of the
- * section (plain fields, option labels). A language shows as translated when the section has any text in it.
- */
-export const SectionLanguageSwitch = React.memo(function SectionLanguageSwitch({
-    languages,
-    activeLanguageId,
-    onActiveLanguageChange,
-}: ISectionLanguageSwitchProps) {
-    const fields = useSectionFormStore((state) => state.fields);
-    const itemTexts = useSectionFormStore((state) => state.itemTexts);
-
-    const localeLanguages = useMemo<ILocaleTabLanguage[]>(() => languages.map((language) => {
-        const inFields = Object.values(fields).some((byLanguage) => (byLanguage[language.id] ?? '').trim() !== '');
-        const inItems = Object.values(itemTexts).some((items) =>
-            Object.values(items).some((byLanguage) => (byLanguage[language.id] ?? '').trim() !== ''),
-        );
-        return {
-            id: language.id,
-            language: language.language,
-            locale: language.locale,
-            hasTranslation: inFields || inItems,
-        };
-    }), [languages, fields, itemTexts]);
-
-    return (
-        <Group justify="space-between" gap="xs" wrap="nowrap">
-            <Text size="xs" c="dimmed">Editing language</Text>
-            <LocaleTabBadges
-                languages={localeLanguages}
-                activeLanguageId={activeLanguageId}
-                onActiveLanguageChange={onActiveLanguageChange}
-            />
-        </Group>
-    );
-});
 
 interface ISectionContentFieldProps {
     field: ISectionField;

@@ -5,8 +5,8 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import React from 'react';
-import { Stack, Paper, Group, Text, Box, TextInput, Badge, Alert, Anchor, Tooltip } from '@mantine/core';
-import { IconInfoCircle, IconAlertTriangle, IconExternalLink, IconLock } from '@tabler/icons-react';
+import { Alert, Anchor, Badge, Group, Stack, Text, TextInput, Tooltip } from '@mantine/core';
+import { IconAlertTriangle, IconExternalLink, IconLock } from '@tabler/icons-react';
 import { type TStylePlatform } from '@tpfwb/shared/registry';
 import { GlobalFieldRenderer, type GlobalFieldType } from '../../shared';
 import { useSectionFormStore } from '../../../../store/sectionFormStore';
@@ -170,6 +170,7 @@ export const CrossPlatformFieldWarning = React.memo(function CrossPlatformFieldW
             icon={<IconAlertTriangle size={16} />}
             title={`Ignored ${otherPlatform} properties`}
             variant="light"
+            m="md"
         >
             <Text size="xs">
                 This {stylePlatform}-only style has {otherPlatform} properties set
@@ -179,102 +180,53 @@ export const CrossPlatformFieldWarning = React.memo(function CrossPlatformFieldW
     );
 });
 
-interface ISectionInfoPanelProps {
-    section?: ISectionDetails;
-    /** Underlying data table for form sections (issue #56). */
+interface ISectionInformationProps {
+    section: ISectionDetails;
+    /** The data table of a form section. */
     dataTable?: ISectionDataTableInfo;
+    readOnly: boolean;
 }
 
-/**
- * Panel component for section information and name editing
- * Subscribes only to sectionName to isolate name changes from field updates
- */
-export const SectionInfoPanel = React.memo(function SectionInfoPanel({
-    section,
-    dataTable
-}: ISectionInfoPanelProps) {
-    // Subscribe only to sectionName
+/** What the section is: its name, which can be changed, and the facts about it. */
+export function SectionInformation({ section, dataTable, readOnly }: ISectionInformationProps) {
     const sectionName = useSectionFormStore((state) => state.sectionName);
     const setSectionName = useSectionFormStore((state) => state.setSectionName);
 
-    if (!section) return null;
-
-    const platform = getStylePlatformByName(section.style.name);
-    const badge = PLATFORM_BADGE[platform];
-
     return (
-        <Paper withBorder radius="md" className={styles.sectionInfoCard}>
-            <Box p="md">
-                <Group gap="xs" mb="md" justify="space-between">
-                    <Group gap="xs">
-                        <IconInfoCircle size={18} style={{ color: 'var(--admin-accent-text)' }} />
-                        <Text size="sm" fw={600}>Section Information</Text>
-                    </Group>
-                    <Badge color={badge.color} variant="light" radius="sm" aria-label={`Platform: ${badge.label}`}>
-                        {badge.label}
-                    </Badge>
+        <>
+            <TextInput
+                label="Section name"
+                description="As it stands in the tree; visitors do not see it."
+                value={sectionName}
+                readOnly={readOnly}
+                onChange={(event) => setSectionName(event.currentTarget.value)}
+            />
+            <Stack gap={4}>
+                <Text size="sm">{`ID: ${section.id}`}</Text>
+                <Text size="sm">{`Style: ${section.style.name}`}</Text>
+                <Text size="sm">{`Runs on: ${PLATFORM_BADGE[getStylePlatformByName(section.style.name)].label}`}</Text>
+                <Text size="sm">{`Can have children: ${section.style.canHaveChildren ? 'yes' : 'no'}`}</Text>
+                {section.style.description && <Text size="sm" c="dimmed">{section.style.description}</Text>}
+            </Stack>
+            {dataTable && (
+                <Group gap="xs" wrap="nowrap">
+                    <Text size="sm" truncate>{`Data table: ${dataTable.display_name || dataTable.name}`}</Text>
+                    {dataTable.locked && (
+                        <Tooltip label="Label manually locked in the Data browser — renaming the form display name no longer changes it">
+                            <Badge color="orange" variant="light" size="sm" leftSection={<IconLock size={10} />}>Locked</Badge>
+                        </Tooltip>
+                    )}
+                    <Anchor
+                        size="sm"
+                        href={`/admin/data?tableIds=${dataTable.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.outside}
+                    >
+                        Open in Data browser <IconExternalLink size={12} aria-hidden="true" />
+                    </Anchor>
                 </Group>
-
-                <Stack gap="md">
-                    <Box>
-                        <Text size="xs" fw={500} c="dimmed" mb={6}>Section Name</Text>
-                        <TextInput aria-label="Section name"
-                            value={sectionName}
-                            onChange={(e) => setSectionName(e.currentTarget.value)}
-                            placeholder="Enter section name"
-                            size="sm"
-                        />
-                    </Box>
-
-                    {/* Style / ID as two bordered sub-cells (mockup). */}
-                    <Group gap="xs" grow wrap="nowrap" align="stretch">
-                        <Box className={styles.infoCell}>
-                            <Text size="xs" c="dimmed">Style</Text>
-                            <Text size="sm" fw={600} truncate>{section.style.name}</Text>
-                        </Box>
-                        <Box className={styles.infoCell}>
-                            <Text size="xs" c="dimmed">Section ID</Text>
-                            <Text size="sm" fw={600}>{section.id}</Text>
-                        </Box>
-                    </Group>
-
-                    {section.style.description && (
-                        <Box mt="sm">
-                            <Text size="xs" fw={500} c="dimmed">Description</Text>
-                            <Text size="sm">{section.style.description}</Text>
-                        </Box>
-                    )}
-
-                    {dataTable && (
-                        <Box mt="sm">
-                            <Group gap="xs" mb={2}>
-                                <Text size="xs" fw={500} c="dimmed">Data table</Text>
-                                {dataTable.locked && (
-                                    <Tooltip label="Label manually locked in the Data browser — renaming the form display name no longer changes it">
-                                        <Badge color="orange" variant="light" size="xs" leftSection={<IconLock size={10} />}>
-                                            Locked
-                                        </Badge>
-                                    </Tooltip>
-                                )}
-                            </Group>
-                            <Group gap="xs" wrap="nowrap">
-                                <Text size="sm" truncate>
-                                    {dataTable.display_name || dataTable.name}
-                                </Text>
-                                <Anchor
-                                    size="xs"
-                                    href={`/admin/data?tableIds=${dataTable.id}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    style={{ whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                                >
-                                    Open in Data browser <IconExternalLink size={12} />
-                                </Anchor>
-                            </Group>
-                        </Box>
-                    )}
-                </Stack>
-            </Box>
-        </Paper>
+            )}
+        </>
     );
-});
+}

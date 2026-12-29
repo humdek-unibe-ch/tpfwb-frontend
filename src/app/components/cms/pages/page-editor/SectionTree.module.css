@@ -1,0 +1,212 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+/* The scrolling part of the tree. It never scrolls sideways: a row cuts its text instead. */
+.scroller {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    padding: 4px 8px 16px;
+}
+
+.tree {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* It stays in view, so its line always reaches both edges, at the height of the first line of the settings. */
+.page {
+    display: flex;
+    flex: none;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--editor-band);
+    padding-inline: 8px;
+    border-bottom: 1px solid var(--admin-line);
+}
+
+.page[data-phone] {
+    height: 60px;
+}
+
+.pageRow {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding-inline: 8px;
+    border-radius: var(--mantine-radius-default);
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.pageRow[data-phone] {
+    height: 52px;
+}
+
+.pageRow > svg {
+    color: var(--mantine-color-dimmed);
+}
+
+.pageRow:hover {
+    background-color: var(--admin-hover);
+}
+
+.pageRow[aria-current] {
+    background-color: var(--admin-tint);
+    color: var(--admin-tint-text);
+}
+
+.pageWord {
+    flex: none;
+}
+
+/* The address gives way first, so who sees the page is always read. */
+.facts {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    min-width: 0;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 400;
+}
+
+.fact {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.address {
+    display: block;
+    flex: 0 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+}
+
+.fact[data-warning] {
+    color: var(--admin-warn);
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.item {
+    position: relative;
+}
+
+/* A section of the top level and everything inside it are one block with a light head. The space between two blocks
+   belongs to their rows, so a drop there lands too. */
+.item[data-block-start] {
+    padding-top: 5px;
+}
+
+.item[data-block-end] {
+    padding-bottom: 5px;
+}
+
+.block {
+    --row-radius: 0;
+
+    border-inline: 1px solid var(--mantine-color-default-border);
+}
+
+.item[data-block-start] > .block {
+    --row-radius: 5px 5px 0 0;
+    --row-rest: color-mix(in srgb, var(--admin-tint) 50%, transparent);
+    --row-pointed: color-mix(in srgb, var(--admin-tint) 75%, transparent);
+
+    border-top: 1px solid var(--mantine-color-default-border);
+    border-start-start-radius: var(--mantine-radius-default);
+    border-start-end-radius: var(--mantine-radius-default);
+}
+
+.item[data-block-end] > .block {
+    --row-radius: 0 0 5px 5px;
+
+    border-bottom: 1px solid var(--mantine-color-default-border);
+    border-end-start-radius: var(--mantine-radius-default);
+    border-end-end-radius: var(--mantine-radius-default);
+}
+
+.item[data-block-start][data-block-end] > .block {
+    --row-radius: 5px;
+}
+
+.item[data-faded] {
+    opacity: 0.45;
+}
+
+.firstChild,
+.topLevel {
+    position: absolute;
+    right: 8px;
+    z-index: 1;
+    padding-inline: 8px;
+    border-radius: var(--mantine-radius-default);
+    background-color: var(--mantine-primary-color-filled);
+    color: var(--admin-on-accent);
+    font-size: var(--mantine-font-size-xs);
+    pointer-events: none;
+}
+
+.firstChild {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.topLevel[data-edge='top'] {
+    top: 0;
+    transform: translateY(-50%);
+}
+
+.topLevel[data-edge='bottom'] {
+    bottom: 0;
+    transform: translateY(50%);
+}
+
+.dragPreview {
+    max-width: 280px;
+    overflow: hidden;
+    padding: 6px 12px;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--mantine-radius-default);
+    background-color: var(--admin-panel);
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px;
+    color: var(--mantine-color-dimmed);
+}
+
+@media (pointer: coarse) {
+    .page {
+        height: 60px;
+    }
+
+    .pageRow {
+        height: 52px;
+    }
+}

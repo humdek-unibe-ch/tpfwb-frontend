@@ -18,7 +18,6 @@ import {
     resetPageDraftVersionsForTests,
 } from '../../utils/page-draft-version.utils';
 import {
-    isStaleConflictHeld,
     resetPageEditConflictsForTests,
     subscribePageEditConflict,
     type TPageEditConflict,
@@ -205,13 +204,10 @@ describe('409 stale_page_version (C8, P6-A2)', () => {
 
         expect(conflicts).toEqual([{ kind: 'stale', pageId: 12, currentVersion: 6 }]);
         expect(getPageDraftVersion(12)).toBe(6);
-        expect(isStaleConflictHeld(12)).toBe(true);
-        expect(isStaleConflictHeld(13)).toBe(false);
 
         // The person saves their values again on top: the version is now the current one.
         await call('put', '/admin/pages/12', adapter, {});
         expect(sent.map((request) => request.version)).toEqual(['3', '6']);
-        expect(isStaleConflictHeld(12)).toBe(false);
     });
 });
 
@@ -233,7 +229,6 @@ describe('409 page_locked (C9, P6-A6)', () => {
         await expect(call('post', '/admin/pages/12/publish', adapter, {})).rejects.toBeInstanceOf(AxiosError);
 
         expect(conflicts).toEqual([{ kind: 'locked', pageId: 12, status }]);
-        expect(isStaleConflictHeld(12)).toBe(false);
     });
 
     it('stays silent for other 409 answers', async () => {

@@ -27,6 +27,7 @@ import { expect, pageShots, SHOT_SIZES, shotName, test, type IPageShots, type TS
 import { adminCreds, isAdminConfigured } from '../utils/targets';
 import fs from 'node:fs';
 import path from 'node:path';
+import { addSection as visitorAddSection, editIn as visitorEditIn, fillBothLanguages as visitorFillBoth, openSection as visitorOpenSection, pageAddress } from '../utils/pageEditor';
 
 const SHIPPED_ENGLISH_ONLY = 'web.form_list.add';
 const LONG_TEXT = 'mail.confirm.body';
@@ -339,17 +340,8 @@ const VISITOR_STATUS_INPUT = 'qa-texts-status';
 const VISITOR_TITLE = `qa-e2e-texts-${VISITOR_SUFFIX}`;
 const ENGLISH_VISITOR = ['Search the site', 'No results', 'Content language', 'Add entry', 'Export CSV', 'Nothing changed.', 'Updated by', 'Created by', 'via form', 'Felds', 'entries, ', 'Logout', 'Profile'] as const;
 
-async function visitorEditIn(page: Page, language: 'Deutsch' | 'English'): Promise<void> {
-    await page.getByRole('button', { name: new RegExp(`^Edit ${language}`) }).first().click();
-}
-
 function visitorTextEntry(page: Page, name: string): Locator {
     return page.getByTestId(`text-entry-${name}`);
-}
-
-async function visitorOpenSection(page: Page, name: string): Promise<void> {
-    await page.getByRole('link', { name: new RegExp(`${name} `) }).first().click();
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
 }
 
 async function visitorExpandTree(page: Page): Promise<void> {
@@ -371,34 +363,6 @@ async function visitorSaveSection(page: Page): Promise<void> {
     await waitUntilSettled(page);
 }
 
-async function visitorAddSection(page: Page, style: string, name: string, parent: string | null): Promise<void> {
-    if (parent === null) {
-        await page.getByRole('button', { name: 'Add Section' }).first().click();
-    } else {
-        await page.getByRole('link', { name: new RegExp(`${parent} `) }).first().click();
-        await expect(page.getByRole('heading', { level: 3, name: parent })).toBeVisible();
-        const addNear = page.getByRole('button', { name: `Add a section near ${parent}` });
-        await addNear.hover();
-        await addNear.click();
-        await page.getByRole('menuitem', { name: 'Add child' }).click();
-    }
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('textbox', { name: 'Search styles' }).fill(style);
-    await dialog.getByText(style, { exact: true }).first().click();
-    await dialog.getByRole('textbox', { name: 'Section Name (Optional)' }).fill(name);
-    await dialog.getByRole('button', { name: 'Add Section' }).click();
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 20_000 });
-}
-
-async function visitorFillBoth(page: Page, label: string, text: string): Promise<void> {
-    const box = page.getByRole('textbox', { name: label, exact: true });
-    const container = box.locator('xpath=ancestor::*[.//button[contains(@aria-label,"English")]][1]');
-    await container.getByRole('button', { name: /Deutsch/ }).click();
-    await box.fill(text);
-    await container.getByRole('button', { name: /English/ }).click();
-    await box.fill(text);
-}
-
 async function visitorCreatePage(page: Page): Promise<number> {
     await page.goto('/admin/pages');
     await page.getByRole('button', { name: /create page/i }).first().click();
@@ -417,7 +381,7 @@ async function visitorCreatePage(page: Page): Promise<number> {
     expect(response.status(), 'create the page').toBe(201);
     const id = ((await response.json()) as { data?: { id?: number } }).data?.id;
     expect(id, 'the new page has an id').toEqual(expect.any(Number));
-    await page.waitForURL(`**/admin/pages/${VISITOR_KEYWORD}`);
+    await page.waitForURL(pageAddress(VISITOR_KEYWORD));
     return id as number;
 }
 

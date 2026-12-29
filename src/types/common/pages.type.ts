@@ -170,6 +170,8 @@ export interface IPageFieldsData {
     routes: IPageRouteItem[];
     /** Per caller. */
     rights: IPageRights;
+    /** The live groups whose members see the page, by name; with `openAccess` everybody does. */
+    seen_by: { id: number; name: string }[];
 }
 
 export interface IPageFieldsResponse {

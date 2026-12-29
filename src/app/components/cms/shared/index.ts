@@ -18,5 +18,4 @@ export {
     type IProcessedFormData,
     type IFieldFormHandlerProps
 } from './field-form-handler/FieldFormHandler';
-export { CollapsibleSection } from './collapsible-section/CollapsibleSection';
 export * from './field-components'; 

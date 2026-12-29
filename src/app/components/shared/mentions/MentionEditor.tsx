@@ -23,6 +23,7 @@ import { PreserveSpaces } from './PreserveSpacesExtension';
 import { EmailStyleExtension, EMAIL_STYLE_PRESETS } from './EmailStyleExtension';
 import styles from './MentionEditor.module.css';
 import { useFieldLabel } from '../common/field-label-context';
+import { useIsReadOnly } from '../common/read-only-context';
 
 interface IMentionEditorProps {
     value: string;
@@ -67,7 +68,7 @@ export function MentionEditor({
     value,
     onChange,
     placeholder = 'Start typing...',
-    disabled = false,
+    disabled: isDisabled = false,
     label,
     description,
     required = false,
@@ -82,8 +83,8 @@ export function MentionEditor({
     onKeyDown,
     enableRichTextShortcuts = false,
 }: IMentionEditorProps) {
-    const isUpdatingRef = React.useRef(false);
-
+    const isReadOnly = useIsReadOnly();
+    const disabled = isDisabled || isReadOnly;
     // Convert the `data_variables` token=>label map into picker items: the id is
     // the stable token that gets inserted as `{{token}}`, the label is the human
     // display text the admin sees and searches (issue #56).
@@ -230,8 +231,6 @@ export function MentionEditor({
         // (issue #56 v2); the value-sync effect keeps it in step afterwards.
         content: tokensToMentionHtml(value, dataVariables),
         onUpdate: ({ editor }) => {
-            if (isUpdatingRef.current) return;
-
             if (singleLineMode && !enableRichTextShortcuts) {
                 // In single line mode without rich text shortcuts, extract plain text with mentions
                 const text = editor.getText();
@@ -247,6 +246,11 @@ export function MentionEditor({
         immediatelyRender: false,
         autofocus: autoFocus,
     });
+
+    // Tiptap reads `editable` only once; the right to edit comes later (the edit lock) and can go again (a take-over).
+    React.useEffect(() => {
+        if (editor && !editor.isDestroyed) editor.setEditable(!disabled, false);
+    }, [editor, disabled]);
 
     // Tracks the variable map last used to hydrate, so we can detect the
     // empty -> loaded transition (the section map is fetched async). Initialised
@@ -270,6 +274,7 @@ export function MentionEditor({
         // `tokensToMentionHtml`, so once the editor already holds this value the
         // serialized form equals it and we skip setContent — no caret jump, no
         // re-hydrate loop (issue #56 v2).
+        // `emitUpdate: false`: only what a person types reaches `onChange`, and nothing typed at this moment is lost.
         const serialized = (singleLineMode && !enableRichTextShortcuts)
             ? editor.getText()
             : sanitizeForDatabase(editor.getHTML());
@@ -282,25 +287,17 @@ export function MentionEditor({
             // editor — re-hydrate it into chips. Never do this while the admin is
             // typing, so the caret is never yanked (issue #56 v2 first-paint fix).
             if (varsChanged && !editor.isFocused) {
-                isUpdatingRef.current = true;
-                editor.commands.setContent(tokensToMentionHtml(value, dataVariables));
-                setTimeout(() => {
-                    isUpdatingRef.current = false;
-                }, 0);
+                editor.commands.setContent(tokensToMentionHtml(value, dataVariables), { emitUpdate: false });
             }
             return;
         }
-        isUpdatingRef.current = true;
-        editor.commands.setContent(tokensToMentionHtml(value, dataVariables));
-        setTimeout(() => {
-            isUpdatingRef.current = false;
-        }, 0);
+        editor.commands.setContent(tokensToMentionHtml(value, dataVariables), { emitUpdate: false });
     }, [editor, value, dataVariables, singleLineMode, enableRichTextShortcuts]);
 
     return (
         <Input.Wrapper label={label} description={description} required={required} error={error}>
             <RichTextEditor editor={editor}>
-                {!singleLineMode && showToolbar && (
+                {!singleLineMode && showToolbar && !disabled && (
                     <RichTextEditor.Toolbar>
                         <RichTextEditor.ControlsGroup>
                             <RichTextEditor.Bold />

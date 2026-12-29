@@ -4,26 +4,16 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import {
-    Box,
-    Stack,
-} from '@mantine/core';
+import { Box, Stack, Text } from '@mantine/core';
 import { OPTION_STYLE_CONFIGS, type TOptionStyleName } from '@tpfwb/shared';
 
-import { CollapsibleSection } from '../../shared/collapsible-section/CollapsibleSection';
+import { SettingsGroup } from '../page-editor/SettingsGroup';
 import { ReadOnlyFieldset, usePageEditRights } from '../page-rights/PageRightsContext';
-import {
-    InspectorFieldSearch,
-    useInspectorFieldFilter,
-    matchesFieldQuery,
-    countMatchingFields,
-    type ISearchableField,
-} from '../../shared/inspector-search';
+import { matchesFieldQuery, countMatchingFields, type ISearchableField } from '../../shared/inspector-search';
 import { FieldLabelWithTooltip } from '../../ui/field-label-with-tooltip/FieldLabelWithTooltip';
 import { INSPECTOR_TYPES } from '../../../../../store/inspectorStore';
 import {
     SectionContentField,
-    SectionLanguageSwitch,
     SectionLoopTableEditor,
     SectionOptionCatalogEditor,
 } from './section-field-connectors';
@@ -33,11 +23,12 @@ import {
     SectionWebProperties,
     SectionMobileProperties,
     CrossPlatformFieldWarning,
+    SectionInformation,
 } from './section-field-groups';
 import { classifySectionField, isPlatformCardVisible, isSectionSetting } from './section-field-classify';
 import { isListFieldShown, orderDataViewFields } from './list-field-visibility';
 import { getStylePlatformByName } from '../../../../../utils/style-platform.utils';
-import { type ISectionField } from '../../../../../types/responses/admin/admin.types';
+import type { ISectionDataTableInfo, ISectionDetails, ISectionField } from '../../../../../types/responses/admin/admin.types';
 import { extractFieldHelpExample } from '../../../../../utils/field-help.utils';
 import type { GlobalFieldType } from '../../shared';
 import { useSectionFormStore } from '../../../../store/sectionFormStore';
@@ -50,23 +41,28 @@ interface ILanguage {
 }
 
 interface ISectionFieldPanelsProps {
-    sectionId: number | null;
-    /** All fields for the section as returned by the API. */
+    section: ISectionDetails;
+    /** The data table of a form section. */
+    dataTable?: ISectionDataTableInfo;
     fields: ISectionField[];
-    /** Style name — drives the platform-aware Web / Mobile card visibility. */
-    styleName?: string;
-
-    languagesData: ILanguage[];
+    /** What is typed in "Search fields"; empty = all fields. */
+    query: string;
+    /** The editing language: one language switch drives every text input of the section. */
+    language: ILanguage;
+    languages: ILanguage[];
     /** The language visitors fall back to when the editing language has no text. */
     defaultLanguage: ILanguage | null;
-    /** The editing language (its id as text): one language switch drives every text input of the section. */
-    activeLanguageTab: string;
-    onLanguageTabChange: (value: string) => void;
     dataVariables: Record<string, string>;
-    hasMultipleLanguages: boolean;
     /** Server field → message from a refused list save (shown next to that field). */
     fieldErrors?: Record<string, string>;
 }
+
+const INFORMATION_META: ISearchableField = {
+    id: 'information',
+    label: 'Section name',
+    name: 'ID',
+    keywords: ['Information', 'Style', 'Can have children', 'Data table', 'Platform'],
+};
 
 function sectionFieldToSearchable(field: ISectionField): ISearchableField {
     return {
@@ -100,30 +96,28 @@ const GLOBAL_FIELD_META: Record<'css' | 'css_mobile' | 'debug' | 'track_clicks',
     },
 };
 
+/** The fields of a section in groups that fold; while one searches only what fits is shown. */
 export function SectionFieldPanels({
-    sectionId,
+    section,
+    dataTable,
     fields,
-    styleName,
-    languagesData,
+    query,
+    language,
+    languages,
     defaultLanguage,
-    activeLanguageTab,
-    onLanguageTabChange,
     dataVariables,
-    hasMultipleLanguages,
     fieldErrors,
 }: ISectionFieldPanelsProps) {
-    const activeLanguage = languagesData.find((language) => String(language.id) === activeLanguageTab)
-        ?? languagesData[0]
-        ?? null;
+    const sectionId = section.id;
+    const styleName = section.style.name;
+    const isSearching = query.trim() !== '';
     // condition and data_config are now edited inline, not in the inspector.
     type TInspectorGlobalField = keyof typeof GLOBAL_FIELD_META;
     const globalFieldTypes: TInspectorGlobalField[] = ['css', 'css_mobile', 'debug', 'track_clicks'];
-    const fieldFilter = useInspectorFieldFilter({ resetKey: sectionId });
-    const query = fieldFilter.query;
 
-    const stylePlatform = getStylePlatformByName(styleName ?? '');
+    const stylePlatform = getStylePlatformByName(styleName);
 
-    const optionStyleConfig = styleName && styleName in OPTION_STYLE_CONFIGS
+    const optionStyleConfig = styleName in OPTION_STYLE_CONFIGS
         ? OPTION_STYLE_CONFIGS[styleName as TOptionStyleName]
         : null;
     const hasOptionEditorFields = optionStyleConfig !== null
@@ -159,6 +153,10 @@ export function SectionFieldPanels({
         }
         : null;
 
+    const loopSearchable: ISearchableField | null = loopFieldMeta
+        ? { ...sectionFieldToSearchable(loopFieldMeta), keywords: ['Items'] }
+        : null;
+
     const viewMode = String(useSectionFormStore((state) => state.properties.view_mode ?? 'list'));
     const allowExportRaw = useSectionFormStore((state) => state.properties.allow_export);
     const allowExport = allowExportRaw === true
@@ -178,6 +176,8 @@ export function SectionFieldPanels({
         ...panelFields.map(sectionFieldToSearchable),
         ...globalFieldTypes.map((type) => GLOBAL_FIELD_META[type]),
         ...(optionSearchable ? [optionSearchable] : []),
+        ...(loopSearchable ? [loopSearchable] : []),
+        INFORMATION_META,
     ];
 
     const matchCount = countMatchingFields(searchableCatalog, query);
@@ -209,43 +209,25 @@ export function SectionFieldPanels({
     const showOptionEditor = Boolean(
         optionSearchable && matchesFieldQuery(optionSearchable, query),
     );
-    const searchForceExpand = fieldFilter.isActive;
+    const group = { inspectorType: INSPECTOR_TYPES.SECTION, isSearching };
 
     // Without the update right on the page every field is shown read-only.
     const readOnly = !usePageEditRights().canUpdate;
 
+    if (isSearching && matchCount === 0) return <Text size="sm" c="dimmed" m="md" role="status">No field found</Text>;
+
     return (
-        <Stack gap="md">
-            <InspectorFieldSearch
-                query={fieldFilter.query}
-                onQueryChange={fieldFilter.setQuery}
-                onClear={fieldFilter.clear}
-                onInputKeyDown={fieldFilter.handleInputKeyDown}
-                inputRef={fieldFilter.inputRef}
-                matchCount={matchCount}
-                totalCount={searchableCatalog.length}
-            />
-
+        <>
             {/* Cross-platform validation: warn on drifted off-platform values. */}
-            <CrossPlatformFieldWarning fields={fields} stylePlatform={stylePlatform} />
+            {!isSearching && <CrossPlatformFieldWarning fields={fields} stylePlatform={stylePlatform} />}
 
-            {/* The one language switch: it drives every text input of the section */}
-            {hasMultipleLanguages && activeLanguage && (contentFields.length > 0 || showOptionEditor || hasLoopEditor) ? (
-                <SectionLanguageSwitch
-                    languages={languagesData}
-                    activeLanguageId={String(activeLanguage.id)}
-                    onActiveLanguageChange={onLanguageTabChange}
-                />
-            ) : null}
-
-            {hasLoopEditor && activeLanguage ? (
-                <CollapsibleSection
+            {loopSearchable && matchesFieldQuery(loopSearchable, query) ? (
+                <SettingsGroup
+                    {...group}
+                    name="loop-items"
                     title="Items"
-                    inspectorType={INSPECTOR_TYPES.SECTION}
-                    sectionName="loop-items"
-                    defaultExpanded={true}
-                    forceExpanded={searchForceExpand}
-                    headerAction={(
+                    isOpenAtFirst
+                    action={(
                         <FieldLabelWithTooltip
                             label="Items"
                             helpTitle="Items"
@@ -257,23 +239,22 @@ export function SectionFieldPanels({
                 >
                     <ReadOnlyFieldset readOnly={readOnly}>
                         <SectionLoopTableEditor
-                            key={`${sectionId ?? 'new'}-loop`}
+                            key={`${sectionId}-loop`}
                             savedCatalog={loopFieldMeta?.value}
-                            language={activeLanguage}
+                            language={language}
                             defaultLanguage={defaultLanguage}
                         />
                     </ReadOnlyFieldset>
-                </CollapsibleSection>
+                </SettingsGroup>
             ) : null}
 
             {showOptionEditor && optionStyleConfig ? (
-                <CollapsibleSection
+                <SettingsGroup
+                    {...group}
+                    name="options"
                     title="Options"
-                    inspectorType={INSPECTOR_TYPES.SECTION}
-                    sectionName="options"
-                    defaultExpanded={true}
-                    forceExpanded={searchForceExpand}
-                    headerAction={optionHelpTooltip ? (
+                    isOpenAtFirst
+                    action={optionHelpTooltip ? (
                         <FieldLabelWithTooltip
                             label="Options"
                             helpTitle="Options"
@@ -285,29 +266,26 @@ export function SectionFieldPanels({
                     ) : null}
                 >
                     <ReadOnlyFieldset readOnly={readOnly}>
-                    {activeLanguage ? (
                         <SectionOptionCatalogEditor
-                            key={`${sectionId ?? 'new'}-${optionStyleConfig.catalogField}`}
+                            key={`${sectionId}-${optionStyleConfig.catalogField}`}
                             catalogField={optionStyleConfig.catalogField}
                             savedCatalog={catalogFieldMeta?.value}
-                            language={activeLanguage}
+                            language={language}
                             defaultLanguage={defaultLanguage}
-                            languages={languagesData}
+                            languages={languages}
                             dataVariables={dataVariables}
                         />
-                    ) : null}
                     </ReadOnlyFieldset>
-                </CollapsibleSection>
+                </SettingsGroup>
             ) : null}
 
             {/* Content fields: translatable, one text per language */}
             {contentFields.length > 0 && (
-                <CollapsibleSection
+                <SettingsGroup
+                    {...group}
+                    name="content"
                     title="Content"
-                    inspectorType={INSPECTOR_TYPES.SECTION}
-                    sectionName="content"
-                    defaultExpanded={true}
-                    forceExpanded={searchForceExpand}
+                    isOpenAtFirst
                 >
                     <ReadOnlyFieldset readOnly={readOnly}>
                     <Stack gap="md">
@@ -321,49 +299,28 @@ export function SectionFieldPanels({
                                         style={visible ? undefined : { display: 'none' }}
                                         aria-hidden={!visible}
                                     >
-                                        {activeLanguage ? (
-                                            <SectionContentField
-                                                field={field}
-                                                language={activeLanguage}
-                                                defaultLanguage={defaultLanguage}
-                                                className={styles.fullWidthLabel}
-                                                dataVariables={dataVariables}
-                                            />
-                                        ) : null}
+                                        <SectionContentField
+                                            field={field}
+                                            language={language}
+                                            defaultLanguage={defaultLanguage}
+                                            className={styles.fullWidthLabel}
+                                            dataVariables={dataVariables}
+                                        />
                                     </Box>
                                 );
                             })}
                     </Stack>
                     </ReadOnlyFieldset>
-                </CollapsibleSection>
-            )}
-
-            {/* Global fields: shared across all sections — css, css_mobile, debug */}
-            {filteredGlobalFieldTypes.length > 0 && (
-                <CollapsibleSection
-                    title="Global Fields"
-                    inspectorType={INSPECTOR_TYPES.SECTION}
-                    sectionName="global-fields"
-                    defaultExpanded={false}
-                    forceExpanded={searchForceExpand}
-                >
-                    <ReadOnlyFieldset readOnly={readOnly}>
-                    <SectionGlobalFields
-                        globalFieldTypes={filteredGlobalFieldTypes as GlobalFieldType[]}
-                        dataVariables={dataVariables}
-                    />
-                    </ReadOnlyFieldset>
-                </CollapsibleSection>
+                </SettingsGroup>
             )}
 
             {/* Properties: not translatable, unprefixed config + portable semantic fields */}
             {propertyFields.length > 0 && (
-                <CollapsibleSection
+                <SettingsGroup
+                    {...group}
+                    name="properties"
                     title="Properties"
-                    inspectorType={INSPECTOR_TYPES.SECTION}
-                    sectionName="properties"
-                    defaultExpanded={true}
-                    forceExpanded={searchForceExpand}
+                    isOpenAtFirst
                 >
                     <ReadOnlyFieldset readOnly={readOnly}>
                     <SectionProperties
@@ -374,17 +331,31 @@ export function SectionFieldPanels({
                         fieldErrors={fieldErrors}
                     />
                     </ReadOnlyFieldset>
-                </CollapsibleSection>
+                </SettingsGroup>
+            )}
+
+            {/* Global fields: shared across all sections — css, css_mobile, debug */}
+            {filteredGlobalFieldTypes.length > 0 && (
+                <SettingsGroup
+                    {...group}
+                    name="global-fields"
+                    title="Global fields"
+                >
+                    <ReadOnlyFieldset readOnly={readOnly}>
+                    <SectionGlobalFields
+                        globalFieldTypes={filteredGlobalFieldTypes as GlobalFieldType[]}
+                        dataVariables={dataVariables}
+                    />
+                    </ReadOnlyFieldset>
+                </SettingsGroup>
             )}
 
             {/* Web Properties: web_* fields — only on web / both styles */}
             {showWebCard && (
-                <CollapsibleSection
-                    title="Web Properties"
-                    inspectorType={INSPECTOR_TYPES.SECTION}
-                    sectionName="web-properties"
-                    defaultExpanded={false}
-                    forceExpanded={searchForceExpand}
+                <SettingsGroup
+                    {...group}
+                    name="web-properties"
+                    title="Web properties"
                 >
                     <ReadOnlyFieldset readOnly={readOnly}>
                     <SectionWebProperties
@@ -392,17 +363,15 @@ export function SectionFieldPanels({
                         dataVariables={dataVariables}
                     />
                     </ReadOnlyFieldset>
-                </CollapsibleSection>
+                </SettingsGroup>
             )}
 
             {/* Mobile Properties: mobile_* fields — only on mobile / both styles */}
             {showMobileCard && (
-                <CollapsibleSection
-                    title="Mobile Properties"
-                    inspectorType={INSPECTOR_TYPES.SECTION}
-                    sectionName="mobile-properties"
-                    defaultExpanded={false}
-                    forceExpanded={searchForceExpand}
+                <SettingsGroup
+                    {...group}
+                    name="mobile-properties"
+                    title="Mobile properties"
                 >
                     <ReadOnlyFieldset readOnly={readOnly}>
                     <SectionMobileProperties
@@ -410,8 +379,14 @@ export function SectionFieldPanels({
                         dataVariables={dataVariables}
                     />
                     </ReadOnlyFieldset>
-                </CollapsibleSection>
+                </SettingsGroup>
             )}
-        </Stack>
+
+            {matchesFieldQuery(INFORMATION_META, query) && (
+                <SettingsGroup {...group} name="information" title="Information">
+                    <SectionInformation section={section} dataTable={dataTable} readOnly={readOnly} />
+                </SettingsGroup>
+            )}
+        </>
     );
 }

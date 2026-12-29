@@ -4,811 +4,322 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import {
-    Paper,
-    Title,
-    Text,
-    Group,
-    Badge,
-    Stack,
-    Box,
-    Alert,
-    ScrollArea,
-    Button,
-    TextInput,
-    Tooltip,
-    Modal,
-    Tabs,
-} from '@mantine/core';
-import {
-    IconInfoCircle,
-    IconFile,
-    IconDeviceFloppy,
-    IconPlus,
-    IconTrash,
-    IconFileExport
-} from '@tabler/icons-react';
-import { useHotkeys } from '@mantine/hooks';
-import { useRouter } from 'next/navigation';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { type IAdminPage } from '../../../../../types/responses/admin/admin.types';
-import { usePageFields } from '../../../../../hooks/usePageDetails';
-import { REACT_QUERY_CONFIG } from '../../../../../config/react-query.config';
-import { useLookupsByType } from '../../../../../hooks/useLookups';
-import { useDeletePageMutation } from '../../../../../hooks/mutations/useDeletePageMutation';
-import { useUpdatePageMutation } from '../../../../../hooks/mutations/useUpdatePageMutation';
-import { usePublicLanguages } from '../../../../../hooks/useLanguages';
-import { type IUpdatePageRequest } from '../../../../../types/requests/admin/update-page.types';
-import { CollapsibleSection } from '../../shared/collapsible-section/CollapsibleSection';
-import {
-    InspectorFieldSearch,
-    useInspectorFieldFilter,
-    matchesFieldQuery,
-    countMatchingFields,
-} from '../../shared/inspector-search';
-import { PAGE_ACCESS_TYPES } from '../../../../../constants/lookups.constants';
-import { INSPECTOR_TYPES } from '../../../../../store/inspectorStore';
-import styles from './PageInspector.module.css';
-import { useAdminPages } from '../../../../../hooks/useAdminPages';
-import { CreatePageModal } from '../create-page/CreatePage';
-import { exportPageSections } from '../../../../../api/admin/section.api';
-import { downloadJsonFile, generateExportFilename } from '../../../../../utils/export-import.utils';
+import React, { useCallback, useEffect, useImperativeHandle, useMemo } from 'react';
+import { Alert, Box, Group, Stack, Text } from '@mantine/core';
+import { IconFileSettings } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { REACT_QUERY_CONFIG } from '../../../../../config/react-query.config';
+import { PAGE_ACCESS_TYPES } from '../../../../../constants/lookups.constants';
+import { useUpdatePageMutation } from '../../../../../hooks/mutations/useUpdatePageMutation';
 import {
-    processAllFields,
-    validateFieldProcessing,
-    initializeFieldFormValues
-} from '../../../../../utils/field-processing.utils';
-import { usePageVersions } from '../../../../../hooks/usePageVersions';
-import {
-    usePublishVersionMutation,
-    usePublishSpecificVersionMutation,
-    useUnpublishPageMutation,
     useDeleteVersionMutation,
-    useRestoreFromVersionMutation
+    useRestoreFromVersionMutation,
 } from '../../../../../hooks/mutations/usePageVersionMutations';
-import {
-    PublishingPanel,
-    VersionComparisonViewer
-} from '../../page-versions';
-import { usePageFormStore } from '../../../../store/pageFormStore';
+import { useAdminPages } from '../../../../../hooks/useAdminPages';
+import { useAuthUser } from '../../../../../hooks/useUserData';
 import { useInterpolationVariables } from '../../../../../hooks/useInterpolationVariables';
-import { PageContentField, PagePropertyField } from './page-field-connectors';
+import { useLookupsByType } from '../../../../../hooks/useLookups';
+import { usePageFields } from '../../../../../hooks/usePageDetails';
+import { usePageVersions } from '../../../../../hooks/usePageVersions';
+import { INSPECTOR_TYPES } from '../../../../../store/inspectorStore';
+import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
+import type { IUpdatePageRequest } from '../../../../../types/requests/admin/update-page.types';
+import type { IAdminPage } from '../../../../../types/responses/admin/admin.types';
+import { initializeFieldFormValues, processAllFields } from '../../../../../utils/field-processing.utils';
+import { isPageUnsaved, pageValues, usePageFormStore } from '../../../../store/pageFormStore';
+import { PublishingPanel } from '../../page-versions';
+import { countMatchingFields, matchesFieldQuery } from '../../shared/inspector-search';
+import { PageAccessHistoryButton } from '../page-access-history/PageAccessHistoryButton';
+import type { IPageFacts } from '../page-editor/editor.types';
+import { editorLanguages } from '../page-editor/editorLanguages';
+import { LanguageSwitch } from '../page-editor/LanguageSwitch';
+import { platformWords, seenByWords } from '../page-editor/PageFacts';
+import { SettingsFrame } from '../page-editor/SettingsFrame';
+import { SettingsGroup } from '../page-editor/SettingsGroup';
+import type { ISettingsProps } from '../page-editor/settings.types';
+import { ReadOnlyFieldset, lockPauseLabel, usePageEditRights } from '../page-rights/PageRightsContext';
+import { SettingsBars } from '../section-inspector/SectionInspector';
+import { PageContentField } from './page-field-connectors';
 import {
-    PageInfoPanel,
-    PageBasicInfoFields,
     PageAccessTypeGroup,
-    PageSettings,
     PageAdditionalProperties,
+    PageBasicInfoFields,
     PageNavigationHints,
     PageNavigationMembership,
+    PageSettings,
 } from './page-field-groups';
 import { PageRoutesPanel } from './PageRoutesPanel';
-import { ReadOnlyFieldset, lockPauseLabel, usePageEditRights } from '../page-rights/PageRightsContext';
-import { isStaleConflictHeld } from '../../../../../utils/page-edit-conflict.utils';
-import { useAuthUser } from '../../../../../hooks/useUserData';
-import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
+import styles from './PageInspector.module.css';
 import {
     collectPageSearchableFields,
     matchesPagePropertyGroup,
     pageFieldToSearchable,
+    PAGE_INFORMATION_META,
     PAGE_ROUTES_META,
+    PAGE_VERSIONS_META,
 } from './pageInspectorSearch';
-import { PAGE_CAN_BE_RESTORED_TEXT } from '../../shared/deleted-items';
-import { PageAccessHistoryButton } from '../page-access-history/PageAccessHistoryButton';
 
-interface PageInspectorProps {
-    page: IAdminPage | null;
-    isConfigurationPage?: boolean;
+interface IPageInspectorProps extends ISettingsProps {
+    page: IAdminPage;
+    facts: IPageFacts;
+    lastPublished: string | null;
+    sectionCount: number;
 }
 
-export const PageInspector = React.memo(function PageInspector({ page, isConfigurationPage = false }: PageInspectorProps) {
-    const router = useRouter();
-
-    const [deleteModalOpened, setDeleteModalOpened] = useState(false);
-    const [deleteConfirmText, setDeleteConfirmText] = useState('');
-    const [createChildModalOpened, setCreateChildModalOpened] = useState(false);
-    const [activeLanguageTab, setActiveLanguageTab] = useState<string>('');
-    const [comparisonModalOpened, setComparisonModalOpened] = useState(false);
-    const [selectedComparisonVersionId, setSelectedComparisonVersionId] = useState<number | null>(null);
-
-    const setFormValues = usePageFormStore((state) => state.setFormValues);
-    const resetStore = usePageFormStore((state) => state.reset);
-    const isStoreInitialized = usePageFormStore((state) => state.isInitialized);
-    const routes = usePageFormStore((state) => state.routes);
-    const setRoutes = usePageFormStore((state) => state.setRoutes);
+/** The settings of the page itself (approved with D437): its head, and its fields in groups. */
+export const PageInspector = React.memo(function PageInspector({
+    ref, page, facts, lastPublished, sectionCount, languages, language, onLanguage, onBack,
+}: IPageInspectorProps) {
+    const pageId = page.id_pages;
     const queryClient = useQueryClient();
+    const load = usePageFormStore((state) => state.load);
+    const isLoaded = usePageFormStore((state) => state.pageId === pageId);
+    const isUnsaved = usePageFormStore(isPageUnsaved);
+    const { canUpdate } = usePageEditRights();
 
-    const {
-        data: versionsData,
-        isLoading: versionsLoading,
-        error: versionsError
-    } = usePageVersions(page?.id_pages || null);
+    const { data: pageFieldsData, error: fieldsError } = usePageFields(pageId);
+    // While the next page is read the query still holds the last one.
+    const pageData = pageFieldsData?.page.id === pageId ? pageFieldsData : undefined;
+    // Only the mail configuration interpolates page fields; the server answers an empty catalogue for every other page.
+    const { data: dataVariables } = useInterpolationVariables('page', pageId);
 
-    const publishVersionMutation = usePublishVersionMutation();
-    const publishSpecificVersionMutation = usePublishSpecificVersionMutation();
-    const unpublishPageMutation = useUnpublishPageMutation();
-    const deleteVersionMutation = useDeleteVersionMutation();
-    const restoreVersionMutation = useRestoreFromVersionMutation();
-
-    const {
-        data: pageFieldsData,
-        isLoading: fieldsLoading,
-        error: fieldsError
-    } = usePageFields(page?.id_pages || null, !!page);
-
-    // Interpolation `{{ }}` picker for this page's CONTENT fields (issue #56 v2).
-    // Only the mail-config page actually interpolates page fields (its email
-    // templates are rendered by the mail subsystem) — it is detected server-side
-    // and returns the mail catalog (system.* + system.special.* links). Every
-    // other page returns an empty catalog because PageService renders page
-    // metadata verbatim, so the picker stays off those fields (honest-picker
-    // rule). Property fields never interpolate and therefore get no picker.
-    const { data: pageDataVariables } = useInterpolationVariables('page', page?.id_pages ?? null, !!page);
-
-    const pageAccessTypes = useLookupsByType(PAGE_ACCESS_TYPES);
-    const { languages: languagesData, isLoading: languagesLoading } = usePublicLanguages();
-    const { pages: adminPages } = useAdminPages();
-
+    // What the person typed and did not save stays, also when the draft is read again after a refused write (C8).
     useEffect(() => {
-        if (languagesData.length > 0 && !activeLanguageTab) {
-            setActiveLanguageTab(languagesData[0].id.toString());
-        }
-    }, [languagesData, activeLanguageTab]);
+        if (!pageData || languages.length === 0) return;
+        const details = pageData.page;
+        load(pageId, {
+            keyword: page.keyword,
+            url: details.url || '',
+            headless: details.headless || false,
+            openAccess: details.openAccess || false,
+            pageAccessType: details.pageAccessType?.lookupCode || '',
+            surface: details.surface === 'cms' ? 'cms' : 'public',
+            routes: pageData.routes ?? [],
+            fields: initializeFieldFormValues(pageData.fields, languages),
+        });
+    }, [page.keyword, pageId, pageData, languages, load]);
 
-    // What the caller may do with this page (server flags); the fields are read-only without update.
-    const { canUpdate, canDelete, canPublish, allowDelete, allowPublish, lock } = usePageEditRights();
-    const readOnly = !canUpdate;
-    const { permissionChecker } = useAuthUser();
-    const canCreatePages = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_CREATE) ?? false;
-    const canExportPages = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_EXPORT) ?? false;
-    // Show version-hide when the caller may update (server) and holds the route right; the lock
-    // only disables it (tooltip), so the control stays visible while someone else holds the lock.
-    const allowDeleteVersions =
-        pageFieldsData?.rights?.can_update === true &&
-        (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_VERSION_DELETE) ?? false);
-    const canDeleteVersions = allowDeleteVersions && canUpdate;
-    // Tooltip of the paused controls: who is editing, or that the caller's own session ended (null when nothing is paused).
-    const lockPausedLabel = lockPauseLabel(lock);
+    const fields = useMemo(() => pageData?.fields ?? [], [pageData?.fields]);
 
     const updatePageMutation = useUpdatePageMutation({
-        onSuccess: (_updatedPage, pageId) => {
-            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.ADMIN_PAGES });
-            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_FIELDS(pageId) });
-            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_SECTIONS(pageId) });
-            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_BY_KEYWORD_ALL });
-            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FRONTEND_PAGES_ALL });
+        onSuccess: (_updatedPage, savedId) => {
+            for (const queryKey of [
+                REACT_QUERY_CONFIG.QUERY_KEYS.ADMIN_PAGES,
+                REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_FIELDS(savedId),
+                REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_SECTIONS(savedId),
+                REACT_QUERY_CONFIG.QUERY_KEYS.UNPUBLISHED_CHANGES(savedId),
+                REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_BY_KEYWORD_ALL,
+                REACT_QUERY_CONFIG.QUERY_KEYS.FRONTEND_PAGES_ALL,
+            ]) void queryClient.invalidateQueries({ queryKey });
         },
-        onError: () => {}
     });
 
-    const deletePageMutation = useDeletePageMutation({
-        onSuccess: () => {
-            setDeleteModalOpened(false);
-            setDeleteConfirmText('');
-            router.push('/admin/pages');
-        },
-        onError: () => {}
-    });
-
-    // Reset store when page changes so fields don't render with stale data
-    useEffect(() => {
-        resetStore();
-    }, [page?.id_pages, resetStore]);
-
-    // Load page data into Zustand store
-    useEffect(() => {
-        // A write was refused as stale (C8): the draft was reloaded, but the person's unsaved values stay on screen.
-        if (page && isStaleConflictHeld(page.id_pages)) {
-            return;
-        }
-        if (page && pageFieldsData && languagesData.length > 0) {
-            const fieldsObject = initializeFieldFormValues(pageFieldsData.fields, languagesData);
-            const pageDetails = pageFieldsData.page;
-
-            setFormValues({
-                keyword: page.keyword,
-                url: pageDetails.url || '',
-                headless: pageDetails.headless || false,
-                openAccess: pageDetails.openAccess || false,
-                pageAccessType: pageDetails.pageAccessType?.lookupCode || '',
-                surface: pageDetails.surface === 'cms' ? 'cms' : 'public',
-                routes: pageFieldsData.routes ?? [],
-                fields: fieldsObject
-            });
-        } else if (!page) {
-            resetStore();
-        }
-    }, [page, pageFieldsData, languagesData, setFormValues, resetStore]);
-
-    const fields = useMemo(() => pageFieldsData?.fields || [], [pageFieldsData?.fields]);
-    const contentFields = useMemo(() => fields.filter(field => field.translatable), [fields]);
-    const propertyFields = useMemo(() => fields.filter(field => !field.translatable), [fields]);
-    const hasMultipleLanguages = useMemo(() => languagesData.length > 1, [languagesData.length]);
-    const defaultLanguageId = useMemo(() => languagesData[0]?.id || 1, [languagesData]);
-
-    const fieldFilter = useInspectorFieldFilter({ resetKey: page?.id_pages ?? null });
-    const searchQuery = fieldFilter.query;
-
-    const searchableCatalog = useMemo(
-        () =>
-            collectPageSearchableFields({
-                contentFields,
-                propertyFields,
-                includeProperties: !isConfigurationPage,
-                includeRoutes: !isConfigurationPage,
-                includeConfiguration: isConfigurationPage,
-            }),
-        [contentFields, propertyFields, isConfigurationPage],
-    );
-
-    const matchCount = useMemo(
-        () => countMatchingFields(searchableCatalog, searchQuery),
-        [searchableCatalog, searchQuery],
-    );
-
-    const filteredContentFields = useMemo(() => {
-        if (!searchQuery.trim()) {
-            return contentFields;
-        }
-        return contentFields.filter((field) =>
-            matchesFieldQuery(pageFieldToSearchable(field), searchQuery),
-        );
-    }, [contentFields, searchQuery]);
-
-    const filteredPropertyFields = useMemo(() => {
-        if (!searchQuery.trim()) {
-            return propertyFields;
-        }
-        return propertyFields.filter((field) =>
-            matchesFieldQuery(pageFieldToSearchable(field), searchQuery),
-        );
-    }, [propertyFields, searchQuery]);
-
-    const showBasic = matchesPagePropertyGroup('basic', searchQuery);
-    const showAccess = matchesPagePropertyGroup('access', searchQuery);
-    const showNavigation = matchesPagePropertyGroup('navigation', searchQuery);
-    const showSettings = matchesPagePropertyGroup('settings', searchQuery);
-    const showAdditional = matchesPagePropertyGroup(
-        'additional',
-        searchQuery,
-        propertyFields,
-    );
-    const showHints = matchesPagePropertyGroup('hints', searchQuery);
-    const showRoutes = matchesFieldQuery(PAGE_ROUTES_META, searchQuery);
-    const showContentSection =
-        !searchQuery.trim() || filteredContentFields.length > 0;
-    const showPropertiesSection =
-        !isConfigurationPage &&
-        (!searchQuery.trim() ||
-            showBasic ||
-            showAccess ||
-            showNavigation ||
-            showSettings ||
-            showAdditional ||
-            showHints);
-    const showRoutesSection = !isConfigurationPage && showRoutes;
-    const showConfigSection =
-        isConfigurationPage &&
-        propertyFields.length > 0 &&
-        (!searchQuery.trim() || filteredPropertyFields.length > 0);
-    const searchForceExpand = fieldFilter.isActive;
-
-    const handleSave = useCallback(() => {
-        const storeState = usePageFormStore.getState();
-
-        const validationWarnings: string[] = [];
-        fields.forEach(field => {
-            const validation = validateFieldProcessing(field);
-            validationWarnings.push(...validation.warnings);
-        });
-
-        const processedFields = processAllFields({
-            fields: fields,
-            formValues: storeState.fields || {},
-            languages: languagesData
-        });
-
+    const handleSave = useCallback(async (): Promise<boolean> => {
+        const form = usePageFormStore.getState();
+        if (form.pageId !== pageId) return false;
+        const values = pageValues(form);
         const updateData: IUpdatePageRequest = {
             pageData: {
-                url: storeState.url,
-                headless: storeState.headless,
-                openAccess: storeState.openAccess,
-                pageAccessTypeCode: storeState.pageAccessType,
-                surface: storeState.surface,
-                routes: storeState.routes,
+                url: values.url,
+                headless: values.headless,
+                openAccess: values.openAccess,
+                pageAccessTypeCode: values.pageAccessType,
+                surface: values.surface,
+                routes: values.routes,
             },
-            fields: processedFields.fieldEntries
+            fields: processAllFields({ fields, formValues: values.fields, languages }).fieldEntries,
         };
-
-        updatePageMutation.mutate({
-            pageId: page?.id_pages || 0,
-            updateData
-        });
-    }, [fields, languagesData, updatePageMutation, page?.id_pages]);
-
-    useHotkeys([
-        ['ctrl+S', (e) => {
-            e.preventDefault();
-            if (canUpdate) handleSave();
-        }]
-    ]);
-
-    const handleDeletePage = useCallback(() => {
-        if (deleteConfirmText === page?.keyword && page?.keyword) {
-            deletePageMutation.mutate(page.id_pages);
-        }
-    }, [deleteConfirmText, page?.keyword, page?.id_pages, deletePageMutation]);
-
-    const handleExportPageSections = useCallback(async () => {
-        if (!page) return;
         try {
-            const response = await exportPageSections(page.id_pages);
-            const filename = generateExportFilename(`page_${page.keyword}`);
-            downloadJsonFile(response.data.sectionsData, filename);
-        } catch (_error) {
-            // Error notification is handled by the download function
+            await updatePageMutation.mutateAsync({ pageId, updateData });
+            usePageFormStore.getState().markSaved(values);
+            return true;
+        } catch {
+            // The mutation says why.
+            return false;
         }
-    }, [page]);
+    }, [fields, languages, pageId, updatePageMutation]);
 
-    if (!page) {
-        return (
-            <Paper p="xl" withBorder>
-                <Stack align="center" gap="md">
-                    <IconFile size="3rem" color="var(--mantine-color-gray-5)" />
-                    <Title order={3} c="dimmed">No Page Selected</Title>
-                    <Text c="dimmed" ta="center">
-                        Select a page from the navigation to view and edit its content.
-                    </Text>
-                </Stack>
-            </Paper>
-        );
-    }
-
-    if (fieldsLoading || languagesLoading || !isStoreInitialized) {
-        return (
-            <Paper p="xl">
-                <Stack align="center" gap="md">
-                    <Text>Loading page details...</Text>
-                </Stack>
-            </Paper>
-        );
-    }
+    useImperativeHandle(ref, () => ({ save: handleSave }), [handleSave]);
 
     if (fieldsError) {
-        return (
-            <Paper p="xl" withBorder>
-                <Alert color="red" title="Error loading page details">
-                    {fieldsError.message}
-                </Alert>
-            </Paper>
-        );
+        return <Alert color="red" m="md" title="The settings of this page could not be loaded">{fieldsError.message}</Alert>;
     }
-
-    const pageDetails = pageFieldsData?.page;
+    if (!pageData || !isLoaded) return <SettingsBars />;
 
     return (
-      <Stack gap={0} h="100%">
-        {/* Fixed Save Button */}
-        <Box
-          p="md"
+        <SettingsFrame
+            icon={<IconFileSettings size={16} />}
+            name="Page settings"
+            isUnsaved={isUnsaved}
+            isSaving={updatePageMutation.isPending}
+            canEdit={canUpdate}
+            onSave={() => void handleSave()}
+            onBack={onBack}
+            menu={[]}
+            language={languages.length > 1 && fields.some((field) => field.translatable) && (
+                <LanguageSwitch languages={editorLanguages(languages)} value={language.id} onChange={onLanguage} />
+            )}
         >
-          <Group justify="space-between" align="center">
-            <Group gap="xs">
-              <Title order={2}>{page.keyword}</Title>
-              <Badge variant="light">
-                ID: {pageDetails?.id}
-              </Badge>
-            </Group>
-            <Group gap="xs">
-              {/* "Live preview" + "Open web page" now live in the page sections
-                  toolbar; the inspector header keeps only Save. */}
-              {canUpdate && (
-                <Button
-                  leftSection={<IconDeviceFloppy size="1rem" />}
-                  onClick={handleSave}
-                  variant="filled"
-                  loading={updatePageMutation.isPending}
-                  disabled={!page?.keyword}
-                >
-                  Save
-                </Button>
-              )}
-            </Group>
-          </Group>
-        </Box>
-
-        {/* Scrollable Content */}
-        <ScrollArea flex={1}>
-          <Stack gap="lg" p="md">
-            <InspectorFieldSearch
-              query={fieldFilter.query}
-              onQueryChange={fieldFilter.setQuery}
-              onClear={fieldFilter.clear}
-              onInputKeyDown={fieldFilter.handleInputKeyDown}
-              inputRef={fieldFilter.inputRef}
-              matchCount={matchCount}
-              totalCount={searchableCatalog.length}
-            />
-
-            {/* Page Information Section — always visible (identity, not a field). */}
-            <PageInfoPanel
-              page={page}
-              pageId={pageDetails?.id}
-              isConfigurationPage={isConfigurationPage}
-            />
-
-            {/* Content Section */}
-            {showContentSection ? (
-              <CollapsibleSection
-                title="Content"
-                inspectorType={INSPECTOR_TYPES.PAGE}
-                sectionName="content"
-                defaultExpanded={true}
-                forceExpanded={searchForceExpand}
-              >
-                {filteredContentFields.length > 0 ? (
-                  hasMultipleLanguages ? (
-                    <Tabs
-                      value={activeLanguageTab}
-                      onChange={(value) =>
-                        setActiveLanguageTab(
-                          value || languagesData[0]?.id.toString() || "",
-                        )
-                      }
-                    >
-                      <Tabs.List>
-                        {languagesData.map((lang) => (
-                          <Tabs.Tab key={lang.id} value={lang.id.toString()}>
-                            {lang.language}
-                          </Tabs.Tab>
-                        ))}
-                      </Tabs.List>
-
-                      {languagesData.map((lang) => (
-                        <Tabs.Panel
-                          key={lang.id}
-                          value={lang.id.toString()}
-                          pt="md"
-                        >
-                          <ReadOnlyFieldset readOnly={readOnly}>
-                          <Stack gap="md">
-                            {contentFields.map((field) => {
-                              const visible = matchesFieldQuery(
-                                pageFieldToSearchable(field),
-                                searchQuery,
-                              );
-                              return (
-                                <Box
-                                  key={`${field.id}-${lang.id}`}
-                                  style={visible ? undefined : { display: 'none' }}
-                                  aria-hidden={!visible}
-                                >
-                                  <PageContentField
-                                    field={field}
-                                    languageId={lang.id}
-                                    locale={lang.locale}
-                                    className={styles.fullWidthLabel}
-                                    dataVariables={pageDataVariables}
-                                    disabled={
-                                      isConfigurationPage &&
-                                      field.name.toLowerCase() === "title"
-                                    }
-                                  />
-                                </Box>
-                              );
-                            })}
-                          </Stack>
-                          </ReadOnlyFieldset>
-                        </Tabs.Panel>
-                      ))}
-                    </Tabs>
-                  ) : (
-                    <ReadOnlyFieldset readOnly={readOnly}>
-                    <Stack gap="md">
-                      {contentFields.map((field) => {
-                        const visible = matchesFieldQuery(
-                          pageFieldToSearchable(field),
-                          searchQuery,
-                        );
-                        return (
-                          <Box
-                            key={`${field.id}-${defaultLanguageId}`}
-                            style={visible ? undefined : { display: 'none' }}
-                            aria-hidden={!visible}
-                          >
-                            <PageContentField
-                              field={field}
-                              languageId={defaultLanguageId}
-                              locale={languagesData[0]?.locale}
-                              className={styles.fullWidthLabel}
-                              dataVariables={pageDataVariables}
-                              disabled={
-                                isConfigurationPage &&
-                                field.name.toLowerCase() === "title"
-                              }
-                            />
-                          </Box>
-                        );
-                      })}
-                    </Stack>
-                    </ReadOnlyFieldset>
-                  )
-                ) : (
-                  <Alert icon={<IconInfoCircle size="1rem" />} color="blue">
-                    No content fields available for this page.
-                  </Alert>
-                )}
-              </CollapsibleSection>
-            ) : null}
-
-            {/* Properties Section */}
-            {showPropertiesSection ? (
-              <CollapsibleSection
-                title="Properties"
-                inspectorType={INSPECTOR_TYPES.PAGE}
-                sectionName="properties"
-                defaultExpanded={true}
-                forceExpanded={searchForceExpand}
-              >
-                <ReadOnlyFieldset readOnly={readOnly}>
-                {showBasic ? <PageBasicInfoFields /> : null}
-                {showAccess ? (
-                    <Stack gap="sm">
-                        <Group justify="flex-end">
-                            {page?.id_pages ? (
-                                <PageAccessHistoryButton pageId={page.id_pages} keyword={page.keyword} />
-                            ) : null}
-                        </Group>
-                        <PageAccessTypeGroup options={pageAccessTypes} />
-                    </Stack>
-                ) : null}
-                {showNavigation ? (
-                  <PageNavigationMembership pageId={page.id_pages} />
-                ) : null}
-                {showSettings ? <PageSettings /> : null}
-                {showAdditional ? (
-                  <PageAdditionalProperties fields={filteredPropertyFields} />
-                ) : null}
-                {showHints ? (
-                  <PageNavigationHints page={page} adminPages={adminPages} />
-                ) : null}
-                </ReadOnlyFieldset>
-              </CollapsibleSection>
-            ) : null}
-
-            {/* Public Routes Section (issue #30) — DB-driven, parameterized
-                public URLs for this page. Configuration pages have no public
-                URL, so the panel is hidden for them. */}
-            {showRoutesSection ? (
-              <CollapsibleSection
-                title="Routes"
-                inspectorType={INSPECTOR_TYPES.PAGE}
-                sectionName="routes"
-                defaultExpanded={false}
-                forceExpanded={searchForceExpand}
-              >
-                <ReadOnlyFieldset readOnly={readOnly}>
-                  <PageRoutesPanel routes={routes} onChange={setRoutes} />
-                </ReadOnlyFieldset>
-              </CollapsibleSection>
-            ) : null}
-
-            {/* Property Fields for Configuration Pages */}
-            {showConfigSection ? (
-              <CollapsibleSection
-                title="Configuration Properties"
-                inspectorType={INSPECTOR_TYPES.PAGE}
-                sectionName="configuration-properties"
-                defaultExpanded={true}
-                forceExpanded={searchForceExpand}
-              >
-                {propertyFields.map((field) => {
-                  const visible = matchesFieldQuery(
-                    pageFieldToSearchable(field),
-                    searchQuery,
-                  );
-                  return (
-                    <Box
-                      key={field.id}
-                      style={visible ? undefined : { display: 'none' }}
-                      aria-hidden={!visible}
-                    >
-                      <ReadOnlyFieldset readOnly={readOnly}>
-                        <PagePropertyField field={field} />
-                      </ReadOnlyFieldset>
-                    </Box>
-                  );
-                })}
-              </CollapsibleSection>
-            ) : null}
-
-            {/* Version Management Section */}
-            {page?.id_pages && (
-              <CollapsibleSection
-                title="Publishing"
-                inspectorType={INSPECTOR_TYPES.PAGE}
-                sectionName="version-management"
-                defaultExpanded={false}
-              >
-                <PublishingPanel
-                  pageId={page.id_pages}
-                  versions={versionsData?.versions || []}
-                  currentPublishedVersionId={
-                    versionsData?.current_published_version_id || null
-                  }
-                  isLoading={versionsLoading}
-                  error={versionsError as Error}
-                  onPublishNew={(data) => {
-                    publishVersionMutation.mutate({
-                      pageId: page.id_pages!,
-                      data,
-                    });
-                  }}
-                  onPublishSpecific={(versionId) => {
-                    publishSpecificVersionMutation.mutate({
-                      pageId: page.id_pages!,
-                      versionId,
-                    });
-                  }}
-                  onDelete={(versionId) => {
-                    deleteVersionMutation.mutate({
-                      pageId: page.id_pages!,
-                      versionId,
-                    });
-                  }}
-                  onRestore={canUpdate ? (versionId) => {
-                    if (page?.id_pages) {
-                      restoreVersionMutation.mutate({
-                        pageId: page.id_pages,
-                        versionId,
-                      });
-                    }
-                  } : undefined}
-                  canPublish={canPublish}
-                  allowPublish={allowPublish}
-                  canDeleteVersions={canDeleteVersions}
-                  allowDeleteVersions={allowDeleteVersions}
-                  lockPausedLabel={lockPausedLabel}
-                  isPublishing={publishVersionMutation.isPending}
-                  isDeleting={unpublishPageMutation.isPending}
-                  isRestoring={restoreVersionMutation.isPending}
+            {(query) => (
+                <PageFieldGroups
+                    page={page}
+                    facts={facts}
+                    lastPublished={lastPublished}
+                    sectionCount={sectionCount}
+                    fields={fields}
+                    language={language}
+                    dataVariables={dataVariables}
+                    query={query}
+                    readOnly={!canUpdate}
                 />
-              </CollapsibleSection>
             )}
-
-            {/* The page-editor mobile preview now lives only in the full-screen
-                "Live preview" surface (opened from the sections toolbar); the
-                inspector no longer embeds a per-page mobile preview panel. */}
-
-            {/* Action Buttons */}
-            {!isConfigurationPage && (
-              <Paper p="md" withBorder>
-                <Stack gap="md">
-                  <Title order={4}>Actions</Title>
-
-                  <Group>
-                    {canExportPages && (
-                      <Button
-                        leftSection={<IconFileExport size="1rem" />}
-                        variant="outline"
-                        onClick={handleExportPageSections}
-                      >
-                        Export Sections
-                      </Button>
-                    )}
-
-                    {!page?.is_system && canCreatePages && (
-                      <Button
-                        leftSection={<IconPlus size="1rem" />}
-                        variant="outline"
-                        onClick={() => setCreateChildModalOpened(true)}
-                      >
-                        Create Child Page
-                      </Button>
-                    )}
-
-                    {allowDelete && <Tooltip
-                      label={
-                        !canDelete && lockPausedLabel
-                            ? lockPausedLabel
-                            : 'Mark this page deleted'
-                      }
-                      position="top"
-                    >
-                      <span style={{ display: 'inline-flex' }}>
-                        <Button
-                          leftSection={<IconTrash size="1rem" />}
-                          color="red"
-                          variant="outline"
-                          onClick={() => setDeleteModalOpened(true)}
-                          disabled={!canDelete}
-                          data-testid="page-delete-button"
-                        >
-                          Delete Page
-                        </Button>
-                      </span>
-                    </Tooltip>}
-                  </Group>
-                </Stack>
-              </Paper>
-            )}
-          </Stack>
-        </ScrollArea>
-
-        {/* Create Child Page Modal */}
-        <CreatePageModal
-          opened={createChildModalOpened}
-          onClose={() => setCreateChildModalOpened(false)}
-          parentPage={page}
-        />
-
-        {/* Version Comparison Modal */}
-        {page?.id_pages && (
-          <VersionComparisonViewer
-            opened={comparisonModalOpened}
-            onClose={() => {
-              setComparisonModalOpened(false);
-              setSelectedComparisonVersionId(null);
-            }}
-            pageId={page.id_pages}
-            versions={versionsData?.versions || []}
-            initialVersion1Id={selectedComparisonVersionId || undefined}
-            initialVersion2Id={
-              versionsData?.current_published_version_id || undefined
-            }
-          />
-        )}
-
-        {/* Delete Confirmation Modal */}
-        <Modal
-          opened={deleteModalOpened}
-          onClose={() => {
-            setDeleteModalOpened(false);
-            setDeleteConfirmText("");
-          }}
-          title="Delete Page"
-          centered
-        >
-          <Stack gap="md">
-            <Alert color="orange" title="Mark deleted">
-              {PAGE_CAN_BE_RESTORED_TEXT} The page keeps its draft, versions and history on the server.
-            </Alert>
-
-            <Text>
-              To confirm deletion, type the page keyword:{" "}
-              <Text span fw={700}>
-                {page.keyword}
-              </Text>
-            </Text>
-
-            <TextInput aria-label="Page keyword to confirm"
-              placeholder={`Type "${page.keyword}" to confirm`}
-              value={deleteConfirmText}
-              onChange={(e) => setDeleteConfirmText(e.target.value)}
-            />
-
-            <Group justify="flex-end">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setDeleteModalOpened(false);
-                  setDeleteConfirmText("");
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                color="red"
-                disabled={deleteConfirmText !== page.keyword}
-                loading={deletePageMutation.isPending}
-                onClick={handleDeletePage}
-              >
-                Delete Page
-              </Button>
-            </Group>
-          </Stack>
-        </Modal>
-      </Stack>
+        </SettingsFrame>
     );
 });
+
+interface IPageFieldGroupsProps extends Pick<IPageInspectorProps, 'page' | 'facts' | 'lastPublished' | 'sectionCount' | 'language'> {
+    fields: NonNullable<ReturnType<typeof usePageFields>['data']>['fields'];
+    dataVariables?: Record<string, string>;
+    query: string;
+    readOnly: boolean;
+}
+
+function PageFieldGroups({
+    page, facts, lastPublished, sectionCount, fields, language, dataVariables, query, readOnly,
+}: IPageFieldGroupsProps) {
+    const pageId = page.id_pages;
+    const routes = usePageFormStore((state) => state.routes);
+    const setRoutes = usePageFormStore((state) => state.setRoutes);
+    const pageAccessTypes = useLookupsByType(PAGE_ACCESS_TYPES);
+    const { pages: adminPages } = useAdminPages();
+    const { permissionChecker } = useAuthUser();
+    const canReadVersions = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_VERSION_READ) ?? false;
+
+    const contentFields = fields.filter((field) => field.translatable);
+    const propertyFields = fields.filter((field) => !field.translatable);
+    const isSearching = query.trim() !== '';
+    const fits = (field: (typeof fields)[number]) => matchesFieldQuery(pageFieldToSearchable(field), query);
+    const shows = (group: Parameters<typeof matchesPagePropertyGroup>[0]) => matchesPagePropertyGroup(group, query, propertyFields);
+    const isPropertyShown = (['basic', 'access', 'navigation', 'settings', 'additional', 'hints'] as const).some(shows);
+
+    const catalogue = collectPageSearchableFields({
+        contentFields, propertyFields, includeProperties: true, includeRoutes: true, includeConfiguration: false,
+    }).concat(canReadVersions ? [PAGE_VERSIONS_META, PAGE_INFORMATION_META] : [PAGE_INFORMATION_META]);
+    if (isSearching && countMatchingFields(catalogue, query) === 0) {
+        return <Text size="sm" c="dimmed" m="md" role="status">No field found</Text>;
+    }
+
+    const group = { inspectorType: INSPECTOR_TYPES.PAGE, isSearching };
+    const information: [string, string][] = [
+        ['Keyword', page.keyword],
+        ['ID', String(pageId)],
+        ['Address', facts.address],
+        ['Seen by', facts.isOpen || facts.seenBy.length === 0 ? seenByWords(facts) : facts.seenBy.join(', ')],
+        ['Runs on', platformWords(facts.platforms)],
+        ['Last published', lastPublished ?? 'never'],
+        ['Sections', String(sectionCount)],
+    ];
+    const kinds = [
+        ...(page.is_system ? ['System page'] : []),
+        ...(page.id_parent_page !== null ? ['Child page'] : []),
+        ...(page.is_headless ? ['Headless'] : []),
+    ];
+
+    return (
+        <>
+            {(!isSearching || contentFields.some(fits)) && (
+                <SettingsGroup {...group} name="content" title="Content" isOpenAtFirst>
+                    <ReadOnlyFieldset readOnly={readOnly}>
+                        <Stack gap="md">
+                            {contentFields.map((field) => (
+                                <Box key={`${field.id}-${language.id}`} hidden={!fits(field)}>
+                                    <PageContentField
+                                        field={field}
+                                        languageId={language.id}
+                                        locale={language.locale}
+                                        className={styles.fullWidthLabel}
+                                        dataVariables={dataVariables}
+                                        disabled={readOnly}
+                                    />
+                                </Box>
+                            ))}
+                            {contentFields.length === 0 && <Text size="sm" c="dimmed">This page has no texts of its own.</Text>}
+                        </Stack>
+                    </ReadOnlyFieldset>
+                </SettingsGroup>
+            )}
+
+            {isPropertyShown && (
+                <SettingsGroup {...group} name="properties" title="Properties">
+                    <ReadOnlyFieldset readOnly={readOnly}>
+                        <Stack gap="md">
+                            {shows('basic') && <PageBasicInfoFields />}
+                            {shows('access') && <PageAccessTypeGroup options={pageAccessTypes} />}
+                            {shows('navigation') && <PageNavigationMembership pageId={pageId} />}
+                            {shows('settings') && <PageSettings />}
+                            {shows('additional') && (
+                                <PageAdditionalProperties fields={isSearching ? propertyFields.filter(fits) : propertyFields} />
+                            )}
+                            {shows('hints') && <PageNavigationHints page={page} adminPages={adminPages} />}
+                        </Stack>
+                    </ReadOnlyFieldset>
+                    {/* Outside the fieldset: a person who may only read may look at the history. */}
+                    {shows('access') && (
+                        <Group justify="flex-end"><PageAccessHistoryButton pageId={pageId} keyword={page.keyword} /></Group>
+                    )}
+                </SettingsGroup>
+            )}
+
+            {matchesFieldQuery(PAGE_ROUTES_META, query) && (
+                <SettingsGroup {...group} name="routes" title="Routes">
+                    <ReadOnlyFieldset readOnly={readOnly}><PageRoutesPanel routes={routes} onChange={setRoutes} /></ReadOnlyFieldset>
+                </SettingsGroup>
+            )}
+
+            {canReadVersions && matchesFieldQuery(PAGE_VERSIONS_META, query) && (
+                <SettingsGroup {...group} name="version-history" title="Version history">
+                    <PageVersions pageId={pageId} />
+                </SettingsGroup>
+            )}
+
+            {matchesFieldQuery(PAGE_INFORMATION_META, query) && (
+                <SettingsGroup {...group} name="information" title="Information">
+                    <Stack gap={4}>
+                        {information.map(([word, value]) => <Text key={word} size="sm">{`${word}: ${value}`}</Text>)}
+                        {kinds.length > 0 && <Text size="sm">{`Kind: ${kinds.join(', ')}`}</Text>}
+                    </Stack>
+                </SettingsGroup>
+            )}
+        </>
+    );
+}
+
+/** The versions of the page: look, compare, restore, hide. Publishing stands in the title row. */
+function PageVersions({ pageId }: { pageId: number }) {
+    const { data: versionsData, isLoading, error } = usePageVersions(pageId);
+    const { data: pageFieldsData } = usePageFields(pageId);
+    const deleteVersion = useDeleteVersionMutation();
+    const restoreVersion = useRestoreFromVersionMutation();
+    const { canUpdate, lock } = usePageEditRights();
+    const { permissionChecker } = useAuthUser();
+    // The lock only pauses hiding a version, so the control stays visible while someone else holds it.
+    const allowDeleteVersions = pageFieldsData?.rights?.can_update === true
+        && (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_VERSION_DELETE) ?? false);
+
+    return (
+        <PublishingPanel
+            pageId={pageId}
+            versions={versionsData?.versions ?? []}
+            currentPublishedVersionId={versionsData?.current_published_version_id ?? null}
+            isLoading={isLoading}
+            error={error}
+            onDelete={(versionId) => deleteVersion.mutate({ pageId, versionId })}
+            onRestore={canUpdate ? (versionId) => restoreVersion.mutate({ pageId, versionId }) : undefined}
+            canDeleteVersions={allowDeleteVersions && canUpdate}
+            allowDeleteVersions={allowDeleteVersions}
+            lockPausedLabel={lockPauseLabel(lock)}
+            isDeleting={deleteVersion.isPending}
+            isRestoring={restoreVersion.isPending}
+        />
+    );
+}

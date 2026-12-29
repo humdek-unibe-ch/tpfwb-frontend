@@ -377,12 +377,20 @@ SPDX-License-Identifier: MPL-2.0
     padding: 8px 12px 0;
 }
 
+/* Under the logo row, as high as the bar of a screen beside it: one line runs under both (rule 12.9). */
 .columnSearch {
-    padding: 11px 12px 0;
+    display: flex;
+    flex: none;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--admin-bar);
+    padding-inline: 12px;
+    border-bottom: 1px solid var(--admin-cut);
 }
 
-.columnFirst + .columnSearch {
-    padding-top: 6px;
+.columnSearch > * {
+    flex: 1;
+    min-width: 0;
 }
 
 .scroll {

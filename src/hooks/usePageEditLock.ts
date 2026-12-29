@@ -40,7 +40,7 @@ import {
 } from '@tpfwb/shared';
 import { AdminPageApi } from '../api/admin/page.api';
 import { registerSyncTagIgnore, subscribeSyncTags } from '../utils/sync-tags.utils';
-import { clearStaleConflict, subscribePageEditConflict } from '../utils/page-edit-conflict.utils';
+import { subscribePageEditConflict } from '../utils/page-edit-conflict.utils';
 import { invalidatePageDraftQueries } from '../utils/page-draft-queries.utils';
 import { PAGE_CONFLICT_TEXTS } from '../utils/mutation-error-handler';
 
@@ -368,7 +368,6 @@ export function usePageEditLock(
             window.removeEventListener('pagehide', onPageHide);
             window.removeEventListener('pageshow', onPageShow);
             for (const unsubscribe of unsubscribers) unsubscribe();
-            clearStaleConflict(id);
             if (holding && !watchOnly) {
                 holding = false;
                 void AdminPageApi.releasePageLock(id).catch(() => undefined);

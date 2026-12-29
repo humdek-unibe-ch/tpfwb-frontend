@@ -1,0 +1,79 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+/* It floats, so it has a shadow. Over the settings panel, below menus and dialogs. */
+.panel {
+    position: fixed;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    min-width: 320px;
+    min-height: 240px;
+    overflow: hidden;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--mantine-radius-default);
+    background-color: var(--admin-raised);
+    box-shadow: var(--mantine-shadow-lg);
+    resize: both;
+}
+
+/* On a phone it fills the work area. */
+.panel[data-phone] {
+    position: absolute;
+    inset: 0;
+    min-width: 0;
+    border: none;
+    border-radius: unset;
+    box-shadow: none;
+    resize: none;
+}
+
+.head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding-inline: 12px 6px;
+    border-bottom: 1px solid var(--admin-line);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.head:active {
+    cursor: grabbing;
+}
+
+.panel[data-phone] .head {
+    cursor: default;
+}
+
+.grip {
+    flex: none;
+    color: var(--mantine-color-dimmed);
+}
+
+.mode {
+    flex: 1;
+}
+
+.full {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--admin-hit);
+}
+
+.body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.body [data-preview-frame] {
+    outline: 2px solid var(--mantine-color-text);
+    outline-offset: 2px;
+}

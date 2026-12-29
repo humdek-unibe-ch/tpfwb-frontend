@@ -15,6 +15,7 @@ import { runId } from '../utils/runId';
 import { expect, pageShots, test } from '../utils/shots';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
 import { qaEnv, isQaConfigured } from '../utils/env';
+import { pageAddress } from '../utils/pageEditor';
 
 const RUN = runId();
 const PAGE_A = `qa_act_a_${RUN}`.slice(0, 48);
@@ -50,7 +51,7 @@ async function createPage(page: Page, keyword: string): Promise<number> {
     expect(response.status(), `create ${keyword}`).toBe(201);
     const id = ((await response.json()) as { data?: { id?: number } }).data?.id;
     expect(id).toEqual(expect.any(Number));
-    await page.waitForURL(`**/admin/pages/${keyword}`);
+    await page.waitForURL(pageAddress(keyword));
     return id as number;
 }
 

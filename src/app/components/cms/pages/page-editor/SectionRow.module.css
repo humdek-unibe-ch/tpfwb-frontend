@@ -1,0 +1,215 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+/* One row of the section tree. */
+.row {
+    --row-height: 32px;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: var(--row-height);
+    padding-inline: calc(3px + var(--row-indent, 0px)) 1px;
+    border-radius: var(--row-radius, var(--mantine-radius-default));
+    background-color: var(--row-rest, transparent);
+    font-size: var(--mantine-font-size-sm);
+    cursor: pointer;
+}
+
+.row[data-phone] {
+    --row-height: 52px;
+}
+
+.row:hover {
+    background-color: var(--row-pointed, var(--admin-hover));
+}
+
+.row[data-open] {
+    background-color: var(--admin-tint);
+    color: var(--admin-tint-text);
+}
+
+.row[data-current-match] {
+    outline: 1px solid var(--mantine-color-default-border);
+    outline-offset: -1px;
+}
+
+.grip {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 100%;
+    color: var(--mantine-color-dimmed);
+    cursor: grab;
+}
+
+.tick,
+.fold,
+.styleIcon,
+.count {
+    flex: none;
+}
+
+.fold {
+    width: var(--admin-icon-button);
+}
+
+.styleIcon {
+    color: var(--admin-accent-text);
+}
+
+/* When room is short the style goes first, then the name. The numbers lie far apart, because a share of a
+   hundredth of a pixel already cuts a name with dots. */
+.name,
+.style {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.name {
+    flex: 0 100000 auto;
+    color: inherit;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.style {
+    flex: 0 10000000000 auto;
+}
+
+/* The kind of a section is a quiet label, the number of its children a frame that stands out: both are told from the
+   name at a glance, in the accent of the person and without a colour per style. */
+.style {
+    min-width: 34px;
+    padding-inline: 6px;
+    border-radius: var(--mantine-radius-sm);
+    background-color: color-mix(in srgb, var(--admin-tint) 60%, transparent);
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    line-height: 20px;
+}
+
+.count {
+    box-sizing: border-box;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: 5px;
+    border: 1px solid var(--mantine-color-dimmed);
+    border-radius: var(--mantine-radius-sm);
+    background-color: var(--admin-panel);
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+}
+
+/* On the open row the label would have the colour of the row. */
+.row[data-open] .style {
+    background-color: var(--admin-panel);
+}
+
+.signs {
+    display: flex;
+    flex: none;
+    gap: 4px;
+}
+
+.sign {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 24px;
+    height: 24px;
+    padding-inline: 5px;
+    border-radius: var(--mantine-radius-xl);
+    background-color: var(--admin-press);
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-xs);
+}
+
+/* On the open row the pill would have the colour of the row. */
+.row[data-open] .sign {
+    background-color: var(--admin-panel);
+}
+
+/* What one hits is higher than the pill. */
+.sign::before {
+    content: '';
+    position: absolute;
+    inset: calc((24px - var(--admin-hit)) / 2) 0;
+}
+
+.sign > svg {
+    flex: none;
+}
+
+.rules {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+/* The id stands in the place of the icons until they appear, so it costs no width and nothing moves. The open row has
+   it in the head of the settings. */
+.end {
+    display: grid;
+    flex: none;
+    margin-inline-start: auto;
+    align-items: center;
+}
+
+.end > * {
+    grid-area: 1 / 1;
+}
+
+.id {
+    justify-self: end;
+    padding-inline-end: 6px;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.row:is(:hover, :focus-within, [data-open]) .id:not(:only-child),
+.id:has(+ .icons[data-always]) {
+    opacity: 0;
+}
+
+/* On a phone the dots are always there, so the id stands beside them. */
+.row[data-phone] .end {
+    display: flex;
+}
+
+.row[data-phone] .id {
+    opacity: 1;
+}
+
+/* The icons keep their space, so nothing moves when they appear. */
+.icons {
+    display: flex;
+    flex: none;
+    opacity: 0;
+}
+
+.row:is(:hover, :focus-within, [data-open]) .icons,
+.icons[data-always] {
+    opacity: 1;
+}
+
+@media (pointer: coarse) {
+    .row {
+        --row-height: 52px;
+    }
+
+    .grip {
+        width: 44px;
+    }
+}

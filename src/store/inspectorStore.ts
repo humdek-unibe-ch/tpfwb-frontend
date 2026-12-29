@@ -12,23 +12,21 @@ SPDX-License-Identifier: MPL-2.0
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import {
-    clampPageEditorSplit,
-    PAGE_EDITOR_SPLIT_DEFAULT,
-} from './pageEditorSplit';
+
+/** How wide the tree of the page editor starts, in px. */
+export const PAGE_EDITOR_TREE_WIDTH = 480;
 
 interface IInspectorState {
     // Store collapse state by inspector type and section name
     // Key format: "pageInspector:content" or "sectionInspector:properties"
     collapsedSections: Record<string, boolean>;
-    /** Tree / inspector pane sizes (percent). Per-device via localStorage. */
-    pageEditorSplit: [number, number];
+    /** Width of the page editor's tree in px. Per-device via localStorage. */
+    pageEditorTreeWidth: number;
 
     // Actions
     setCollapsed: (inspectorType: string, sectionName: string, collapsed: boolean) => void;
     isCollapsed: (inspectorType: string, sectionName: string) => boolean;
-    setPageEditorSplit: (sizes: [number, number]) => void;
-    resetPageEditorSplit: () => void;
+    setPageEditorTreeWidth: (width: number) => void;
     clearInspectorState: () => void;
 }
 
@@ -36,7 +34,7 @@ export const useInspectorStore = create<IInspectorState>()(
     persist(
         (set, get) => ({
             collapsedSections: {},
-            pageEditorSplit: [...PAGE_EDITOR_SPLIT_DEFAULT] as [number, number],
+            pageEditorTreeWidth: PAGE_EDITOR_TREE_WIDTH,
 
             setCollapsed: (inspectorType: string, sectionName: string, collapsed: boolean) => {
                 const key = `${inspectorType}:${sectionName}`;
@@ -54,18 +52,14 @@ export const useInspectorStore = create<IInspectorState>()(
                 return state.collapsedSections[key] ?? false; // Default to expanded
             },
 
-            setPageEditorSplit: (sizes: [number, number]) => {
-                set({ pageEditorSplit: clampPageEditorSplit(sizes) });
-            },
-
-            resetPageEditorSplit: () => {
-                set({ pageEditorSplit: [...PAGE_EDITOR_SPLIT_DEFAULT] as [number, number] });
+            setPageEditorTreeWidth: (width: number) => {
+                if (Number.isFinite(width) && width > 0) set({ pageEditorTreeWidth: width });
             },
 
             clearInspectorState: () => {
                 set({
                     collapsedSections: {},
-                    pageEditorSplit: [...PAGE_EDITOR_SPLIT_DEFAULT] as [number, number],
+                    pageEditorTreeWidth: PAGE_EDITOR_TREE_WIDTH,
                 });
             }
         }),
@@ -73,19 +67,8 @@ export const useInspectorStore = create<IInspectorState>()(
             name: 'inspector-state', // localStorage key
             partialize: (state) => ({
                 collapsedSections: state.collapsedSections,
-                pageEditorSplit: state.pageEditorSplit,
+                pageEditorTreeWidth: state.pageEditorTreeWidth,
             }),
-            merge: (persisted, current) => {
-                const raw = (persisted ?? {}) as Partial<IInspectorState>;
-                return {
-                    ...current,
-                    ...raw,
-                    pageEditorSplit: clampPageEditorSplit(
-                        raw.pageEditorSplit ?? current.pageEditorSplit,
-                    ),
-                    collapsedSections: raw.collapsedSections ?? current.collapsedSections,
-                };
-            },
         }
     )
 );

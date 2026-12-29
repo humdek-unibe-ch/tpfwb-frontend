@@ -1,0 +1,9 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+.match {
+    padding-inline: 3px;
+    background-color: var(--mantine-color-yellow-light);
+    color: var(--mantine-color-yellow-light-color);
+}

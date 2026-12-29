@@ -47,16 +47,11 @@ vi.mock('../../../../../../hooks/useUserData', () => ({
 vi.mock('../../../shared/field-components/form-list/useLiveFormListSource', () => ({
     useLiveFormListSource: () => undefined,
 }));
-vi.mock('../../../shared/inspector-layout/InspectorLayout', () => ({
-    InspectorLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
-vi.mock('../SectionInspectorHeader', () => ({ SectionInspectorHeader: () => null }));
 vi.mock('../SectionFieldPanels', () => ({
     SectionFieldPanels: (props: { defaultLanguage: { id: number } | null }) => (
         <div data-testid="default-language">{String(props.defaultLanguage?.id ?? 'none')}</div>
     ),
 }));
-vi.mock('../section-field-groups', () => ({ SectionInfoPanel: () => null }));
 vi.mock('../../page-rights/PageRightsContext', () => ({
     usePageEditRights: () => ({
         canUpdate: true,
@@ -71,9 +66,11 @@ vi.mock('../../page-rights/PageRightsContext', () => ({
 
 import { SectionInspector } from '../SectionInspector';
 
+const LANGUAGES = [de, en];
+
 describe('SectionInspector default language (D261)', () => {
     it('takes the default language the server marks, without the CMS preference route', async () => {
-        renderWithProviders(<SectionInspector pageId={12} sectionId={5} />);
+        renderWithProviders(<SectionInspector pageId={12} sectionId={5} languages={LANGUAGES} language={LANGUAGES[0]} onLanguage={vi.fn()} onDeleted={vi.fn()} />);
 
         expect(await screen.findByTestId('default-language')).toHaveTextContent('2');
         expect(cmsPreferencesSpy).not.toHaveBeenCalled();

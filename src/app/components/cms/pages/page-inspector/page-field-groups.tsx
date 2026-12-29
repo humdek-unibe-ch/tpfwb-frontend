@@ -36,67 +36,6 @@ import { useAdminPages } from '../../../../../hooks/useAdminPages';
 import { useCanUpdateNavigation } from '../../../../../hooks/usePermissionChecks';
 import styles from './PageInspector.module.css';
 
-// ==================== Page Info Panel ====================
-
-interface IPageInfoPanelProps {
-    page: IAdminPage;
-    pageId?: number;
-    isConfigurationPage: boolean;
-}
-
-export const PageInfoPanel = React.memo(function PageInfoPanel({
-    page,
-    pageId,
-    isConfigurationPage
-}: IPageInfoPanelProps) {
-    return (
-        <Paper withBorder radius="md" className={styles.pageInfoCard}>
-            <Box p="md">
-                <Group gap="xs" mb="md">
-                    <IconInfoCircle size={18} style={{ color: 'var(--admin-accent-text)' }} />
-                    <Text size="sm" fw={600}>Page Information</Text>
-                </Group>
-
-                <Stack gap="md">
-                    {/* Keyword / URL / Page ID as three bordered sub-cells. */}
-                    <Group gap="xs" grow wrap="nowrap" align="stretch">
-                        <Box className={styles.infoCell}>
-                            <Text size="xs" c="dimmed">Keyword</Text>
-                            <Text size="sm" fw={600} truncate className={styles.infoCellMono}>{page.keyword}</Text>
-                        </Box>
-                        <Box className={styles.infoCell}>
-                            <Text size="xs" c="dimmed">URL</Text>
-                            <Text size="sm" fw={600} truncate className={styles.infoCellMono}>{page.url}</Text>
-                        </Box>
-                        <Box className={styles.infoCell}>
-                            <Text size="xs" c="dimmed">Page ID</Text>
-                            <Text size="sm" fw={600}>{pageId || page.id_pages}</Text>
-                        </Box>
-                    </Group>
-
-                    <Group gap="xs" wrap="wrap">
-                        {isConfigurationPage && (
-                            <Badge color="purple" variant="light" radius="sm" size="sm">
-                                Configuration Page
-                            </Badge>
-                        )}
-                        {page.is_headless && (
-                            <Badge color="orange" variant="light" radius="sm" size="sm">
-                                Headless
-                            </Badge>
-                        )}
-                        {page.id_parent_page !== null && (
-                            <Badge color="green" variant="light" radius="sm" size="sm">
-                                Child Page
-                            </Badge>
-                        )}
-                    </Group>
-                </Stack>
-            </Box>
-        </Paper>
-    );
-});
-
 // ==================== Basic Info Fields (Keyword + URL) ====================
 
 export const PageBasicInfoFields = React.memo(function PageBasicInfoFields() {

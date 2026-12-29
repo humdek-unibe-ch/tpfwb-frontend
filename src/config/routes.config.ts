@@ -32,5 +32,7 @@ export const ROUTES = {
   // Full-screen CMS Live Preview (admin-only; opens in a new tab). Append the
   // page keyword: `${ROUTES.LIVE_PREVIEW}/${keyword}`.
   LIVE_PREVIEW: '/admin/preview',
+  // The page editor: `/<keyword>`, `/<keyword>/settings`, `/<keyword>/<section id>`.
+  ADMIN_PAGES: '/admin/pages',
   // Add more as needed
 };

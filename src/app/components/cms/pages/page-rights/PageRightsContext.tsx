@@ -10,6 +10,7 @@ import { IconLock } from '@tabler/icons-react';
 import { usePageFields } from '../../../../../hooks/usePageDetails';
 import { useAuthUser } from '../../../../../hooks/useUserData';
 import { usePageEditLock, type IPageEditLock } from '../../../../../hooks/usePageEditLock';
+import { ReadOnlyContext } from '../../../shared/common/read-only-context';
 import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
 import { ModalWrapper } from '../../../shared/common/CustomModal/CustomModal';
 
@@ -105,12 +106,12 @@ export function usePageEditRights(): IPageEditRights {
 export function ReadOnlyFieldset({ readOnly, children }: { readOnly: boolean; children: ReactNode }) {
   return (
     <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-      {children}
+      <ReadOnlyContext.Provider value={readOnly}>{children}</ReadOnlyContext.Provider>
     </fieldset>
   );
 }
 
-function holderName(lock: IPageEditLock): string {
+export function holderName(lock: IPageEditLock): string {
   return lock.holder?.name?.trim() || 'Someone';
 }
 
@@ -129,6 +130,29 @@ export function lockPauseLabel(lock: Pick<IPageEditLock, 'phase' | 'reason' | 'h
     default:
       return `${lock.holder?.name?.trim() || 'Someone'} is editing this page`;
   }
+}
+
+/** Asks before the editing of a page is taken from somebody else. */
+export function TakeOverDialog({ opened, onClose, lock }: { opened: boolean; onClose: () => void; lock: IPageEditLock }) {
+  return (
+    <ModalWrapper
+      opened={opened}
+      onClose={onClose}
+      title="Take over editing?"
+      size="sm"
+      saveLabel="Take over"
+      cancelLabel="Cancel"
+      isLoading={lock.isWorking}
+      onCancel={onClose}
+      onSave={() => {
+        void lock.takeOver().finally(onClose);
+      }}
+    >
+      <Text size="sm">
+        {holderName(lock)} is editing this page. If you take over, they can no longer save their changes to it.
+      </Text>
+    </ModalWrapper>
+  );
 }
 
 /**
@@ -195,23 +219,7 @@ function PageLockBanner({ lock }: { lock: IPageEditLock }) {
           )}
         </Group>
       </Alert>
-      <ModalWrapper
-        opened={confirming}
-        onClose={() => setConfirming(false)}
-        title="Take over editing?"
-        size="sm"
-        saveLabel="Take over"
-        cancelLabel="Cancel"
-        isLoading={lock.isWorking}
-        onCancel={() => setConfirming(false)}
-        onSave={() => {
-          void lock.takeOver().finally(() => setConfirming(false));
-        }}
-      >
-        <Text size="sm">
-          {name} is editing this page. If you take over, they can no longer save their changes to it.
-        </Text>
-      </ModalWrapper>
+      <TakeOverDialog opened={confirming} onClose={() => setConfirming(false)} lock={lock} />
     </>
   );
 }

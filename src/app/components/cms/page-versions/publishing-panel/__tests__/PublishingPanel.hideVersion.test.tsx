@@ -50,10 +50,7 @@ describe('PublishingPanel hide version', () => {
                 currentPublishedVersionId={null}
                 isLoading={false}
                 error={null}
-                onPublishNew={vi.fn()}
-                onPublishSpecific={vi.fn()}
                 onDelete={onDelete}
-                isPublishing={false}
                 allowDeleteVersions
                 canDeleteVersions
             />,

@@ -28,7 +28,6 @@ import { PAGE_LOCK_RENEW_INTERVAL_MS, usePageEditLock } from '../usePageEditLock
 import { applySyncTags } from '../../utils/sync-tags.utils';
 import { resetPageDraftVersionsForTests } from '../../utils/page-draft-version.utils';
 import {
-    isStaleConflictHeld,
     notifyPageEditConflict,
     resetPageEditConflictsForTests,
 } from '../../utils/page-edit-conflict.utils';
@@ -580,11 +579,9 @@ describe('refusals of a draft write', () => {
 
         expect(notify.show).toHaveBeenCalledWith(expect.objectContaining({ title: 'This page was changed elsewhere' }));
         expect(draftQueriesInvalidated()).toBe(true);
-        expect(isStaleConflictHeld(PAGE)).toBe(true);
         expect(result.current.phase).toBe('holding');
 
         unmount();
-        expect(isStaleConflictHeld(PAGE)).toBe(false);
     });
 
     it('a refusal for another page is not this editor\'s business', async () => {

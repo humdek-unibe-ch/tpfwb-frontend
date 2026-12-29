@@ -4,6 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
+import { leaveTo } from '../../../../../../utils/leave-guard';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     TextInput,
@@ -492,9 +493,11 @@ export function NavigationSearch({ adminPagesData, deletedPages, focusToken }: I
     };
 
     const openItem = (item: ISearchableItem) => {
-        setActiveItem(item.href);
-        router.push(item.href);
         close();
+        leaveTo(() => {
+            setActiveItem(item.href);
+            router.push(item.href);
+        });
     };
 
     const handleItemClick = (item: ISearchableItem, e: React.MouseEvent<HTMLAnchorElement>) => {

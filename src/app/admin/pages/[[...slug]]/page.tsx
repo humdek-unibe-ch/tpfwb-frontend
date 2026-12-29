@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import { useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   Box,
   Title,
@@ -19,7 +19,8 @@ import {
   IconAlertCircle
 } from '@tabler/icons-react';
 import { AdminShell } from '../../../components/cms/admin-shell/AdminShell';
-import { PageSections } from '../../../components/cms/pages/page-sections/PageSections';
+import { PageEditor } from '../../../components/cms/pages/page-editor/PageEditor';
+import { readOpenItem } from '../../../components/cms/pages/page-editor/open-item';
 import { ConfigurationPageEditor } from '../../../components/cms/pages/configuration-page-editor/ConfigurationPageEditor';
 import { useAdminPages, type IPageHierarchy } from '../../../../hooks/useAdminPages';
 import { isMarkedDeleted } from '../../../../utils/deleted.utils';
@@ -27,9 +28,6 @@ import { DeletedPagePanel } from '../../../components/cms/pages/deleted-page-pan
 import { useSelectedAdminPage } from '../../../../hooks/useSelectedAdminPage';
 import { useSyncDocumentMetadata } from '../../../../hooks/useSyncDocumentMetadata';
 
-import { PageInspector } from '../../../components/cms/pages/page-inspector/PageInspector';
-import { SectionInspector } from '../../../components/cms/sections';
-import { PageEditorSplitter } from './PageEditorSplitter';
 import { PageRightsProvider } from '../../../components/cms/pages/page-rights/PageRightsContext';
 
 const ADMIN_TAB_SUFFIX = 'Pages · Admin · TPF Workbench';
@@ -54,25 +52,11 @@ function _flattenPages(pages: IPageHierarchy[]): IPageHierarchy[] {
 }
 
 function AdminPagesContent() {
-  const params = useParams();
-  const { configurationPages, isFetching, error } = useAdminPages();
+  const pathname = usePathname();
+  const { configurationPages, error } = useAdminPages();
 
-  // Parse slug to get keyword and sectionId
-  const { keyword, sectionId } = useMemo(() => {
-    const slug = params.slug;
-
-    if (!slug || !Array.isArray(slug)) {
-      return { keyword: null, sectionId: null };
-    }
-
-    const rawKeyword = slug[0] || null;
-    const rawSectionId = slug[1] ? parseInt(slug[1], 10) : null;
-
-    return {
-      keyword: rawKeyword,
-      sectionId: rawSectionId !== null && !isNaN(rawSectionId) ? rawSectionId : null,
-    };
-  }, [params.slug]);
+  // The address, not the route's params: the editor changes it without the router (`PageEditor`).
+  const { keyword, open } = useMemo(() => readOpenItem(pathname), [pathname]);
 
   // Subscribe only to the currently selected page. Unlike `useAdminPages`,
   // this hook uses `select` to narrow the cache to one `IAdminPage`, so
@@ -94,45 +78,9 @@ function AdminPagesContent() {
     return configurationPages.some(cp => cp.id_pages === selectedPage.id_pages);
   }, [selectedPage, configurationPages]);
 
-  // Memoize aside content to prevent unnecessary re-renders
-  // CRITICAL FIX: Extract IDs outside useMemo and ONLY depend on primitive values
-  // selectedPage object gets recreated due to useAdminPages select function creating new references
-  // This was causing unmount/remount cycles when typing in fields
   const pageDeleted = selectedPage ? isMarkedDeleted(selectedPage) : false;
   const pageId = selectedPage && !pageDeleted ? selectedPage.id_pages : undefined;
   
-  const asideContent = useMemo(() => {
-    if (isConfigurationPage || pageDeleted) {
-      return null;
-    }
-
-    const shouldShowSectionInspector = sectionId && !isNaN(sectionId);
-    if (shouldShowSectionInspector && pageId) {
-      return (
-        <SectionInspector 
-          key={`section-${pageId}-${sectionId}`}
-          pageId={pageId} 
-          sectionId={sectionId}
-        />
-      );
-    }
-    
-    // For PageInspector, we need the full object, but check it exists without depending on it
-    if (pageId && !shouldShowSectionInspector) {
-      return (
-        <PageInspector 
-          key={`page-${pageId}`}
-          page={selectedPage!} 
-          isConfigurationPage={isConfigurationPage}
-        />
-      );
-    }
-    
-    return null;
-    // CRITICAL: Only depend on primitive values (numbers/booleans), NOT objects
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isConfigurationPage, pageDeleted, sectionId, pageId]);
-
   // Render main content
   const renderMainContent = () => {
     // Show loading when no keyword is selected
@@ -193,33 +141,17 @@ function AdminPagesContent() {
       return <ConfigurationPageEditor page={selectedPage} />;
     }
 
-    return (
-      <Box className={`h-full overflow-hidden transition-opacity duration-200 ${isFetching ? 'opacity-90' : 'opacity-100'}`}>
-        <PageSections 
-          pageId={selectedPage.id_pages} 
-          pageName={selectedPage.keyword}
-          pageUrl={selectedPage.url}
-          initialSelectedSectionId={sectionId}
-        />
-      </Box>
-    );
+    // Another page starts afresh: its own folds, ticks, search and preview.
+    return <PageEditor key={selectedPage.id_pages} page={selectedPage} open={open} />;
   };
 
-  // Tree + inspector are resizable siblings; sizes live in PageEditorSplitter.
-  // Both read what the caller may do with this page from PageRightsProvider.
+  // The editor reads what the caller may do with this page from PageRightsProvider.
   return (
     <AdminShell fullHeightMain>
       <PageRightsProvider pageId={pageId}>
-      {asideContent ? (
-        <PageEditorSplitter
-          tree={renderMainContent()}
-          inspector={asideContent}
-        />
-      ) : (
         <Box h="100%" data-admin-page-editor>
           {renderMainContent()}
         </Box>
-      )}
       </PageRightsProvider>
     </AdminShell>
   );

@@ -11,7 +11,8 @@
     "src/app/components/cms/shared/admin-table/BadgeList.tsx",
     "src/app/components/cms/shared/item-view/**",
     "src/app/components/shared/common/FilterControls.tsx",
-    "src/app/components/shared/common/CustomModal/ConfirmActionModal.tsx"
+    "src/app/components/shared/common/CustomModal/ConfirmActionModal.tsx",
+    "src/app/components/cms/pages/page-editor/**"
   ],
   "blue_allowed": [
     "src/app/components/cms/assets/export-import-assets-modal/ExportImportAssetsModal.tsx",
@@ -27,11 +28,8 @@
     "src/app/components/cms/pages/page-export-import/PageExportImportModal.tsx",
     "src/app/components/cms/pages/configuration-page-editor/ConfigurationPageEditor.tsx",
     "src/app/components/cms/pages/create-page/CreatePage.tsx",
-    "src/app/components/cms/pages/page-inspector/PageInspector.tsx",
     "src/app/components/cms/pages/page-inspector/PageRoutesPanel.tsx",
     "src/app/components/cms/pages/page-inspector/page-field-groups.tsx",
-    "src/app/components/cms/pages/page-sections/BulkRemoveModal.tsx",
-    "src/app/components/cms/pages/page-sections/RemoveSectionModal.tsx",
     "src/app/components/cms/pages/page-sections/add-section-modal/tabs/ImportSectionTab.tsx",
     "src/app/components/cms/pages/page-sections/add-section-modal/tabs/NewSectionTab.tsx",
     "src/app/components/cms/pages/page-sections/add-section-modal/tabs/ReferenceSectionTab.tsx",

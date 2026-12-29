@@ -534,7 +534,7 @@ test.describe('least privilege: read and update, view grant only on the QA items
         } else {
             recorder.screen = 'Pages (qa-feedback)';
             await pageLink.click();
-            await page.waitForURL((url) => url.pathname === '/admin/pages/qa-feedback', { timeout: 20_000 });
+            await page.waitForURL((url) => /^\/admin\/pages\/qa-feedback(\/settings)?$/.test(url.pathname), { timeout: 20_000 });
             await recorder.settle(page);
             result.walked.push('Pages (qa-feedback)');
             const banner = page.getByText('You can view this page but not change it.');

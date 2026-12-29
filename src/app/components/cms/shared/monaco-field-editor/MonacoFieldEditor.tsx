@@ -12,6 +12,7 @@ import type { languages } from 'monaco-editor';
 // Dynamic import for Monaco Editor to avoid SSR issues
 import dynamic from 'next/dynamic';
 import { useFieldLabel } from '../../../shared/common/field-label-context';
+import { useIsReadOnly } from '../../../shared/common/read-only-context';
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { 
     ssr: false,
     loading: () => <LoadingOverlay visible />
@@ -151,11 +152,13 @@ export function MonacoFieldEditor({
     onChange,
     language,
     height = 300,
-    readOnly = false,
+    readOnly: isReadOnlyHere = false,
     theme = 'vs',
     className,
     dataVariables
 }: IMonacoFieldEditorProps) {
+    const isReadOnlyBlock = useIsReadOnly();
+    const readOnly = isReadOnlyHere || isReadOnlyBlock;
     const [isEditorReady, setIsEditorReady] = useState(false);
     const editorRef = useRef<TMonacoEditorInstance | null>(null);
     const monacoRef = useRef<Monaco | null>(null);

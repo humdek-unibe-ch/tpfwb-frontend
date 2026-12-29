@@ -351,8 +351,10 @@ test.describe.serial('live sync', () => {
         const banner = viewer.getByTestId('page-lock-banner');
         await expect(banner, 'delete caller sees who is editing').toContainText('is editing this page', { timeout: 15_000 });
         await expect(banner.getByRole('button', { name: 'Take over' })).toHaveCount(0);
-        await expect(banner).toContainText('Publishing and deleting are paused');
+        await banner.getByText('is editing this page').hover();
+        await expect(viewer.getByRole('tooltip')).toContainText('Publishing and deleting are paused');
 
+        await viewer.getByRole('button', { name: 'More for this page' }).click();
         const deleteButton = viewer.getByTestId('page-delete-button');
         await expect(deleteButton).toBeVisible({ timeout: 15_000 });
         await expect(deleteButton).toBeDisabled();
@@ -386,12 +388,6 @@ test.describe.serial('live sync', () => {
         const banner = viewer.getByTestId('page-lock-banner');
         await expect(banner, 'publish caller sees who is editing').toContainText('is editing this page', { timeout: 15_000 });
         await expect(banner.getByRole('button', { name: 'Take over' })).toHaveCount(0);
-
-        // Publishing panel starts collapsed.
-        const publishing = viewer.getByRole('button', { name: /Publishing/i }).first();
-        if (await publishing.getAttribute('aria-expanded') === 'false') {
-            await publishing.click();
-        }
 
         const publishButton = viewer.getByTestId('page-publish-button');
         await expect(publishButton).toBeVisible({ timeout: 15_000 });

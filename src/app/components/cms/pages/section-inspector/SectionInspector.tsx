@@ -4,27 +4,13 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import {
-    Anchor,
-    Box,
-    Modal,
-    Stack,
-    Group,
-    Text,
-    TextInput,
-    Button,
-    Alert,
-    List,
-    Loader,
-} from '@mantine/core';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { Alert, List, Skeleton, Stack } from '@mantine/core';
+import React, { useState, useEffect, useImperativeHandle, useMemo, useCallback } from 'react';
 import { useSectionDetails } from '../../../../../hooks/useSectionDetails';
 import { useSectionDataVariables } from '../../../../../hooks/useSectionDataVariables';
 import { usePublicLanguages } from '../../../../../hooks/useLanguages';
-import { useUpdateSectionMutation, useDeleteSectionMutation } from '../../../../../hooks/mutations';
+import { useUpdateSectionMutation } from '../../../../../hooks/mutations';
 import { type IUpdateSectionRequest } from '../../../../../types/requests/admin/update-section.types';
-import { useSectionPages } from '../../../../../hooks/useSectionUtility';
 import { exportSection } from '../../../../../api/admin/section.api';
 import { downloadJsonFile, generateExportFilename } from '../../../../../utils/export-import.utils';
 import { validateName, getNameValidationError } from '../../../../../utils/name-validation.utils';
@@ -33,13 +19,15 @@ import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { OPTION_STYLE_CONFIGS, type TOptionStyleName } from '@tpfwb/shared';
 import { REACT_QUERY_CONFIG } from '../../../../../config/react-query.config';
-import { InspectorLayout } from '../../shared/inspector-layout/InspectorLayout';
-import { SectionInspectorHeader } from './SectionInspectorHeader';
-import { useSectionFormStore, type ISectionFormState, type TItemTexts } from '../../../../store/sectionFormStore';
-import { SectionInfoPanel } from './section-field-groups';
+import { getStyleVisual } from '../../../../../utils/style-visuals';
+import { editorLanguages } from '../page-editor/editorLanguages';
+import { LanguageSwitch } from '../page-editor/LanguageSwitch';
+import { SettingsFrame } from '../page-editor/SettingsFrame';
+import type { ISettingsProps } from '../page-editor/settings.types';
+import { DeleteSectionDialog } from './DeleteSectionDialog';
+import { isSectionUnsaved, sectionValues, useSectionFormStore, type ISectionFormState, type TItemTexts } from '../../../../store/sectionFormStore';
 import { SectionFieldPanels } from './SectionFieldPanels';
 import { usePageEditRights } from '../page-rights/PageRightsContext';
-import { isStaleConflictHeld } from '../../../../../utils/page-edit-conflict.utils';
 import { useAuthUser } from '../../../../../hooks/useUserData';
 import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
 import {
@@ -53,14 +41,17 @@ import { StructureTextsProvider, type IStructureTextsContextValue } from '../../
 import { FormListSourceProvider } from '../../shared/field-components/form-list/FormListSourceContext';
 import { useLiveFormListSource } from '../../shared/field-components/form-list/useLiveFormListSource';
 
-interface ISectionInspectorProps {
-    pageId: number | null;
-    sectionId: number | null;
+interface ISectionInspectorProps extends ISettingsProps {
+    pageId: number;
+    sectionId: number;
+    /** The section was deleted for good. */
+    onDeleted: () => void;
 }
 
-
-export const SectionInspector = React.memo(function SectionInspector({ pageId, sectionId }: ISectionInspectorProps) {
-    const router = useRouter();
+/** The settings of the open section (approved with D437): its head, and its fields in groups. */
+export const SectionInspector = React.memo(function SectionInspector({
+    ref, pageId, sectionId, languages: languagesData, language, onLanguage, onBack, onDeleted,
+}: ISectionInspectorProps) {
     const queryClient = useQueryClient();
     const [deleteModalOpened, setDeleteModalOpened] = useState(false);
     // Saving needs the update right on the page; deleting a section for good also
@@ -69,94 +60,47 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
     const { permissionChecker } = useAuthUser();
     const canDeleteSection = canUpdate && (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_DELETE) ?? false);
     const canExport = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_EXPORT) ?? false;
-    const [deleteConfirmText, setDeleteConfirmText] = useState('');
-    const [activeLanguageTab, setActiveLanguageTab] = useState<string>('');
     // What the server refused when a list section was saved (nothing was stored).
     const [listProblems, setListProblems] = useState<IFormListConfigProblem[]>([]);
 
-    // Actions don't trigger re-renders, only used for updating
-    const setFormValues = useSectionFormStore((state) => state.setFormValues);
-
-    // For comparison, keep original values in a ref to avoid re-renders
-    const originalValuesRef = React.useRef<ISectionFormState>({
-        sectionName: '',
-        properties: {},
-        fields: {},
-        itemTexts: {},
-    });
+    const load = useSectionFormStore((state) => state.load);
+    const isLoaded = useSectionFormStore((state) => state.sectionId === sectionId);
+    const isUnsaved = useSectionFormStore(isSectionUnsaved);
 
     // Fetch section details
     const {
         data: sectionDetailsData,
         isLoading: sectionLoading,
         error: sectionError,
-    } = useSectionDetails(pageId, sectionId, !!pageId && !!sectionId);
+    } = useSectionDetails(pageId, sectionId);
 
     // Interpolation variable picker — fetched separately (and fresh) from the
     // section payload so a data column added by a later form submission appears
     // immediately, without re-saving the section (issue #56).
-    const { data: dataVariablesData } = useSectionDataVariables(sectionId, !!sectionId);
+    const { data: dataVariablesData } = useSectionDataVariables(sectionId);
 
-    // Fetch languages
     // The language visitors fall back to when the editing language has no text: the CMS default the server marks (D261).
-    const { languages: languagesData, isLoading: languagesLoading, defaultLanguage } = usePublicLanguages();
+    const { defaultLanguage } = usePublicLanguages();
 
     // Update mutation
     const updateSectionMutation = useUpdateSectionMutation({
         showNotifications: true,
-        pageId: pageId || undefined,
+        pageId,
         onError: (error) => {
             setListProblems(getFormListConfigProblems(error));
         },
         onSuccess: () => {
             setListProblems([]);
-            setFormValues({ ...useSectionFormStore.getState() }); // Update store to reflect changes
-            if (pageId) {
-                void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_FIELDS(pageId) });
-                void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.SECTION_DETAILS(pageId, sectionId) });
-                void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_BY_KEYWORD_ALL });
-                void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FRONTEND_PAGES_ALL });
-            }
+            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_FIELDS(pageId) });
+            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.SECTION_DETAILS(pageId, sectionId) });
+            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.PAGE_BY_KEYWORD_ALL });
+            void queryClient.invalidateQueries({ queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.FRONTEND_PAGES_ALL });
         }
     });
-
-    const isRefContainer = sectionDetailsData?.section?.style?.name === 'ref-container';
-
-    const {
-        data: sectionPages,
-        isLoading: isSectionPagesLoading,
-    } = useSectionPages(sectionId ? [sectionId] : [], deleteModalOpened && isRefContainer);
-
-    // Delete mutation
-    const deleteSectionMutation = useDeleteSectionMutation({
-        showNotifications: true,
-        onSuccess: () => {
-            setDeleteModalOpened(false);
-            setDeleteConfirmText('');
-            const currentPath = window.location.pathname;
-            const pathParts = currentPath.split('/');
-            const adminIndex = pathParts.indexOf('admin');
-            const pagesIndex = pathParts.indexOf('pages', adminIndex);
-            if (pagesIndex !== -1 && pathParts[pagesIndex + 1]) {
-                const pageKeyword = pathParts[pagesIndex + 1];
-                const newPath = `/admin/pages/${pageKeyword}`;
-                router.push(newPath, { scroll: false });
-            }
-        }
-    });
-
-    // Set active language tab
-    useEffect(() => {
-        if (languagesData.length > 0 && !activeLanguageTab) {
-            setActiveLanguageTab(languagesData[0].id.toString());
-        }
-    }, [languagesData, activeLanguageTab]);
 
     // Load section data into store
     useEffect(() => {
         if (!sectionDetailsData || languagesData.length === 0) return;
-        // A write was refused as stale (C8): the draft was reloaded, but the person's unsaved values stay on screen.
-        if (isStaleConflictHeld(pageId)) return;
 
         const { section, fields } = sectionDetailsData;
 
@@ -206,11 +150,10 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
             itemTexts: itemTextsObject,
         };
 
-        setFormValues(newFormValues);
-        originalValuesRef.current = newFormValues; // Update ref
-    }, [sectionDetailsData, languagesData, setFormValues, pageId]);
-
-    const hasMultipleLanguages = useMemo(() => languagesData.length > 1, [languagesData.length]);
+        // What the person typed and did not save stays, also when the draft is read again: after a refused write (C8)
+        // or after a condition was set on the row.
+        load(sectionId, newFormValues);
+    }, [sectionDetailsData, languagesData, load, sectionId]);
 
     const dataVariables = useMemo(() =>
         dataVariablesData || {},
@@ -228,11 +171,7 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
     );
 
     const fields = sectionDetailsData?.fields || [];
-    const structureTexts = useMemo<IStructureTextsContextValue | null>(() => {
-        const language = languagesData.find((entry) => String(entry.id) === activeLanguageTab) ?? languagesData[0];
-        if (!language) {
-            return null;
-        }
+    const structureTexts = useMemo<IStructureTextsContextValue>(() => {
         const savedValues: Record<string, string | null | undefined> = {};
         for (const field of sectionDetailsData?.fields ?? []) {
             if (!field.translatable) {
@@ -240,7 +179,7 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
             }
         }
         return { language, defaultLanguage, savedValues, dataVariables };
-    }, [languagesData, activeLanguageTab, defaultLanguage, sectionDetailsData?.fields, dataVariables]);
+    }, [language, defaultLanguage, sectionDetailsData?.fields, dataVariables]);
     const liveListSource = useLiveFormListSource(sectionDetailsData?.list_source);
     const fieldErrors = useMemo(() => {
         const map: Record<string, string> = {};
@@ -253,12 +192,15 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
     }, [listProblems]);
 
     // Save handler
-    const handleSave = useCallback(async () => {
-        if (!sectionId || !sectionDetailsData || !languagesData.length || !pageId) return;
+    const handleSave = useCallback(async (): Promise<boolean> => {
+        const form = useSectionFormStore.getState();
+        if (!sectionDetailsData || form.sectionId !== sectionId) return false;
 
-        const currentSectionName = useSectionFormStore.getState().sectionName;
+        const values = sectionValues(form);
+        const currentSectionName = values.sectionName;
+        const isRenamed = currentSectionName !== form.saved?.sectionName;
 
-        if (currentSectionName !== originalValuesRef.current.sectionName) {
+        if (isRenamed) {
             const validation = validateName(currentSectionName);
             if (!validation.isValid) {
                 notifications.show({
@@ -266,7 +208,7 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
                     message: validation.error || getNameValidationError(),
                     color: 'red'
                 });
-                return;
+                return false;
             }
         }
 
@@ -275,10 +217,9 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
             ? OPTION_STYLE_CONFIGS[styleName as TOptionStyleName]
             : null;
         if (optionStyleConfig !== null) {
-            const storeState = useSectionFormStore.getState();
             const validationIssues = validateSerializedOptionConfiguration(
-                String(storeState.properties[optionStyleConfig.catalogField] ?? ''),
-                labelsFromItemTexts(storeState.itemTexts[optionStyleConfig.catalogField]),
+                String(values.properties[optionStyleConfig.catalogField] ?? ''),
+                labelsFromItemTexts(values.itemTexts[optionStyleConfig.catalogField]),
                 languagesData,
                 defaultLanguage,
             );
@@ -293,7 +234,7 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
                     ].join(' '),
                     color: 'red',
                 });
-                return;
+                return false;
             }
         }
 
@@ -302,12 +243,12 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
             propertyFields: [],
         };
 
-        if (currentSectionName !== originalValuesRef.current.sectionName) {
+        if (isRenamed) {
             submitData.sectionName = currentSectionName;
         }
 
         contentFields.forEach(field => {
-            const currentFieldValues = useSectionFormStore.getState().fields[field.name] || {};
+            const currentFieldValues = values.fields[field.name] || {};
             languagesData.forEach(language => {
                 const currentValue = currentFieldValues[language.id] || '';
                 submitData.contentFields.push({
@@ -319,7 +260,7 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
         });
 
         propertyFields.forEach(field => {
-            const currentValue = useSectionFormStore.getState().properties[field.name];
+            const currentValue = values.properties[field.name];
             submitData.propertyFields.push({
                 fieldId: field.id,
                 value: currentValue !== undefined ? currentValue : ''
@@ -328,11 +269,10 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
 
         // The texts of the items of structured properties (option labels, list control labels, column headers):
         // kept beside the property, written after it is stored
-        const itemTextsState = useSectionFormStore.getState();
         const languageIds = languagesData.map((language) => language.id);
         const itemTextEntries = propertyFields.flatMap((field) => {
-            const raw = String(itemTextsState.properties[field.name] ?? '');
-            const texts = itemTextsState.itemTexts[field.name] ?? {};
+            const raw = String(values.properties[field.name] ?? '');
+            const texts = values.itemTexts[field.name] ?? {};
             if (field.config?.text_keys && field.config.text_keys.length > 0) {
                 return buildStructureItemTextEntries(field.id, raw, field.config.text_keys, texts, languageIds, field.item_texts);
             }
@@ -351,21 +291,18 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
                 sectionId,
                 sectionData: submitData
             });
+            useSectionFormStore.getState().markSaved(values);
+            return true;
         } catch {
-            // Error handled by mutation
+            // The mutation says why.
+            return false;
         }
     }, [sectionId, sectionDetailsData, languagesData, defaultLanguage, pageId, updateSectionMutation, contentFields, propertyFields]);
 
-    const handleDeleteSection = useCallback(() => {
-        if (!sectionId || !sectionDetailsData || !pageId) return;
-
-        if (deleteConfirmText === sectionDetailsData.section.name) {
-            deleteSectionMutation.mutate({ sectionId });
-        }
-    }, [sectionId, sectionDetailsData, pageId, deleteConfirmText, deleteSectionMutation]);
+    useImperativeHandle(ref, () => ({ save: handleSave }), [handleSave]);
 
     const handleExportSection = useCallback(async () => {
-        if (!sectionId || !sectionDetailsData || !pageId) return;
+        if (!sectionDetailsData) return;
 
         try {
             const response = await exportSection(pageId, sectionId);
@@ -376,256 +313,88 @@ export const SectionInspector = React.memo(function SectionInspector({ pageId, s
         }
     }, [sectionId, sectionDetailsData, pageId]);
 
-    // Style-descriptor badges shown on their own row (the section ID is a separate
-    // neutral pill next to the title, so it is intentionally not in this list).
-    const headerBadges = useMemo(() => {
-        if (!sectionDetailsData) return [];
-        const { section } = sectionDetailsData;
-        return [
-            { label: section.style.name.toUpperCase(), color: 'blue' },
-            ...(section.style.canHaveChildren ? [{ label: 'CAN HAVE CHILDREN', color: 'green' }] : []),
-        ];
-    }, [sectionDetailsData]);
-
-    // All header actions share one disabled state: no section, or a save/delete in
-    // flight. (Export/Delete are now also blocked during a save, so an in-flight
-    // write can't race an export or a deletion.)
-    const actionsDisabled = !sectionId || updateSectionMutation.isPending || deleteSectionMutation.isPending;
-
-    if (!sectionId) {
+    if (sectionError || (!sectionLoading && !sectionDetailsData)) {
         return (
-            <InspectorLayout
-                header={<></>}
-                emptyState={{
-                    title: "No Section Selected",
-                    description: "Select a section from the sections list to view and edit its content."
-                }}
-            >
-                <Box p="md">
-                    <Text size="sm" c="dimmed">No section selected</Text>
-                </Box>
-            </InspectorLayout>
+            <Alert color="red" m="md" title="The settings of this section could not be loaded">
+                {sectionError?.message ?? 'The section could not be found.'}
+            </Alert>
         );
     }
-
-    if (sectionLoading || languagesLoading) {
-        return (
-            <InspectorLayout
-                header={<></>}
-                loading={true}
-                loadingText="Loading section details..."
-            >
-                <></>
-            </InspectorLayout>
-        );
-    }
-
-    if (sectionError) {
-        return (
-            <InspectorLayout
-                header={<></>}
-                error={sectionError.message}
-            >
-                <Box p="md">
-                    <Text size="sm" c="dimmed">Error loading section</Text>
-                </Box>
-            </InspectorLayout>
-        );
-    }
-
-    if (!sectionDetailsData) {
-        return (
-            <InspectorLayout
-                header={<></>}
-                error="The selected section could not be found."
-            >
-                <Box p="md">
-                    <Text size="sm" c="dimmed">Section not found</Text>
-                </Box>
-            </InspectorLayout>
-        );
-    }
+    if (!sectionDetailsData || !isLoaded) return <SettingsBars />;
 
     const { section } = sectionDetailsData;
+    const StyleIcon = getStyleVisual(section.style.name, Boolean(section.style.canHaveChildren)).icon;
+    const hasTexts = contentFields.length > 0 || propertyFields.some((field) => field.item_texts !== undefined);
+    const menu = [
+        ...(canExport ? [{ label: 'Export this section', onClick: () => void handleExportSection() }] : []),
+        ...(canDeleteSection ? [{ label: 'Delete this section for good', onClick: () => setDeleteModalOpened(true), isDanger: true }] : []),
+    ];
 
     return (
         <>
-            <InspectorLayout
-                header={
-                    <SectionInspectorHeader
-                        title={section.name}
-                        idLabel={`ID ${section.id}`}
-                        badges={headerBadges}
-                        onSave={canUpdate ? handleSave : undefined}
-                        onExport={canExport ? handleExportSection : undefined}
-                        onDelete={canDeleteSection ? () => setDeleteModalOpened(true) : undefined}
-                        saving={updateSectionMutation.isPending}
-                        disabled={actionsDisabled}
-                    />
-                }
-            >
-                {/* Section Information */}
-                <SectionInfoPanel section={section} dataTable={sectionDetailsData.data_table} />
-
-                {listProblems.length > 0 && (
-                    <Alert color="red" variant="light" title="This list was not saved" role="alert" mb="sm">
-                        <List size="sm" spacing={4}>
-                            {listProblems.map((problem, index) => (
-                                <List.Item key={`${problem.field}-${index}`}>
-                                    <b>{formListFieldLabel(problem.field)}:</b> {problem.message}
-                                </List.Item>
-                            ))}
-                        </List>
-                    </Alert>
+            <SettingsFrame
+                icon={<StyleIcon size={16} />}
+                name={section.name}
+                kind={`${section.style.name} #${section.id}`}
+                isUnsaved={isUnsaved}
+                isSaving={updateSectionMutation.isPending}
+                canEdit={canUpdate}
+                onSave={() => void handleSave()}
+                onBack={onBack}
+                menu={menu}
+                language={hasTexts && languagesData.length > 1 && (
+                    <LanguageSwitch languages={editorLanguages(languagesData)} value={language.id} onChange={onLanguage} />
                 )}
-
-                {/* Searchable field panels. An entry list's editors pick its columns by name from `list_source`
-                    (live when Data table is changed but not yet saved). */}
-                <StructureTextsProvider value={structureTexts}>
-                <FormListSourceProvider source={liveListSource}>
-                    <SectionFieldPanels
-                        key={sectionId}
-                        sectionId={sectionId}
-                        fields={fields}
-                        styleName={section.style.name}
-                        languagesData={languagesData}
-                        defaultLanguage={defaultLanguage}
-                        activeLanguageTab={activeLanguageTab}
-                        onLanguageTabChange={setActiveLanguageTab}
-                        dataVariables={dataVariables}
-                        hasMultipleLanguages={hasMultipleLanguages}
-                        fieldErrors={fieldErrors}
-                    />
-                </FormListSourceProvider>
-                </StructureTextsProvider>
-            </InspectorLayout>
-
-            {/* Delete Modal */}
-            <Modal
-                opened={deleteModalOpened}
-                onClose={() => {
-                    setDeleteModalOpened(false);
-                    setDeleteConfirmText('');
-                }}
-                title="Delete Section"
-                centered
             >
-                <Stack gap="md">
-                    {!isRefContainer && (
-                        <Alert color="red" title="Warning">
-                            This action cannot be undone. The section and all its content will be permanently deleted.
-                        </Alert>
-                    )}
-
-                    {isRefContainer && (
-                        <>
-                            {isSectionPagesLoading ? (
-                                <Group justify="center" p="sm">
-                                    <Loader size="sm" />
-                                    <Text size="sm">Checking page usage...</Text>
-                                </Group>
-                            ) : sectionPages && sectionPages.length > 0 ? (
-                                <>
-                                    {(() => {
-                                        const otherPages = sectionPages.filter((p) => p.id !== pageId);
-                                        const publishedOtherPages = otherPages.filter((p) => p.isPublished);
-                                        return (
-                                            <>
-                                                <Alert color="red" title="Reference Container">
-                                                    <Stack gap="xs">
-                                                        {otherPages.length > 0 ? (
-                                                            <>
-                                                                <Text size="sm">
-                                                                    Besides this page, this reference container is also used on the following page{otherPages.length > 1 ? 's' : ''}. Deleting it will remove it from all of them immediately and cannot be undone.
-                                                                </Text>
-                                                                <List size="sm" withPadding>
-                                                                    {otherPages.map((page) => (
-                                                                        <List.Item key={page.id}>
-                                                                            <Anchor
-                                                                                size="sm"
-                                                                                fw={500}
-                                                                                href={`/admin/pages/${page.keyword}`}
-                                                                                target="_blank"
-                                                                                rel="noopener noreferrer"
-                                                                            >
-                                                                                {page.keyword}
-                                                                            </Anchor>
-                                                                        </List.Item>
-                                                                    ))}
-                                                                </List>
-                                                            </>
-                                                        ) : (
-                                                            <Text size="sm">
-                                                                This reference container is only used on this page. Deleting it will remove it permanently and cannot be undone.
-                                                            </Text>
-                                                        )}
-                                                    </Stack>
-                                                </Alert>
-                                                {publishedOtherPages.length > 0 && (
-                                                    <Alert color="yellow" title="Published pages affected">
-                                                        <Stack gap="xs">
-                                                            <Text size="sm">The following published pages will need to be republished for the change to be visible to end users:</Text>
-                                                            <List size="sm" withPadding>
-                                                                {publishedOtherPages.map((page) => (
-                                                                    <List.Item key={page.id}>
-                                                                        <Anchor
-                                                                            size="sm"
-                                                                            fw={500}
-                                                                            href={`/admin/pages/${page.keyword}`}
-                                                                            target="_blank"
-                                                                            rel="noopener noreferrer"
-                                                                        >
-                                                                            {page.keyword}
-                                                                        </Anchor>
-                                                                    </List.Item>
-                                                                ))}
-                                                            </List>
-                                                        </Stack>
-                                                    </Alert>
-                                                )}
-                                            </>
-                                        );
-                                    })()}
-                                </>
-                            ) : (
-                                <Alert color="red" title="Warning">
-                                    This action cannot be undone. The section and all its content will be permanently deleted.
-                                </Alert>
-                            )}
-                        </>
-                    )}
-
-                    <Text size="sm">
-                        To confirm deletion, please type the section name: <strong>{section.name}</strong>
-                    </Text>
-
-                    <TextInput aria-label="Section name to confirm"
-                        placeholder="Enter section name to confirm"
-                        value={deleteConfirmText}
-                        onChange={(e) => setDeleteConfirmText(e.currentTarget.value)}
-                    />
-
-                    <Group justify="flex-end" gap="sm">
-                        <Button
-                            variant="light"
-                            onClick={() => {
-                                setDeleteModalOpened(false);
-                                setDeleteConfirmText('');
-                            }}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            color="red"
-                            onClick={handleDeleteSection}
-                            disabled={deleteConfirmText !== section.name}
-                            loading={deleteSectionMutation.isPending}
-                        >
-                            Delete Section
-                        </Button>
-                    </Group>
-                </Stack>
-            </Modal>
+                {(query) => (
+                    <>
+                        {listProblems.length > 0 && (
+                            <Alert color="red" variant="light" title="This list was not saved" role="alert" m="md">
+                                <List size="sm" spacing={4}>
+                                    {listProblems.map((problem, index) => (
+                                        <List.Item key={`${problem.field}-${index}`}>
+                                            <b>{formListFieldLabel(problem.field)}:</b> {problem.message}
+                                        </List.Item>
+                                    ))}
+                                </List>
+                            </Alert>
+                        )}
+                        {/* An entry list's editors pick its columns by name from `list_source` (live when Data table is
+                            changed but not yet saved). */}
+                        <StructureTextsProvider value={structureTexts}>
+                            <FormListSourceProvider source={liveListSource}>
+                                <SectionFieldPanels
+                                    section={section}
+                                    dataTable={sectionDetailsData.data_table}
+                                    fields={fields}
+                                    query={query}
+                                    language={language}
+                                    languages={languagesData}
+                                    defaultLanguage={defaultLanguage}
+                                    dataVariables={dataVariables}
+                                    fieldErrors={fieldErrors}
+                                />
+                            </FormListSourceProvider>
+                        </StructureTextsProvider>
+                    </>
+                )}
+            </SettingsFrame>
+            <DeleteSectionDialog
+                opened={deleteModalOpened}
+                onClose={() => setDeleteModalOpened(false)}
+                section={section}
+                pageId={pageId}
+                onDeleted={onDeleted}
+            />
         </>
     );
 });
+
+/** The shape of the settings while they load. */
+export function SettingsBars() {
+    return (
+        <Stack gap="lg" p="md" aria-busy="true" aria-label="Loading the settings">
+            {[70, 100, 100, 85].map((width, index) => <Skeleton key={index} height={index === 0 ? 24 : 36} width={`${width}%`} />)}
+        </Stack>
+    );
+}

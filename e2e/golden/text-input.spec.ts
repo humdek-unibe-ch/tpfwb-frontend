@@ -20,6 +20,7 @@ import { apiDelete, waitUntilSettled } from '../utils/formList';
 import { gotoLogin, submitLogin } from '../utils/loginAs';
 import { expect, pageShots, test } from '../utils/shots';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
+import { addSection, editIn, pageAddress } from '../utils/pageEditor';
 
 const admin = adminCreds();
 const KEYWORD = `qa_e2e_text_input_${Date.now().toString(36)}`;
@@ -27,23 +28,8 @@ const SELECT_SECTION = 'qa-text-input-select';
 const TEXT_SECTION = 'qa-text-input-text';
 const IMAGE_SECTION = 'qa-text-input-image';
 
-async function editIn(page: Page, language: 'Deutsch' | 'English'): Promise<void> {
-    await page.getByRole('button', { name: new RegExp(`^Edit ${language}`) }).first().click();
-}
-
 function textEntry(page: Page, name: string): Locator {
     return page.getByTestId(`text-entry-${name}`);
-}
-
-async function addSection(page: Page, style: string, name: string): Promise<void> {
-    await page.getByRole('button', { name: 'Add Section' }).first().click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('textbox', { name: 'Search styles' }).fill(style);
-    await dialog.getByText(style, { exact: true }).first().click();
-    await dialog.getByRole('textbox', { name: 'Section Name (Optional)' }).fill(name);
-    await dialog.getByRole('button', { name: 'Add Section' }).click();
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 20_000 });
-    await waitUntilSettled(page);
 }
 
 async function saveSection(page: Page): Promise<void> {
@@ -69,7 +55,7 @@ async function createPage(page: Page): Promise<number> {
     ]);
     expect(response.status(), 'create the page').toBe(201);
     const id = ((await response.json()) as { data?: { id?: number } }).data?.id;
-    await page.waitForURL(`**/admin/pages/${KEYWORD}`);
+    await page.waitForURL(pageAddress(KEYWORD));
     return id as number;
 }
 

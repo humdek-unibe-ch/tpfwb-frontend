@@ -87,11 +87,15 @@ const RAIL: Record<string, string> = {
     '--admin-rail-tint-text': '#F4F4F5',
 };
 
+/** The line between two areas: thin, but darker than every line inside an area (D436). */
+const CUT = 'color-mix(in srgb, var(--mantine-color-default-border), var(--mantine-color-text) 30%)';
+
 /**
  * Surfaces, lines, text and status colours: the same in every accent. `--mantine-color-body` is the panel, because
  * every card, dialog, menu and pinned cell paints itself with it; the page behind them is `--admin-page`.
  */
 const LIGHT_SURFACES: Record<string, string> = {
+    '--admin-cut': CUT,
     '--admin-page': '#F4F5F7',
     '--mantine-color-body': '#FFFFFF',
     '--admin-panel': '#FFFFFF',
@@ -118,6 +122,7 @@ const LIGHT_SURFACES: Record<string, string> = {
 };
 
 const DARK_SURFACES: Record<string, string> = {
+    '--admin-cut': CUT,
     '--admin-page': '#101113',
     '--mantine-color-body': '#1A1B1E',
     '--admin-panel': '#1A1B1E',
@@ -149,6 +154,8 @@ const DARK_SURFACES: Record<string, string> = {
 /** What one points at with a mouse, and what one hits with a finger (D404). */
 const MOUSE_SIZES: Record<string, string> = {
     '--admin-control': '32px',
+    // The bar on top of a column, its line inside: a scaled screen draws a line thinner than its number (rule 12.9).
+    '--admin-bar': '55px',
     '--admin-control-small': '28px',
     '--admin-icon-button': '28px',
     '--admin-row': '40px',
@@ -161,6 +168,7 @@ const MOUSE_SIZES: Record<string, string> = {
 
 const TOUCH_SIZES: Record<string, string> = {
     '--admin-control': '44px',
+    '--admin-bar': '67px',
     '--admin-control-small': '44px',
     '--admin-icon-button': '44px',
     '--admin-row': '52px',

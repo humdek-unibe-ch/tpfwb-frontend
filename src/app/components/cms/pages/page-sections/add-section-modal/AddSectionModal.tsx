@@ -16,6 +16,7 @@ import {
     ActionIcon,
     NumberInput,
     SegmentedControl,
+    Select,
 } from '@mantine/core';
 import { type TStylePlatform } from '@tpfwb/shared/registry';
 import { notifications } from '@mantine/notifications';
@@ -45,13 +46,22 @@ import { REACT_QUERY_CONFIG } from '../../../../../../config/react-query.config'
 import { type AddSectionTab, ADD_SECTION_TAB, MAX_SECTIONS, MAX_UNUSED_SECTIONS } from './addSectionModal.constants';
 import { getNewSectionLimitState, getUnusedSectionLimitState, getStatusText, isSingleMode, getStatusColor, filterStyleGroupsForAdd } from './addSectionModal.utils';
 
+/** One place a new section can go to. */
+export interface IAddPlace {
+    label: string;
+    /** Null = the top level of the page. */
+    parentId: number | null;
+    position: number;
+    /** The place the dialog starts with. */
+    isStart: boolean;
+}
+
 interface IAddSectionModalProps {
     opened: boolean;
     onClose: () => void;
     pageId?: number;
-    parentSectionId?: number | null;
-    title?: string;
-    specificPosition?: number;
+    /** Where the section can go; the dialog shows the place and lets one change it (D429). */
+    places: IAddPlace[];
     /**
      * Platform the target page renders on. A `web`/`mobile` page hides
      * styles that do not support it; `both` (the default) shows everything.
@@ -65,14 +75,14 @@ export function AddSectionModal({
     opened,
     onClose,
     pageId,
-    parentSectionId = null,
-    title = 'Add Section',
-    specificPosition,
+    places,
     pagePlatform = 'both',
     onSectionCreated,
     onSectionsImported
 }: IAddSectionModalProps) {
     const queryClient = useQueryClient();
+    const [placeLabel, setPlaceLabel] = useState(() => (places.find((place) => place.isStart) ?? places[0]).label);
+    const { parentId: parentSectionId, position: specificPosition } = places.find((place) => place.label === placeLabel) ?? places[0];
     const [activeTab, setActiveTab] = useState<AddSectionTab>(
     ADD_SECTION_TAB.NEW_SECTION
     );
@@ -579,12 +589,29 @@ export function AddSectionModal({
       <ModalWrapper
         opened={opened}
         onClose={handleClose}
-        title={title}
+        title="Add section"
         size="xl"
         scrollAreaHeight="70vh"
         customActions={getCustomActions()}
         isLoading={isProcessing}
       >
+        <Select
+          label="Place"
+          data={places.map((place) => place.label)}
+          value={placeLabel}
+          onChange={(value) => {
+            if (value === null) return;
+            setPlaceLabel(value);
+            // Another parent may not take what was chosen for this one.
+            if (places.find((place) => place.label === value)?.parentId !== parentSectionId) {
+              setSelectedStyles([]);
+              setSelectedUnusedSections([]);
+              setSelectedRefContainerSection(null);
+            }
+          }}
+          allowDeselect={false}
+          mb="md"
+        />
         <Tabs value={activeTab} onChange={handleTabChange}>
           {/* Header Section */}
           <Group justify="space-between" align="center" mb="md">
@@ -599,6 +626,7 @@ export function AddSectionModal({
           {/* Search Input - only for new-section tab */}
           {activeTab === ADD_SECTION_TAB.NEW_SECTION && (
             <TextInput aria-label="Search styles"
+              data-autofocus
               placeholder="Search styles..."
               leftSection={<IconSearch size={16} />}
               value={searchQuery}

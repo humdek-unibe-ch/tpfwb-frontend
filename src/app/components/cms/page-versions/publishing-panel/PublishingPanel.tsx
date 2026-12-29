@@ -8,18 +8,14 @@ import {
     Stack,
     Group,
     Text,
-    Button,
     Card,
     Badge,
     TextInput,
     Divider,
     ActionIcon,
-    Tooltip,
-    Paper
+    Tooltip
 } from '@mantine/core';
 import {
-    IconRocket,
-    IconGitCompare,
     IconSearch,
     IconEye,
     IconArrowsRightLeft,
@@ -31,14 +27,9 @@ import {
 import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
 import { type IPageVersion } from '../../../../../types/responses/admin/page-version.types';
-import { type IPublishVersionRequest } from '../../../../../types/requests/admin/page-version.types';
 import { useUnpublishedChanges } from '../../../../../hooks/useUnpublishedChanges';
-import { useSectionPages } from '../../../../../hooks/useSectionUtility';
-import { usePageSections } from '../../../../../hooks/usePageDetails';
-import type { IPageSectionWithFields } from '../../../../../types/common/pages.type';
 import { VersionDetailsModal } from '../version-details-modal/VersionDetailsModal';
 import { VersionComparisonViewer } from '../version-comparison-viewer/VersionComparisonViewer';
-import { PublishVersionModal } from '../publish-version-modal/PublishVersionModal';
 import { DeleteVersionModal } from '../delete-version-modal/DeleteVersionModal';
 import { RestoreFromVersionModal } from '../restore-from-version-modal/RestoreFromVersionModal';
 import styles from './PublishingPanel.module.css';
@@ -49,48 +40,36 @@ interface IPublishingPanelProps {
     currentPublishedVersionId: number | null;
     isLoading: boolean;
     error: Error | null;
-    onPublishNew: (data?: IPublishVersionRequest) => void;
-    onPublishSpecific: (versionId: number) => void;
     onDelete: (versionId: number) => void;
     onRestore?: (versionId: number) => void;
-    isPublishing: boolean;
     isDeleting?: boolean;
     isRestoring?: boolean;
-    /** Publishing may run now (server right and lock free). */
-    canPublish?: boolean;
-    /** Server allows publish; keep the button visible while the lock pauses it. */
-    allowPublish?: boolean;
     /** Deleting a version may run now. */
     canDeleteVersions?: boolean;
     /** Server allows version delete; keep the control visible while the lock pauses it. */
     allowDeleteVersions?: boolean;
-    /** When set, publish/delete controls are paused by the edit lock; shown in the tooltip. */
+    /** When set, hiding a version is paused by the edit lock; shown in the tooltip. */
     lockPausedLabel?: string | null;
 }
 
+/** The versions of a page: search, look, compare, restore and hide. Publishing itself stands in the title row of the editor. */
 export function PublishingPanel({
     pageId,
     versions,
     currentPublishedVersionId,
-    onPublishNew,
     onDelete,
     onRestore,
-    isPublishing,
     isDeleting = false,
     isRestoring = false,
-    canPublish = true,
-    allowPublish,
     canDeleteVersions = true,
     allowDeleteVersions,
     lockPausedLabel = null,
 }: IPublishingPanelProps) {
-    const showPublish = allowPublish ?? canPublish;
     const showDeleteVersions = allowDeleteVersions ?? canDeleteVersions;
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedVersion, setSelectedVersion] = useState<IPageVersion | null>(null);
     const [detailsModalOpened, setDetailsModalOpened] = useState(false);
     const [compareModalOpened, setCompareModalOpened] = useState(false);
-    const [publishModalOpened, setPublishModalOpened] = useState(false);
     const [deleteModalOpened, setDeleteModalOpened] = useState(false);
     const [versionToDelete, setVersionToDelete] = useState<IPageVersion | null>(null);
     const [selectedComparisonVersionId, setSelectedComparisonVersionId] = useState<number | null>(null);
@@ -98,39 +77,9 @@ export function PublishingPanel({
     const [versionToRestore, setVersionToRestore] = useState<IPageVersion | null>(null);
 
     // Check for unpublished changes
-    const { data: changesStatus, isLoading: changesLoading } = useUnpublishedChanges(pageId);
+    const { data: changesStatus } = useUnpublishedChanges(pageId);
 
-    const { data: pageSectionsData } = usePageSections(pageId, publishModalOpened);
-
-    const refContainerIds = useMemo(() => {
-        if (!pageSectionsData?.sections) return [];
-        const ids: number[] = [];
-        const collect = (sections: IPageSectionWithFields[]) => {
-            for (const s of sections) {
-                // `refContainer` is a frontend-only style, so it isn't part of
-                // the shared `TStyleName` discriminator — widen to string to
-                // compare against the runtime value.
-                if ((s.style_name as string) === 'ref-container') ids.push(s.id);
-                if (s.children?.length) collect(s.children as IPageSectionWithFields[]);
-            }
-        };
-        collect(pageSectionsData.sections as IPageSectionWithFields[]);
-        return ids;
-    }, [pageSectionsData?.sections]);
-
-    const {
-        data: sectionPagesData,
-        isLoading: isCheckingAffectedPages,
-    } = useSectionPages(refContainerIds, publishModalOpened && refContainerIds.length > 0);
-
-    const affectedPublishedPages = useMemo(() =>
-        (sectionPagesData ?? []).filter(p => p.id !== pageId && p.isPublished),
-        [sectionPagesData, pageId]
-    );
-
-    // Determine publish button state
     const hasUnpublishedChanges = changesStatus?.has_unpublished_changes ?? false;
-    const shouldDisablePublish = !hasUnpublishedChanges || changesLoading;
 
     // Separate published and draft versions
     const publishedVersion = versions.find(v => v.id === currentPublishedVersionId);
@@ -182,11 +131,6 @@ export function PublishingPanel({
         setCompareModalOpened(true);
     };
 
-    const handlePublishModalSubmit = (data: { version_name?: string; metadata?: { description?: string } }) => {
-        onPublishNew(data);
-        setPublishModalOpened(false);
-    };
-
     const handleDeleteVersion = (versionId: number) => {
         const version = versions.find(v => v.id === versionId);
         if (version) {
@@ -227,71 +171,8 @@ export function PublishingPanel({
 
     return (
         <Stack gap="lg">
-            {/* Publish Section */}
-            <Paper p="lg" withBorder radius="md"   bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-gray-9))"
->
                 <Stack gap="md">
-                    <Group justify="space-between" align="center">
-                        <Stack gap="xs">
-                            <Text size="lg" fw={600}>Publishing</Text>
-                            {!publishedVersion ? (
-                                <Text size="sm" c="orange" fw={500}>
-                                    Not published yet. Publish to create the first version.
-                                </Text>
-                            ) : hasUnpublishedChanges && (
-                                <Text size="sm" c="orange" fw={500}>
-                                    Changes detected since last publish
-                                </Text>
-                            )}
-                        </Stack>
-
-                        <Group gap="sm">
-                            {/* Nothing to compare against before the first publish. */}
-                            {publishedVersion && hasUnpublishedChanges && (
-                                <Button
-                                    variant="light"
-                                    leftSection={<IconGitCompare size={16} />}
-                                    onClick={() => {
-                                        setSelectedComparisonVersionId(-1); // Draft
-                                        setCompareModalOpened(true);
-                                    }}
-                                >
-                                    Compare Draft vs Published
-                                </Button>
-                            )}
-
-                            {showPublish && <Tooltip
-                                label={
-                                    lockPausedLabel && !canPublish
-                                        ? lockPausedLabel
-                                        : shouldDisablePublish
-                                          ? (changesLoading ? 'Checking for changes...' : 'No unpublished changes to publish')
-                                          : 'Publish current changes'
-                                }
-                            >
-                                <span style={{ display: 'inline-flex' }}>
-                                    <Button
-                                        leftSection={<IconRocket size={16} />}
-                                        color="green"
-                                        onClick={() => setPublishModalOpened(true)}
-                                        loading={isPublishing}
-                                        disabled={shouldDisablePublish || !canPublish}
-                                        data-testid="page-publish-button"
-                                    >
-                                        Publish Changes
-                                    </Button>
-                                </span>
-                            </Tooltip>}
-                        </Group>
-                    </Group>
-                </Stack>
-            </Paper>
-
-            {/* Version History Section */}
-            <Paper p="lg" withBorder radius="md">
-                <Stack gap="md">
-                    <Group justify="space-between" align="center">
-                        <Text size="lg" fw={600}>Version History</Text>
+                    <Group justify="flex-end" align="center">
                         <Badge size="sm" variant="light" color="gray">
                             {versions.length} version{versions.length !== 1 ? 's' : ''}
                         </Badge>
@@ -456,7 +337,6 @@ export function PublishingPanel({
                         )}
                     </Stack>
                 </Stack>
-            </Paper>
 
             {/* Version Details Modal */}
             <VersionDetailsModal
@@ -479,17 +359,6 @@ export function PublishingPanel({
                 onConfirm={handleDeleteConfirm}
                 version={versionToDelete}
                 isLoading={isDeleting}
-            />
-
-            {/* Publish Version Modal */}
-            <PublishVersionModal
-                opened={publishModalOpened}
-                onClose={() => setPublishModalOpened(false)}
-                onPublish={handlePublishModalSubmit}
-                isLoading={isPublishing}
-                affectedPublishedPages={affectedPublishedPages}
-                isCheckingAffectedPages={isCheckingAffectedPages}
-                missingAlt={changesStatus?.missing_alt ?? []}
             />
 
             {/* Version Comparison Modal */}

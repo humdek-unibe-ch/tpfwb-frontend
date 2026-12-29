@@ -63,7 +63,7 @@ import {
     rememberPageDraftVersionFromHeaders,
     resolvePageDraftVersion,
 } from '../utils/page-draft-version.utils';
-import { clearStaleConflict, notifyPageEditConflict } from '../utils/page-edit-conflict.utils';
+import { notifyPageEditConflict } from '../utils/page-edit-conflict.utils';
 import { PAGE_LOCKED_ERROR, STALE_PAGE_VERSION_ERROR, type IPageLockStatus } from '@tpfwb/shared';
 import { getRequestLanguageId } from './request-language';
 
@@ -190,10 +190,6 @@ function observePageDraftReply(
     const isDraftWrite = draftWritePageId(config.method, config.url) !== null;
 
     if (succeeded) {
-        if (isDraftWrite) {
-            // The write went through: the inspectors follow the server again.
-            clearStaleConflict(pageId);
-        }
         return;
     }
     if (!isDraftWrite || status !== 409 || !body || typeof body !== 'object') {

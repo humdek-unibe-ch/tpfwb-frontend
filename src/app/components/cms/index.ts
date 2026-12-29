@@ -5,7 +5,6 @@ SPDX-License-Identifier: MPL-2.0
 // CMS Components - Backend content management components
 export * from './admin-shell';
 export * from './pages';
-export * from './sections';
 export * from './users';
 export * from './groups';
 export * from './roles';

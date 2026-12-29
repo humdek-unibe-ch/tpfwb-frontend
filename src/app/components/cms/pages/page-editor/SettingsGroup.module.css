@@ -1,0 +1,74 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+/* As high as the row Page settings beside it, its line inside (rule 12.9). */
+.head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--editor-band);
+    border-bottom: 1px solid var(--admin-line);
+    /* Half the tint: found at a glance, and lighter than the open row of the tree. */
+    background-color: color-mix(in srgb, var(--admin-tint) 50%, transparent);
+}
+
+.head:hover {
+    background-color: var(--admin-tint);
+}
+
+.heading {
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    margin: 0;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    padding-inline: var(--editor-edge);
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+.title:focus-visible {
+    outline-offset: -2px;
+}
+
+.arrow {
+    flex: none;
+}
+
+.arrow[data-open] {
+    transform: rotate(180deg);
+}
+
+/* Left of the arrow, not inside the button. */
+.action {
+    position: absolute;
+    inset-inline-end: calc(var(--editor-edge) + 24px);
+    display: flex;
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mantine-spacing-md);
+    padding: 12px var(--editor-edge) 16px;
+    border-bottom: 1px solid var(--admin-line);
+}
+
+.fields[hidden] {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .head {
+        height: 60px;
+    }
+}

@@ -25,10 +25,10 @@ export function FrameOne(frame: IFrameProps) {
             ) : (
                 <div className={classes.column}>
                     <Brand />
+                    <div className={classes.columnSearch}>{search}</div>
                     <div className={classes.columnFirst}>
                         <CollapseButton form="row" collapsed={false} onToggle={onToggle} />
                     </div>
-                    <div className={classes.columnSearch}>{search}</div>
                     <MenuScroll>
                         {isBusy ? (
                             <MenuBars form="rows" />

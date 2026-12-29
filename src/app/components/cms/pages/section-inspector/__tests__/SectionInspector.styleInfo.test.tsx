@@ -9,6 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 
 const rights = vi.hoisted(() => ({ denied: new Set<string>() }));
@@ -50,16 +51,8 @@ vi.mock('../../../../../../hooks/useUserData', () => ({
 vi.mock('../../../shared/field-components/form-list/useLiveFormListSource', () => ({
     useLiveFormListSource: () => undefined,
 }));
-vi.mock('../../../shared/inspector-layout/InspectorLayout', () => ({
-    InspectorLayout: ({ header, children }: { header?: React.ReactNode; children: React.ReactNode }) => (
-        <div>
-            {header}
-            {children}
-        </div>
-    ),
-}));
-vi.mock('../SectionFieldPanels', () => ({ SectionFieldPanels: () => null }));
 vi.mock('../../page-rights/PageRightsContext', () => ({
+    ReadOnlyFieldset: ({ children }: { children: React.ReactNode }) => <>{children}</>,
     usePageEditRights: () => ({
         canUpdate: true,
         canDelete: true,
@@ -73,23 +66,41 @@ vi.mock('../../page-rights/PageRightsContext', () => ({
 
 import { SectionInspector } from '../SectionInspector';
 
-describe('SectionInspector style information', () => {
-    it('shows the style name and no style type the backend never sends', async () => {
-        renderWithProviders(<SectionInspector pageId={12} sectionId={238} />);
+const LANGUAGES = [en];
 
-        expect(await screen.findByText('TEXT-INPUT')).toBeInTheDocument();
-        expect(screen.getByText('Section Information')).toBeInTheDocument();
-        expect(screen.queryByText(/TYPE ID/)).not.toBeInTheDocument();
-        expect(screen.queryByText('Type')).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
+describe('SectionInspector', () => {
+    it('shows the style with the ID, and no style type the backend never sends', async () => {
+        renderWithProviders(<SectionInspector pageId={12} sectionId={238} languages={LANGUAGES} language={en} onLanguage={vi.fn()} onDeleted={vi.fn()} />);
+
+        expect(await screen.findByRole('heading', { level: 2, name: 'qa-feedback-message' })).toBeInTheDocument();
+        expect(screen.getByText('text-input #238')).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Information' }));
+        expect(screen.getByRole('textbox', { name: 'Section name' })).toHaveValue('qa-feedback-message');
+        expect(screen.getByText('A text input')).toBeVisible();
+        expect(screen.queryByText(/Type/)).not.toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'More for these settings' }));
+        expect((await screen.findAllByRole('menuitem')).map((entry) => entry.textContent)).toEqual([
+            'Export this section', 'Delete this section for good',
+        ]);
     });
 
     it('offers no Export without admin.page.export, the right of its route (F691)', async () => {
         rights.denied.add('admin.page.export');
-        renderWithProviders(<SectionInspector pageId={12} sectionId={238} />);
+        renderWithProviders(<SectionInspector pageId={12} sectionId={238} languages={LANGUAGES} language={en} onLanguage={vi.fn()} onDeleted={vi.fn()} />);
 
-        expect(await screen.findByText('TEXT-INPUT')).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Export' })).not.toBeInTheDocument();
+        await userEvent.click(await screen.findByRole('button', { name: 'More for these settings' }));
+        expect((await screen.findAllByRole('menuitem')).map((entry) => entry.textContent)).toEqual(['Delete this section for good']);
         rights.denied.clear();
+    });
+
+    it('marks a changed name as unsaved', async () => {
+        renderWithProviders(<SectionInspector pageId={12} sectionId={238} languages={LANGUAGES} language={en} onLanguage={vi.fn()} onDeleted={vi.fn()} />);
+        const search = await screen.findByRole('searchbox', { name: 'Search fields' });
+        expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+        // The search opens the folded group.
+        await userEvent.type(search, 'section name');
+        await userEvent.type(screen.getByRole('textbox', { name: 'Section name' }), '-2');
+        expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('data-variant', 'filled');
     });
 });

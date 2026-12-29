@@ -14,8 +14,7 @@ import { REACT_QUERY_CONFIG } from '../../../../../../config/react-query.config'
 import { server } from '../../../../../../test-utils/msw/server';
 import { createTestQueryClient, renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 import { DEFAULT_DISPLAY, userDataEnvelope } from '../../../../../../test-utils/userData';
-import { InspectorFieldSearch } from '../../../shared/inspector-search/InspectorFieldSearch';
-import { useInspectorFieldFilter } from '../../../shared/inspector-search/useInspectorFieldFilter';
+import { SettingsFrame } from '../../../pages/page-editor/SettingsFrame';
 import type { IAdminMenuArea, IAdminMenuEntry, TAdminMenuAreaId } from '../adminMenu.types';
 
 const state = vi.hoisted(() => ({
@@ -76,19 +75,14 @@ const AREAS: IAdminMenuArea[] = [
 /** What the browser sent to the account, in order. */
 const sent: IDisplaySettingsPatch[] = [];
 
-/** What the page editor adds to the screen for the keys: a button to stand on, and the field search of its inspector. */
+/** What the page editor adds to the screen for the keys: a button to stand on, and the field search of its settings. */
 function PageEditor() {
-    const filter = useInspectorFieldFilter();
     return (
-        <div data-admin-page-editor>
+        <div>
             <button type="button">A section</button>
-            <InspectorFieldSearch
-                query={filter.query}
-                onQueryChange={filter.setQuery}
-                onClear={filter.clear}
-                onInputKeyDown={filter.handleInputKeyDown}
-                inputRef={filter.inputRef}
-            />
+            <SettingsFrame icon={null} name="A section" isUnsaved={false} isSaving={false} canEdit onSave={() => undefined} menu={[]}>
+                {() => null}
+            </SettingsFrame>
         </div>
     );
 }
@@ -175,7 +169,7 @@ describe('the frames', () => {
 
         it('Ctrl+K in the page editor goes to the admin search only', async () => {
             renderFrame(layout, {}, <PageEditor />);
-            const fieldSearch = screen.getByRole('textbox', { name: 'Search fields' });
+            const fieldSearch = screen.getByRole('searchbox', { name: 'Search fields' });
             const fieldSearchFocused = vi.fn();
             fieldSearch.addEventListener('focus', fieldSearchFocused);
             const section = screen.getByRole('button', { name: 'A section' });

@@ -1,0 +1,32 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+/* Title row and work area: as high as the window, so the page itself never scrolls (D421). */
+.screen {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+/* The title row takes back the padding it stands in (`PageHeader`). */
+.title {
+    --admin-page-pad: 16px;
+
+    flex: none;
+    padding: var(--admin-page-pad) var(--admin-page-pad) 0;
+}
+
+.work {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.tree {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}

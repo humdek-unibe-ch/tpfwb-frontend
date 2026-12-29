@@ -18,7 +18,6 @@ import { waitUntilSettled } from '../utils/formList';
 import { runId } from '../utils/runId';
 import { expect, pageShots, test } from '../utils/shots';
 import { BackendPersona } from '../utils/liveSync';
-import type { Page } from '@playwright/test';
 
 test.describe.configure({ timeout: 600_000, mode: 'serial' });
 
@@ -308,13 +307,6 @@ async function createGroupPage(
     return made;
 }
 
-async function expandPublishing(page: Page): Promise<void> {
-    const expand = page.getByRole('button', { name: 'Expand Publishing' });
-    if (await expand.count()) {
-        await expand.click();
-    }
-}
-
 test('every public web style is on a page or on the reasoned list', async ({ page }) => {
     const shots = pageShots(page);
     const admin = adminCreds();
@@ -454,17 +446,15 @@ test('publish dialog names images without a description', async ({ page }) => {
     try {
         await page.goto(`/admin/pages/${withAlert.keyword}`);
         await waitUntilSettled(page);
-        await expandPublishing(page);
         await page.getByTestId('page-publish-button').click();
         const dialog = page.getByRole('dialog');
         await expect(dialog.getByText('Images without a description')).toBeVisible();
         await expect(dialog.getByText(withAlert.sectionName)).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Publish Version' })).toBeEnabled();
+        await expect(page.getByRole('button', { name: 'Publish version' })).toBeEnabled();
         await shots.take('publish-dialog', 'desktop', 'with-alert');
 
         await page.goto(`/admin/pages/${withoutAlert.keyword}`);
         await waitUntilSettled(page);
-        await expandPublishing(page);
         await page.getByTestId('page-publish-button').click();
         await expect(page.getByText('Images without a description')).toHaveCount(0);
         await shots.take('publish-dialog', 'desktop', 'without-alert');

@@ -94,6 +94,19 @@ export const PAGE_ROUTES_META: ISearchableField = {
     keywords: ['public URLs', 'parameterized', 'route'],
 };
 
+export const PAGE_VERSIONS_META: ISearchableField = {
+    id: 'versions',
+    label: 'Version history',
+    keywords: ['versions', 'publish', 'restore', 'compare'],
+};
+
+export const PAGE_INFORMATION_META: ISearchableField = {
+    id: 'information',
+    label: 'Information',
+    name: 'ID',
+    keywords: ['Keyword', 'Address', 'Seen by', 'Runs on', 'Last published'],
+};
+
 export function pageFieldToSearchable(field: IPageField): ISearchableField {
     return {
         id: `field-${field.id}`,

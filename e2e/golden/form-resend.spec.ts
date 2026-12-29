@@ -14,6 +14,7 @@ import { apiDelete, apiGet, waitUntilSettled } from '../utils/formList';
 import { loginAs } from '../utils/loginAs';
 import { expect, pageShots, test } from '../utils/shots';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
+import { addSection, fillBothLanguages, pageAddress } from '../utils/pageEditor';
 
 const admin = adminCreds();
 const visitor = qaEnv();
@@ -28,34 +29,6 @@ const RECORD_EXISTS =
 
 function noteField(page: Page) {
     return page.getByRole('textbox', { name: 'Note' });
-}
-
-async function fillBothLanguages(page: Page, label: string, text: string): Promise<void> {
-    const box = page.getByRole('textbox', { name: label, exact: true });
-    const container = box.locator('xpath=ancestor::*[.//button[contains(@aria-label,"English")]][1]');
-    await container.getByRole('button', { name: /Deutsch/ }).click();
-    await box.fill(text);
-    await container.getByRole('button', { name: /English/ }).click();
-    await box.fill(text);
-}
-
-async function addSection(page: Page, style: string, name: string, parent: string | null): Promise<void> {
-    if (parent === null) {
-        await page.getByRole('button', { name: 'Add Section' }).first().click();
-    } else {
-        const expand = page.getByRole('button', { name: 'Expand all' });
-        if ((await expand.count()) > 0) {
-            await expand.click();
-        }
-        await page.getByRole('button', { name: `Add a section near ${parent}` }).click();
-        await page.getByRole('menuitem', { name: 'Add child' }).click();
-    }
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('textbox', { name: 'Search styles' }).fill(style);
-    await dialog.getByText(style, { exact: true }).first().click();
-    await dialog.getByRole('textbox', { name: 'Section Name (Optional)' }).fill(name);
-    await dialog.getByRole('button', { name: 'Add Section' }).click();
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 30_000 });
 }
 
 async function saveSection(page: Page): Promise<void> {
@@ -91,7 +64,7 @@ async function createPage(page: Page, keyword: string): Promise<number> {
     expect(response.status(), `create ${keyword}`).toBe(201);
     const id = ((await response.json()) as { data?: { id?: number } }).data?.id;
     expect(id, 'page id').toEqual(expect.any(Number));
-    await page.waitForURL(`**/admin/pages/${keyword}`);
+    await page.waitForURL(pageAddress(keyword));
     return id as number;
 }
 
@@ -144,7 +117,6 @@ async function authorForm(
 ): Promise<{ pageId: number; sectionId: number }> {
     const pageId = await createPage(page, keyword);
     await addSection(page, style, sectionName, null);
-    await saveSection(page);
     await addSection(page, 'text-input', `${sectionName}-note`, sectionName);
     await fillBothLanguages(page, 'Label', 'Note');
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill(FIELD);

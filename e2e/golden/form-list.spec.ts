@@ -56,6 +56,7 @@ import { loginAs } from '../utils/loginAs';
 import { selectLocale } from '../utils/cmsApps';
 import { pageShots } from '../utils/shots';
 import { adminCreds } from '../utils/targets';
+import { sectionLink, settingsTitle } from '../utils/pageEditor';
 
 /** Anchored UUID v4 public id of 3h.1 (`@tpfwb/shared` `PUBLIC_ID_PATTERN`). */
 const PUBLIC_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -149,7 +150,7 @@ async function openEditDialog(page: Page, dialog: ReturnType<Page['getByRole']>)
 async function setTitleHeader(adminPage: Page, pageId: number, text: string): Promise<void> {
     await adminPage.goto(`/admin/pages/${env.entriesKeyword}`);
     await waitUntilSettled(adminPage);
-    const listLink = adminPage.getByRole('link', { name: /qa-entries-list / }).first();
+    const listLink = sectionLink(adminPage, 'qa-entries-list');
     try {
         await waitForAdminMenu(adminPage, 45_000);
         await expect(adminPage.getByText('Loading page details...')).toBeHidden({ timeout: 45_000 });
@@ -162,7 +163,7 @@ async function setTitleHeader(adminPage: Page, pageId: number, text: string): Pr
         await expect(listLink).toBeVisible({ timeout: 90_000 });
     }
     await listLink.click();
-    await expect(adminPage.getByRole('heading', { level: 3, name: 'qa-entries-list' })).toBeVisible({ timeout: 30_000 });
+    await expect(settingsTitle(adminPage, 'qa-entries-list')).toBeVisible({ timeout: 30_000 });
     const header = adminPage.getByRole('group', { name: /^Column [^:]+$/ }).first().getByRole('textbox', { name: 'Header' });
     await expect(header).toBeVisible({ timeout: 30_000 });
     await header.fill(text);

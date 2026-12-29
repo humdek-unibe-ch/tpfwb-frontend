@@ -6,6 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import type React from 'react';
 import { Group, Text, Kbd } from '@mantine/core';
+import { useIsReadOnly } from '../../../shared/common/read-only-context';
 import { MentionEditor } from '../../../shared/mentions';
 
 interface ITextInputWithMentionsProps {
@@ -52,6 +53,7 @@ export function TextInputWithMentions({
     onKeyDown,
     enableRichTextShortcuts = false,
 }: ITextInputWithMentionsProps) {
+    const isReadOnly = useIsReadOnly();
     const errorMessage = validator ? (validator(value).isValid ? undefined : validator(value).error) : undefined;
 
     // Handle onChange with automatic trimming to prevent trailing spaces
@@ -67,7 +69,7 @@ export function TextInputWithMentions({
 
     return (
         <>
-            {enableRichTextShortcuts && !disabled && (
+            {enableRichTextShortcuts && !disabled && !isReadOnly && (
                 <Group gap={6} mb={4} wrap="nowrap" align="center" aria-hidden>
                     <Text size="xs" c="dimmed">Rich text:</Text>
                     <Kbd size="xs">Ctrl/⌘ B</Kbd>

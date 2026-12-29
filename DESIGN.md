@@ -176,6 +176,8 @@ The size depends on mouse or finger (`pointer: coarse`), not on the width. The t
 ### Named Rules
 **The First Screen Rule.** Real content is visible without scrolling on a laptop screen.
 
+**The One Line Rule.** What stands side by side lines up to the pixel: the bars of neighbouring columns (the menu's search included) have one height and their controls one middle line, the first line below runs at one height from edge to edge, and in a column everything begins and ends at the same edges (of an icon button the icon counts). A fixed height holds its own line. Measure it in the browser, also at 150 % screen scaling.
+
 ## Elevation & Depth
 
 Flat. White panels (`Paper withBorder`, `Card withBorder`) lie on the grey page. Depth comes from the thin line, not from shadows. Only what floats has a shadow: dropdowns, menus, notifications, modals.
@@ -220,7 +222,7 @@ The theme draws them; a screen adds none.
 ### Navigation
 - **One menu list, three layouts** (`cms/admin-shell/frame/`; `useAdminMenu` is the list). Each person chooses: *Icon bar* (the start: a dark bar of 80 px, beside it the entries of one area in 270 px), *One menu* (300 px, the areas fold in place) or *Two levels* (areas in a top bar of 56 px, entries at the left in 270 px). All three show the same entries with the same rights; on a phone everybody has the same drawer. A change of the menu is made in the list, never in one layout.
 - **An entry is a link** with an icon and one line of text: cut with dots when it is too long, the full name in a tooltip. The open one has the tint over its whole row. Pages stand in groups that fold; a level is 16 px further in. An area without an entry the person may open is not drawn.
-- **Collapse** is the first item of the left menu in every layout, at one place on every screen; "Expand menu" stands left of the title in *Two levels*. Ctrl+B does the same, Ctrl+K opens the search.
+- **Collapse** is the first item of the left menu in every layout, at one place on every screen; in *One menu* the search stands above it, on one line with the bar of the screen (D434); "Expand menu" stands left of the title in *Two levels*. Ctrl+B does the same, Ctrl+K opens the search.
 - **What one can start from an area** ("Create page") stands with words above its entries, as icons in *One menu*. No title repeats the name of the area.
 - **The foot** (`FootItem`): Debug (only while debug is on), then preview mode with its word, "Published" or "Drafts" in the orange of a warning, then the person. In *Two levels* the same three stand at the right of the top bar.
 - **`More`** appears in the top bar only when an area finds no room (`areasBehindMore` in `frameSizes.ts`).
@@ -288,9 +290,9 @@ For page sections and asset folders:
 - Dragging is a shortcut only: every move can also be done from a menu.
 
 ### Edit-in-place
-`PageEditorSplitter` with `InspectorLayout` (the page editor is the reference). Also:
+`EditorArrangement` with `SettingsFrame` and `SettingsGroup` (the page editor is the reference: `cms/pages/page-editor/`). Also:
 - `DecisionDialog` when the server asks before it writes;
-- `LockedField`, `FieldLabelWithTooltip`, `collapsible-section`, `locale-tabs`.
+- `LockedField`, `FieldLabelWithTooltip`, `locale-tabs`.
 
 ### Motion and icons
 - **Motion** only shows a change of place or state (a fold opening, tiles revealed). It is short (about 200-350 ms), and there is none with reduced motion.

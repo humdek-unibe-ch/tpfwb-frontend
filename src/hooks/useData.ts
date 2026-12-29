@@ -59,9 +59,10 @@ export const DATA_QUERY_KEYS = {
   columnNames: (tableName: string) => [...DATA_QUERY_KEYS.all, 'column-names', tableName] as const,
 };
 
-export function useDataTables(showDeletedTables: boolean = false) {
+export function useDataTables(showDeletedTables: boolean = false, enabled: boolean = true) {
   return useQuery<IDataTablesListResponse>({
     queryKey: DATA_QUERY_KEYS.tables(showDeletedTables),
+    enabled,
     queryFn: () => AdminDataApi.listDataTables({ deleted: deletedFilterFor(showDeletedTables) } satisfies IDataTablesListParams),
     staleTime: REACT_QUERY_CONFIG.CACHE_TIERS.DEFAULT.staleTime, // Use normal caching instead of real-time
     gcTime: REACT_QUERY_CONFIG.CACHE_TIERS.DEFAULT.gcTime,

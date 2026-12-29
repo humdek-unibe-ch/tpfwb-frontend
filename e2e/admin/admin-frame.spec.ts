@@ -19,6 +19,7 @@ import { createOwnAdmin, removeOwnAdmin, type IOwnAdmin } from '../utils/ownAdmi
 import { runId } from '../utils/runId';
 import { expect, pageShots, SHOT_SIZES, shotName, test, type IPageShots, type TShotSize } from '../utils/shots';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
+import { pageAddress } from '../utils/pageEditor';
 
 const LAYOUTS = { rail: 'Icon bar', one: 'One menu', two: 'Two levels' } as const;
 type TLayout = keyof typeof LAYOUTS;
@@ -207,7 +208,7 @@ test.describe('admin: the frame', () => {
             await page.keyboard.type(PARENT);
             await expect(page.getByRole('navigation', { name: 'Search results' }).getByRole('link', { name: new RegExp(PARENT) })).toBeVisible();
             await page.keyboard.press('Enter');
-            await page.waitForURL(`**/admin/pages/${PARENT}`);
+            await page.waitForURL(pageAddress(PARENT));
 
             // J2: open a page by looking: area Pages, its branch, click.
             await open(page, '/admin/users');
@@ -216,7 +217,7 @@ test.describe('admin: the frame', () => {
             const expand = page.getByRole('button', { name: `Expand ${PARENT}` });
             if (await expand.isVisible()) await expand.click();
             await entry(page, CHILD).click();
-            await page.waitForURL(`**/admin/pages/${CHILD}`);
+            await page.waitForURL(pageAddress(CHILD));
             await expect(page.getByRole('button', { name: `Collapse ${PARENT}` })).toHaveAttribute('aria-expanded', 'true');
             await expect(entry(page, CHILD)).toHaveAttribute('aria-current', 'page');
 

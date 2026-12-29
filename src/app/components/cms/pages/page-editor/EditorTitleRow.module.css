@@ -1,0 +1,56 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+/* The icon, not the empty rim of its button, ends at the edge. */
+.dots {
+    margin-inline-end: -6px;
+}
+
+.wordButton[aria-pressed='true'] {
+    background-color: var(--admin-tint);
+    color: var(--admin-tint-text);
+}
+
+.word {
+    margin-inline-start: 6px;
+}
+
+.state {
+    position: relative;
+    flex: none;
+    cursor: pointer;
+}
+
+/* What one hits is higher than the badge. */
+.state::before {
+    content: '';
+    position: absolute;
+    inset: calc((26px - var(--admin-hit)) / 2) 0;
+}
+
+.state:focus-visible {
+    outline: 2px solid var(--admin-accent-text);
+    outline-offset: 2px;
+}
+
+.state[data-state='published'] {
+    background-color: var(--admin-good-bg);
+    color: var(--admin-good);
+}
+
+.state[data-state='changed'] {
+    background-color: var(--admin-warn-bg);
+    color: var(--admin-warn);
+}
+
+.state[data-state='never'] {
+    background-color: var(--admin-hover);
+    color: var(--mantine-color-dimmed);
+}
+
+@media (max-width: 48em) {
+    .word {
+        display: none;
+    }
+}

@@ -1,0 +1,103 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+/* The words of the bar leave with the width of the tree, not of the window. */
+.frame {
+    container-type: inline-size;
+    flex: none;
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: var(--editor-bar);
+    padding-inline: var(--editor-edge);
+    border-bottom: var(--editor-bar-line);
+    background-color: var(--editor-bar-colour);
+}
+
+.title {
+    flex: none;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.count {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 400;
+}
+
+/* It takes the free width and is never cut. */
+.search {
+    flex: 1;
+    min-width: 150px;
+}
+
+/* The field has its own "Clear search". */
+.searchInput::-webkit-search-cancel-button {
+    display: none;
+}
+
+.steps {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.found {
+    flex: 1;
+    text-align: end;
+    white-space: nowrap;
+}
+
+/* The icon, not the empty rim of its button, ends at the edge. */
+.tools {
+    display: flex;
+    margin-inline-end: -6px;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+}
+
+.addWord {
+    margin-inline-start: 6px;
+}
+
+.ticked {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.remove:not(:disabled) {
+    color: var(--admin-bad);
+}
+
+.bar[data-phone] :is(.title, .addWord) {
+    display: none;
+}
+
+/* With its matches and arrows the field needs the whole line of a narrow tree. */
+@container (max-width: 600px) {
+    .bar[data-searching] :is(.title, .tools) {
+        display: none;
+    }
+}
+
+@container (max-width: 400px) {
+    .title {
+        display: none;
+    }
+}
+
+@container (max-width: 340px) {
+    .addWord {
+        display: none;
+    }
+}

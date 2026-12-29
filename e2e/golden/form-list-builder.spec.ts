@@ -42,6 +42,7 @@ import {
 import { loginAs } from '../utils/loginAs';
 import { selectLocale } from '../utils/cmsApps';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
+import { addSection, fillBothLanguages, openSection, pageAddress } from '../utils/pageEditor';
 
 const env = formListEnv();
 const admin = adminCreds();
@@ -68,12 +69,6 @@ interface ISaved {
     text: string;
 }
 
-/** Open the section in the tree of the page editor. */
-async function openSection(page: Page, name: string): Promise<void> {
-    await page.getByRole('link', { name: new RegExp(`${name} `) }).first().click();
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
-}
-
 async function expandTree(page: Page): Promise<void> {
     const expand = page.getByRole('button', { name: 'Expand all' });
     if ((await expand.count()) > 0) {
@@ -88,41 +83,6 @@ async function saveSection(page: Page): Promise<ISaved> {
         page.getByRole('button', { name: 'Save', exact: true }).first().click(),
     ]);
     return { status: response.status(), text: await response.text() };
-}
-
-/** The container that holds a translatable field, with its language buttons. */
-function translatedField(page: Page, label: string): { container: Locator; box: Locator } {
-    const box = page.getByRole('textbox', { name: label, exact: true });
-    return { box, container: box.locator('xpath=ancestor::*[.//button[contains(@aria-label,"English")]][1]') };
-}
-
-/**
- * Type the text of a translatable field of the open section in both languages of the install: the
- * editor opens on the first (German), and a visitor reads the language of their own account.
- */
-async function fillBothLanguages(page: Page, label: string, text: string): Promise<void> {
-    const { box, container } = translatedField(page, label);
-    await container.getByRole('button', { name: /Deutsch/ }).click();
-    await box.fill(text);
-    await container.getByRole('button', { name: /English/ }).click();
-    await box.fill(text);
-}
-
-/** Add a section from the dialog of "Add Section": to the page, or as the child of a section. */
-async function addSection(page: Page, style: string, name: string, parent: string | null): Promise<void> {
-    if (parent === null) {
-        await page.getByRole('button', { name: 'Add Section' }).first().click();
-    } else {
-        await page.getByRole('button', { name: `Add a section near ${parent}` }).click();
-        await page.getByRole('menuitem', { name: 'Add child' }).click();
-    }
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('textbox', { name: 'Search styles' }).fill(style);
-    await dialog.getByText(style, { exact: true }).first().click();
-    await dialog.getByRole('textbox', { name: 'Section Name (Optional)' }).fill(name);
-    await dialog.getByRole('button', { name: 'Add Section' }).click();
-    // The new section opens in the editor.
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 20_000 });
 }
 
 /** The wizard of "Create page": a page for the group `subject` only. */
@@ -144,7 +104,7 @@ async function createPage(page: Page): Promise<number> {
     expect(response.status(), 'create the page').toBe(201);
     const id = ((await response.json()) as { data?: { id?: number } }).data?.id;
     expect(id, 'the new page has an id').toEqual(expect.any(Number));
-    await page.waitForURL(`**/admin/pages/${KEYWORD}`);
+    await page.waitForURL(pageAddress(KEYWORD));
     await expect(page.getByRole('heading', { level: 1, name: KEYWORD })).toBeVisible();
     return id as number;
 }
@@ -525,7 +485,7 @@ async function createPageWithKeyword(page: Page, keyword: string): Promise<numbe
     expect(response.status(), 'create the admin page').toBe(201);
     const id = ((await response.json()) as { data?: { id?: number } }).data?.id;
     expect(id, 'the admin page has an id').toEqual(expect.any(Number));
-    await page.waitForURL(`**/admin/pages/${keyword}`);
+    await page.waitForURL(pageAddress(keyword));
     await expect(page.getByRole('heading', { level: 1, name: keyword })).toBeVisible();
     return id as number;
 }

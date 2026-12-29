@@ -24,6 +24,7 @@ import { gotoLogin, submitLogin } from '../utils/loginAs';
 import { runId } from '../utils/runId';
 import { expect, pageShots, test } from '../utils/shots';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
+import { addSection, fillBothLanguages, sectionRow, pageAddress } from '../utils/pageEditor';
 
 const RUN = runId('dcb');
 const FORM_KEYWORD = `qa_e2e_dcb_${RUN}`;
@@ -63,7 +64,7 @@ async function createPage(page: Page, keyword: string): Promise<number> {
     expect(response.status(), `create ${keyword}`).toBe(201);
     const id = ((await response.json()) as { data?: { id?: number } }).data?.id;
     expect(id, 'page id').toEqual(expect.any(Number));
-    await page.waitForURL(`**/admin/pages/${keyword}`);
+    await page.waitForURL(pageAddress(keyword));
     return id as number;
 }
 
@@ -94,38 +95,12 @@ async function expandTree(page: Page): Promise<void> {
     }
 }
 
-async function addSection(page: Page, style: string, name: string, parent: string | null): Promise<void> {
-    if (parent === null) {
-        await page.getByRole('button', { name: 'Add Section' }).first().click();
-    } else {
-        await page.getByRole('button', { name: `Add a section near ${parent}` }).click();
-        await page.getByRole('menuitem', { name: 'Add child' }).click();
-    }
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('textbox', { name: 'Search styles' }).fill(style);
-    await dialog.getByText(style, { exact: true }).first().click();
-    await dialog.getByRole('textbox', { name: 'Section Name (Optional)' }).fill(name);
-    await dialog.getByRole('button', { name: 'Add Section' }).click();
-    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 20_000 });
-}
-
 async function saveSection(page: Page): Promise<{ status: number; text: string }> {
     const [response] = await Promise.all([
         page.waitForResponse((candidate) => candidate.request().method() === 'PUT' && /\/admin\/pages\/\d+\/sections\/\d+$/.test(candidate.url())),
         page.getByRole('button', { name: /^Save$/ }).click(),
     ]);
     return { status: response.status(), text: await response.text() };
-}
-
-async function fillBothLanguages(page: Page, label: string, text: string): Promise<void> {
-    const box = page.getByRole('textbox', { name: label }).first();
-    const container = box.locator('xpath=ancestor::*[.//button[contains(@aria-label,"English")]][1]');
-    if ((await container.count()) > 0) {
-        await container.getByRole('button', { name: /Deutsch/ }).click();
-        await box.fill(text);
-        await container.getByRole('button', { name: /English/ }).click();
-    }
-    await box.fill(text);
 }
 
 async function publishPage(page: Page, pageId: number): Promise<void> {
@@ -154,11 +129,11 @@ async function openAccess(page: Page, pageId: number): Promise<void> {
 }
 
 async function openDataConfig(page: Page, sectionName: string): Promise<void> {
-    const row = page.locator(`[data-section-id]`).filter({ hasText: sectionName }).first();
+    const row = sectionRow(page, sectionName);
     await row.hover();
-    await row.getByRole('button', { name: 'Edit data configuration' }).click({ force: true });
+    await row.getByRole('button', { name: `Data source of ${sectionName}`, exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByText(`Data Config — ${sectionName}`)).toBeVisible();
+    await expect(page.getByRole('dialog').getByText(`Data source of ${sectionName}`)).toBeVisible();
 }
 
 async function pickCombobox(page: Page, label: string | RegExp, option: string | RegExp): Promise<void> {
