@@ -18,6 +18,7 @@ SPDX-License-Identifier: MPL-2.0
  * (`QA_ADMIN_EMAIL` + `QA_ADMIN_PASSWORD`); the spec skips cleanly only when those are absent.
  */
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { waitForAdminMenu } from '../utils/access';
 import { cmsAppsE2eEnv, isCmsAppsE2eConfigured, removeCmsApp, selectLocale, setLanguage, waitForAdminButton } from '../utils/cmsApps';
 import { qaEnv } from '../utils/env';
 import { listRoot, waitUntilSettled } from '../utils/formList';
@@ -157,7 +158,7 @@ test.describe('golden: CMS Apps Team Members operator workflow', () => {
         test.setTimeout(240_000);
         await page.goto('/admin/cms-apps');
         await waitUntilSettled(page);
-        await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 60_000 }).catch(() => undefined);
+        await waitForAdminMenu(page, 60_000).catch(() => undefined);
         const appRow = page.getByRole('row').filter({ hasText: env.appSlug });
         try {
             await expect(appRow).toBeVisible({ timeout: 45_000 });
@@ -267,12 +268,12 @@ test.describe('golden: CMS Apps Team Members operator workflow', () => {
         await waitUntilSettled(page);
         const appRow = page.getByRole('row').filter({ hasText: env.appSlug });
         try {
-            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 45_000 });
+            await waitForAdminMenu(page, 45_000);
             await expect(appRow).toBeVisible({ timeout: 45_000 });
         } catch {
             await page.reload();
             await waitUntilSettled(page);
-            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 90_000 });
+            await waitForAdminMenu(page, 90_000);
             await expect(appRow).toBeVisible({ timeout: 90_000 });
         }
         const previewPopup = page.waitForEvent('popup');

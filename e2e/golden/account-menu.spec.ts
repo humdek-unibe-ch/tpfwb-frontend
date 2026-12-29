@@ -36,9 +36,9 @@ async function signIn(page: Page): Promise<void> {
 }
 
 /**
- * Picture the open account menu at one size. `shots.take` resizes first and that
- * closes a Mantine Menu, so the size is set here, the menu is opened, then the
- * file is written with the same name rule as the helper.
+ * Picture the open account menu at one size. A resize closes a Mantine Menu, and both
+ * `shots.take` and a full-page picture resize the window. So the size is set first, the
+ * menu is opened, and the window is pictured as it stands (F731).
  */
 async function takeOpenMenu(page: Page, size: TShotSize): Promise<void> {
     await page.setViewportSize(SHOT_SIZES[size]);
@@ -51,8 +51,12 @@ async function takeOpenMenu(page: Page, size: TShotSize): Promise<void> {
     if (folder) {
         const file = path.join(folder, `${shotName('account-menu')}-${size}-${shotName('signed-in-menu-open')}.png`);
         fs.mkdirSync(path.dirname(file), { recursive: true });
-        await page.screenshot({ path: file, fullPage: true, style: 'nextjs-portal { display: none !important; }' });
+        // The menu fades in.
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: file, style: 'nextjs-portal { display: none !important; }' });
     }
+    // Still open after the picture was taken.
+    await expect(page.getByRole('menuitem', { name: 'Profile' })).toBeVisible();
     await page.keyboard.press('Escape');
 }
 

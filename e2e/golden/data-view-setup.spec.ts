@@ -10,6 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * Requires the kept-alive QA stack and QA_ADMIN_EMAIL + QA_ADMIN_PASSWORD.
  */
 import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { waitForAdminMenu } from '../utils/access';
 import { qaEnv } from '../utils/env';
 import {
     apiDelete,
@@ -62,11 +63,10 @@ async function expectColumns(page: Page, labels: string[]): Promise<void> {
 
 async function waitForPageDetails(page: Page): Promise<void> {
     const details = page.getByText('Loading page details...');
-    const navigation = page.getByText('Loading navigation…');
     for (let attempt = 0; attempt < 3; attempt++) {
         const timeout = attempt === 0 ? 45_000 : 60_000;
         try {
-            await expect(navigation).toBeHidden({ timeout }).catch(() => undefined);
+            await waitForAdminMenu(page, timeout).catch(() => undefined);
             await expect(details).toBeHidden({ timeout });
             return;
         } catch (error) {
@@ -137,7 +137,7 @@ async function createPage(page: Page, keyword: string, route?: string): Promise<
     await page.goto('/admin/pages');
     await waitUntilSettled(page);
     // Create page lives in the admin chrome; waitForAdminButton reloads once when
-    // Loading navigation sticks (common after a long public-walk suite).
+    // the menu is not built (common after a long public-walk suite).
     const create = await waitForAdminButton(page, /create page/i);
     await create.click();
     const dialog = page.getByRole('dialog');

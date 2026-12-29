@@ -29,6 +29,7 @@ SPDX-License-Identifier: MPL-2.0
 import fs from 'node:fs';
 import path from 'node:path';
 import { test as base, expect, type ConsoleMessage, type Page } from '@playwright/test';
+import { hideDevButton } from './devButton';
 import { waitUntilSettled } from './formList';
 
 export { expect };
@@ -73,6 +74,13 @@ export const CONSOLE_ALLOWLIST: ReadonlyArray<{ pattern: RegExp; url?: RegExp; w
         pattern: /Failed to load resource: the server responded with a status of 409/,
         url: /\/api\/admin\/pages\/\d+\/lock(\?|$)/,
         why: 'a page lock held by another session is refused 409 on purpose',
+    },
+    {
+        // Every write below `/admin/pages/<id>` first asks for the page's draft version (`page-draft-version.utils.ts`).
+        // A page that is marked deleted has none to give; its restore goes on without the version and succeeds.
+        pattern: /Failed to load resource: the server responded with a status of 404/,
+        url: /\/api\/admin\/pages\/\d+$/,
+        why: 'restoring a deleted page asks for its draft version first, which is answered 404; admin-frame asserts the restore',
     },
     {
         // A hidden or missing page (and a one-record address with no matching entry) answers 404; the
@@ -137,6 +145,8 @@ function describeConsole(message: ConsoleMessage): string {
  */
 export function pageShots(page: Page): IPageShots {
     const seen: string[] = [];
+    // A page that closes at once has nothing to click, so a failure here says nothing.
+    void hideDevButton(page).catch(() => undefined);
     page.on('console', (message) => {
         if (message.type() !== 'error') return;
         const text = message.text();

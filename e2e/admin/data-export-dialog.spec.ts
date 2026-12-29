@@ -11,6 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  * (`npm run test:dev`).
  */
 import type { Browser, BrowserContext, Page } from '@playwright/test';
+import { waitForAdminMenu } from '../utils/access';
 import { qaEnv } from '../utils/env';
 import { apiDelete, apiGet, apiPost, waitUntilSettled } from '../utils/formList';
 import { loginAs } from '../utils/loginAs';
@@ -62,7 +63,7 @@ async function createPage(page: Page, keyword: string): Promise<number> {
 
 async function waitForPageDetails(page: Page): Promise<void> {
     const ready = async (timeout: number): Promise<void> => {
-        await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout });
+        await waitForAdminMenu(page, timeout);
         await expect(page.getByText('Loading page details...')).toBeHidden({ timeout });
     };
     try {

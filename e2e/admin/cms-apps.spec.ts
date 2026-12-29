@@ -26,8 +26,8 @@ test.describe('admin: CMS Apps screen', () => {
         await expect(page.getByRole('heading', { name: /cms apps/i })).toBeVisible({ timeout: 15_000 });
         await expect(page.getByRole('button', { name: /create app/i })).toBeVisible();
         await expect(page.getByRole('columnheader', { name: /manage content/i })).toBeVisible();
-        // Navbar items are buttons (admin UI wave), not links.
-        await expect(page.getByRole('button', { name: /all apps/i })).toBeVisible();
+        // The entries of the menu are links.
+        await expect(page.getByRole('link', { name: 'All apps', exact: true })).toBeVisible();
     });
 
     test('sidebar exposes CMS Apps import template action', async ({ page }) => {

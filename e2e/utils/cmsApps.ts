@@ -12,6 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import { expect, type Locator, type Page } from '@playwright/test';
+import { waitForAdminMenu } from './access';
 import { apiDelete, apiGet, apiPost, waitUntilSettled } from './formList';
 import { adminCreds, isAdminConfigured } from './targets';
 
@@ -71,16 +72,16 @@ interface ICmsAppSummary {
  * never back to "no language of its own".
  */
 /**
- * Navbar actions such as Import template and Create page appear only after the
- * admin shell mounts. When the shell stays on Loading navigation, reload once.
+ * Menu actions such as Import template and Create page appear only once the admin menu is
+ * built, and only while their area is shown (the area of the open screen). When the menu is
+ * not built in time, reload once.
  */
 export async function waitForAdminButton(page: Page, name: string | RegExp): Promise<Locator> {
     const button = page.getByRole('button', { name }).first();
-    const loading = page.getByText('Loading navigation…');
     for (let attempt = 0; attempt < 3; attempt++) {
         const timeout = attempt === 0 ? 45_000 : 60_000;
         try {
-            await expect(loading).toBeHidden({ timeout });
+            await waitForAdminMenu(page, timeout);
             await expect(button).toBeVisible({ timeout });
             return button;
         } catch (error) {

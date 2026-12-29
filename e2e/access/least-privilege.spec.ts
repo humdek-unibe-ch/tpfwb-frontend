@@ -47,11 +47,13 @@ import {
     ROLE_UPDATE_EMAIL,
     ROLE_UPDATE_PERMISSIONS,
     UPDATE_ONLY_ALLOWED_VERBS,
+    adminNav,
     collectControls,
     collectMenuItems,
     expandNestedMenuGroups,
     matchWriteControls,
     menuEntry,
+    openMenuArea,
     openMenuGroup,
     pageEntry,
     pathBelongsToScreen,
@@ -67,6 +69,7 @@ import {
     type IControl,
     type TWriteVerb,
 } from '../utils/access';
+import { hideDevButton } from '../utils/devButton';
 import { loginAs } from '../utils/loginAs';
 import { selectLocale } from '../utils/cmsApps';
 import { qaEnv } from '../utils/env';
@@ -287,6 +290,7 @@ interface IWalkResult {
 
 /** Sign in, land on `/admin`, and start recording. */
 async function startWalk(page: Page, email: string, recorder: ApiRecorder): Promise<void> {
+    await hideDevButton(page);
     recorder.attach(page);
     recorder.screen = 'sign-in';
     await loginAs(page, email, personaPassword(), qaEnv().loginKeyword);
@@ -296,27 +300,16 @@ async function startWalk(page: Page, email: string, recorder: ApiRecorder): Prom
     await recorder.settle(page);
 }
 
-/** Open every group that has a heading (a closed group hides its entries). */
-async function openAllMenuGroups(page: Page): Promise<void> {
-    for (const screen of MENU_SCREENS) await openMenuGroup(page, screen);
-}
-
 /**
  * The menu shows exactly the screens that `held` (a set of read permissions) opens
  * (`canOpenAdminScreen`: Translations opens on any one of its read rights) and
- * their group headings. Pages lists pages, not a link to `/admin/pages`, so for
- * it only the group heading is compared.
+ * their areas. Pages lists pages, not a link to `/admin/pages`, so for it only the
+ * area is compared. Entries are in the document only while their area is shown, so
+ * the menu is read area by area; each time the whole menu is scanned for write
+ * controls (the actions above the entries, the items at the foot), and once the
+ * list at the person's name.
  */
-async function assertMenu(page: Page, held: ReadonlySet<string>, problems: string[]): Promise<void> {
-    await openAllMenuGroups(page);
-    for (const screen of MENU_SCREENS) {
-        const allowed = screenOpensWith(screen, held);
-        if (screen.id === 'pages') continue;
-        const rights = (screen.read_permissions ?? [screen.read_permission]).join(' or ');
-        const present = (await menuEntry(page, screen).count()) > 0;
-        if (allowed && !present) problems.push(`menu: "${screen.label}" is missing (${rights} held)`);
-        if (!allowed && present) problems.push(`menu: "${screen.label}" is shown without ${rights}`);
-    }
+async function assertMenu(page: Page, recorder: ApiRecorder, held: ReadonlySet<string>, problems: string[]): Promise<void> {
     const expectedGroups = new Set<string>();
     for (const screen of MENU_SCREENS) {
         if (!screenOpensWith(screen, held)) continue;
@@ -326,11 +319,44 @@ async function assertMenu(page: Page, held: ReadonlySet<string>, problems: strin
     }
     const shown = await visibleMenuGroupLabels(page);
     for (const label of shown) {
-        if (!expectedGroups.has(label)) problems.push(`menu: group "${label}" is shown, no screen of it may be opened`);
+        if (!expectedGroups.has(label)) problems.push(`menu: area "${label}" is shown, no screen of it may be opened`);
     }
     for (const label of expectedGroups) {
-        if (!shown.includes(label)) problems.push(`menu: group "${label}" is missing`);
+        if (!shown.includes(label)) problems.push(`menu: area "${label}" is missing`);
     }
+
+    const present = new Set<string>();
+    if ((await menuEntry(page, screenById('dashboard')).count()) > 0) present.add('dashboard');
+    for (const label of shown) {
+        recorder.screen = `menu, area ${label}`;
+        await openMenuArea(page, label);
+        await recorder.settle(page);
+        for (const screen of MENU_SCREENS) {
+            if (MENU_GROUP_LABEL[screen.group] === label && (await menuEntry(page, screen).count()) > 0) present.add(screen.id);
+        }
+        await scanScreen(page, 'menu', [], `menu, area ${label}`, problems, held, adminNav(page));
+    }
+    for (const screen of MENU_SCREENS) {
+        if (screen.id === 'pages') continue;
+        const allowed = screenOpensWith(screen, held);
+        const rights = (screen.read_permissions ?? [screen.read_permission]).join(' or ');
+        if (allowed && !present.has(screen.id)) problems.push(`menu: "${screen.label}" is missing (${rights} held)`);
+        if (!allowed && present.has(screen.id)) problems.push(`menu: "${screen.label}" is shown without ${rights}`);
+    }
+
+    // The person is the last button of the menu; its list is a dialog.
+    await adminNav(page).locator('button[aria-haspopup="dialog"]').last().click();
+    const list = page.getByRole('dialog').filter({ has: page.getByRole('radiogroup', { name: 'Menu' }) });
+    await expect(list, 'the list at the name opens').toBeVisible();
+    await scanScreen(page, 'menu', [], 'menu, list at the name', problems, held, list);
+    await page.keyboard.press('Escape');
+    await expect(list).toBeHidden();
+
+    // Back to where the walk starts.
+    recorder.screen = 'dashboard';
+    await menuEntry(page, screenById('dashboard')).click();
+    await page.waitForURL((url) => url.pathname === '/admin', { timeout: 30_000 });
+    await recorder.settle(page);
 }
 
 /** What one scan of a screen or a dialog found. */
@@ -383,18 +409,9 @@ async function openFromMenuAndScan(
         result.notes.push('Pages: heading only (pages are opened one by one)');
         return false;
     }
+    recorder.screen = `menu, area of ${screen.label}`;
     await openMenuGroup(page, screen);
-    let link = menuEntry(page, screen).first();
-    if ((await link.count()) === 0) {
-        // Accordion panels can unmount when closed after a navigation; force the group open once.
-        const groupLabel = MENU_GROUP_LABEL[screen.group];
-        if (groupLabel) {
-            const control = page.getByRole('button', { name: groupLabel, exact: true }).first();
-            if ((await control.count()) > 0) await control.click();
-            await recorder.settle(page);
-            link = menuEntry(page, screen).first();
-        }
-    }
+    const link = menuEntry(page, screen).first();
     if ((await link.count()) === 0) {
         problems.push(`${screen.label}: no menu entry to open it from`);
         return false;
@@ -441,7 +458,7 @@ test.describe('least privilege: one read-only persona per area', () => {
             const held = new Set<string>(['admin.access', persona.permission]);
 
             await startWalk(page, persona.email, recorder);
-            await assertMenu(page, held, problems);
+            await assertMenu(page, recorder, held, problems);
 
             // The dashboard first (opens with `admin.access`), then each screen of this area.
             recorder.screen = 'Dashboard';
@@ -471,7 +488,7 @@ test.describe('least privilege: read and update, view grant only on the QA items
         const heldReads = new Set<string>(['admin.access', ...SCREENS.map((s) => s.read_permission)]);
 
         await startWalk(page, READ_UPDATE_EMAIL, recorder);
-        await assertMenu(page, heldReads, problems);
+        await assertMenu(page, recorder, heldReads, problems);
 
         for (const screen of MENU_SCREENS) {
             if (screen.id === 'dashboard') {
@@ -544,7 +561,7 @@ test.describe('least privilege: a role editor without the permission catalogue r
         const heldReads = new Set<string>(['admin.access', rolesScreen.read_permission]);
 
         await startWalk(page, ROLE_UPDATE_EMAIL, recorder);
-        await assertMenu(page, heldReads, problems);
+        await assertMenu(page, recorder, heldReads, problems);
 
         // Roles from the menu, never by URL.
         const opened = await openFromMenuAndScan(
@@ -725,7 +742,7 @@ test.describe('least privilege: December action editor without grants', () => {
         const heldReads = new Set<string>(['admin.access', actionsScreen.read_permission]);
 
         await startWalk(page, ACTION_EDITOR_EMAIL, recorder);
-        await assertMenu(page, heldReads, problems);
+        await assertMenu(page, recorder, heldReads, problems);
 
         const opened = await openFromMenuAndScan(
             page,
@@ -787,7 +804,7 @@ test.describe('least privilege: December action reader sees a blinded randomized
         const held = new Set<string>(['admin.access', 'admin.action.read']);
 
         await startWalk(page, email, recorder);
-        await assertMenu(page, held, problems);
+        await assertMenu(page, recorder, held, problems);
 
         const opened = await openFromMenuAndScan(page, recorder, screenById('actions'), [], problems, result, held);
         expect(opened, 'the Actions screen opens from the menu').toBe(true);
@@ -859,7 +876,7 @@ test.describe('least privilege: December blinded coordinator', () => {
         const result: IWalkResult = { walked: [], notes: [] };
         // No admin.group.read: Groups is not in the menu. The brief's screen list is covered across all P10 personas.
         await startWalk(page, BLINDED_EMAIL, recorder);
-        await assertMenu(page, BLINDED_MENU_READS, problems);
+        await assertMenu(page, recorder, BLINDED_MENU_READS, problems);
 
         // ---- Scheduled Jobs: the list, the details of both jobs of the randomized block with their transactions, the history link
         const jobsOpened = await openFromMenuAndScan(page, recorder, screenById('scheduled-jobs'), [], problems, result, BLINDED_PERMISSIONS);
@@ -991,7 +1008,7 @@ test.describe('least privilege: December interviewer (on behalf, no admin menu)'
         const nav = page.locator('nav').first();
         if (await nav.isVisible().catch(() => false)) {
             for (const label of ['Actions', 'Users', 'Scheduled Jobs', 'Assets', 'Roles', 'Data Browser']) {
-                if ((await nav.getByRole('button', { name: label, exact: true }).count()) > 0) {
+                if ((await nav.getByRole('link', { name: label, exact: true }).count()) > 0) {
                     problems.push(`admin: menu shows "${label}" without admin rights`);
                 }
             }
@@ -1056,7 +1073,7 @@ test.describe('least privilege: December user reader opens timeline', () => {
         const held = new Set<string>(['admin.access', 'admin.user.read']);
 
         await startWalk(page, readPersonaEmail('admin.user.read'), recorder);
-        await assertMenu(page, held, problems);
+        await assertMenu(page, recorder, held, problems);
 
         const opened = await openFromMenuAndScan(page, recorder, usersScreen, [], problems, result, held);
         expect(opened, 'the Users screen opens from the menu').toBe(true);

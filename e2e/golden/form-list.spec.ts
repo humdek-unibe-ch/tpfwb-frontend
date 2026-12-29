@@ -29,6 +29,7 @@ SPDX-License-Identifier: MPL-2.0
  * spec skips cleanly only when that env is absent.
  */
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { waitForAdminMenu } from '../utils/access';
 import { expectNoSeriousA11yViolations, expectNoSeriousA11yViolationsIn } from '../utils/a11y';
 import { isQaConfigured, qaEnv } from '../utils/env';
 import {
@@ -150,13 +151,13 @@ async function setTitleHeader(adminPage: Page, pageId: number, text: string): Pr
     await waitUntilSettled(adminPage);
     const listLink = adminPage.getByRole('link', { name: /qa-entries-list / }).first();
     try {
-        await expect(adminPage.getByText('Loading navigation…')).toBeHidden({ timeout: 45_000 });
+        await waitForAdminMenu(adminPage, 45_000);
         await expect(adminPage.getByText('Loading page details...')).toBeHidden({ timeout: 45_000 });
         await expect(listLink).toBeVisible({ timeout: 20_000 });
     } catch {
         await adminPage.reload();
         await waitUntilSettled(adminPage);
-        await expect(adminPage.getByText('Loading navigation…')).toBeHidden({ timeout: 90_000 });
+        await waitForAdminMenu(adminPage, 90_000);
         await expect(adminPage.getByText('Loading page details...')).toBeHidden({ timeout: 90_000 });
         await expect(listLink).toBeVisible({ timeout: 90_000 });
     }

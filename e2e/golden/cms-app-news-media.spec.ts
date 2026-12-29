@@ -9,6 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * Create / edit / replace go through the Add/Edit dialog (rule 23 / F173).
  */
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { waitForAdminMenu } from '../utils/access';
 import { cmsAppsE2eEnv, isCmsAppsE2eConfigured, removeCmsApp, selectLocale, setLanguage, waitForAdminButton } from '../utils/cmsApps';
 import { qaEnv } from '../utils/env';
 import { apiPut, formListEnv, waitUntilSettled } from '../utils/formList';
@@ -192,11 +193,11 @@ test.describe('golden: CMS Apps News media + publish', () => {
         await expect(userPage.getByText(TITLE)).toHaveCount(0);
         await userCtx.close();
 
-        // Returning from the qa.user check can leave the admin shell on Loading navigation;
+        // Returning from the qa.user check can leave the admin menu still being built;
         // wait for the titled row and reload once if Publish is still missing.
         await page.goto(contentPath);
         await waitUntilSettled(page);
-        await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 60_000 }).catch(() => undefined);
+        await waitForAdminMenu(page, 60_000).catch(() => undefined);
         let draftRow = page.getByRole('row').filter({ hasText: TITLE }).first();
         try {
             await expect(draftRow).toBeVisible({ timeout: 30_000 });

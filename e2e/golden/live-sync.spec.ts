@@ -37,7 +37,7 @@ SPDX-License-Identifier: MPL-2.0
  * Windows, and the scenarios share the accounts, the group and the role created once for the run.
  */
 import { test, expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
-import { expandNestedMenuGroups, pageEntry } from '../utils/access';
+import { adminNav, pageEntry } from '../utils/access';
 import { loginAs } from '../utils/loginAs';
 import { qaEnv } from '../utils/env';
 import {
@@ -222,18 +222,13 @@ test.describe.serial('live sync', () => {
     test('role grant (F250): update on a page shows it in the open admin page list of the holder', async ({ browser }) => {
         const page = await makePage('role', { text: 'qa role text', publish: true });
         const observer = await openAs(browser, editor.email, '/admin/pages');
-        const nav = observer.locator('nav').first();
-        // The pages the holder may open sit in the "Content Pages" group of the menu; without a grant there is none.
-        const group = nav.getByText('Content Pages', { exact: true });
-        await expect(nav.getByText('Pages', { exact: true }), 'the admin menu is open').toBeVisible();
-        await expect(group, 'the holder has no page before the grant').toHaveCount(0);
+        // The pages the holder may open sit in the "Content Pages" group of the menu; without a grant it is empty.
+        await expect(adminNav(observer).getByText('No pages yet'), 'the holder has no page before the grant').toBeVisible();
 
         await setRolePages(admin, roleId, [{ pageId: page.id, crud: CRUD_READ_UPDATE }]);
         const since = Date.now();
 
-        await expectLive(group, 'role grant: the admin page list shows the page group', since);
-        await expandNestedMenuGroups(observer);
-        await expect(pageEntry(observer, page.keyword), 'the page is in the list').toBeVisible();
+        await expectLive(pageEntry(observer, page.keyword), 'role grant: the admin page list shows the page', since);
     });
 
     test('publish: a member and a guest viewing the page see the new text', async ({ browser }) => {

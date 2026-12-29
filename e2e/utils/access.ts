@@ -152,7 +152,7 @@ export function personaPassword(): string {
 // Menu
 // ---------------------------------------------------------------------------
 
-/** Accordion group heading of a registry group (`AdminNavbar`); the dashboard is a direct link. */
+/** The area of the menu a registry group stands in (`useAdminMenu`); the dashboard is an area without entries. */
 export const MENU_GROUP_LABEL: Record<TAdminScreenGroup, string | null> = {
     dashboard: null,
     'cms-apps': 'CMS Apps',
@@ -164,7 +164,7 @@ export const MENU_GROUP_LABEL: Record<TAdminScreenGroup, string | null> = {
     system: 'System',
 };
 
-/** Every accordion heading the menu can show (CMS Apps brings "App configs" with it). */
+/** Every area with entries the menu can show (CMS Apps brings "App configs" with it). */
 export const ALL_MENU_GROUP_LABELS = [
     'CMS Apps',
     'App configs',
@@ -177,47 +177,40 @@ export const ALL_MENU_GROUP_LABELS = [
 ];
 
 /**
- * The menu entry of a screen. Entries are buttons (the dashboard is a link)
- * named like the screen, except two screens whose entry is not named like
- * them: CMS Apps opens from "All apps", Menus from one entry per menu
- * ("Web header" is always first). Pages lists the pages themselves, so it has
- * no entry of its own (see `pageEntry`).
- */
-/**
- * The admin menu (`AdminNavbar`). Not `nav` in general: a page may draw other navigation
- * landmarks (the public header) before it.
+ * The admin menu (`AdminShell`). Not `nav` in general: a page may draw other navigation
+ * landmarks (the public header) before it. The personas have the layout a new person starts
+ * with, the icon bar: areas in the bar, and beside it the entries of the one area that is shown.
  */
 export function adminNav(page: Page): Locator {
     return page.getByRole('navigation', { name: 'Admin navigation' });
 }
 
 /**
- * Wait until the admin menu is built. `AdminNavbar` sets `aria-busy` while it still waits
- * for the caller's permissions and the page list; until then it shows no groups, and a
+ * Wait until the admin menu is built. `AdminShell` sets `aria-busy` while it still waits
+ * for the caller's permissions and the page list; until then it shows no areas, and a
  * menu check would report every screen as missing (F430: CI runners are slower).
  */
 export async function waitForAdminMenu(page: Page, timeout = 20_000): Promise<void> {
     await expect(adminNav(page)).toHaveAttribute('aria-busy', 'false', { timeout });
 }
 
+/**
+ * The menu entry of a screen: a link named like the screen, except two screens whose entry is
+ * not named like them: CMS Apps opens from "All apps", Menus from one entry per menu ("Web header"
+ * is always first). Pages lists the pages themselves, so it has no entry of its own (see
+ * `pageEntry`). An entry is in the document only while its area is shown (`openMenuGroup`).
+ */
 export function menuEntry(page: Page, screen: IAdminScreen): Locator {
-    const nav = adminNav(page);
-    if (screen.id === 'dashboard') return nav.getByRole('link', { name: 'Dashboard', exact: true });
-    if (screen.id === 'cms-apps') return nav.getByRole('button', { name: 'All apps', exact: true });
-    if (screen.id === 'menus') return nav.getByRole('button', { name: 'Web header', exact: true });
-    return nav.getByRole('button', { name: screen.label, exact: true });
+    const names: Partial<Record<string, string>> = { 'cms-apps': 'All apps', menus: 'Web header' };
+    return adminNav(page).getByRole('link', { name: names[screen.id] ?? screen.label, exact: true });
 }
 
-/**
- * Open every collapsed nested list of the menu ("Expand Content Pages",
- * "Expand Configuration", ...); the pages sit inside them.
- */
+/** Open every folded part of the shown area: groups ("Configuration") and pages with child pages ("Expand home"). */
 export async function expandNestedMenuGroups(page: Page): Promise<void> {
-    const nav = adminNav(page);
-    for (let round = 0; round < 5; round += 1) {
-        const closed = nav.getByRole('button', { name: /^Expand /i });
-        if ((await closed.count()) === 0) return;
-        await closed.first().click();
+    // The button of the person at the foot also says `aria-expanded`; it opens a dialog, not a part of the menu.
+    const folded = adminNav(page).locator('button[aria-expanded="false"]:not([aria-haspopup])');
+    for (let round = 0; round < 50 && (await folded.count()) > 0; round += 1) {
+        await folded.first().click();
     }
 }
 
@@ -232,28 +225,41 @@ export function pathBelongsToScreen(screen: IAdminScreen, pathname: string): boo
     return pathname === screen.path;
 }
 
-/** Open the accordion group of a screen (a group closed in the menu hides its entries). */
-export async function openMenuGroup(page: Page, screen: IAdminScreen): Promise<void> {
-    const label = MENU_GROUP_LABEL[screen.group];
-    if (!label) return;
-    const control = page.getByRole('button', { name: label, exact: true });
-    if ((await control.count()) === 0) return;
-    // Expand when closed. If aria-expanded is missing, open only when the leaf is absent.
-    const expanded = await control.first().getAttribute('aria-expanded');
-    if (expanded === 'false') {
-        await control.first().click();
-        return;
-    }
-    if (expanded !== 'true' && (await menuEntry(page, screen).count()) === 0) {
-        await control.first().click();
-    }
+/** An area in the icon bar: a link that opens its first screen, or a button (Pages), named by its label. */
+function menuArea(page: Page, label: string): Locator {
+    const nav = adminNav(page);
+    return nav.getByRole('link', { name: label, exact: true }).or(nav.getByRole('button', { name: label, exact: true }));
 }
 
-/** Menu groups that must not be there: a heading whose screens the persona may not open. */
+/**
+ * Show the area of a screen, so its entries can be read. An area opens its first entry at once: wait for that
+ * address and for the menu of the new screen before reading. Nothing happens when the area is shown already or
+ * is not in the menu.
+ */
+export async function openMenuGroup(page: Page, screen: IAdminScreen): Promise<void> {
+    const label = MENU_GROUP_LABEL[screen.group];
+    if (label) await openMenuArea(page, label);
+}
+
+/** The same by the label of the area (`App configs` belongs to no registry group). */
+export async function openMenuArea(page: Page, label: string): Promise<void> {
+    const area = menuArea(page, label);
+    if ((await area.count()) === 0) return;
+    if ((await area.getAttribute('aria-current')) === 'true') return;
+    const address = await area.getAttribute('href');
+    await area.click();
+    if (address) {
+        await page.waitForURL((url) => `${url.pathname}${url.search}` === address, { timeout: 30_000 });
+        await waitForAdminMenu(page);
+    }
+    await expect(menuArea(page, label), `the area "${label}" is shown`).toHaveAttribute('aria-current', 'true', { timeout: 20_000 });
+}
+
+/** The areas the menu shows, in its order. The dashboard has no entries and is not one of them. */
 export async function visibleMenuGroupLabels(page: Page): Promise<string[]> {
     const shown: string[] = [];
     for (const label of ALL_MENU_GROUP_LABELS) {
-        if ((await page.getByRole('button', { name: label, exact: true }).count()) > 0) shown.push(label);
+        if ((await menuArea(page, label).count()) > 0) shown.push(label);
     }
     return shown;
 }

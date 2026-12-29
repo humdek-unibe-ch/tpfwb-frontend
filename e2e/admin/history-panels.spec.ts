@@ -13,7 +13,7 @@ import type { Browser, Page } from '@playwright/test';
 import { waitUntilSettled } from '../utils/formList';
 import { gotoLogin, loginAs, submitLogin } from '../utils/loginAs';
 import { qaEnv } from '../utils/env';
-import { personaPassword, readPersonaEmail } from '../utils/access';
+import { personaPassword, readPersonaEmail, waitForAdminMenu } from '../utils/access';
 import { runId } from '../utils/runId';
 import { expect, pageShots, test } from '../utils/shots';
 import { adminCreds, isAdminConfigured } from '../utils/targets';
@@ -68,12 +68,12 @@ async function openSettingsHistory(page: Page, keyword: string): Promise<void> {
 async function waitForUsersRows(page: Page): Promise<void> {
     const history = page.getByRole('button', { name: /^History of / }).first();
     try {
-        await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 45_000 });
+        await waitForAdminMenu(page, 45_000);
         await expect(history).toBeVisible({ timeout: 45_000 });
     } catch {
         await page.reload();
         await waitUntilSettled(page);
-        await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 90_000 });
+        await waitForAdminMenu(page, 90_000);
         await expect(history).toBeVisible({ timeout: 90_000 });
     }
 }
@@ -132,7 +132,7 @@ test.describe('admin: history panels, runner, users sort', () => {
         const addLanguage = page.getByRole('button', { name: /Add Language/i });
         const createLang = page.getByRole('dialog');
         try {
-            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 45_000 });
+            await waitForAdminMenu(page, 45_000);
             await expect(page.getByText('Loading languages...')).toBeHidden({ timeout: 45_000 });
             await expect(addLanguage).toBeEnabled({ timeout: 20_000 });
             await addLanguage.click();
@@ -140,7 +140,7 @@ test.describe('admin: history panels, runner, users sort', () => {
         } catch {
             await page.reload();
             await waitUntilSettled(page);
-            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 90_000 });
+            await waitForAdminMenu(page, 90_000);
             await expect(page.getByText('Loading languages...')).toBeHidden({ timeout: 90_000 });
             await expect(addLanguage).toBeEnabled({ timeout: 90_000 });
             await addLanguage.click();
@@ -150,6 +150,8 @@ test.describe('admin: history panels, runner, users sort', () => {
         await createLang.getByLabel('Language Name').fill(LANGUAGE_NAME);
         await createLang.getByLabel('CSV Separator').fill(',');
         await createLang.getByRole('button', { name: /Create Language/i }).click();
+        // The dialog fades out; until then a second one would make two.
+        await expect(createLang).toBeHidden({ timeout: 15_000 });
         const langRow = page.getByRole('row').filter({ hasText: LANGUAGE_NAME });
         await expect(langRow).toBeVisible({ timeout: 15_000 });
         await langRow.getByRole('button', { name: `History of ${LANGUAGE_NAME}` }).click();
@@ -261,12 +263,12 @@ test.describe('admin: history panels, runner, users sort', () => {
         await waitUntilSettled(page);
         const newFolder = page.getByRole('button', { name: 'New folder' });
         try {
-            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 45_000 });
+            await waitForAdminMenu(page, 45_000);
             await expect(newFolder).toBeVisible({ timeout: 45_000 });
         } catch {
             await page.reload();
             await waitUntilSettled(page);
-            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 90_000 });
+            await waitForAdminMenu(page, 90_000);
             await expect(newFolder).toBeVisible({ timeout: 90_000 });
         }
         await newFolder.click();
@@ -324,12 +326,12 @@ test.describe('admin: history panels, runner, users sort', () => {
         await waitUntilSettled(page);
         const runner = page.getByText('Scheduled-Job Runner');
         try {
-            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 45_000 });
+            await waitForAdminMenu(page, 45_000);
             await expect(runner).toBeVisible({ timeout: 45_000 });
         } catch {
             await page.reload();
             await waitUntilSettled(page);
-            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 90_000 });
+            await waitForAdminMenu(page, 90_000);
             await expect(runner).toBeVisible({ timeout: 90_000 });
         }
         await expect(page.getByText(/Tick every \d+ s, \d+ at a time, up to \d+ jobs per tick\. Set by the server \(instance environment\)\./)).toBeVisible();
@@ -344,12 +346,12 @@ test.describe('admin: history panels, runner, users sort', () => {
         const codeHistory = page.getByRole('button', { name: /^History of / }).first();
         const emptyCodes = page.getByText('No registration codes');
         try {
-            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 45_000 });
+            await waitForAdminMenu(page, 45_000);
             await expect(codeHistory.or(emptyCodes)).toBeVisible({ timeout: 45_000 });
         } catch {
             await page.reload();
             await waitUntilSettled(page);
-            await expect(page.getByText('Loading navigation…')).toBeHidden({ timeout: 90_000 });
+            await waitForAdminMenu(page, 90_000);
             await expect(codeHistory.or(emptyCodes)).toBeVisible({ timeout: 90_000 });
         }
         if ((await codeHistory.count()) > 0) {
@@ -380,7 +382,7 @@ async function assertLanguageOnly(browser: Browser, email: string): Promise<void
         } catch {
             await page.reload();
             await waitUntilSettled(page);
-            // Main content can finish while the sidebar stays on Loading navigation…
+            // Main content can finish while the menu is still being built.
             // (single-threaded php -S after a long admin suite).
             await expect(page.getByText('Loading languages...').or(languageHistory)).toBeVisible({ timeout: 90_000 });
             await expect(languageHistory).toBeVisible({ timeout: 90_000 });
