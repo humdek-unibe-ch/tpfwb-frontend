@@ -15,6 +15,10 @@ declare module '@tanstack/react-table' {
         /** Fixed width in px, so placeholder rows, real rows and every page share the same columns. One column per
          *  table has none: it takes the rest of the width. */
         width?: number;
+        /** The column holds this many icon buttons; its width follows their size. */
+        icons?: number;
+        /** Smallest width of the column without a fixed one. */
+        minWidth?: number;
     }
 }
 

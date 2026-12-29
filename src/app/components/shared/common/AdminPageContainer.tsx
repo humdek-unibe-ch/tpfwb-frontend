@@ -22,7 +22,7 @@ const PAGE_PAD = { '--admin-page-pad': 'var(--mantine-spacing-lg)' } as CSSPrope
  */
 export function AdminPageContainer({ children }: IAdminPageContainerProps) {
     return (
-        <Box p="var(--admin-page-pad)" pb="xl" w="100%" style={PAGE_PAD}>
+        <Box p="var(--admin-page-pad)" pb="xl" w="100%" style={PAGE_PAD} data-admin-page="">
             {children}
         </Box>
     );

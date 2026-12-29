@@ -53,6 +53,35 @@ SPDX-License-Identifier: MPL-2.0
   padding: 12px var(--admin-page-pad, 0px) 0;
 }
 
+.sticky {
+  position: sticky;
+  top: var(--app-shell-header-offset, 0rem);
+  z-index: 4;
+  background-color: var(--admin-panel);
+}
+
+.note {
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dimmed);
+}
+
+.notePhone {
+  display: none;
+  padding: 8px var(--admin-page-pad, 0px) 0;
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dimmed);
+}
+
+@media (max-width: 47.99em) {
+  .note {
+    display: none;
+  }
+
+  .notePhone {
+    display: block;
+  }
+}
+
 /* The header count as the fold button of the count tiles. */
 .badgeToggle {
   cursor: pointer;

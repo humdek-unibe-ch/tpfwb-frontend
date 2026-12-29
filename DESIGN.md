@@ -158,7 +158,7 @@ Spacing scale: `xs` inside a control group, `sm` between related fields, `md` be
 - **Modals:** a modal never scrolls. Widen it and use columns; on a phone it may go full screen. If a list inside can grow without limit, only that list scrolls in a fixed-height area.
 
 ### The title row
-Every screen starts with `PageHeader` inside `AdminPageContainer`: 56 px high, as high as the logo row, with a line over the full width of the screen. It holds the back step, the title (`h1`), what belongs right after it (`titleSuffix`), the count and, at the right, the screen's buttons. When they do not fit, the buttons wrap below and the row grows. The subtitle stands under the line. Nothing stands above the title row.
+Every screen starts with `PageHeader` inside `AdminPageContainer`: 56 px high, as high as the logo row, with a line over the full width of the screen. It holds the back step, the title (`h1`), what belongs right after it (`titleSuffix`), the count and, at the right, the screen's buttons. When they do not fit, the buttons wrap below and the row grows. The subtitle stands under the line. Nothing stands above the title row. A redesigned list sets `sticky`, so the row stays on top and writes its height as `--admin-title-height` on `AdminPageContainer` (`data-admin-page`). `note` stands after the count, quiet; on a phone it takes a line of its own under the row.
 
 ### Control sizes
 The size depends on mouse or finger (`pointer: coarse`), not on the width. The theme sets it; a `size` a screen passes changes nothing.
@@ -229,27 +229,41 @@ The theme draws them; a screen adds none.
 - **Tabs:** Mantine `Tabs` with a 16 px icon on the left and a count `Badge` on the right where the tab is a list. The selected tab is in the URL (`?tab=`) and panels use `pt="md"` (Audit Logs, Plugin detail, Participant timeline).
 
 ### Modals
-`ModalWrapper` (`shared/common/CustomModal/`) for every modal, with the standard header, footer and buttons.
+`ModalWrapper` (`shared/common/CustomModal/`) for every modal, with the standard header, footer and buttons. `saveColor` colours the save button when the action is destructive. `ConfirmActionModal` is the shared question before blocking, deleting and the like: size `md`, no inner scroll, Cancel and a red filled confirm button.
 
 ### The filter card
 `FilterCard` with `FilterActions` (`shared/common/FilterControls.tsx`) on every list screen.
 - Every field has a visible label. The fields sit side by side and wrap; the search takes the free width (`flex: '1 1 280px'`).
 - Apply Filters, Reset and Refresh sit on a line of their own at the right, so fields and buttons never share a half-filled line.
-- Starts hidden: the **Filters** button in the page header (`FilterToggleButton`, same `screenId` as the card) opens and closes it. The button shows how many filters are applied, so a hidden card still says the list is filtered, and the choice stays per screen and browser. Exceptions that stay always shown: a screen where the filters choose what to show (Data Management) and filter cards inside a dialog (no `screenId`).
+- Starts hidden: the **Filters** button in the page header (`FilterToggleButton`, same `screenId` as the card) opens and closes it. The button shows how many filters are applied, so a hidden card still says the list is filtered, and the choice stays per screen and browser. On a phone the same control is an icon button (`iconOnly`) beside the search, with the number at its corner. `onToggle` runs on every click. Exceptions that stay always shown: a screen where the filters choose what to show (Data Management) and filter cards inside a dialog (no `screenId`).
 - Rows per page (10/20/50/100, default 20) is one of its fields.
 - Changes wait as a draft until Apply Filters (dates and rows per page too), which stays disabled until something changed.
 - Two similar filters say what each applies to ("Deleted tables", "Deleted rows").
 - Reference: Assets, Users.
 
 ### Admin table
-`AdminDataTable` in `cms/shared/admin-table/` for every paged list, built on `adminTableClasses`, `SortHeader` and `AdminTableFooter`.
+A redesigned list uses `AdminListTable` in `cms/shared/admin-table/`. `AdminDataTable` stays for a screen until its round (D416) and is not used for a new one.
+
+`AdminListTable`:
+- Order of a row: tick box, icons, name, then the other columns. Nothing is pinned at the right. The ID is an ordinary column, hidden until Columns shows it.
+- The bar on top holds the search at the left (`ListSearch`) and `ColumnsMenu` with the pages at the right. "Showing …" stands once, below the last row (`AdminTableFooter`). While rows are ticked, `SelectionBar` takes the place of that bar at the same height.
+- One scrollbar up and down, the page's. The title row, the bar and the column names stay at the top; a sideways scrollbar stays in view at the bottom when the table is wider than the screen. `select`, `actions` and the column with `meta.pinned` stay at the left.
+- `meta.icons` sizes a column of icon buttons; `meta.width` is a fixed width; the column without either takes the rest, at least `meta.minWidth` (200 px when omitted).
+- A row is at least 52 px high. The open view marks its row over the whole width.
+- On a phone there is no table: search and the Filters icon, then one item per row, then the count and the pages.
+- Short lists of badges use `BadgeList` (the first, then `+2`, the whole list on pointing or focus).
+
+`AdminDataTable` (screens not yet in their round), built on `adminTableClasses`, `SortHeader` and `AdminTableFooter`:
 - The page bar sits above and below the table.
-- A Columns panel: core columns such as ID and name are always shown; each screen picks a useful default set, not only the core; "Reset to default"; the choice is kept per browser.
+- A Columns panel (`ColumnsMenu`): core columns such as ID and name are always shown; each screen picks a useful default set, not only the core; "Reset to default"; the choice is kept per browser.
 - Column names stay on top inside a box no taller than the screen.
 - The identifying column and Actions stay pinned when the table scrolls sideways; on a phone only the identifying column does.
 - The Actions column grows with the icon buttons: its `meta.width` is measured with 22 px buttons.
 - Fixed column widths (`meta.width`, one flexible column), so nothing moves when rows arrive.
 - Row actions in a fixed order: view, download, edit, delete. Rare or destructive ones go in a `Menu`, with delete last and red.
+
+### The view of one item
+`ItemView` in `cms/shared/item-view/` is the panel that shows one item to read. It lies over the right of the table, 420 px wide, from under the title row to the bottom; on a phone it fills the screen under the app header. The head is the page colour in light and dark: the kind, Close view, the icon, the name, the state, one line of facts and at most two actions. Below it, sections with the label above the value, two columns, a long value over the full width. A list of more than five shows five and `Show all 14`. Esc or the cross closes it and returns the focus to the button that opened it, unless a modal is open.
 
 ### Dates and times
 `AdminDateTime` in `cms/shared/admin-date-time/` for every time on a screen; `formatAdminDateTime` / `formatAdminDateTimeFull` (`utils/date-time.utils.ts`) where only text fits, such as a tooltip.

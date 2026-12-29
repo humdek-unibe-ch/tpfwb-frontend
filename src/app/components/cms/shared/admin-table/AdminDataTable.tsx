@@ -6,12 +6,12 @@ SPDX-License-Identifier: MPL-2.0
 
 import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { flexRender, type RowData } from '@tanstack/react-table';
-import { Box, Button, Checkbox, Group, Pagination, Popover, Skeleton, Stack, Table, TableTbody, TableTd, TableTh, TableThead, TableTr, Text } from '@mantine/core';
-import { IconColumns } from '@tabler/icons-react';
+import { Box, Group, Pagination, Skeleton, Table, TableTbody, TableTd, TableTh, TableThead, TableTr } from '@mantine/core';
 import { type AdminRow, type AdminTable } from './adminTable';
 import './columnMeta';
 import { AdminTableFooter } from './AdminTableFooter';
 import { AdminTableSkeletonRows } from './AdminTableSkeletonRows';
+import { ColumnsMenu } from './ColumnsMenu';
 import { ariaSort } from './SortHeader';
 import classes from './AdminTable.module.css';
 
@@ -73,8 +73,6 @@ export function AdminDataTable<TData extends RowData>({
 
   // Labelled columns are listed; the core ones (`enableHiding: false`, e.g. ID and name) stay ticked and locked.
   const listed = table.getAllLeafColumns().filter((column) => column.columnDef.meta?.label);
-  const hideable = listed.filter((column) => column.getCanHide());
-  const hiddenCount = hideable.filter((column) => !column.getIsVisible()).length;
   const lockedHidden = listed.filter((column) => !column.getCanHide() && !column.getIsVisible()).map((column) => column.id).join(',');
 
   // A choice saved before a column became core must not hide it.
@@ -83,43 +81,7 @@ export function AdminDataTable<TData extends RowData>({
     table.setColumnVisibility((current) => ({ ...current, ...Object.fromEntries(lockedHidden.split(',').map((id) => [id, true])) }));
   }, [lockedHidden, table]);
 
-  const columnsMenu = hideable.length > 0 && (
-    <Popover position="bottom-end" shadow="md" withinPortal hideDetached={false}>
-      <Popover.Target>
-        <Button variant="subtle" color="gray" size="xs" leftSection={<IconColumns size={14} />}>
-          {hiddenCount > 0 ? `Columns (${hiddenCount} hidden)` : 'Columns'}
-        </Button>
-      </Popover.Target>
-      <Popover.Dropdown>
-        <Stack gap="xs" role="group" aria-label="Show columns">
-          <Text size="xs" fw={600} c="dimmed">
-            Show columns
-          </Text>
-          {listed.map((column) => (
-            <Checkbox
-              key={column.id}
-              size="xs"
-              label={column.columnDef.meta?.label}
-              checked={column.getCanHide() ? column.getIsVisible() : true}
-              disabled={!column.getCanHide()}
-              description={column.getCanHide() ? undefined : 'Always shown'}
-              onChange={() => column.toggleVisibility()}
-            />
-          ))}
-          <Group gap="xs">
-            <Button variant="subtle" size="compact-xs" onClick={() => table.resetColumnVisibility()}>
-              Reset to default
-            </Button>
-            {hiddenCount > 0 && (
-              <Button variant="subtle" size="compact-xs" onClick={() => table.resetColumnVisibility(true)}>
-                Show all
-              </Button>
-            )}
-          </Group>
-        </Stack>
-      </Popover.Dropdown>
-    </Popover>
-  );
+  const columnsMenu = <ColumnsMenu table={table} />;
 
   const pinClass = (pinned: boolean | undefined) => (pinned ? classes.pinnedCell : undefined);
 

@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 "use client";
 
 import { useState, type ReactNode } from 'react';
-import { Badge, Button, Card, Collapse, Group, Stack } from '@mantine/core';
+import { ActionIcon, Badge, Button, Card, Collapse, Group, Stack } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { IconFilter, IconRefresh, IconRestore } from '@tabler/icons-react';
 import { useFilterCardOpen } from '../../../store/filterCard.store';
@@ -163,11 +163,42 @@ interface IFilterToggleButtonProps {
   screenId: string;
   /** How many filters are applied (`appliedFilterCount`), shown so a folded card still says the list is filtered. */
   appliedCount: number;
+  /** An icon button of 44 px on a phone, with the number as a small badge at its corner. */
+  iconOnly?: boolean;
+  /** Called on every click. */
+  onToggle?: () => void;
 }
 
 /** The header button that opens and folds the screen's filter card (DESIGN.md filter card). */
-export function FilterToggleButton({ screenId, appliedCount }: IFilterToggleButtonProps) {
+export function FilterToggleButton({ screenId, appliedCount, iconOnly = false, onToggle }: IFilterToggleButtonProps) {
   const { opened, toggle } = useFilterCardOpen(screenId);
+  const label = appliedCount > 0 ? `Filters, ${appliedCount} applied` : 'Filters';
+  const click = () => {
+    toggle();
+    onToggle?.();
+  };
+
+  if (iconOnly) {
+    return (
+      <ActionIcon
+        variant={opened ? 'light' : 'default'}
+        size={44}
+        aria-label={label}
+        aria-expanded={opened}
+        aria-controls={`${screenId}-filters`}
+        onClick={click}
+        style={{ position: 'relative' }}
+      >
+        <IconFilter size={16} />
+        {appliedCount > 0 && (
+          <Badge size="xs" circle aria-hidden="true" style={{ position: 'absolute', top: 0, right: 0 }}>
+            {appliedCount}
+          </Badge>
+        )}
+      </ActionIcon>
+    );
+  }
+
   return (
     <Button
       variant={opened ? 'light' : 'default'}
@@ -179,10 +210,10 @@ export function FilterToggleButton({ screenId, appliedCount }: IFilterToggleButt
           </Badge>
         ) : undefined
       }
-      aria-label={appliedCount > 0 ? `Filters, ${appliedCount} applied` : 'Filters'}
+      aria-label={label}
       aria-expanded={opened}
       aria-controls={`${screenId}-filters`}
-      onClick={toggle}
+      onClick={click}
     >
       Filters
     </Button>

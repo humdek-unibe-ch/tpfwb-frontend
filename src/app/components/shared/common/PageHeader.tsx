@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { Badge, Skeleton, Text, Title, Tooltip } from '@mantine/core';
 import { IconChevronDown } from '@tabler/icons-react';
-import { type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import themeClasses from '../../cms/admin-shell/theme/AdminTheme.module.css';
 import classes from './PageHeader.module.css';
 import { BackButton, type IBackButtonProps } from './BackButton';
@@ -28,6 +28,10 @@ interface PageHeaderProps {
   badgeToggle?: { opened: boolean; onToggle: () => void; controls: string };
   /** A back step shown left of the title, for screens opened from a list. */
   back?: IBackButtonProps;
+  /** The row stays on top; its height is written as `--admin-title-height` on `[data-admin-page]`. */
+  sticky?: boolean;
+  /** After the count, quiet; on a phone in a line of its own under the row. */
+  note?: ReactNode;
   children?: ReactNode;
 }
 
@@ -46,10 +50,32 @@ export function PageHeader({
   badgeAriaLabel,
   badgeToggle,
   back,
+  sticky = false,
+  note,
   children
 }: PageHeaderProps) {
+  const headerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sticky) return undefined;
+    const header = headerRef.current;
+    if (!header) return undefined;
+    const page = header.closest('[data-admin-page]');
+    if (!(page instanceof HTMLElement)) return undefined;
+    const write = () => {
+      page.style.setProperty('--admin-title-height', `${header.getBoundingClientRect().height}px`);
+    };
+    write();
+    const observer = new ResizeObserver(write);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      page.style.removeProperty('--admin-title-height');
+    };
+  }, [sticky]);
+
   return (
-    <div className={classes.header}>
+    <div className={`${classes.header} ${sticky ? classes.sticky : ''}`} ref={headerRef}>
       <div className={classes.row} data-page-title-row>
         <div className={classes.titleGroup}>
           {back && <BackButton {...back} />}
@@ -77,9 +103,11 @@ export function PageHeader({
           ) : badgeLoading ? (
             <Skeleton height={20} width={36} aria-hidden="true" data-testid="page-header-badge-loading" />
           ) : null}
+          {note && <span className={classes.note}>{note}</span>}
         </div>
         {children && <div className={classes.buttons}>{children}</div>}
       </div>
+      {note && <div className={classes.notePhone}>{note}</div>}
       {subtitle && (
         <Text size="sm" c="dimmed" className={classes.subtitle}>
           {subtitle}

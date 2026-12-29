@@ -60,6 +60,7 @@ interface ModalWrapperProps {
 
     // Button variants
     saveVariant?: 'filled' | 'light' | 'outline' | 'subtle';
+    saveColor?: string;
     deleteVariant?: 'filled' | 'light' | 'outline' | 'subtle';
 
     // Additional props
@@ -93,6 +94,7 @@ export const ModalWrapper = ({
     deleteLabel = 'Delete',
     cancelLabel = 'Cancel',
     saveVariant = 'filled',
+    saveColor,
     deleteVariant = 'light',
     closeOnClickOutside = false,
     closeOnEscape = false,
@@ -207,6 +209,7 @@ export const ModalWrapper = ({
                         {hasPrimaryAction && (
                             <Button
                                 variant={saveVariant}
+                                color={saveColor}
                                 onClick={onSave || onUpdate}
                                 loading={isLoading}
                                 disabled={disabled}

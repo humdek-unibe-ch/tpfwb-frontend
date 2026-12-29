@@ -10,6 +10,7 @@ import { persist } from 'zustand/middleware';
 interface IFilterCardState {
     opened: Record<string, boolean>;
     toggle: (screenId: string) => void;
+    close: (screenId: string) => void;
 }
 
 const useFilterCardStore = create<IFilterCardState>()(
@@ -17,6 +18,7 @@ const useFilterCardStore = create<IFilterCardState>()(
         (set) => ({
             opened: {},
             toggle: (screenId) => set((state) => ({ opened: { ...state.opened, [screenId]: !state.opened[screenId] } })),
+            close: (screenId) => set((state) => ({ opened: { ...state.opened, [screenId]: false } })),
         }),
         // Read after mount (see the hook) so the server render and the first client render agree.
         { name: 'admin-filter-card-opened', skipHydration: true },
@@ -24,13 +26,14 @@ const useFilterCardStore = create<IFilterCardState>()(
 );
 
 /** Whether a screen shows its filter card (folded by default) and the toggle its Filters button uses. */
-export function useFilterCardOpen(screenId: string): { opened: boolean; toggle: () => void } {
+export function useFilterCardOpen(screenId: string): { opened: boolean; toggle: () => void; close: () => void } {
     const opened = useFilterCardStore((state) => state.opened[screenId] ?? false);
     const toggleScreen = useFilterCardStore((state) => state.toggle);
+    const closeScreen = useFilterCardStore((state) => state.close);
 
     useEffect(() => {
         void useFilterCardStore.persist.rehydrate();
     }, []);
 
-    return { opened, toggle: () => toggleScreen(screenId) };
+    return { opened, toggle: () => toggleScreen(screenId), close: () => closeScreen(screenId) };
 }

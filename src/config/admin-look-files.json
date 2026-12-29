@@ -3,7 +3,15 @@
     "src/app/components/cms/admin-shell/**",
     "src/app/components/cms/account/**",
     "src/app/components/shared/common/PageHeader.*",
-    "src/app/components/shared/common/AdminPageContainer.tsx"
+    "src/app/components/shared/common/AdminPageContainer.tsx",
+    "src/app/components/cms/shared/admin-table/AdminListTable.*",
+    "src/app/components/cms/shared/admin-table/ColumnsMenu.tsx",
+    "src/app/components/cms/shared/admin-table/ListSearch.tsx",
+    "src/app/components/cms/shared/admin-table/SelectionBar.tsx",
+    "src/app/components/cms/shared/admin-table/BadgeList.tsx",
+    "src/app/components/cms/shared/item-view/**",
+    "src/app/components/shared/common/FilterControls.tsx",
+    "src/app/components/shared/common/CustomModal/ConfirmActionModal.tsx"
   ],
   "blue_allowed": [
     "src/app/components/cms/assets/export-import-assets-modal/ExportImportAssetsModal.tsx",

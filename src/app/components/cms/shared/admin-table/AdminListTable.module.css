@@ -1,0 +1,180 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* Redesigned admin list table (D406, D412, D416): the page scrolls, the head stays, one sideways bar stays in view. */
+
+.wrapper {
+  position: relative;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--admin-panel);
+}
+
+.head {
+  position: sticky;
+  top: calc(var(--app-shell-header-offset, 0rem) + var(--admin-title-height, 56px));
+  z-index: 3;
+  overflow: hidden;
+  background-color: var(--admin-panel);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  box-sizing: border-box;
+  min-height: calc(var(--admin-control) + 20px);
+  padding: 10px var(--mantine-spacing-md);
+  border-bottom: 1px solid var(--admin-line);
+  background-color: var(--admin-panel);
+}
+
+.barSearch {
+  flex: 1;
+  min-width: 0;
+}
+
+.barEnd {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+}
+
+.body {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.body::-webkit-scrollbar {
+  display: none;
+}
+
+.hScroll {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  overflow-x: auto;
+  background-color: var(--admin-panel);
+}
+
+.hScrollInner {
+  height: 1px;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  box-sizing: border-box;
+  padding: 8px 12px;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.header {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(var(--admin-shade), var(--admin-shade)), var(--admin-panel);
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.srHead th {
+  height: 0;
+  padding: 0;
+  border: 0;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.row {
+  height: 52px;
+}
+
+.row td {
+  height: 52px;
+  border-bottom: 1px solid var(--admin-line);
+  background-color: var(--admin-panel);
+}
+
+.row[data-open] td,
+.row[data-open] .pinned {
+  background-color: var(--admin-tint);
+  color: var(--admin-tint-text);
+}
+
+.pinned {
+  position: sticky;
+  z-index: 1;
+  background-color: var(--admin-panel);
+}
+
+.header.pinned {
+  background: linear-gradient(var(--admin-shade), var(--admin-shade)), var(--admin-panel);
+}
+
+.state {
+  padding: var(--mantine-spacing-md);
+}
+
+.phoneBar {
+  position: sticky;
+  top: calc(var(--app-shell-header-offset, 0rem) + var(--admin-title-height, 56px));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  box-sizing: border-box;
+  min-height: calc(var(--admin-control) + 20px);
+  padding: 10px 0;
+  background-color: var(--admin-page);
+}
+
+.phoneSearch {
+  flex: 1;
+  min-width: 0;
+}
+
+.phoneList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phoneItem {
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.phoneFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-sm) 0;
+}
+
+.phonePages button {
+  height: var(--admin-hit);
+  min-width: var(--admin-hit);
+}
+
+.phoneSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-sm) 0;
+}
