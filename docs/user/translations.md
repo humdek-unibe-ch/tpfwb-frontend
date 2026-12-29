@@ -15,7 +15,7 @@ One place to see what still needs translating, edit texts in the editors that ma
 
 You open the screen with any one of these read rights: actions, assets, data, languages, menus, pages or texts (`admin.action.read`, `admin.asset.read`, `admin.data.read`, `admin.language.read`, `admin.navigation.read`, `admin.page.read`, `admin.text.read`). The list shows only the kinds your rights allow; someone who may only edit system texts sees the system and global units. Saving, importing and publishing still need the usual rights on each page, action, menu, asset, data table or text; **Import** shows only with one of the write rights (`admin.action.update`, `admin.asset.update`, `admin.data.read`, `admin.navigation.update`, `admin.page.update`, `admin.text.update`). Variable autocomplete needs page read (`admin.page.read`).
 
-Search for **Translations** in the admin sidebar. On a narrow screen, open the sidebar with **Open navigation** first.
+Search for **Translations** in the admin menu. On a narrow screen, open the menu with **Open navigation** first.
 
 ## What you see
 

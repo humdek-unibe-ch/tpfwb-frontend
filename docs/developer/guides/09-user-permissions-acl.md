@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-21 (plugin page guard when the manifest is unreadable); 2026-12-12 (Languages screen: delete marks, restore needs `admin.language.update`, task `2026-12-11-database-fixes` P5); 2026-12-08 (group ACL response shape now built by backend `AdminGroupPageAccessService`, task `2026-12-08-architecture-cleanup` review); 2026-12-07.
+Last verified: 2026-12-28 (the menu takes its gates from the screen registry); 2026-12-21 (plugin page guard when the manifest is unreadable); 2026-12-12 (Languages screen: delete marks, restore needs `admin.language.update`, task `2026-12-11-database-fixes` P5); 2026-12-08 (group ACL response shape now built by backend `AdminGroupPageAccessService`, task `2026-12-08-architecture-cleanup` review); 2026-12-07.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Permission Architecture
@@ -121,9 +121,12 @@ await requireAdminPermission([
 
 `/admin/layout.tsx` calls `requireAdminAccessSSR()` once for the segment; each
 `page.tsx` (and `admin/pages/layout.tsx` for the client page editor) adds its
-specific `requireAdminPermission(...)`. The permission strings mirror the
-client `permissionChecker.canReadX()` checks used by `AdminNavbar`, so a hidden
-sidebar link and a directly typed URL always resolve to the same decision.
+specific `requireAdminPermission(...)`. The menu takes the read permission of each
+screen from the registry `src/config/admin-screens.ts`: `useAdminMenu`
+(`src/app/components/cms/admin-shell/frame/useAdminMenu.tsx`) and the admin search
+draw a screen only when `canOpenAdminScreen` allows it. Give the guard and the
+registry the same permission, so a missing menu entry and a directly typed URL
+resolve to the same decision.
 
 ### Route → required permission map
 
@@ -197,8 +200,12 @@ export default async function AdminWidgetsPage() {
 }
 ```
 
-3. Gate the matching sidebar link in `AdminNavbar` with the equivalent
-   `permissionChecker.canReadX()` check so the nav and the route agree.
+3. Add the screen to `ADMIN_SCREENS` in `src/config/admin-screens.ts` with the same
+   read permission, its menu group and `in_menu: true`. `useAdminMenu` then draws it
+   in that area for everyone who holds the permission. `tsc` fails until the screen
+   also has its icon in `useAdminMenu.tsx` and its search entry in
+   `NavigationSearch.tsx`. Run `npm run access:screens` to regenerate
+   `docs/reference/admin-screens.json`.
 
 If a page is a Client Component (e.g. the page editor), gate it from the nearest
 server `layout.tsx` in that route segment instead.

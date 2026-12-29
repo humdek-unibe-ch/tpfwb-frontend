@@ -117,7 +117,7 @@ CMS styles are a cross-repo contract (backend field seeds + `@tpfwb/shared` type
 - JWTs are stored only in httpOnly cookies managed by the BFF.
 - Public pages are fetched by keyword, not by id.
 - Admin page/section editing is id-driven where backend contracts require ids.
-- React Query owns server data. Zustand owns client-only UI state. nuqs owns URL state. Cookies own SSR-visible preferences such as language, preview mode, and color scheme.
+- React Query owns server data. Zustand owns client-only UI state. nuqs owns URL state. Cookies own SSR-visible preferences such as language, preview mode, and color scheme (a signed-in person's color scheme and admin look come from their account).
 - Refine is used for auth provider, router provider, and admin resources; do not replace admin UI with generic Refine CRUD without a clear reason.
 
 ## Server vs Client Boundary Rules
@@ -211,7 +211,8 @@ Navigation is a cross-repo contract: the backend `GET /navigation` payload (menu
 - **Branding:** `HeaderBrand` renders the configured logo (`branding.logo_url` via `getAssetUrl`, link to `branding.link_url`, fallback text + home). Do not hardcode brand text/logo in headers.
 - **Child-page navigation (branch nav):** pages with menu children use the shared `branchNav` helpers to resolve the effective mode (item override → menu default): `sidebar` | `pills` | `none`, plus `show_breadcrumbs` and the `show_pager` toggles (menu default + per-item override) for the prev/next pager cards. The renderers live under `src/app/components/frontend/layout/branch-nav/`.
 - **Admin builder:** `src/app/components/cms/navigation/` (`NavigationBuilderPage`, items list + dnd, item modals, settings panel, export/import panel, structural preview). Menu writes go through `AdminNavigationApi` and must patch the overview cache (`patchNavigationOverview`) + schedule the public refresh (`schedulePublicNavigationRefresh`).
-- **Admin navbar:** `AdminNavbar` groups pages by menu membership using `useAdminNavigationPreview(menuKey)`; every link id is namespaced (`web_header:31`, `system:login`, `nav:users`) — keep ids namespaced to avoid React key collisions.
+- **Admin menu:** `useAdminMenu` (`src/app/components/cms/admin-shell/frame/`) is the one list; the three layouts, the phone drawer and the admin search draw from it and the screen registry. Every entry id is namespaced (`content:12`, `system:login`, `nav:users`) to avoid React key collisions.
+- **Admin look:** a screen sets no colour, font size, corner or shadow of its own; blue is a state, never the accent. `admin-look.test.ts` refuses both; a redesigned screen adds its files to `src/config/admin-look-files.json`.
 - **Live preview parity:** `LivePreviewWebPane` must render the real `WebsiteHeaderLayout` (same presets, branding, headless handling) — never a simplified copy. The mobile preview pane relies on menu data being available to the preview token (backend `MobilePreviewAccessGuard` allows `navigation_get_v1`).
 - **Bundles/examples:** navigation example bundles live in `examples/navigation/` (canonical; backend mirrors under `tests/fixtures/examples/`). Update `menu-demo.bundle.json` in both repos when the bundle contract changes.
 
@@ -272,7 +273,8 @@ Linting is mandatory whenever code is changed. ESLint uses the flat config in `e
   read `.agents/skills/impeccable/SKILL.md` and follow it, whatever agent
   you are (it is a plain Agent Skills folder; `.claude/skills/impeccable/`
   only points Claude Code to it). It follows `PRODUCT.md` (who uses the
-  admin) and `DESIGN.md` (the admin look: Mantine tokens, the shared
+  admin) and `DESIGN.md` (the admin look, set by
+  `src/app/components/cms/admin-shell/theme/adminTheme.ts`: the shared
   parts, layout rules, mistakes to avoid) in the repository root; keep
   those two files true. Its launcher is installed (live mode, context,
   detector); its hooks are left off on purpose (see
@@ -489,7 +491,7 @@ When making changes, mention the relevant impact on:
 ## Security Rules
 - Browser code must never read or store JWTs.
 - Auth cookies: `tpfwb_auth`, `tpfwb_refresh`, and `tpfwb_impersonate` are httpOnly.
-- Browser-readable cookies are limited to non-secret UI/support values such as `tpfwb_csrf`, `tpfwb_lang`, `tpfwb_accept_locale`, color scheme, preview, and impersonation target email.
+- Browser-readable cookies are limited to non-secret UI/support values such as `tpfwb_csrf`, `tpfwb_lang`, `tpfwb_accept_locale`, `tpfwb_admin_look`, color scheme, preview, and impersonation target email.
 - Unsafe browser requests rely on CSRF double-submit: `tpfwb_csrf` cookie plus `X-CSRF-Token` header from Axios.
 - Do not import `src/config/server.config.ts` into client code.
 - Do not add raw `Authorization` headers in browser API clients.
@@ -572,7 +574,7 @@ These are the canonical TPF Workbench testing policy, shared verbatim across the
 - Admin screens: a Playwright spec under `e2e/admin/`; if the screen drives a workflow, also extend `e2e/golden/`.
 - React Query hooks: assert query keys, stale times, invalidation, and the BFF route via a Vitest test next to the hook. Mock the network with MSW only — never hit a real backend from a unit test.
 - Test utilities live under `src/test-utils/` (`renderWithProviders`, `msw/createHandlers`, `msw/server`, `setup`). MSW handlers are **inline by design**: `createHandlers.ts` builds responses programmatically with `apiEnvelope<T>()`, which mirrors the backend `ApiResponseFormatter` shape (`status`/`message`/`error`/`logged_in`/`meta`/`data`). There is intentionally **no** `src/test-utils/snapshots/` directory of committed backend JSON — keeping the envelope in one typed builder avoids snapshot drift and a second source of truth. If a test needs a specific payload it passes a custom handler via `server.use(...)`; response **shape** is guarded by the schema-parity check (rule 25), not by stored fixtures.
-- Accessibility (rule 34): `e2e/a11y/a11y.spec.ts` runs axe-core (`e2e/utils/a11y.ts`, fails on `serious`/`critical` WCAG A/AA) on the login page, the QA form page, the admin page editor, and the plugin manager admin page (`/admin/plugins`). Each check audits the page's `main` content landmark — shared layout chrome (admin sidebar/header, site header/footer, debug menu) is out of scope, and `color-contrast` is tracked, non-blocking theme debt. The harness exports the seeded QA + admin personas, so all four run with **no skips**; the env guards only skip a hand-run without those credentials.
+- Accessibility (rule 34): `e2e/a11y/a11y.spec.ts` runs axe-core (`e2e/utils/a11y.ts`, fails on `serious`/`critical` WCAG A/AA) on the login page, the QA form page, the admin page editor, and the plugin manager admin page (`/admin/plugins`). Each check audits the page's `main` content landmark — shared layout chrome (admin sidebar/header, site header/footer, debug menu) is out of scope, and `color-contrast` is tracked, non-blocking theme debt. The admin frame has its own check: the whole document in every layout and colour, light and dark. The harness exports the seeded QA + admin personas, so all four run with **no skips**; the env guards only skip a hand-run without those credentials.
 - Visual regression (Slice 11): `e2e/visual/visual.spec.ts` screenshots the public home + login pages, the authenticated QA form, and 3 admin pages via `toHaveScreenshot` (targets in `e2e/utils/targets.ts`, env-overridable). The harness seeds only **missing** baselines (create-only `--update-snapshots=missing`) so `npm run test:visual` is green out of the box on any machine. The authoritative baselines are **Linux** (CI) and are refreshed ONLY through the labelled `visual-snapshots` workflow (PR label `update-snapshots`) or `workflow_dispatch mode=update` — never by committing `--update-snapshots` output from a Windows/macOS machine (rule 18).
 - **Coverage gate state (rule 20):** frontend coverage is **advisory / non-blocking** today. `vitest.config.ts` declares an istanbul `coverage` block (reporters `text-summary`/`html`/`lcov`) with **no `thresholds`**, so `npm run test:coverage` never fails on a coverage number. Only `@tpfwb/shared` ships a **blocking** coverage gate; the frontend "≥ 60% on new files / no > 1% regression" target in rule 20 is intentionally **staged** — promote it to a blocking job (add `coverage.thresholds`) only in a dedicated reviewed PR once the baseline clears the target, so it ratchets up rather than blocking every merge. Until then, generate reports on demand and do not let changed-file coverage regress. (Mirrors the backend's staged stance — see the host `docs/developer/15-testing-guidelines.md` "Coverage gates".)
 - Lighthouse (`lighthouserc.json` + `.github/workflows/lighthouse.yml`) is **warning-only**: every assertion is level `warn` and the step is `continue-on-error`. Promote a metric to a hard gate only in a dedicated reviewed PR once the baseline clears target.

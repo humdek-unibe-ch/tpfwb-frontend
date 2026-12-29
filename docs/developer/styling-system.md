@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-24 (contrast of dimmed text, placeholders, links and the primary shade, D377).
+Last verified: 2026-12-28 (the two themes, the admin's scope and gate); 2026-12-24 (contrast of dimmed text, placeholders, links and the primary shade, D377).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Contrast (D377)
@@ -133,39 +133,37 @@ Tailwind v4 compiles CMS classes from `@source` in `src/globals.css`: `src/confi
 
 ## Theme System
 
-### Mantine Theme Configuration
-```typescript
-export const theme = createTheme({
-    primaryColor: 'blue',
-    defaultColorScheme: 'auto',
-    fontFamily: 'Inter, sans-serif',
-    headings: {
-        fontFamily: 'Inter, sans-serif',
-    },
-    components: {
-        Button: Button.extend({
-            defaultProps: {
-                size: 'sm',
-            },
-            styles: {
-                root: {
-                    '&:hover': {
-                        transform: 'translateY(-1px)',
-                    },
-                },
-            },
-        }),
-    },
-});
-```
+There are two themes. A participant page has the root theme, the admin has its own (rule 12.7 of the workspace, D396 to D404).
+
+| Theme | File | Holds for |
+| --- | --- | --- |
+| Website | `theme.ts` (repository root), contrast fixes in `src/globals.css` | every participant page, also one drawn inside the admin |
+| Admin | `src/app/components/cms/admin-shell/theme/adminTheme.ts`, `AdminTheme.module.css`, `admin-theme.ts` (docked dropdowns, hue in dark) | everything under `AdminShell`, and the live preview's toolbar |
+
+What the admin looks like is written in `DESIGN.md`.
+
+### How the admin theme is applied
+
+- `adminTheme(accent)` is the Mantine theme (component defaults, sizes, class names), `adminVariables(accent)` the colours for light and dark, and `adminThemeCss(accent)` the style sheet made of both. It holds only the variables that differ from the website's.
+- `AdminThemeProvider` takes the accent from `useAdminLook()`. It wraps its children in a `MantineThemeProvider` and draws `<style data-admin-root>` with that style sheet. It is not a second `MantineProvider`, which would keep a light/dark state of its own.
+- The variables hold for `ADMIN_SCOPE`, `html:has([data-admin-root])`: for the whole document while the style element is in it. So dialogs and lists that Mantine draws in `<body>` have them, the first HTML has them, and they end when the admin is left.
+- Sizes are variables too (`--admin-control`, `--admin-row`, ...). They are bigger inside `@media (pointer: coarse)`.
+- The font Inter comes from the package `@fontsource-variable/inter`, so from our own server.
+
+`PublicThemeScope` (`src/app/components/cms/live-preview/PublicThemeScope.tsx`) gives a participant page drawn inside the admin the website's theme back.
+
+### The gate
+
+`src/app/components/cms/__tests__/admin-look.test.ts` runs in `npm test` and reads `src/config/admin-look-files.json`:
+
+- `redesigned`: in these files a colour value, a font size, a corner or a shadow of their own fails the test. Widths, heights and distances may be numbers. A redesign round adds its files.
+- `blue_allowed`: the only files under `src/app/components/cms/` that may use blue, for a state or a kind. A file without blue must leave the list.
+
+The folder `admin-shell/theme/` is the one place where the values stand.
 
 ### Dark/Light Mode Support
-```typescript
-// Automatic theme switching based on system preference
-<MantineProvider defaultColorScheme="auto" theme={theme}>
-    <App />
-</MantineProvider>
-```
+
+One `MantineProvider` in `src/providers/providers.tsx` holds the mode for website and admin; where it comes from is in [SSR and BFF architecture](./ssr-bff-architecture.md).
 
 ## Responsive Design
 

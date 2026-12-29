@@ -3,7 +3,7 @@
 Audience: Non-technical CMS administrators and content operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend (admin UI).
-Last verified: 2026-12-18 (Participant activity, Activity log, Push apps).
+Last verified: 2026-12-28 (display settings).
 Source of truth: Observable admin UI behavior of the current build.
 
 This is a non-technical orientation for people who manage content and users in the TPF Workbench admin UI. It describes what the admin UI lets you do; for implementation details, see the [developer docs](../developer/index.md).
@@ -11,6 +11,7 @@ This is a non-technical orientation for people who manage content and users in t
 ## What you can do in the admin UI
 
 - Create and edit CMS pages and the sections inside them.
+- Choose how the admin looks for you: the menu, the colour, light or dark — see [display-settings.md](display-settings.md).
 - Manage **CMS Apps** (team directory, news, …): import templates, scaffold pages, Manage content, Live preview — see [cms-apps.md](cms-apps.md).
 - Configure option fields with stable codes + translated labels — see [cms-option-labels.md](cms-option-labels.md).
 - Edit the four system menus (header, footer, drawer, bottom tabs), including Max root items — see [menus.md](menus.md).

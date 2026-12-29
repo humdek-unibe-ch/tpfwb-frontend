@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-14.
+Last verified: 2026-12-28 (admin shell).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Component Hierarchy
@@ -165,7 +165,8 @@ The component architecture follows a clear separation based on usage context:
 ```
 src/app/components/
 ├── cms/                # CMS Backend Components (Admin Panel)
-│   ├── admin-shell/    # Admin layout and navigation shell
+│   ├── admin-shell/    # The frame of every admin screen: menu layouts (frame/), the person's look (look/), theme (theme/)
+│   ├── account/        # The list at the person's name
 │   ├── pages/          # Page management (inspector, list, create)
 │   ├── sections/       # Section management and editing
 │   ├── users/          # User management and forms

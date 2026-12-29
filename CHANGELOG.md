@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Each search of the admin has one key at most and a tooltip that says what it finds: Ctrl+K is the admin search on every screen, also in the page editor, `/` goes to "Search fields" there (D409)
+- The admin has a new look: one theme file with the colours Ink, Indigo and Teal in light and dark, the typeface Inter, one title row on every screen, and bigger controls for a finger (D396 to D404). Each person chooses menu, colour, mode, the collapsed menu and a shade in the list at their name. Participant pages look as before, also inside the live preview
+- The admin has three menus to choose from, an icon bar, one menu or two levels, drawn from one list, and one drawer on a phone (D397, D400). Every entry is a link, so Ctrl+click opens a new tab; Ctrl+K opens the search, and Enter its first result. Preview mode says "Published" or "Drafts" at the foot of the menu
+- Deleted pages have a group of their own at the end of the pages in place of "Show deleted", and the admin search finds them (D398). Without the delete right nothing is asked for
+- Fixed: the debug button shows on public pages only to people who may open the admin, and only while debug is on (F153). Removed the unused page list `AdminPagesList` (F833)
+- Light or dark is kept in the account of a signed-in person, for the website and the admin, on every computer; guests keep the cookie (D401). The collapsed admin menu follows the account too (D399). Pins `@tpfwb/shared` 0.1.12
 - Fixed: after another data table is chosen for a list, its pickers wait for that table's columns; "Add all fields" clicked too early added only the entry date (F831)
 - Fixed: a form sent again with changed values after a lost answer no longer overwrites a change someone else made in between; it shows the conflict and keeps what was typed (F810)
 - Fixed: "New subfolder" and "Rename" in the assets list leave the cursor in the name field; the closing menu took it away

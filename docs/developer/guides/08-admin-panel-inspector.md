@@ -7,22 +7,36 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-06-03.
+Last verified: 2026-12-28 (admin shell; the inspector sections 2026-06-03).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Admin Shell Layout
 
-The admin panel uses a shell layout with navigation sidebar and main content area:
+Every admin screen wraps itself in `AdminShell` (`src/app/components/cms/admin-shell/AdminShell.tsx`), a Mantine `AppShell` with a menu and the content:
 
-```typescript
-// Admin Shell Structure
-<AdminShell>
-    <AdminNavbar />      // Left sidebar navigation
-    <AdminContent>       // Main content area
-        <Inspector />    // Right panel for editing
-    </AdminContent>
+```tsx
+<AdminShell fullHeightMain>
+    {/* the screen; `fullHeightMain` gives it a definite height, as the page editor needs */}
 </AdminShell>
 ```
+
+The menu is built once and drawn in the layout the person chose:
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| `useAdminMenu` | `frame/useAdminMenu.tsx` | The one menu list: nine areas with their entries and actions, each on its own right. Also holds the dialogs the actions open and the pages for the search |
+| `FrameRail`, `FrameOne`, `FrameTwo` | `frame/` | The layouts `rail` (icon bar with a column), `one` (one menu) and `two` (areas on top); `look.layout` chooses |
+| `FramePhone` | `frame/` | Below 48em, for every layout: a bar with the burger and a drawer with the whole menu. CSS decides between it and the desktop frame, so the first paint is right on both |
+| `EntryTree` | `frame/` | The entries of an area as links; open branches are kept in the browser under `admin-menu-open` (`openItems.ts`) |
+| `useShownArea` | `frame/` | Which area's entries are shown: the one of the open screen, until the person looks into another |
+| `NavigationSearch` | `frame/search/` | The admin search; it finds marked-deleted pages too, for holders of the delete right |
+| `AccountMenu`, `DisplaySettingsPanel` | `../account/` | The person at the foot: menu, colour, mode, collapse, shade, Profile, Log out |
+
+To add a screen to the menu, add it to `src/config/admin-screens.ts`, give it an icon in `SCREEN_ICONS` of `useAdminMenu.tsx` and search words in `SEARCH_SCREENS` of `NavigationSearch.tsx`; `tsc` fails without them.
+
+The landmark "Admin navigation" carries `aria-busy="true"` until the person's rights and the page list are there and the browser has taken over the server's page.
+
+**Deleted pages.** `useAdminPages` always reads the live pages. `useDeletedAdminPages` reads `?deleted=only`, and only for a person with `admin.page.delete` and the read right of the pages. `useSelectedAdminPage` looks in both, so a deleted page opens its panel with Restore.
 
 ## Inspector Architecture
 

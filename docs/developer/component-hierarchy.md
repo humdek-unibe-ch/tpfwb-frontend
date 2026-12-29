@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-14.
+Last verified: 2026-12-28 (admin shell).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Three-Tier Component Architecture
@@ -65,7 +65,13 @@ Source of truth: Runtime code, configuration, and tests in this repository.
 ```
 src/app/components/
 ├── cms/                    # Admin Panel Components
-│   ├── admin-shell/        # Layout and navigation
+│   ├── admin-shell/        # The frame of every admin screen
+│   │   ├── AdminShell.tsx        # Mantine AppShell, session gate, Ctrl+B and Ctrl+K
+│   │   ├── frame/                # useAdminMenu (the one menu list), FrameRail, FrameOne, FrameTwo, FramePhone,
+│   │   │                         # EntryTree (the entries of an area), search/NavigationSearch, frameSizes.ts
+│   │   ├── look/                 # AdminLookProvider: the person's layout, colour, collapsed menu, shade
+│   │   └── theme/                # adminTheme.ts: every colour, text size, corner and control size
+│   ├── account/            # The list at the person's name: display settings, Profile, Log out
 │   ├── pages/             # Page management
 │   ├── sections/          # Section management
 │   ├── users/             # User management
