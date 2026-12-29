@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-07.
+Last verified: 2026-12-28 (`resolveColorSchemeSSR`, `resolveAdminLookSSR`); 2026-12-07.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 A flat reference of the new helpers introduced by the v0.1.0 refactor.
@@ -27,7 +27,8 @@ import them from a Client Component** — the file is server-only.
 |-------------------------------------------|-----------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
 | `resolveLanguageSSR()`                    | `{ id, locale, htmlLang, languages }`                           | Priority chain: `tpfwb_lang` cookie → `tpfwb_accept_locale` hint → first language from `/languages`. Never returns a hardcoded id. |
 | `resolvePreviewSSR()`                     | `boolean`                                                        | Reads `tpfwb_preview` cookie; gated on the user actually being an admin (cookie alone is not enough).        |
-| `resolveColorSchemeSSR()`                 | `'light' \| 'dark' \| 'auto'`                                    | Reads `tpfwb_color_scheme` cookie; falls back to `'auto'`.                                                   |
+| `resolveColorSchemeSSR()`                 | `'light' \| 'dark' \| 'auto'`                                    | The signed-in person's `display.color_scheme`; else, and while acting as another person, the `tpfwb_color_scheme` cookie; else `'auto'`. |
+| `resolveAdminLookSSR()`                   | `IAdminLook`                                                     | The signed-in person's `display.admin`; while acting as another person or while the backend is away the `tpfwb_admin_look` cookie; else `DEFAULT_ADMIN_LOOK`. Used by the admin layout. |
 | `getAuthMeSSR()`                          | `IAuthMeResponse \| null`                                       | Calls Symfony `/auth/me` on behalf of the request. Caller decides what `null` means (anonymous vs error). |
 | `getPublicLanguagesSSR()`                 | `ILanguage[] \| null`                                            | Public — used to seed `['public-languages']`.                                                             |
 | `getNavigationSSR(languageId)`            | `INavigationPayload`                                             | Menu trees from `GET /navigation`; seeds the SSR header/footer chrome. Replaces the legacy `getMenuPagesSSR` helper. |
@@ -69,7 +70,7 @@ import them from a Client Component** — the file is server-only.
 | `getPageTitle(page)`                                                                    | `src/utils/navigation.utils.ts`           | Resolves the user-visible label for any nav entry: translated `title` if present, otherwise the keyword formatted as a sentence.          |
 | `writeBrowserCookie(name, value, maxAge)`                                               | `src/utils/auth.utils.ts`                 | The only sanctioned way to write a preference cookie from the browser. Used by `LanguageContext`, `PreviewModeContext`, and `cookieColorSchemeManager`. Stamps `path=/`, `SameSite=Lax`, and `Secure` on HTTPS.       |
 | `readCsrfToken()`                                                                       | `src/utils/auth.utils.ts`                 | Reads the non-`httpOnly` `tpfwb_csrf` cookie for the Axios CSRF interceptor.                                                                                                                                            |
-| `cookieColorSchemeManager()`                                                            | `src/utils/cookie-color-scheme-manager.ts`| Custom Mantine `ColorSchemeManager` whose `get` / `set` go through the `tpfwb_color_scheme` cookie instead of `localStorage`. Eliminates the SSR/client first-paint flicker on the theme toggle.                       |
+| `cookieColorSchemeManager(serverScheme?)`                                                            | `src/utils/cookie-color-scheme-manager.ts`| Custom Mantine `ColorSchemeManager`. `get` answers the scheme the server resolved, else the `tpfwb_color_scheme` cookie; `set` writes the cookie instead of `localStorage`. Eliminates the SSR/client first-paint flicker on the theme toggle.                       |
 
 ## BFF routes
 
@@ -95,6 +96,7 @@ themselves live in `src/config/cookie-names.ts` and re-exports from
 | `ACCEPT_LOCALE_COOKIE`         | `tpfwb_accept_locale` | `src/proxy.ts` (hint, not user-controlled)                                                      |
 | `PREVIEW_COOKIE`               | `tpfwb_preview`       | `PreviewModeContext` via `writeBrowserCookie`                                                   |
 | `COLOR_SCHEME_COOKIE`          | `tpfwb_color_scheme`  | `cookieColorSchemeManager` via `writeBrowserCookie`                                             |
+| `ADMIN_LOOK_COOKIE`            | `tpfwb_admin_look`    | `AdminLookProvider` via `writeBrowserCookie`; JSON copy of the admin look, no secret            |
 
 ## See also
 

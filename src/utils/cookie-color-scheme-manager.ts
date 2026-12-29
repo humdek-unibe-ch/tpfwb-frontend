@@ -6,8 +6,9 @@ SPDX-License-Identifier: MPL-2.0
  * Cookie-backed Mantine `ColorSchemeManager`.
  *
  * Replaces Mantine's default `localStorageColorSchemeManager` so the server
- * and the client read the active color scheme from the **same** source — the
- * `tpfwb_color_scheme` cookie.
+ * and the client read the active color scheme from the **same** source: what the
+ * server resolved for this request (the person's account, else the cookie), and
+ * without it the `tpfwb_color_scheme` cookie.
  *
  * Why this matters: Mantine initialises its React state from the manager on
  * first render (`useState(() => manager.get(defaultValue))`). With the
@@ -18,7 +19,7 @@ SPDX-License-Identifier: MPL-2.0
  * light→dark icon flicker on the `ThemeToggle` (server rendered the "auto"
  * placeholder icon, then the client re-rendered with the real scheme).
  *
- * By having the manager read the cookie on both sides, the manager always
+ * By having the manager start from the server's answer on both sides, the manager always
  * returns the same value on server and client, Mantine's React state is
  * already correct on first paint, and no `mounted` guard is needed.
  *
@@ -26,7 +27,7 @@ SPDX-License-Identifier: MPL-2.0
  * `'light'`, or `'dark'`). When the user picks "auto", Mantine still
  * resolves it to light/dark via `prefers-color-scheme` for CSS purposes —
  * that resolution is done inside Mantine and mirrored by our pre-hydration
- * bootstrap script (`public/mantine-color-scheme.js`) so the HTML attribute
+ * bootstrap script (`ColorSchemeInjector`) so the HTML attribute
  * is correct before React renders.
  *
  * `subscribe` is intentionally a no-op: Mantine already keeps its React state
@@ -61,9 +62,10 @@ function readCookie(): MantineColorScheme | null {
     }
 }
 
-export function cookieColorSchemeManager(): MantineColorSchemeManager {
+/** @param serverScheme What the server resolved for the first paint; it wins over the cookie. */
+export function cookieColorSchemeManager(serverScheme?: MantineColorScheme): MantineColorSchemeManager {
     return {
-        get: (defaultValue) => readCookie() ?? defaultValue,
+        get: (defaultValue) => serverScheme ?? readCookie() ?? defaultValue,
         set: (value) =>
             writeBrowserCookie(COLOR_SCHEME_COOKIE, value, LONG_LIVED_COOKIE_MAX_AGE),
         subscribe: () => undefined,

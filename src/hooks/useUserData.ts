@@ -120,6 +120,7 @@ function transformUserData(userData: IUserData): IAuthUser {
         createdAt: userData.created_at ?? null,
         lastLogin: userData.last_login ?? null,
         activity: userData.activity ?? null,
+        display: userData.display,
     };
 }
 

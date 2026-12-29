@@ -48,7 +48,8 @@ import { useServerInsertedHTML } from 'next/navigation';
  * longer referenced).
  *
  * Resolution order (first match wins): an explicit `data-mantine-color-scheme`
- * already stamped server-side (light/dark cookie) → the `tpfwb_color_scheme`
+ * already stamped server-side (light/dark) → the server's answer in
+ * `data-tpfwb-color-scheme` (account, else cookie) → the `tpfwb_color_scheme`
  * cookie → `auto` (the app default). `auto` — whether explicit or the
  * no-cookie default — is expanded via `prefers-color-scheme` so Mantine's CSS
  * variables bind correctly on the first painted frame.
@@ -71,7 +72,7 @@ import { useServerInsertedHTML } from 'next/navigation';
  * first flush and `null` afterwards (the same dedupe pattern emotion uses for
  * SSR style insertion).
  */
-export const COLOR_SCHEME_BOOTSTRAP = `(function(){try{var h=document.documentElement;var s=h.getAttribute("data-mantine-color-scheme");if(s==="light"||s==="dark")return;var c=null;var m=document.cookie.match(/(?:^|;\\s*)tpfwb_color_scheme=([^;]+)/);if(m){var r=decodeURIComponent(m[1]);if(r==="light"||r==="dark"||r==="auto")c=r;}var cs=c||"auto";var v=cs!=="auto"?cs:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");h.setAttribute("data-mantine-color-scheme",v);}catch(e){}})();`;
+export const COLOR_SCHEME_BOOTSTRAP = `(function(){try{var h=document.documentElement;var s=h.getAttribute("data-mantine-color-scheme");if(s==="light"||s==="dark")return;var ok=function(x){return x==="light"||x==="dark"||x==="auto";};var c=h.getAttribute("data-tpfwb-color-scheme");if(!ok(c)){c=null;var m=document.cookie.match(/(?:^|;\\s*)tpfwb_color_scheme=([^;]+)/);if(m){var r=decodeURIComponent(m[1]);if(ok(r))c=r;}}var cs=c||"auto";var v=cs!=="auto"?cs:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");h.setAttribute("data-mantine-color-scheme",v);}catch(e){}})();`;
 
 export function ColorSchemeInjector(): null {
     const injectedRef = useRef(false);

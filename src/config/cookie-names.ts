@@ -100,9 +100,18 @@ export const PREVIEW_COOKIE = `tpfwb_preview${INSTANCE_COOKIE_SUFFIX}`;
  * Value semantics:
  *   - `light` / `dark`: the server sets the resolved attribute directly.
  *   - `auto`: the server leaves the attribute off and the bootstrap script
- *     (`/mantine-color-scheme.js`) computes it from `prefers-color-scheme`.
+ *     (`ColorSchemeInjector`) computes it from `prefers-color-scheme`.
+ *
+ * For a signed-in person the choice in their account wins over this cookie.
  */
 export const COLOR_SCHEME_COOKIE = `tpfwb_color_scheme${INSTANCE_COOKIE_SUFFIX}`;
+
+/**
+ * The admin's look (menu layout, colour, collapsed menu, shade) as JSON; no secret. The account holds the
+ * choice. This copy is what the server draws while an administrator acts as another person, whose user
+ * data carries the other person's look.
+ */
+export const ADMIN_LOOK_COOKIE = `tpfwb_admin_look${INSTANCE_COOKIE_SUFFIX}`;
 
 /** One year — used for non-auth cookies (CSRF, locale hint, `tpfwb_lang`). */
 export const LONG_LIVED_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;

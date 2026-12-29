@@ -3,7 +3,7 @@
 Audience: Frontend developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend `>=0.1.41` (core `>=0.1.21`, `@tpfwb/shared >=1.15.3`, mobile image `>=0.1.20`).
-Last verified: 2026-12-23 (where the preview permission is seeded); 2026-06-24.
+Last verified: 2026-12-28 (toolbar store, theme of the drawn page); 2026-12-23 (where the preview permission is seeded); 2026-06-24.
 Source of truth: `src/app/admin/preview/[[...slug]]/page.tsx`, `src/app/components/cms/live-preview/LivePreview.tsx`, `src/app/components/cms/live-preview/LivePreviewWebPane.tsx`, `src/app/components/cms/live-preview/PreviewNavigationContext.tsx`, `src/app/components/cms/live-preview/livePreviewLayout.ts`, `src/app/store/livePreview.store.ts`, `src/app/[[...slug]]/DynamicPageClient.tsx`, `src/app/components/cms/pages/mobile-preview/mobilePreviewUrl.ts`, `src/app/components/cms/pages/page-inspector/PageInspector.tsx`, and the shared bridge contract `@tpfwb/shared` `types/preview-bridge.ts`.
 
 The **Live Preview** is a dedicated, full-screen surface for **testing the real
@@ -53,7 +53,7 @@ both directions.
    grows or shrinks the mobile column live (default **phone portrait**) without
    reloading the frame. The chosen device, orientation, and **Mobile** pane
    visibility are **remembered across a reload** of the preview tab
-   (`livePreview.store`, the same `persist` pattern as `ui.store`).
+   (`livePreview.store`, Zustand `persist`).
 5. **CMS-only, never public.** The surface only exists for admins holding the
    dedicated `admin.mobile_preview.read` permission; it can never appear on a
    normal public page.
@@ -160,6 +160,12 @@ re-renders the web pane, drives the mobile frame, and mirrors the master URL.
 - **Origin safety.** Mobile messages are only accepted/sent for the resolved mobile
   origin (never `'*'`). The mobile iframe is sandboxed
   (`allow-scripts allow-same-origin allow-forms allow-popups`, no top-navigation).
+
+## The look of the drawn page
+
+The toolbar has the admin's theme (`AdminThemeProvider` in the route), the drawn page the website's. `PublicThemeScope` (`src/app/components/cms/live-preview/PublicThemeScope.tsx`) stands around the page in `LivePreviewWebPane`, so it also covers the editor's floating section preview. It sets the root `theme.ts` and its variables again on an element with `data-public-theme`; the contrast fixes of `src/globals.css` hold there as on the website.
+
+Known limit: a list or dialog that opens inside the drawn page is drawn in `<body>`, outside that element, and has the admin's colours.
 
 ## Theme and language synchronization
 

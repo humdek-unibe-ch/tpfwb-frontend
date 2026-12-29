@@ -38,7 +38,7 @@ import { PluginRuntimeImportMapInjector } from './components/frontend/plugin-run
  * (with or without `src`, `dangerouslySetInnerHTML`, or `next/script`),
  * and the warning is a known false positive for pre-hydration theme
  * scripts. Instead, `ColorSchemeInjector` uses `useServerInsertedHTML`
- * to stream `/public/mantine-color-scheme.js` into the document *outside*
+ * to stream the bootstrap script into the document *outside*
  * React's render tree — see `ColorSchemeInjector.tsx` for the full
  * rationale.
  *
@@ -62,6 +62,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // bootstrap script resolve it from `prefers-color-scheme`. Setting it
     // to a concrete value server-side would lock in the wrong scheme if the
     // user's OS preference differed from whatever we arbitrarily picked.
+    // `data-tpfwb-color-scheme` always carries the choice itself, so the script
+    // follows the account's `auto` even when the cookie still says otherwise.
     const htmlColorSchemeAttr =
         colorScheme === 'light' || colorScheme === 'dark' ? colorScheme : undefined;
 
@@ -77,6 +79,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <html
             lang={htmlLang}
             data-mantine-color-scheme={htmlColorSchemeAttr}
+            data-tpfwb-color-scheme={colorScheme}
             data-tpfwb-instance={instanceId}
             suppressHydrationWarning
         >

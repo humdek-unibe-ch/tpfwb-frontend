@@ -133,6 +133,15 @@ export const useImpersonationStore = create<ImpersonationState>((set, get) => ({
 }));
 
 /**
+ * Whether an administrator acts as another person right now, read live. The store
+ * learns it from the cookie only after the first render; code that must not take the
+ * other person's settings for one's own asks here.
+ */
+export function isActingAsAnother(): boolean {
+    return useImpersonationStore.getState().isImpersonating || readEmailFromCookie() !== null;
+}
+
+/**
  * Mount-time bootstrap: hydrate the store from the cookie and refresh
  * on tab refocus so a tab that was asleep during a stop event picks
  * up the cleared cookie when it comes back.

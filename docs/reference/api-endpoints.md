@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and integrators.
 Status: active.
-Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.10.
-Last verified: 2026-12-24 (the save after a lost answer sends version 1, F810); 2026-12-22 (data exports take `spreadsheet_safe` and `without_names`; the files zip takes `record_ids` or `scope=all`); 2026-12-22 (`submission_key` on form submit; `repeated`; `409 record_exists`); 2026-12-19 (`can_edit` on the page answer; `created_at` and `last_login` on user-data); 2026-12-18 (activity settings history, preview rows, column `valueType`).
+Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.12.
+Last verified: 2026-12-28 (`PUT /auth/user/display-settings`; `display` on user-data); 2026-12-24 (the save after a lost answer sends version 1, F810); 2026-12-22 (data exports take `spreadsheet_safe` and `without_names`; the files zip takes `record_ids` or `scope=all`); 2026-12-22 (`submission_key` on form submit; `repeated`; `409 record_exists`); 2026-12-19 (`can_edit` on the page answer; `created_at` and `last_login` on user-data); 2026-12-18 (activity settings history, preview rows, column `valueType`).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 > **Routing.** All endpoints are reached by the browser through the
@@ -28,6 +28,7 @@ Source of truth: Controllers, JSON schemas, route definitions, and exported type
 | POST   | `/validate/{token}/complete` | `/api/validate/{token}/complete`     | Finish validation with a password and the remaining form. |
 | POST   | `/auth/refresh-token`     | `/api/auth/refresh` (proxy-only)        | Silent refresh — invoked by `src/proxy.ts` and the BFF retry loop, never by the browser directly. |
 | POST   | `/auth/set-language`      | `/api/auth/set-language`                | Update language preference. New tokens (if returned in body) are converted to cookies by `rotateCookiesFromBodyIfPresent()`. |
+| PUT    | `/auth/user/display-settings` | `/api/auth/user/display-settings`   | How the screens look for the signed-in person. Body: at least one of `color_scheme` (`light`, `dark`, `auto`) and `admin` (any of `layout` `rail`/`one`/`two`, `accent` `ink`/`indigo`/`teal`, `menu_collapsed`, `shade_branch`); what is not sent stays. Answers the full user data, whose `display` holds the settings (`color_scheme` is `null` for a person who never chose). 400 for any other body, 401 for a guest, 403 `display_settings_while_impersonating`. |
 | POST   | `/auth/logout`            | `/api/auth/logout`                      | User logout (clears `tpfwb_auth` + `tpfwb_refresh`).         |
 | GET    | _(Mercure hub, dynamic)_  | `/api/auth/events` _(SSE)_              | Browser opens one `EventSource` to this BFF route (D318). It reads `tpfwb_auth` (none: a visitor, public topic only), asks Symfony for Mercure discovery (`bootstrap.topics`; personal topics name the person by public id), may emit a first SSE `topics` frame with the granted topic strings, then pipes the upstream `text/event-stream`. `useAclEventStream` handles every `REALTIME_EVENTS` name; `changed` with `acl` invalidates `['user-data']` and cascades; tag `activity` refreshes user data and the open page ([live-sync.md](../developer/live-sync.md)). |
 

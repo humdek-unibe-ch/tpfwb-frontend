@@ -57,6 +57,7 @@ import { getQueryClient } from './query-client';
 
 import { ImpersonationBanner } from '../app/components/shared/common/ImpersonationBanner';
 import { ColorSchemePersist } from '../app/components/shared/common/ColorSchemePersist';
+import { ColorSchemeSync } from '../app/components/shared/common/ColorSchemeSync';
 import { ActivityProvider } from './ActivityProvider';
 
 function RefineWrapper({
@@ -139,9 +140,9 @@ interface IClientProvidersProps {
      */
     initialPreviewMode?: boolean;
     /**
-     * Color scheme resolved from the `tpfwb_color_scheme` cookie on the
-     * server. Passed to `MantineProvider.defaultColorScheme` so the UI
-     * kit starts from the same cookie-backed value as the root `<html>`.
+     * Color scheme resolved on the server from the person's account, else
+     * the `tpfwb_color_scheme` cookie. `MantineProvider` and its manager
+     * start from it, so the UI kit agrees with the root `<html>`.
      */
     initialColorScheme?: MantineColorScheme;
 }
@@ -160,7 +161,7 @@ function ClientProviders({
     const [queryClient] = useState(() => getQueryClient());
 
     // Stateless; memoise to keep MantineProvider's reference stable.
-    const colorSchemeManager = useMemo(() => cookieColorSchemeManager(), []);
+    const colorSchemeManager = useMemo(() => cookieColorSchemeManager(initialColorScheme), [initialColorScheme]);
 
     return (
         <NuqsAdapter>
@@ -178,6 +179,8 @@ function ClientProviders({
                           writes it when the user explicitly changes the scheme).
                         */}
                         <ColorSchemePersist />
+                        {/* Light and dark follow the person's account, also after a sign-in without a reload. */}
+                        <ColorSchemeSync />
                         {/*
                           Mounted at the root client boundary on purpose:
                           impersonation is most often used to debug what

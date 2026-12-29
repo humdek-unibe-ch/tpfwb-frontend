@@ -4,8 +4,9 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import { ActionIcon, Menu, useMantineColorScheme } from '@mantine/core';
+import { ActionIcon, Menu } from '@mantine/core';
 import { IconSun, IconMoon, IconDeviceDesktop } from '@tabler/icons-react';
+import { useColorSchemeChoice } from '../../../../hooks/useColorSchemeChoice';
 import { useSystemText } from '../../../../hooks/useSystemText';
 
 type ColorSchemeType = 'light' | 'dark' | 'auto';
@@ -18,7 +19,7 @@ const ICONS: Record<ColorSchemeType, React.JSX.Element> = {
 
 
 /**
- * Color-scheme toggle.
+ * Color-scheme toggle. The choice of a signed-in person is saved in their account.
  *
  * ## Why there is no `mounted` gate anymore
  * Historically this component delayed rendering the real icon until after
@@ -27,11 +28,9 @@ const ICONS: Record<ColorSchemeType, React.JSX.Element> = {
  * creating a hydration mismatch and a visible sun→moon flicker.
  *
  * We now use a cookie-backed `MantineColorSchemeManager` (see
- * `src/utils/cookie-color-scheme-manager.ts`) that reads the **same**
- * `tpfwb_color_scheme` cookie on both server and client. The server resolves it
- * via `resolveColorSchemeSSR` and threads it into `MantineProvider` as
- * `defaultColorScheme`; the client manager returns the cookie value, which
- * matches. No mismatch, no `mounted` dance, no flicker.
+ * `src/utils/cookie-color-scheme-manager.ts`). The server resolves the scheme
+ * via `resolveColorSchemeSSR` and threads it into `MantineProvider` and the
+ * manager, so server and client start from the same value. No mismatch, no `mounted` dance, no flicker.
  *
  * `suppressHydrationWarning` on the icon span is kept as a defensive net for
  * the one remaining case we cannot control — a user whose OS changes the
@@ -42,7 +41,7 @@ const ICONS: Record<ColorSchemeType, React.JSX.Element> = {
  */
 export function ThemeToggle(): React.JSX.Element {
     const t = useSystemText();
-    const { setColorScheme, colorScheme } = useMantineColorScheme();
+    const { colorScheme, choose } = useColorSchemeChoice();
 
     const labels: Record<ColorSchemeType, string> = {
         light: t('web.theme_toggle.light'),
@@ -64,13 +63,13 @@ export function ThemeToggle(): React.JSX.Element {
 
             <Menu.Dropdown>
                 <Menu.Label>{t('web.theme_toggle.color_scheme_2')}</Menu.Label>
-                <Menu.Item leftSection={ICONS.light} onClick={() => setColorScheme('light')}>
+                <Menu.Item leftSection={ICONS.light} onClick={() => choose('light')}>
                     {t('web.theme_toggle.light')}
                 </Menu.Item>
-                <Menu.Item leftSection={ICONS.dark} onClick={() => setColorScheme('dark')}>
+                <Menu.Item leftSection={ICONS.dark} onClick={() => choose('dark')}>
                     {t('web.theme_toggle.dark')}
                 </Menu.Item>
-                <Menu.Item leftSection={ICONS.auto} onClick={() => setColorScheme('auto')}>
+                <Menu.Item leftSection={ICONS.auto} onClick={() => choose('auto')}>
                     {t('web.theme_toggle.auto_system')}
                 </Menu.Item>
             </Menu.Dropdown>

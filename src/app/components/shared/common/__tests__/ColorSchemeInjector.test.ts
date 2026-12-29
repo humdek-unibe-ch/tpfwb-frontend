@@ -18,14 +18,18 @@ import { COLOR_SCHEME_BOOTSTRAP } from '../ColorSchemeInjector';
  */
 function runBootstrap(opts: {
     serverAttr?: 'light' | 'dark' | null;
+    serverChoice?: 'light' | 'dark' | 'auto';
     cookie?: string;
     prefersDark?: boolean;
 }): string | null {
-    const { serverAttr = null, cookie = '', prefersDark = false } = opts;
+    const { serverAttr = null, serverChoice, cookie = '', prefersDark = false } = opts;
 
     document.documentElement.removeAttribute('data-mantine-color-scheme');
     if (serverAttr) {
         document.documentElement.setAttribute('data-mantine-color-scheme', serverAttr);
+    }
+    if (serverChoice) {
+        document.documentElement.setAttribute('data-tpfwb-color-scheme', serverChoice);
     }
     Object.defineProperty(document, 'cookie', { value: cookie, configurable: true, writable: true });
     vi.stubGlobal('matchMedia', (query: string) => ({
@@ -44,6 +48,7 @@ function runBootstrap(opts: {
 describe('color scheme bootstrap (pre-hydration)', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
+        document.documentElement.removeAttribute('data-tpfwb-color-scheme');
         document.documentElement.removeAttribute('data-mantine-color-scheme');
     });
 
@@ -57,6 +62,10 @@ describe('color scheme bootstrap (pre-hydration)', () => {
 
     it('honours an explicit dark cookie regardless of OS preference', () => {
         expect(runBootstrap({ cookie: 'tpfwb_color_scheme=dark', prefersDark: false })).toBe('dark');
+    });
+
+    it('follows the choice the server answered, not an older cookie', () => {
+        expect(runBootstrap({ serverChoice: 'auto', cookie: 'tpfwb_color_scheme=light', prefersDark: true })).toBe('dark');
     });
 
     it('does not override a scheme already stamped server-side', () => {

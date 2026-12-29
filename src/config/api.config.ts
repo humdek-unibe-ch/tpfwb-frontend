@@ -119,6 +119,11 @@ export const API_CONFIG = {
             route: '/auth/user/communication-preferences',
             permissions: []
         },
+        // own setting of the signed-in person
+        USER_UPDATE_DISPLAY_SETTINGS: {
+            route: '/auth/user/display-settings',
+            permissions: []
+        },
 
         // User validation endpoints
         USER_VALIDATE_TOKEN: {

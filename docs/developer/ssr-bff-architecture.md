@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-23 (Refine has no data provider; `@refinedev/simple-rest` is gone).
+Last verified: 2026-12-28 (light or dark and the admin look come from the account, section 6.3); 2026-12-23 (Refine has no data provider; `@refinedev/simple-rest` is gone).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 This document explains **why** the TPF Workbench frontend is structured the
@@ -342,12 +342,33 @@ If you think you need a new key, first ask: can you derive it with a
 | **Server data** (page content, nav, lookups, user profile) | TanStack Query |
 | **URL-driven state** (filters, tabs, pagination) | `nuqs` (URL) |
 | **SSR-visible UI preference** (preview mode) | Cookie + `PreviewModeProvider` |
-| **Client-only UI preference** (sidebar collapsed) | Zustand with `persist` (`ui.store.ts`) |
+| **A person's display settings** (light or dark; the admin's menu layout, colour, collapsed menu, shade) | Their account, in `['user-data']` as `display`; written by `useDisplaySettings` |
+| **Client-only UI preference** (live preview toolbar) | Zustand with `persist` (`livePreview.store.ts`) |
 | **Admin selection state** (`selectedKeyword`) | Zustand (`admin.store.ts`) |
 | **Ephemeral widget state** (dropdown open, form dirty) | `useState` |
 
 Rule of thumb: **data you can refetch → TanStack. UI flags → Zustand
 or local state.** Never duplicate server data into Zustand.
+
+#### Display settings on the first paint
+
+| | Signed in | Guest, or a person who never chose a mode | Acting as another person |
+|---|---|---|---|
+| Light or dark (`resolveColorSchemeSSR`) | the account's `display.color_scheme` | cookie `tpfwb_color_scheme`, else `auto` | the cookie |
+| Admin look (`resolveAdminLookSSR`) | the account's `display.admin` | a guest has no admin; a person who never chose gets the server's defaults | cookie `tpfwb_admin_look`, else the defaults |
+
+- The root layout writes the mode to `<html data-tpfwb-color-scheme>`, and
+  for light or dark also to `data-mantine-color-scheme`. The inline script
+  of `ColorSchemeInjector` expands `auto` before the first paint, and
+  `cookieColorSchemeManager` starts Mantine from the same value.
+- In the browser `ColorSchemeSync` applies the account's mode after a
+  sign-in without a reload. `AdminLookProvider` (mounted by
+  `src/app/admin/layout.tsx`) hands the look to `useAdminLook()`.
+- `useDisplaySettings().save(patch)` changes the cached user data at once,
+  sends `PUT /api/auth/user/display-settings` and goes back when it fails.
+- While an administrator acts as another person, `['user-data']` is the
+  other person's. The administrator's own look stays, from the cookies, and
+  nothing is saved in either account.
 
 ### 6.4 Invalidation strategy
 

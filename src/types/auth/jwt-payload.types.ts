@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import type { IUserData, IUserRole, IUserGroup, IUserActivity } from '@tpfwb/shared';
+import type { IDisplaySettings, IUserData, IUserRole, IUserGroup, IUserActivity } from '@tpfwb/shared';
 
 export type { IUserData, IUserRole, IUserGroup, IUserActivity };
 
@@ -65,6 +65,8 @@ export interface IAuthUser {
     lastLogin: string | null;
     /** Participant activity policy from user-data (D321). */
     activity: IUserActivity | null;
+    /** How the screens look for this person: light or dark, and the admin's menu and colour (D399, D401). */
+    display: IDisplaySettings;
 }
 
 /**

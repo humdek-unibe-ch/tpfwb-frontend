@@ -27,6 +27,7 @@ const ALL_COOKIES = [
     ['LOCALE_HINT_COOKIE', 'tpfwb_accept_locale'],
     ['PREVIEW_COOKIE', 'tpfwb_preview'],
     ['COLOR_SCHEME_COOKIE', 'tpfwb_color_scheme'],
+    ['ADMIN_LOOK_COOKIE', 'tpfwb_admin_look'],
 ] as const;
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- `typeof import()` types the dynamically re-imported module; a static top-level import would execute the module at load time and defeat this test's per-case module reset.

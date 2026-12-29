@@ -51,11 +51,18 @@ import {
     SYMFONY_API_PREFIX,
     SYMFONY_INTERNAL_URL,
 } from '../../config/server.config';
-import { IMPERSONATE_COOKIE } from '../../config/cookie-names';
+import { parseAdminLook } from '../../config/admin-look.config';
+import { ADMIN_LOOK_COOKIE, IMPERSONATE_COOKIE } from '../../config/cookie-names';
 import { REFERRER_HOST_HEADER, externalReferrerHost } from '../../utils/referrer-host.utils';
 import { PAGE_VIEW_HEADER, PAGE_VIEW_HEADER_VALUE } from '../../utils/page-view.utils';
 import { navigationAuthScopeFromUserId } from '../../utils/navigation-query.utils';
-import { buildPagesResolvePath, pageFromPayload, type ISystemTextsResponse } from '@tpfwb/shared';
+import {
+    buildPagesResolvePath,
+    pageFromPayload,
+    type IAdminLook,
+    type IDisplaySettings,
+    type ISystemTextsResponse,
+} from '@tpfwb/shared';
 import type { IGetPageResponse, IPageContent, ILanguage, INavigationPayload } from '../../shared';
 
 /** SSR cache lifetime for `/languages` in seconds. */
@@ -630,25 +637,52 @@ export const resolvePreviewSSR = cache(async (): Promise<boolean> => {
 });
 
 /**
- * Resolve the Mantine color-scheme choice for the current SSR request from
- * the `tpfwb_color_scheme` cookie.
+ * The display settings of the signed-in person's own account. `null` for a guest, while the backend is
+ * away, and while an administrator acts as another person: the user data is then the other person's, and
+ * the administrator keeps their own look.
+ */
+const getOwnDisplaySSR = cache(async (): Promise<IDisplaySettings | null> => {
+    const jar = await cookies();
+    if (!jar.get(AUTH_COOKIE)?.value || jar.get(IMPERSONATE_COOKIE)?.value) return null;
+    const userData = (await getAuthMeSSR()) as { data?: { display?: IDisplaySettings } } | null;
+    return userData?.data?.display ?? null;
+});
+
+/**
+ * Resolve the Mantine color-scheme choice for the current SSR request: the
+ * choice kept in the person's account, else the `tpfwb_color_scheme` cookie
+ * (guests, a person who never chose, and while acting as another person).
  *
  * - `'light'` / `'dark'`: explicit user choice → root layout sets
  *   `<html data-mantine-color-scheme="...">` directly so CSS picks the right
  *   tokens on the *first* painted frame (no white flash on dark reloads).
  * - `'auto'`: user chose "follow system". The server cannot read the client's
  *   `prefers-color-scheme` from a cookie, so the attribute is left unset and
- *   the pre-hydration bootstrap script (`/mantine-color-scheme.js`) computes
+ *   the pre-hydration bootstrap script (`ColorSchemeInjector`) computes
  *   it from `matchMedia` before React hydrates.
- * - absent cookie: defaults to `'auto'`, matching the historical behaviour.
+ * - no choice anywhere: `'auto'`.
  *
- * The browser-side counterpart (writing the cookie on user toggle) lives in
- * `cookieColorSchemeManager` — the same cookie is the single source of truth
- * for both server and client renders.
+ * The root layout puts the result on `<html data-tpfwb-color-scheme>` and
+ * `cookieColorSchemeManager` starts from it, so server, bootstrap script and
+ * Mantine agree on the first paint.
  */
 export const resolveColorSchemeSSR = cache(async (): Promise<MantineColorScheme> => {
+    const own = (await getOwnDisplaySSR())?.color_scheme;
+    if (own === 'light' || own === 'dark' || own === 'auto') return own;
     const jar = await cookies();
     const raw = jar.get(COLOR_SCHEME_COOKIE)?.value;
     if (raw === 'light' || raw === 'dark' || raw === 'auto') return raw;
     return 'auto';
+});
+
+/**
+ * Resolve how the admin looks for the current SSR request: menu layout, colour, collapsed menu, shade.
+ * From the person's account; while acting as another person (or while the backend is away) from the
+ * `tpfwb_admin_look` cookie `AdminLookProvider` keeps; else the defaults.
+ */
+export const resolveAdminLookSSR = cache(async (): Promise<IAdminLook> => {
+    const own = (await getOwnDisplaySSR())?.admin;
+    if (own) return own;
+    const jar = await cookies();
+    return parseAdminLook(jar.get(ADMIN_LOOK_COOKIE)?.value);
 });

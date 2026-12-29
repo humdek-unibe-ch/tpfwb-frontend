@@ -16,7 +16,9 @@ SPDX-License-Identifier: MPL-2.0
  *  2. Prefetch the admin pages tree + lookups and dehydrate them into a
  *     `HydrationBoundary` so the navbar / inspector dropdowns render on
  *     first paint instead of flashing empty.
- *  3. Delegate all interactive shell UI to `<AdminShell>` (client component).
+ *  3. Resolve the admin's look (layout, colour, collapsed menu) so the first
+ *     paint is right (`AdminLookProvider`).
+ *  4. Delegate all interactive shell UI to `<AdminShell>` (client component).
  *
  * The client `AdminShell` reads auth from the SSR-hydrated `['user-data']`
  * cache via `useAuthStatus`; it only redirects on mid-session expiry (a 401
@@ -29,9 +31,10 @@ SPDX-License-Identifier: MPL-2.0
 import type { Metadata } from 'next';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { REACT_QUERY_CONFIG } from '../../config/react-query.config';
-import { getSystemLookupsSSR, getAdminPagesSSR, unwrapSsrList } from '../_lib/server-fetch';
+import { getSystemLookupsSSR, getAdminPagesSSR, resolveAdminLookSSR, unwrapSsrList } from '../_lib/server-fetch';
 import { requireAdminAccessSSR } from '../_lib/admin-guard';
 import { getQueryClient } from '../../providers/query-client';
+import { AdminLookProvider } from '../components/cms/admin-shell/look/AdminLookProvider';
 
 /**
  * Admin route-group metadata.
@@ -66,7 +69,8 @@ export default async function AdminRouteLayout({ children }: { children: React.R
     await requireAdminAccessSSR();
 
     const queryClient = getQueryClient();
-    await Promise.all([
+    const [initialLook] = await Promise.all([
+        resolveAdminLookSSR(),
         queryClient
             .prefetchQuery({
                 // The navbar's list without deleted pages; the key must equal `useAdminPages`'s.
@@ -91,7 +95,7 @@ export default async function AdminRouteLayout({ children }: { children: React.R
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            {children}
+            <AdminLookProvider initialLook={initialLook}>{children}</AdminLookProvider>
         </HydrationBoundary>
     );
 }

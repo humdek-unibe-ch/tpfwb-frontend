@@ -14,7 +14,7 @@ import type {
  * full-screen CMS Live Preview surface (device, orientation, and whether the
  * mobile pane is shown).
  *
- * Persisted (same `persist` pattern as `ui.store`) so a manual reload of the
+ * Persisted in the browser (Zustand `persist`) so a manual reload of the
  * preview tab keeps the chosen layout instead of resetting to
  * phone / portrait / shown every time.
  *

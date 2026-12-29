@@ -16,6 +16,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import { permissionAwareApiClient } from './base.api';
+import type { IDisplaySettingsPatch } from '@tpfwb/shared';
 import type { IForgotPasswordRequest, IResetPasswordRequest, ITwoFactorVerifyRequest } from '../shared';
 import { type ILoginRequest, type IRegisterRequest } from '../types/requests/auth/auth.types';
 import {
@@ -193,6 +194,16 @@ export const AuthApi = {
                 receives_notifications: receivesNotifications,
                 receives_emails: receivesEmails,
             }
+        );
+        if (response.data.error) throw new Error(response.data.message);
+        return response.data;
+    },
+
+    /** How the screens look for this person. Only the parts that are sent change. */
+    async updateDisplaySettings(patch: IDisplaySettingsPatch): Promise<IUserDataResponse> {
+        const response = await permissionAwareApiClient.put<IUserDataResponse>(
+            API_CONFIG.ENDPOINTS.USER_UPDATE_DISPLAY_SETTINGS,
+            patch
         );
         if (response.data.error) throw new Error(response.data.message);
         return response.data;

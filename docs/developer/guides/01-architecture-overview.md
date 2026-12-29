@@ -7,11 +7,11 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-06-03.
+Last verified: 2026-12-28 (state management: Zustand); 2026-06-03.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 > **For the post-v0.1.0 SSR + BFF architecture**, read
-> [`docs/architecture/ssr-bff-architecture.md`](../ssr-bff-architecture.md)
+> [`docs/developer/ssr-bff-architecture.md`](../ssr-bff-architecture.md)
 > first; that file explains the request lifecycle, the cookie model,
 > and where to put new code.
 > [`docs/reference/ssr-helpers.md`](../../reference/ssr-helpers.md) is the
@@ -91,8 +91,8 @@ src/
   client render is zero-network. Both runtimes obtain their client from
   the `getQueryClient()` factory in `src/providers/query-client.ts`
   (fresh per request server-side, singleton on the browser).
-- **Zustand**: Lightweight client state — currently `isSidebarCollapsed`
-  in `ui.store.ts` and `selectedKeyword` in `admin.store.ts`. Never used
+- **Zustand**: Lightweight client state, for example `selectedKeyword` in
+  `admin.store.ts`. The collapsed admin menu is kept in the account. Never used
   for SSR-visible state (preview mode, color scheme, language all live
   in cookies + contexts).
 - **React Context**: SSR-visible UI state — `LanguageContext`,
