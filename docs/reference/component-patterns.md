@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-06-03.
+Last verified: 2026-12-29 (settings pattern).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 ## Standard Component Structure
@@ -74,22 +74,22 @@ export function FormComponent({ onSubmit }: IFormComponentProps) {
 }
 ```
 
-## Inspector Component Pattern
+## Settings Component Pattern
 
-```typescript
-export function CustomInspector({ itemId }: ICustomInspectorProps) {
-    const { data, isLoading } = useCustomData(itemId);
+The settings of an item in the page editor stand in `SettingsFrame`, their fields in `SettingsGroup`:
 
-    return (
-        <InspectorLayout loading={isLoading}>
-            <InspectorHeader title="Custom Inspector" />
-            <FieldsSection title="Properties">
-                {/* Field components */}
-            </FieldsSection>
-        </InspectorLayout>
-    );
-}
+```tsx
+<SettingsFrame icon={<IconFileSettings size={16} />} name="Page settings" isUnsaved={isUnsaved} isSaving={isSaving}
+    canEdit={canUpdate} onSave={save} menu={[]}>
+    {(query) => (
+        <SettingsGroup inspectorType={INSPECTOR_TYPES.PAGE} name="content" title="Content" isOpenAtFirst isSearching={query !== ''}>
+            <ReadOnlyFieldset readOnly={!canUpdate}>{/* fields that match `query` */}</ReadOnlyFieldset>
+        </SettingsGroup>
+    )}
+</SettingsFrame>
 ```
+
+See [the page editor](../developer/guides/08-admin-panel-inspector.md#the-page-editor).
 
 ---
 

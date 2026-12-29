@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-28 (admin shell; the inspector sections 2026-06-03).
+Last verified: 2026-12-29 (page editor); 2026-12-28 (admin shell).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Admin Shell Layout
@@ -38,89 +38,33 @@ The landmark "Admin navigation" carries `aria-busy="true"` until the person's ri
 
 **Deleted pages.** `useAdminPages` always reads the live pages. `useDeletedAdminPages` reads `?deleted=only`, and only for a person with `admin.page.delete` and the read right of the pages. `useSelectedAdminPage` looks in both, so a deleted page opens its panel with Restore.
 
-## Inspector Architecture
+## The page editor
 
-**Modular Inspector Components**:
-- `InspectorLayout`: Main layout wrapper
-- `InspectorHeader`: Title, badges, and actions
-- `FieldsSection`: Collapsible field groups
-- `FieldRenderer`: Universal field rendering
+`/admin/pages/<keyword>/settings` opens the page's own settings, `/admin/pages/<keyword>/<section id>` one section (`page-editor/open-item.ts`). `/admin/pages/<keyword>` becomes `/settings` at once, so the right side is never empty (D441); a phone stays there and shows the tree. The tree of sections stands at the left, the settings of the open item at the right; on a phone one of them at a time.
 
-```typescript
-// Inspector component pattern
-<InspectorLayout loading={isLoading} error={error}>
-    <InspectorHeader
-        title="Page Inspector"
-        badges={[{ label: `ID: ${page.id}`, color: 'blue' }]}
-        actions={[
-            { label: 'Save', icon: <IconSave />, onClick: handleSave },
-            { label: 'Delete', icon: <IconTrash />, onClick: handleDelete }
-        ]}
-    />
+Everything lives in `src/app/components/cms/pages/`:
 
-    <FieldsSection title="Content" collapsible>
-        {contentFields.map(field => (
-            <FieldRenderer
-                key={field.id}
-                field={field}
-                value={fieldValues[field.name]}
-                onChange={handleFieldChange}
-            />
-        ))}
-    </FieldsSection>
-</InspectorLayout>
-```
+| Part | Where | What it does |
+| --- | --- | --- |
+| `PageEditor` | `page-editor/` | Holds the state of the screen (folds, ticks, search, language, preview, dialogs) and ties the parts together |
+| `EditorTitleRow` | `page-editor/` | Name, state of the page (`usePageState`), Preview, Publish, the menu of the page |
+| `TreeBar`, `SectionTree`, `SectionRow`, `RowIcons`, `Signs` | `page-editor/` | The tree: search, fold, add, tick, drag, and what is set on a section |
+| `editor-tree.ts` | `page-editor/` | Pure functions over the tree: places, allowed drops, search |
+| `EditorArrangement` | `page-editor/` | Tree and settings side by side; the width is kept per browser (`inspectorStore.pageEditorTreeWidth`) |
+| `SettingsFrame`, `SettingsGroup` | `page-editor/` | The head of the settings (name, language, Save, menu, field search) and a group of fields that folds |
+| `SectionInspector`, `PageInspector` | `section-inspector/`, `page-inspector/` | The settings of a section and of the page, both inside `SettingsFrame` |
+| `PagePreview`, `FloatingPreview` | `page-editor/` | The saved page in a panel over the editor; it scrolls to the open section |
+| `PageEditorBanner` | `page-editor/` | Why the page cannot be changed now (the edit lock, missing rights) |
 
-## Page Inspector Features
+**Another section, the same screen.** Opening an item changes the address with `window.history.pushState`, not with the router: Next builds the route again for every value of `[[...slug]]`, which would close the preview, forget folds and search, and give up and take the edit lock on every click. The route reads the address with `usePathname`.
 
-**Content Management**:
-- Dynamic field loading based on page configuration
-- Multi-language field editing with tabs
-- Real-time form validation
-- Auto-save functionality (Ctrl+S)
+**Typed and not saved.** `sectionFormStore` and `pageFormStore` hold what is typed beside what the server holds (`saved`). `isSectionUnsaved` / `isPageUnsaved` compare the two; `load` keeps what was typed when the same item is read again (`typedValues.ts`). `useLeaveGuard` asks Save, Discard or Stay before typed text would go: on another section, a link, the admin search (`utils/leave-guard.ts`), Back (Navigation API; browsers without it do not ask) and closing the tab. Ctrl+S saves the open item and never publishes.
 
-**Page Properties**:
-- Locked field editing (keyword, URL)
-- Menu position management
-- Access control settings
-- SEO configuration
+**Read-only.** `ReadOnlyFieldset` disables the form controls inside it and sets `ReadOnlyContext`, which the text and code editors read, because a disabled `fieldset` does not stop them.
 
-## Section Inspector Features
+**Who sees the page.** `GET /admin/pages/<id>` sends `seen_by`, the live groups that see the page. A page with open access says "Everyone".
 
-**Section Management**:
-- Hierarchical section tree with drag-and-drop
-- Section creation from style templates
-- Position management
-- Nested section support
-
-**Drag & Drop System**:
-- Professional visual feedback
-- Edge-based drop indicators
-- Auto-scroll during drag
-- Accessibility support
-
-```typescript
-// Drag & Drop Implementation
-const handleSectionMove = async (moveData: IMoveData) => {
-    const { draggedSectionId, newParentId, newPosition } = moveData;
-
-    if (newParentId === null) {
-        // Moving to page level
-        await updateSectionInPageMutation.mutateAsync({
-            keyword: pageKeyword,
-            sectionId: draggedSectionId,
-            sectionData: { position: newPosition }
-        });
-    } else {
-        // Moving to another section
-        await updateSectionInSectionMutation.mutateAsync({
-            parentSectionId: newParentId,
-            childSectionId: draggedSectionId,
-            sectionData: { position: newPosition }
-        });
-    }
-};
-```
+Tests: `page-editor/__tests__/`, and the journeys in `e2e/admin/page-editor.spec.ts`. Specs that build a page by hand use the steps of `e2e/utils/pageEditor.ts`.
 
 ---
 

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: CMS administrators and content editors who edit pages.
 Status: active.
 Applies to: TPF Workbench admin page editor (frontend 0.1.77 with core 0.1.50 and later).
-Last verified: 2026-11-23.
+Last verified: 2026-12-29 (where the banner stands).
 
 Only one person edits a page at a time. This keeps two people from overwriting each other's work in the same draft.
 
@@ -17,7 +17,7 @@ If you may change the page, the editor reserves it for you as soon as it opens. 
 
 ## When someone else is editing
 
-If another person is editing the page, you see the page read-only. A banner at the top says **"<name> is editing this page"**. Every field is disabled and nothing can be saved, deleted or published.
+If another person is editing the page, you see the page read-only. A banner above the sections says **"<name> is editing this page"**. Every field is disabled and nothing can be saved, deleted or published.
 
 To continue anyway, press **Take over** and confirm. The other person then can no longer save their changes to the page, and they see a banner that you took over.
 

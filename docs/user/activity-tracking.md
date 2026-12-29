@@ -33,7 +33,7 @@ Screenshots of this screen (off with the warning, on with ticked pages, read-onl
 
 ## Marking sections for clicks
 
-In the page editor, open a section’s inspector and turn on **Record clicks (activity tracking)** next to Debug. Clicks are recorded only when:
+In the page editor, open a section, unfold **Global fields** and turn on **Record clicks (activity tracking)** next to Debug. Clicks are recorded only when:
 
 - participant activity is on,
 - **Clicks on marked sections** is selected,

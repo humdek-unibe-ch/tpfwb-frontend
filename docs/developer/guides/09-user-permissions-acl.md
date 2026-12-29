@@ -165,15 +165,17 @@ for a person who holds the right of the route it calls (the same right as in
 | Cache | Reset Statistics | `admin.cache.manage` (the card is left out without either right) |
 | Scheduled jobs (list, calendar, details) | Execute Job | `admin.scheduled_job.execute` |
 | Scheduled jobs | Delete Job, row selection and bulk delete | `admin.scheduled_job.delete` |
-| Page editor | Add Section, move, section actions, Save, fields, Restore | `rights.can_update` of the page read (`admin.page.update` + update grant on the page) |
-| Page editor | Publish Changes | `rights.can_publish` (`admin.page_version.publish` + update grant) |
+| Page editor | Add, move, the actions of a section, Save, fields, Restore | `rights.can_update` of the page read (`admin.page.update` + update grant on the page) |
+| Page editor | Publish | `rights.can_publish` (`admin.page_version.publish` + update grant) |
 | Page editor | Delete Version | `admin.page_version.delete` + `rights.can_update` |
 | Page editor | Delete Page | `rights.can_delete` (`admin.page.delete` + delete grant); Create Child Page needs `admin.page.create`; Delete section also `admin.section.delete` |
 
 The page editor reads `rights` through `PageRightsProvider` (`src/app/components/cms/pages/page-rights/`).
-Without `can_update` it opens read-only: `PageReadOnlyBanner` says what is
-missing, and `ReadOnlyFieldset` (a disabled `<fieldset>`) disables the fields
-while section toggles, language tabs and the field search keep working.
+Without `can_update` it opens read-only: a banner (`PageEditorBanner`, on
+configuration pages `PageReadOnlyBanner`) says what is missing, and
+`ReadOnlyFieldset` disables the fields (a disabled `<fieldset>`, and
+`ReadOnlyContext` for the text and code editors) while folding, the language
+and the field search keep working.
 `useAclVersionWatcher` marks `PAGE_FIELDS_ALL` stale when the person's roles
 change, so the flags follow.
 

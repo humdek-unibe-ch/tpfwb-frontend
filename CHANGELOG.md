@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The page editor is new (D437, D440): the tree of sections beside the settings of the open item, all actions on the row, one Publish button, a preview that floats over the editor and scrolls to the open section, and one area at a time on a phone. A page opens with its settings at the right (`/admin/pages/<page>/settings`, D441), which show the groups that see the page; a phone begins with the tree
+- The page editor marks text that is not saved and asks Save, Discard or Stay before it would be lost; Ctrl+S saves the open section too (F850)
+- Fixed: a text typed in the moment an editor field took a new value was shown but not saved; text and code editors can no longer be typed in by people who may only read the page
 - Each search of the admin has one key at most and a tooltip that says what it finds: Ctrl+K is the admin search on every screen, also in the page editor, `/` goes to "Search fields" there (D409)
 - The admin has a new look: one theme file with the colours Ink, Indigo and Teal in light and dark, the typeface Inter, one title row on every screen, and bigger controls for a finger (D396 to D404). Each person chooses menu, colour, mode, the collapsed menu and a shade in the list at their name. Participant pages look as before, also inside the live preview
 - The admin has three menus to choose from, an icon bar, one menu or two levels, drawn from one list, and one drawer on a phone (D397, D400). Every entry is a link, so Ctrl+click opens a new tab; Ctrl+K opens the search, and Enter its first result. Preview mode says "Published" or "Drafts" at the foot of the menu

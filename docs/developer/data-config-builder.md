@@ -8,10 +8,10 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Frontend developers.
 Status: active.
 Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.3 and later.
-Last verified: 2026-12-18 (preview rows, column value types).
-Source of truth: `src/app/components/cms/shared/data-config-modal/` (`DataConfigModal.tsx`, `DataSourceForm.tsx`, `DataSourcePreview.tsx`, `DataFilterBuilder.tsx`), `src/hooks/useQueryPreview.ts`, `src/app/components/cms/pages/page-sections/PageSection.tsx`.
+Last verified: 2026-12-29 (opened from the tree); 2026-12-18 (preview rows, column value types).
+Source of truth: `src/app/components/cms/shared/data-config-modal/` (`DataConfigModal.tsx`, `DataSourceForm.tsx`, `DataSourcePreview.tsx`, `DataFilterBuilder.tsx`), `src/hooks/useQueryPreview.ts`, `src/app/components/cms/pages/page-editor/SectionBuilders.tsx`.
 
-A section's `data_config` is a JSON array of structured entries. The page editor opens it from the section toolbar ("Add data configuration" / "Edit data configuration", `aria-label` "Edit data configuration"). The modal title is `Data Config — <section name>`. There is no SQL filter text and no SQL editor.
+A section's `data_config` is a JSON array of structured entries. The page editor opens it with the data source icon on the section's row; icon and dialog are named `Data source of <section name>`. There is no SQL filter text and no SQL editor.
 
 ## One entry
 
@@ -42,7 +42,7 @@ The column list (`GET /admin/data/tables/{name}/columns`) sends `valueType` (`te
 
 ## Save
 
-`PageSection` writes the array with `saveSetting('data_config', …)`. An empty array is stored as `null`. The save waits for the server so a refusal can stay on the field.
+`SectionBuilders` writes the array as the section's `data_config` property and leaves everything else of the section alone, also text typed in its settings and not saved. An empty array is stored as `null`. The save waits for the server so a refusal can stay on the field.
 
 ## Related
 
