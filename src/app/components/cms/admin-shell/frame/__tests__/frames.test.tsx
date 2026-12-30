@@ -14,6 +14,7 @@ import { REACT_QUERY_CONFIG } from '../../../../../../config/react-query.config'
 import { server } from '../../../../../../test-utils/msw/server';
 import { createTestQueryClient, renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 import { DEFAULT_DISPLAY, userDataEnvelope } from '../../../../../../test-utils/userData';
+import { resetDeviceStores } from '../../../../../store/deviceStore';
 import { SettingsFrame } from '../../../pages/page-editor/SettingsFrame';
 import type { IAdminMenuArea, IAdminMenuEntry, TAdminMenuAreaId } from '../adminMenu.types';
 
@@ -115,7 +116,7 @@ const isBefore = (first: HTMLElement, second: HTMLElement) =>
 
 describe('the frames', () => {
     beforeEach(() => {
-        localStorage.clear();
+        resetDeviceStores();
         sent.length = 0;
         state.pathname = '/admin/users';
         state.debug = true;
@@ -224,7 +225,7 @@ describe('the frames', () => {
             expect(screen.getByRole('link', { name: 'News' })).toHaveAttribute('href', '/admin/cms-apps/news');
         });
 
-        it('Dashboard has no column', () => {
+        it('Dashboard has no entries', () => {
             state.pathname = '/admin';
             renderFrame(layout);
             expect(screen.queryByRole('link', { name: 'Users' })).toBeNull();
@@ -240,6 +241,22 @@ describe('the frames', () => {
             fireEvent.click(link);
             await waitFor(() => expect(screen.queryByRole('link', { name: 'Groups', hidden: true })).toBeNull());
         });
+    });
+
+    it('the icon bar on Dashboard has the search in its column, and Expand and Search open it', async () => {
+        state.pathname = '/admin';
+        renderFrame('rail', { menu_collapsed: true });
+        // The drawer of the phone holds a search only while it is open.
+        expect(screen.queryByRole('textbox', { name: 'Search' })).toBeNull();
+
+        await userEvent.click(within(menu()).getByRole('button', { name: 'Expand menu' }));
+        expect(await screen.findByRole('textbox', { name: 'Search' })).not.toHaveFocus();
+
+        await userEvent.click(within(menu()).getByRole('button', { name: 'Collapse menu' }));
+        await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Search' })).toBeNull());
+
+        await userEvent.click(within(menu()).getByRole('button', { name: /^Search/ }));
+        await waitFor(() => expect(screen.getByRole('textbox', { name: 'Search' })).toHaveFocus());
     });
 
     it('the one menu folds its areas in place, with the actions of Pages as icons', async () => {
@@ -272,7 +289,7 @@ describe('the sizes of the frame', () => {
     it('gives each layout its width', () => {
         expect(LAYOUTS.map((layout) => menuWidth(layout, false, true))).toEqual([350, 300, 270]);
         expect(LAYOUTS.map((layout) => menuWidth(layout, true, true))).toEqual([80, 80, 0]);
-        expect(LAYOUTS.map((layout) => menuWidth(layout, false, false))).toEqual([80, 300, 0]);
+        expect(LAYOUTS.map((layout) => menuWidth(layout, false, false))).toEqual([350, 300, 0]);
     });
 
     it('hides no area on a common desktop, and the later ones first when it gets narrow', () => {

@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Everyone who uses the TPF Workbench admin (non-technical).
 Status: active.
 Applies to: TPF Workbench admin, every screen.
-Last verified: 2026-12-28.
+Last verified: 2026-12-29.
 Source of truth: Observable behaviour of the admin in this frontend build.
 
 You choose how the admin looks for you. The choice is kept in your account: it is there on every computer you sign in on, and nobody else sees it.
@@ -21,7 +21,7 @@ You choose how the admin looks for you. The choice is kept in your account: it i
 
 | Setting | What you can choose |
 | --- | --- |
-| **Menu** | **Icon bar**: a bar of icons, and beside it the entries of one area. **One menu**: everything in one menu, areas fold open in place. **Two levels**: the areas along the top, their entries at the left |
+| **Menu** | **Icon bar**: a bar of icons, and beside it the search and the entries of one area (on the Dashboard only the search). **One menu**: everything in one menu, areas fold open in place. **Two levels**: the areas along the top, their entries at the left |
 | **Colour** | **Ink** (black and white), **Indigo** or **Teal**, for buttons, links and what is selected |
 | **Mode** | **Light**, **Dark**, or **Auto**, which follows your computer. It also holds for the website |
 | **Collapse the menu** | More room for your work. The first item of the menu does the same, and Ctrl+B on the keyboard |

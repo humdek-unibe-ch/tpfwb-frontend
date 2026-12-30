@@ -67,7 +67,8 @@ export function IconBar({ frame, isDark, hasColumn }: { frame: IFrameProps; isDa
 export function FrameRail(frame: IFrameProps) {
     const { areas, ariaBusy, shownAreaId, search, collapsed, shadeBranch } = frame;
     const shownArea = areas.find((area) => area.id === shownAreaId);
-    const hasColumn = !collapsed && frame.hasColumn;
+    // The column holds the search too, so it also stands beside an area without entries (Dashboard).
+    const hasColumn = !collapsed;
     return (
         <AppShell.Navbar className={classes.navbar} visibleFrom="sm" aria-label={MENU_LABEL} aria-busy={ariaBusy}>
             <IconBar frame={frame} isDark hasColumn={hasColumn} />
@@ -82,7 +83,7 @@ export function FrameRail(frame: IFrameProps) {
                         {shownArea ? (
                             <EntryTree key={shownArea.id} area={shownArea} shadeBranch={shadeBranch} onOpen={nothing} />
                         ) : (
-                            <MenuBars form="rows" />
+                            frame.hasColumn && <MenuBars form="rows" />
                         )}
                     </MenuScroll>
                 </div>

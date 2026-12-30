@@ -17,7 +17,8 @@ export function menuWidth(layout: TAdminLayout, isCollapsed: boolean, hasColumn:
     if (layout === 'two') return isCollapsed || !hasColumn ? 0 : COLUMN_WIDTH;
     if (isCollapsed) return BAR_WIDTH;
     if (layout === 'one') return MENU_WIDTH;
-    return hasColumn ? BAR_WIDTH + COLUMN_WIDTH : BAR_WIDTH;
+    // The column holds the search too, so it also stands beside an area without entries (Dashboard).
+    return BAR_WIDTH + COLUMN_WIDTH;
 }
 
 /** What an area takes in the top bar, with its side space. */
