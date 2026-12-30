@@ -140,7 +140,7 @@ The same in every accent: green (`--admin-good`) is done, yellow or orange (`--a
 | 11 px | `--admin-rail-font` | only the words under the icons of the icon bar |
 | 16 px in a field, touch only | | so a phone does not zoom the page |
 
-Weights: 400, 500 for buttons and labels, 600 for headings and the open entry. Badges are written in normal letters, not in capitals.
+Weights: 400, 500 for buttons and labels, 600 for headings and the open entry. Badges and the column names of every table are written in normal letters, not in capitals.
 
 ### Named Rules
 **The Tabular Figures Rule.** Numbers in table columns use tabular figures (set in a CSS module), so columns line up.
@@ -178,16 +178,20 @@ The size depends on mouse or finger (`pointer: coarse`), not on the width. The t
 
 **The One Line Rule.** What stands side by side lines up to the pixel: the bars of neighbouring columns (the menu's search included) have one height and their controls one middle line, the first line below runs at one height from edge to edge, and in a column everything begins and ends at the same edges (of an icon button the icon counts). A fixed height holds its own line. Measure it in the browser, also at 150 % screen scaling.
 
+**The Slim Scrollbar Rule.** What scrolls up and down inside the page (the menu, the view of one item) uses `SlimScroll.module.css` in `cms/admin-shell/theme/`: slim, without arrows, in a place of its own, shown while one points at it and always for a finger. `data-slim-scroll-host` on a part around it makes the bar show while one points anywhere at that part, such as a whole panel. Never hide a scrollbar without this: a person must see that there is more (D450, D452).
+
+**The Hand Rule.** Everything one can click shows the hand, also a row or a box that is not a button. What is off shows the arrow, text fields the text mark, what one drags the grab hand. The theme does it for every Mantine part; an own `<div>` or `<tr>` with a click sets it itself (D451).
+
 ## Elevation & Depth
 
-Flat. White panels (`Paper withBorder`, `Card withBorder`) lie on the grey page. Depth comes from the thin line, not from shadows. Only what floats has a shadow: dropdowns, menus, notifications, modals.
+Flat. White panels (`Paper withBorder`, `Card withBorder`) lie on the grey page. Depth comes from the thin line, not from shadows. Only what floats has a shadow: dropdowns, menus, notifications, modals, the view of one item.
 
 ### Named Rules
 **The One Surface Rule.** No shadows for decoration, no nested cards, no side-stripe borders.
 
 ## Shapes
 
-Corners are 6 px on cards, fields, buttons and modals (the default; `radius="md"` is the same). Pills only for small things such as badges. Lines are 1 px and neutral.
+Corners are 6 px on cards, fields, buttons and modals (the default; `radius="md"` is the same). The view of one item alone has 16 px at its top left (D449). Pills only for small things such as badges. Lines are 1 px and neutral.
 
 **How a selected thing is marked:** by its whole background (`--admin-tint` with `--admin-tint-text`), never by a coloured line at its edge.
 
@@ -200,7 +204,7 @@ The theme draws them; a screen adds none.
 
 | State | How it looks |
 | --- | --- |
-| Pointed at | a light grey background; a filled button one step darker (in dark Ink, less white) |
+| Pointed at | the hand on everything one can click (`cursorType` in the theme, D451); a light grey background; a filled button one step darker (in dark Ink, less white) |
 | Pressed | one step stronger; a red quiet button gets a thin red line inside. Nothing moves |
 | Keyboard | a 2 px ring, 2 px away, in the accent; only after Tab, never after a click |
 | Selected | the whole background |
@@ -220,7 +224,7 @@ The theme draws them; a screen adds none.
 - **Dropdowns and date pickers:** the admin theme (`theme/admin-theme.ts`) opens every Select, MultiSelect, Autocomplete, TagsInput and date picker docked flush under its input at its width, like the admin search. Participant pages are not affected.
 
 ### Navigation
-- **One menu list, three layouts** (`cms/admin-shell/frame/`; `useAdminMenu` is the list). Each person chooses: *Icon bar* (the start: a dark bar of 80 px, beside it the entries of one area in 270 px), *One menu* (300 px, the areas fold in place) or *Two levels* (areas in a top bar of 56 px, entries at the left in 270 px). All three show the same entries with the same rights; on a phone everybody has the same drawer. A change of the menu is made in the list, never in one layout.
+- **One menu list, three layouts** (`cms/admin-shell/frame/`; `useAdminMenu` is the list). Each person chooses: *Icon bar* (the start: a dark bar of 80 px, beside it the search and the entries of one area in 270 px; on Dashboard, which has no entries, the search alone), *One menu* (300 px, the areas fold in place) or *Two levels* (areas in a top bar of 56 px, entries at the left in 270 px). All three show the same entries with the same rights; on a phone everybody has the same drawer. A change of the menu is made in the list, never in one layout.
 - **An entry is a link** with an icon and one line of text: cut with dots when it is too long, the full name in a tooltip. The open one has the tint over its whole row. Pages stand in groups that fold; a level is 16 px further in. An area without an entry the person may open is not drawn.
 - **Collapse** is the first item of the left menu in every layout, at one place on every screen; in *One menu* the search stands above it, on one line with the bar of the screen (D434); "Expand menu" stands left of the title in *Two levels*. Ctrl+B does the same, Ctrl+K opens the search.
 - **What one can start from an area** ("Create page") stands with words above its entries, as icons in *One menu*. No title repeats the name of the area.
@@ -235,29 +239,32 @@ The theme draws them; a screen adds none.
 
 ### The filter card
 `FilterCard` with `FilterActions` (`shared/common/FilterControls.tsx`) on every list screen.
-- Every field has a visible label. The fields sit side by side and wrap; the search takes the free width (`flex: '1 1 280px'`).
-- Apply Filters, Reset and Refresh sit on a line of their own at the right, so fields and buttons never share a half-filled line.
+- Every field has a visible label. The fields sit side by side and wrap; the search takes the free width (`flex: '1 1 280px'`). A redesigned list has its search in the bar of the table, not in the card.
+- Apply Filters, Reset and Refresh stand at the right of the fields, on the same line, when all of it fits on one line (D446). When it does not, they go below at the right and the fields wrap over the full width. `FilterCard` does this; a screen adds nothing.
 - Starts hidden: the **Filters** button in the page header (`FilterToggleButton`, same `screenId` as the card) opens and closes it. The button shows how many filters are applied, so a hidden card still says the list is filtered, and the choice stays per screen and browser. On a phone the same control is an icon button (`iconOnly`) beside the search, with the number at its corner. `onToggle` runs on every click. Exceptions that stay always shown: a screen where the filters choose what to show (Data Management) and filter cards inside a dialog (no `screenId`).
 - Rows per page (10/20/50/100, default 20) is one of its fields.
 - Changes wait as a draft until Apply Filters (dates and rows per page too), which stays disabled until something changed.
 - Two similar filters say what each applies to ("Deleted tables", "Deleted rows").
-- Reference: Assets, Users.
+- Reference: Assets; for a redesigned list, Users.
 
 ### Admin table
 A redesigned list uses `AdminListTable` in `cms/shared/admin-table/`. `AdminDataTable` stays for a screen until its round (D416) and is not used for a new one.
 
 `AdminListTable`:
-- Order of a row: tick box, icons, name, then the other columns. Nothing is pinned at the right. The ID is an ordinary column, hidden until Columns shows it.
+- Order of a row: tick box, icons, name, then the other columns. Nothing is pinned at the right. The ID is hidden until Columns shows it; then it stands between the icons and the name and is pinned with them (`meta.pinned`).
 - The bar on top holds the search at the left (`ListSearch`) and `ColumnsMenu` with the pages at the right. "Showing …" stands once, below the last row (`AdminTableFooter`). While rows are ticked, `SelectionBar` takes the place of that bar at the same height.
 - One scrollbar up and down, the page's. The title row, the bar and the column names stay at the top; a sideways scrollbar stays in view at the bottom when the table is wider than the screen. `select`, `actions` and the column with `meta.pinned` stay at the left.
 - `meta.icons` sizes a column of icon buttons; `meta.width` is a fixed width; the column without either takes the rest, at least `meta.minWidth` (200 px when omitted).
 - A row is at least 52 px high. The open view marks its row over the whole width.
+- Keep the column definitions (`useMemo`) and hand what changes to the cells through a context (`UserCells.tsx`): new definitions draw every cell anew, and the focus cannot go back to the button that opened something.
+- Filters, sorting and page stand in the address, the search in the tab (`useAdminListAddress.ts`). Another search, filter, sorting or page clears the ticks.
+- Reference: Users (`cms/users/users-list/UsersList.tsx`).
 - On a phone there is no table: search and the Filters icon, then one item per row, then the count and the pages.
 - Short lists of badges use `BadgeList` (the first, then `+2`, the whole list on pointing or focus).
 
 `AdminDataTable` (screens not yet in their round), built on `adminTableClasses`, `SortHeader` and `AdminTableFooter`:
 - The page bar sits above and below the table.
-- A Columns panel (`ColumnsMenu`): core columns such as ID and name are always shown; each screen picks a useful default set, not only the core; "Reset to default"; the choice is kept per browser.
+- A Columns panel (`ColumnsMenu`): core columns such as ID and name are always shown; each screen picks a useful default set, not only the core; "Reset to default"; the choice is kept per device.
 - Column names stay on top inside a box no taller than the screen.
 - The identifying column and Actions stay pinned when the table scrolls sideways; on a phone only the identifying column does.
 - The Actions column grows with the icon buttons: its `meta.width` is measured with 22 px buttons.
@@ -265,7 +272,9 @@ A redesigned list uses `AdminListTable` in `cms/shared/admin-table/`. `AdminData
 - Row actions in a fixed order: view, download, edit, delete. Rare or destructive ones go in a `Menu`, with delete last and red.
 
 ### The view of one item
-`ItemView` in `cms/shared/item-view/` is the panel that shows one item to read. It lies over the right of the table, 420 px wide, from under the title row to the bottom; on a phone it fills the screen under the app header. The head is the page colour in light and dark: the kind, Close view, the icon, the name, the state, one line of facts and at most two actions. Below it, sections with the label above the value, two columns, a long value over the full width. A list of more than five shows five and `Show all 14`. Esc or the cross closes it and returns the focus to the button that opened it, unless a modal is open.
+**The One Panel Rule.** `ItemView` in `cms/shared/item-view/` is the only panel that opens at the side of an admin screen (D452). Every list whose items one can look at uses it, with the eye as the first icon of the row; a screen gives it only the kind, icon, name, state, facts, actions and sections. No own `Drawer`, no second side panel, no other colour, width, corner or gap. What a screen needs beyond it extends `ItemView`, so every panel gets it. It is to read; editing stays in a dialog or an editor. The phone menu is the one drawer. Reference: `UserView.tsx`.
+
+`ItemView` is the panel that shows one item to read. It lies over the right of the table, 420 px wide, as a sheet: 8 px free below the title row, a 16 px round corner at the top left, a thin line and a shadow, flush with the right edge and the bottom of the window (D448, D449). While it is open the page shows no scrollbar; its place is kept, and the title row reaches over it, so nothing moves. When the content does not fit, the view has the slim scrollbar, shown while one points at the panel (D450, D452). On a phone it fills the screen under the app header, without gap, round corner or shadow. On top a bar in the tint of the accent (`--admin-tint`, as the open row), with the kind and Close view, says that a panel is open (D446, D447); it is as high as the bar of the table. The head below it is the page colour in light and dark: the icon, the name, the state, one line of facts and at most two actions. Below it, sections with the label above the value, two columns, a long value over the full width. A list of more than five shows five and `Show all 14`. Esc or the cross closes it and returns the focus to the button that opened it. Esc closes what lies on top first: a menu, a list or a dialog, then the view.
 
 ### Dates and times
 `AdminDateTime` in `cms/shared/admin-date-time/` for every time on a screen; `formatAdminDateTime` / `formatAdminDateTimeFull` (`utils/date-time.utils.ts`) where only text fits, such as a tooltip.
@@ -275,9 +284,10 @@ A redesigned list uses `AdminListTable` in `cms/shared/admin-table/`. `AdminData
 ### Count tiles
 `StatusTiles` in `cms/shared/status-tiles/`.
 - Read-only counts of everything the person can see (not the filtered list), with an "Other" tile so they always add up, and the applied status outlined. Filtering stays with the filter card.
-- The header count shows the total and folds the tiles away and back (`PageHeader` `badgeToggle`). They start folded, and an opened screen stays open per browser.
+- The header count shows the total and folds the tiles away and back (`PageHeader` `badgeToggle`). They start folded, and an opened screen stays open per device.
 
 ### Empty, loading and error states
+- **The first picture is the final one** (rule 12.10): on a reload nothing changes its language, moves or resizes. How: `docs/developer/ssr-bff-architecture.md` section 6.3a.
 - **Empty:** `EmptyState` (with an optional `action`) in `shared/common/` says why the list is empty and, when it helps, offers the next step.
 - **Loading:** a `Skeleton` in the shape of the content it replaces, not a page-centre spinner, and only on the first load. On a reload (Refresh, Apply Filters, a change saved elsewhere), the current content stays visible with no overlay, and only the Refresh button shows a spinner, when the person pressed it.
 - **No early numbers:** never show a count, percentage or verdict before its data has loaded (no "0" in a header badge, no "All clear"). Show a placeholder instead (`PageHeader` `badgeLoading`). Placeholders keep the loaded layout: the same tiles, column widths and page bars, so nothing jumps when the data arrives.
@@ -310,7 +320,7 @@ Common mistakes in admin screens; check for them before finishing.
 - **Don't** add stat cards other than the shared `StatusTiles`, cards inside cards, eyebrow labels, gradient text or decorative motion.
 - **Don't** let content jump while loading: no placeholders with a different number of items or other column widths than the loaded screen.
 - **Don't** make a list control (rows per page) reachable only by scrolling to the bottom, or add a second filter toggle next to the shared Filters button.
-- **Don't** build filters differently from the shared filter card: no segmented buttons, chips, filters that apply on every change, buttons squeezed onto the line of the fields, or fields without a visible label.
+- **Don't** build filters differently from the shared filter card: no segmented buttons, chips, filters that apply on every change, buttons beside fields that wrap onto a second line, or fields without a visible label.
 - **Don't** start an expanded row's details at the cell edge or under the icon. They start where the row's text starts (past its icon and indent).
 - **Don't** add a second style of something shared: another back link, a raw `Modal`, a one-off table or empty message.
 - **Don't** set `comboboxProps` or `popoverProps` that undo the docked dropdowns (offset, width) without a reason.
