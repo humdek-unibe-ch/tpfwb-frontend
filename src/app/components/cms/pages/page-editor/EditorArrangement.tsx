@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import type { ReactNode } from 'react';
 import { Splitter } from '@mantine/core';
-import { PAGE_EDITOR_TREE_WIDTH, useInspectorStore } from '../../../../../store/inspectorStore';
+import { PAGE_EDITOR_TREE_WIDTH, setPageEditorTreeWidth, usePageEditorTreeWidth } from '../../../../../store/inspectorStore';
 import classes from './EditorArrangement.module.css';
 
 interface IEditorArrangementProps {
@@ -16,10 +16,9 @@ interface IEditorArrangementProps {
     settings: ReactNode | null;
 }
 
-/** Tree and settings side by side, the width kept per browser; on a phone one of them at a time. */
+/** Tree and settings side by side, the width kept per device; on a phone one of them at a time. */
 export function EditorArrangement({ isPhone, tree, settings }: IEditorArrangementProps) {
-    const treeWidth = useInspectorStore((state) => state.pageEditorTreeWidth);
-    const setTreeWidth = useInspectorStore((state) => state.setPageEditorTreeWidth);
+    const treeWidth = usePageEditorTreeWidth();
 
     if (isPhone) return <div className={classes.area}>{settings ?? tree}</div>;
 
@@ -27,7 +26,7 @@ export function EditorArrangement({ isPhone, tree, settings }: IEditorArrangemen
         <Splitter
             className={classes.area}
             sizes={[`${treeWidth}px`, 100]}
-            onSizeChange={([width]) => setTreeWidth(Number.parseFloat(String(width)))}
+            onSizeChange={([width]) => setPageEditorTreeWidth(Number.parseFloat(String(width)))}
             resetOnDoubleClick
             step="24px"
             lineSize={1}

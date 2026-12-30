@@ -3,75 +3,41 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Inspector State Store
- * 
- * Global state management for inspector collapse/expand states.
- * Keeps track of which sections (Content, Properties, etc.) are collapsed
- * across different pages and sections to provide consistent UX.
+ * What the page editor remembers per device: the width of its tree and which groups of settings are folded, so every
+ * page and section opens the way the person left the last one.
  */
 
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createDeviceStore, readFlags } from '../app/store/deviceStore';
 
 /** How wide the tree of the page editor starts, in px. */
 export const PAGE_EDITOR_TREE_WIDTH = 480;
 
-interface IInspectorState {
-    // Store collapse state by inspector type and section name
-    // Key format: "pageInspector:content" or "sectionInspector:properties"
-    collapsedSections: Record<string, boolean>;
-    /** Width of the page editor's tree in px. Per-device via localStorage. */
-    pageEditorTreeWidth: number;
-
-    // Actions
-    setCollapsed: (inspectorType: string, sectionName: string, collapsed: boolean) => void;
-    isCollapsed: (inspectorType: string, sectionName: string) => boolean;
-    setPageEditorTreeWidth: (width: number) => void;
-    clearInspectorState: () => void;
+function readWidth(stored: unknown): number {
+    return typeof stored === 'number' && Number.isFinite(stored) && stored > 0 ? stored : PAGE_EDITOR_TREE_WIDTH;
 }
 
-export const useInspectorStore = create<IInspectorState>()(
-    persist(
-        (set, get) => ({
-            collapsedSections: {},
-            pageEditorTreeWidth: PAGE_EDITOR_TREE_WIDTH,
+const treeWidth = createDeviceStore('tree', readWidth);
 
-            setCollapsed: (inspectorType: string, sectionName: string, collapsed: boolean) => {
-                const key = `${inspectorType}:${sectionName}`;
-                set((state) => ({
-                    collapsedSections: {
-                        ...state.collapsedSections,
-                        [key]: collapsed
-                    }
-                }));
-            },
+export function usePageEditorTreeWidth(): number {
+    return treeWidth.use((width) => width);
+}
 
-            isCollapsed: (inspectorType: string, sectionName: string) => {
-                const key = `${inspectorType}:${sectionName}`;
-                const state = get();
-                return state.collapsedSections[key] ?? false; // Default to expanded
-            },
+/** A width that cannot be read is ignored. */
+export function setPageEditorTreeWidth(width: number): void {
+    if (Number.isFinite(width) && width > 0) treeWidth.set(Math.round(width));
+}
 
-            setPageEditorTreeWidth: (width: number) => {
-                if (Number.isFinite(width) && width > 0) set({ pageEditorTreeWidth: width });
-            },
+/** Keyed `<inspector type>:<group>`; true = folded. */
+const foldedGroups = createDeviceStore('folds', readFlags);
 
-            clearInspectorState: () => {
-                set({
-                    collapsedSections: {},
-                    pageEditorTreeWidth: PAGE_EDITOR_TREE_WIDTH,
-                });
-            }
-        }),
-        {
-            name: 'inspector-state', // localStorage key
-            partialize: (state) => ({
-                collapsedSections: state.collapsedSections,
-                pageEditorTreeWidth: state.pageEditorTreeWidth,
-            }),
-        }
-    )
-);
+/** Whether the person folded the group; undefined = they never touched it. */
+export function useIsGroupFolded(inspectorType: string, name: string): boolean | undefined {
+    return foldedGroups.use((groups): boolean | undefined => groups[`${inspectorType}:${name}`]);
+}
+
+export function setGroupFolded(inspectorType: string, name: string, isFolded: boolean): void {
+    foldedGroups.set({ ...foldedGroups.get(), [`${inspectorType}:${name}`]: isFolded });
+}
 
 /**
  * Inspector types for consistent naming

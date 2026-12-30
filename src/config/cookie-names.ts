@@ -113,6 +113,26 @@ export const COLOR_SCHEME_COOKIE = `tpfwb_color_scheme${INSTANCE_COOKIE_SUFFIX}`
  */
 export const ADMIN_LOOK_COOKIE = `tpfwb_admin_look${INSTANCE_COOKIE_SUFFIX}`;
 
+/**
+ * How the admin's screens are laid out on this device: JSON, looks only, no secret. Written and read through
+ * `createDeviceStore`; cookies and not browser storage, so the server draws the first picture right (rule 12.10).
+ */
+export const DEVICE_COOKIES = {
+  /** Width of the page editor's tree. */
+  tree: `tpfwb_ui_tree${INSTANCE_COOKIE_SUFFIX}`,
+  /** Folded groups of the page editor's settings. */
+  folds: `tpfwb_ui_folds${INSTANCE_COOKIE_SUFFIX}`,
+  /** Open branches of the menu. */
+  menu: `tpfwb_ui_menu${INSTANCE_COOKIE_SUFFIX}`,
+  /** Shown columns, open count tiles and open filter card of each list. */
+  columns: `tpfwb_ui_columns${INSTANCE_COOKIE_SUFFIX}`,
+  tiles: `tpfwb_ui_tiles${INSTANCE_COOKIE_SUFFIX}`,
+  filters: `tpfwb_ui_filters${INSTANCE_COOKIE_SUFFIX}`,
+  /** The browser's time zone, for the dates of lists. */
+  zone: `tpfwb_ui_zone${INSTANCE_COOKIE_SUFFIX}`,
+} as const;
+export type TDeviceCookie = keyof typeof DEVICE_COOKIES;
+
 /** One year — used for non-auth cookies (CSRF, locale hint, `tpfwb_lang`). */
 export const LONG_LIVED_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 

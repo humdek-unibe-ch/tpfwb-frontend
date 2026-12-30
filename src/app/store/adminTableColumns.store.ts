@@ -2,31 +2,17 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { useEffect, useMemo } from 'react';
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { useMemo } from 'react';
 import type { ColumnVisibilityState, OnChangeFn } from '@tanstack/react-table';
+import { createDeviceStore, readFlags } from './deviceStore';
 
-/**
- * Which columns each admin list shows, per browser (like the collapsed sidebar). A first step: it moves to a
- * server-side user preference once the backend stores those.
- */
-interface IAdminTableColumnsState {
-    visibility: Record<string, ColumnVisibilityState>;
-    setVisibility: (tableId: string, visibility: ColumnVisibilityState) => void;
+function readVisibility(stored: unknown): Record<string, ColumnVisibilityState> {
+    if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) return {};
+    return Object.fromEntries(Object.entries(stored).map(([tableId, columns]) => [tableId, readFlags(columns)]));
 }
 
-const useAdminTableColumnsStore = create<IAdminTableColumnsState>()(
-    persist(
-        (set) => ({
-            visibility: {},
-            setVisibility: (tableId, visibility) =>
-                set((state) => ({ visibility: { ...state.visibility, [tableId]: visibility } })),
-        }),
-        // Read after mount (see the hook) so the server render and the first client render agree.
-        { name: 'admin-table-columns', skipHydration: true },
-    ),
-);
+/** Which columns each admin list shows, per device. */
+const columnChoices = createDeviceStore('columns', readVisibility);
 
 /**
  * Column visibility of one admin list, ready for `useAdminTable({ state: { columnVisibility }, onColumnVisibilityChange })`.
@@ -39,23 +25,18 @@ export function useAdminColumnVisibility(tableId: string, defaultHidden: readonl
     /** For `initialState.columnVisibility`, so `table.resetColumnVisibility()` goes back to the list's defaults. */
     defaultColumnVisibility: ColumnVisibilityState;
 } {
-    const stored = useAdminTableColumnsStore((state) => state.visibility[tableId]);
+    const stored = columnChoices.use((tables): ColumnVisibilityState | undefined => tables[tableId]);
     const defaultKey = defaultHidden.join(',');
     const defaults = useMemo<ColumnVisibilityState>(
         () => Object.fromEntries(defaultKey.split(',').filter(Boolean).map((id) => [id, false])),
         [defaultKey],
     );
-    const columnVisibility = stored ?? defaults;
-    const setVisibility = useAdminTableColumnsStore((state) => state.setVisibility);
-
-    useEffect(() => {
-        void useAdminTableColumnsStore.persist.rehydrate();
-    }, []);
 
     const onColumnVisibilityChange: OnChangeFn<ColumnVisibilityState> = (updater) => {
-        const current = useAdminTableColumnsStore.getState().visibility[tableId] ?? defaults;
-        setVisibility(tableId, typeof updater === 'function' ? updater(current) : updater);
+        const tables = columnChoices.get();
+        const next = typeof updater === 'function' ? updater(tables[tableId] ?? defaults) : updater;
+        columnChoices.set({ ...tables, [tableId]: next });
     };
 
-    return { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility: defaults };
+    return { columnVisibility: stored ?? defaults, onColumnVisibilityChange, defaultColumnVisibility: defaults };
 }

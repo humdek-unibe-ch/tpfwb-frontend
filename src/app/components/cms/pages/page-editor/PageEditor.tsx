@@ -16,7 +16,7 @@ import { useCanViewMobilePreview } from '../../../../../hooks/usePermissionCheck
 import { useSectionOperations } from '../../../../../hooks/useSectionOperations';
 import { useStyleGroups } from '../../../../../hooks/useStyleGroups';
 import { useAuthUser } from '../../../../../hooks/useUserData';
-import { INSPECTOR_TYPES, useInspectorStore } from '../../../../../store/inspectorStore';
+import { INSPECTOR_TYPES, setGroupFolded } from '../../../../../store/inspectorStore';
 import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
 import type { IAdminPage } from '../../../../../types/responses/admin/admin.types';
 import { downloadJsonFile, generateExportFilename } from '../../../../../utils/export-import.utils';
@@ -91,7 +91,7 @@ export function PageEditor({ page, open }: IPageEditorProps) {
     const { state, lastPublished, versions, publishedId } = usePageState(pageId);
 
     // What the person may do.
-    const { canUpdate: canEdit, allowPublish, allowDelete, lock } = usePageEditRights();
+    const { canUpdate: canEdit, showsEdit, allowPublish, allowDelete, lock } = usePageEditRights();
     const { permissionChecker } = useAuthUser();
     const canViewLivePreview = useCanViewMobilePreview();
     const holds = (permission: string) => permissionChecker?.hasPermission(permission) ?? false;
@@ -192,7 +192,7 @@ export function PageEditor({ page, open }: IPageEditorProps) {
     }, [sections, styleGroups]);
 
     const move = (id: number, place: TPlace) => {
-        if (!canPlace(sections, id, place) || standsAt(sections, id, place)) return;
+        if (!canEdit || !canPlace(sections, id, place) || standsAt(sections, id, place)) return;
         const { parentId, position } = positionOf(sections, place);
         const oldParentId = parentsOf(sections, id).at(-1) ?? null;
         const options = {
@@ -244,15 +244,19 @@ export function PageEditor({ page, open }: IPageEditorProps) {
 
     const withChildren = allSections.filter((section) => section.children.length > 0).map((section) => section.id);
     const isAllFolded = withChildren.length > 0 && withChildren.every((id) => folded.includes(id));
-    const openAdd = () => setDialog({ kind: 'add', around: open, start: startPlace(sections, open) });
+    /** Until the edit lock is ours the controls are there and wait. */
+    const edit = (next: TDialog) => {
+        if (canEdit) setDialog(next);
+    };
+    const openAdd = () => edit({ kind: 'add', around: open, start: startPlace(sections, open) });
     const handlers: ISectionRowHandlers = {
         onOpen: openItem,
         onFold: (id) => setFolded((now) => (now.includes(id) ? now.filter((other) => other !== id) : [...now, id])),
         onTick: (id) => setTicked((now) => (now?.includes(id) ? now.filter((other) => other !== id) : [...(now ?? []), id])),
-        onCondition: (id) => setDialog({ kind: 'condition', id }),
-        onData: (id) => setDialog({ kind: 'data', id }),
-        onAdd: (place) => setDialog({ kind: 'add', around: place.kind === 'end' ? null : place.targetId, start: place }),
-        onRemove: (id) => setDialog({ kind: 'remove', ids: [id] }),
+        onCondition: (id) => edit({ kind: 'condition', id }),
+        onData: (id) => edit({ kind: 'data', id }),
+        onAdd: (place) => edit({ kind: 'add', around: place.kind === 'end' ? null : place.targetId, start: place }),
+        onRemove: (id) => edit({ kind: 'remove', ids: [id] }),
     };
 
     const exportSections = async () => {
@@ -261,7 +265,7 @@ export function PageEditor({ page, open }: IPageEditorProps) {
     };
     const showVersions = () => {
         leave(() => {
-            useInspectorStore.getState().setCollapsed(INSPECTOR_TYPES.PAGE, 'version-history', false);
+            setGroupFolded(INSPECTOR_TYPES.PAGE, 'version-history', false);
             goTo('page');
             window.setTimeout(() => {
                 document.querySelector('[data-settings-group="version-history"]')?.scrollIntoView({ block: 'start' });
@@ -282,7 +286,7 @@ export function PageEditor({ page, open }: IPageEditorProps) {
                 isAllFolded={isAllFolded}
                 onFoldAll={() => setFolded(withChildren)}
                 onUnfoldAll={() => setFolded([])}
-                canEdit={canEdit}
+                canEdit={showsEdit}
                 onAdd={openAdd}
                 onRefresh={() => void refetch()}
                 isRefreshing={isFetching && stored !== undefined}
@@ -318,7 +322,7 @@ export function PageEditor({ page, open }: IPageEditorProps) {
                     currentMatch={matches[shownIndex] ?? null}
                     query={query}
                     isPhone={isPhone}
-                    canEdit={canEdit}
+                    canEdit={showsEdit}
                     isAllowed={isAllowed}
                     hrefOf={addressOf}
                     onMove={move}

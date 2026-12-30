@@ -55,6 +55,7 @@ vi.mock('../SectionFieldPanels', () => ({
 vi.mock('../../page-rights/PageRightsContext', () => ({
     usePageEditRights: () => ({
         canUpdate: true,
+        showsEdit: true,
         canDelete: true,
         canPublish: true,
         allowDelete: true,

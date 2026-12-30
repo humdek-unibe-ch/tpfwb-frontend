@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 import { useId, type ReactNode } from 'react';
 import { Text, UnstyledButton } from '@mantine/core';
 import { IconChevronDown } from '@tabler/icons-react';
-import { useInspectorStore } from '../../../../../store/inspectorStore';
+import { setGroupFolded, useIsGroupFolded } from '../../../../../store/inspectorStore';
 import classes from './SettingsGroup.module.css';
 
 interface ISettingsGroupProps {
@@ -29,8 +29,7 @@ export function SettingsGroup({
     inspectorType, name, title, isOpenAtFirst = false, isSearching, action, children,
 }: ISettingsGroupProps) {
     const id = useId();
-    const isKeptClosed = useInspectorStore((state) => state.collapsedSections[`${inspectorType}:${name}`]);
-    const setCollapsed = useInspectorStore((state) => state.setCollapsed);
+    const isKeptClosed = useIsGroupFolded(inspectorType, name);
     const isOpen = isSearching || !(isKeptClosed ?? !isOpenAtFirst);
 
     return (
@@ -43,7 +42,7 @@ export function SettingsGroup({
                         aria-expanded={isOpen}
                         aria-controls={`${id}-fields`}
                         onClick={() => {
-                            if (!isSearching) setCollapsed(inspectorType, name, isOpen);
+                            if (!isSearching) setGroupFolded(inspectorType, name, isOpen);
                         }}
                     >
                         <span>{title}</span>

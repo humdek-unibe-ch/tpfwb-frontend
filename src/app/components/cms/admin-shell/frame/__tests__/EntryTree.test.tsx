@@ -6,6 +6,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IconFileOff, IconFileText, IconTrash, IconUser, IconWorld } from '@tabler/icons-react';
+import { DEVICE_COOKIES } from '../../../../../../config/cookie-names';
+import { readCookieValue } from '../../../../../../utils/auth.utils';
+import { resetDeviceStores } from '../../../../../store/deviceStore';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 import type { IAdminMenuArea, IAdminMenuEntry } from '../adminMenu.types';
 import { EntryTree } from '../EntryTree';
@@ -16,7 +19,7 @@ vi.mock('next/navigation', () => ({
     useSearchParams: () => new URLSearchParams(),
 }));
 
-const STORED = 'admin-menu-open';
+const STORED = DEVICE_COOKIES.menu;
 
 function page(id: number, label: string, children?: IAdminMenuEntry[]): IAdminMenuEntry {
     return { id: `content:${id}`, label, href: `/admin/pages/${label}`, icon: IconFileText, children };
@@ -62,7 +65,7 @@ function renderTree(area: IAdminMenuArea = PAGES, shadeBranch = false) {
 
 describe('EntryTree', () => {
     beforeEach(() => {
-        localStorage.clear();
+        resetDeviceStores();
         route.pathname = '/admin/pages/consent';
     });
 
@@ -82,7 +85,7 @@ describe('EntryTree', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Expand diary' }));
         expect(screen.getByRole('button', { name: 'Collapse diary' })).toHaveAttribute('aria-expanded', 'true');
-        expect(JSON.parse(localStorage.getItem(STORED) ?? '')).toEqual(['content:4', 'content:2']);
+        expect(JSON.parse(readCookieValue(STORED) ?? '')).toEqual(['content:4', 'content:2']);
         unmount();
 
         // On another screen, later: both are still open.
@@ -115,7 +118,7 @@ describe('EntryTree', () => {
     });
 
     it('survives a broken value in the browser', () => {
-        localStorage.setItem(STORED, '{x');
+        document.cookie = `${STORED}=${encodeURIComponent('{x')}; path=/`;
         renderTree();
         expect(screen.getByRole('button', { name: 'Content Pages' })).toHaveAttribute('aria-expanded', 'true');
     });

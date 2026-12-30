@@ -71,6 +71,9 @@ describe('per-instance cookie names', () => {
         for (const [key, base] of ALL_COOKIES) {
             expect(String(m[key])).toBe(`${base}_dddddd`);
         }
+        for (const [key, name] of Object.entries(m.DEVICE_COOKIES)) {
+            expect(name).toBe(`tpfwb_ui_${key}_dddddd`);
+        }
     });
 
     it('derives the same suffix in the browser from <html data-tpfwb-instance>', async () => {

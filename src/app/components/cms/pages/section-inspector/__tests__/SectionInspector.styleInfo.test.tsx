@@ -55,6 +55,7 @@ vi.mock('../../page-rights/PageRightsContext', () => ({
     ReadOnlyFieldset: ({ children }: { children: React.ReactNode }) => <>{children}</>,
     usePageEditRights: () => ({
         canUpdate: true,
+        showsEdit: true,
         canDelete: true,
         canPublish: true,
         allowDelete: true,

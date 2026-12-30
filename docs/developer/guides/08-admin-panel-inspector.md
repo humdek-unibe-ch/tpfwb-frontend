@@ -27,7 +27,7 @@ The menu is built once and drawn in the layout the person chose:
 | `useAdminMenu` | `frame/useAdminMenu.tsx` | The one menu list: nine areas with their entries and actions, each on its own right. Also holds the dialogs the actions open and the pages for the search |
 | `FrameRail`, `FrameOne`, `FrameTwo` | `frame/` | The layouts `rail` (icon bar with a column), `one` (one menu) and `two` (areas on top); `look.layout` chooses |
 | `FramePhone` | `frame/` | Below 48em, for every layout: a bar with the burger and a drawer with the whole menu. CSS decides between it and the desktop frame, so the first paint is right on both |
-| `EntryTree` | `frame/` | The entries of an area as links; open branches are kept in the browser under `admin-menu-open` (`openItems.ts`) |
+| `EntryTree` | `frame/` | The entries of an area as links; open branches are kept per device in a cookie (`openItems.ts`) |
 | `useShownArea` | `frame/` | Which area's entries are shown: the one of the open screen, until the person looks into another |
 | `NavigationSearch` | `frame/search/` | The admin search; it finds marked-deleted pages too, for holders of the delete right |
 | `AccountMenu`, `DisplaySettingsPanel` | `../account/` | The person at the foot: menu, colour, mode, collapse, shade, Profile, Log out |
@@ -50,7 +50,7 @@ Everything lives in `src/app/components/cms/pages/`:
 | `EditorTitleRow` | `page-editor/` | Name, state of the page (`usePageState`), Preview, Publish, the menu of the page |
 | `TreeBar`, `SectionTree`, `SectionRow`, `RowIcons`, `Signs` | `page-editor/` | The tree: search, fold, add, tick, drag, and what is set on a section |
 | `editor-tree.ts` | `page-editor/` | Pure functions over the tree: places, allowed drops, search |
-| `EditorArrangement` | `page-editor/` | Tree and settings side by side; the width is kept per browser (`inspectorStore.pageEditorTreeWidth`) |
+| `EditorArrangement` | `page-editor/` | Tree and settings side by side; the width is kept per device in a cookie (`usePageEditorTreeWidth` in `inspectorStore.ts`) |
 | `SettingsFrame`, `SettingsGroup` | `page-editor/` | The head of the settings (name, language, Save, menu, field search) and a group of fields that folds |
 | `SectionInspector`, `PageInspector` | `section-inspector/`, `page-inspector/` | The settings of a section and of the page, both inside `SettingsFrame` |
 | `PagePreview`, `FloatingPreview` | `page-editor/` | The saved page in a panel over the editor; it scrolls to the open section |

@@ -18,6 +18,7 @@ vi.mock('../../../../../hooks/useAuditLogs', () => ({
 }));
 vi.mock('../../../../../hooks/useLookups', () => ({ useLookupsByType: () => [] }));
 
+import { resetDeviceStores } from '../../../../store/deviceStore';
 import { AuditLogsList } from '../audit-logs-list/AuditLogsList';
 import { FilterToggleButton } from '../../../shared/common/FilterControls';
 import type { IAuditLogsListParams } from '../../../../../types/responses/admin/audit.types';
@@ -38,7 +39,7 @@ function Screen() {
  * opens it, rows per page sits in it, and the table is the shared admin table with its page bars and Columns panel.
  */
 describe('Audit log list', () => {
-    beforeEach(() => localStorage.clear());
+    beforeEach(() => resetDeviceStores());
 
     it('opens the filter card from the Filters button, with rows per page in it', async () => {
         renderWithProviders(<Screen />);

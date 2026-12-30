@@ -75,7 +75,7 @@ export const PageInspector = React.memo(function PageInspector({
     const load = usePageFormStore((state) => state.load);
     const isLoaded = usePageFormStore((state) => state.pageId === pageId);
     const isUnsaved = usePageFormStore(isPageUnsaved);
-    const { canUpdate } = usePageEditRights();
+    const { canUpdate, showsEdit } = usePageEditRights();
 
     const { data: pageFieldsData, error: fieldsError } = usePageFields(pageId);
     // While the next page is read the query still holds the last one.
@@ -152,7 +152,7 @@ export const PageInspector = React.memo(function PageInspector({
             name="Page settings"
             isUnsaved={isUnsaved}
             isSaving={updatePageMutation.isPending}
-            canEdit={canUpdate}
+            canEdit={showsEdit}
             onSave={() => void handleSave()}
             onBack={onBack}
             menu={[]}

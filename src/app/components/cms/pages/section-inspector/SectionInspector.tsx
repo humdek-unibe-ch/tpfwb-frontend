@@ -56,7 +56,7 @@ export const SectionInspector = React.memo(function SectionInspector({
     const [deleteModalOpened, setDeleteModalOpened] = useState(false);
     // Saving needs the update right on the page; deleting a section for good also
     // admin.page.delete (the right of the route `admin_sections_destroy`).
-    const { canUpdate } = usePageEditRights();
+    const { canUpdate, showsEdit } = usePageEditRights();
     const { permissionChecker } = useAuthUser();
     const canDeleteSection = canUpdate && (permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_DELETE) ?? false);
     const canExport = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_PAGE_EXPORT) ?? false;
@@ -338,7 +338,7 @@ export const SectionInspector = React.memo(function SectionInspector({
                 kind={`${section.style.name} #${section.id}`}
                 isUnsaved={isUnsaved}
                 isSaving={updateSectionMutation.isPending}
-                canEdit={canUpdate}
+                canEdit={showsEdit}
                 onSave={() => void handleSave()}
                 onBack={onBack}
                 menu={menu}
