@@ -57,6 +57,7 @@ export function BulkGroupMembershipModal({
   allowedGroupIds,
 }: IBulkGroupMembershipModalProps) {
   const [groupIds, setGroupIds] = useState<string[]>([]);
+  const [listOpen, setListOpen] = useState(false);
   const { data: groupsData, isLoading: isLoadingGroups } = useAllGroups();
   const copy = (copyOverride ?? COPY)[mode];
 
@@ -98,7 +99,14 @@ export function BulkGroupMembershipModal({
             label: group.name,
           }))}
           value={groupIds}
-          onChange={setGroupIds}
+          onChange={(next) => {
+            setGroupIds(next);
+            // The open list lies over the button below it, so it closes after a choice.
+            setListOpen(false);
+          }}
+          dropdownOpened={listOpen}
+          onDropdownOpen={() => setListOpen(true)}
+          onDropdownClose={() => setListOpen(false)}
           disabled={isLoadingGroups}
           searchable
           clearable

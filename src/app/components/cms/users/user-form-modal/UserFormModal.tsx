@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from '@mantine/form';
 import {
     Stack,
@@ -13,6 +13,7 @@ import {
     Group,
     Grid,
     MultiSelect,
+    Select,
     Text,
     Divider,
     LoadingOverlay,
@@ -25,6 +26,7 @@ import { showErrorNotification } from '../../../../../utils/mutation-error-handl
 import type { ICreateUserRequest, IUpdateUserRequest } from '../../../../../types/requests/admin/users.types';
 import { useAllGroups } from '../../../../../hooks/useGroups';
 import { useAllRoles } from '../../../../../hooks/useRoles';
+import { usePublicLanguages } from '../../../../../hooks/useLanguages';
 import { validateName, validateValidationCode } from '../../../../../utils/name-validation.utils';
 import { formatClockOffset } from '../../../../../hooks/useUserTimeline';
 import { ModalWrapper } from '../../../shared';
@@ -50,6 +52,7 @@ interface IUserFormValues {
     isTest: boolean;
     groupIds: string[];
     roleIds: string[];
+    languageId: string;
 }
 
 export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalProps) {
@@ -60,9 +63,12 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
     const { data: userDetails, isLoading: isLoadingUser } = useUser(userId || 0);
     const { data: groups, isLoading: isLoadingGroups } = useAllGroups();
     const { data: roles, isLoading: isLoadingRoles } = useAllRoles();
+    const { languages, defaultLanguage, isLoading: isLoadingLanguages } = usePublicLanguages();
     const { permissionChecker } = useAuthUser();
     const canReadHistory = permissionChecker?.hasPermission(PERMISSIONS.ADMIN_USER_READ) ?? false;
     const [historyOpen, setHistoryOpen] = useState(false);
+    const languageChosenRef = useRef(false);
+    const loadedLanguageIdRef = useRef('');
 
     // Form
     const form = useForm<IUserFormValues>({
@@ -77,6 +83,7 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
             isTest: false,
             groupIds: [],
             roleIds: [],
+            languageId: '',
         },
         validate: {
             email: (value) => {
@@ -106,6 +113,10 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
     // Load user data for editing
     useEffect(() => {
         if (mode === 'edit' && userDetails) {
+            const storedLanguageId =
+                userDetails.id_languages != null
+                    ? userDetails.id_languages.toString()
+                    : (defaultLanguage?.id.toString() ?? '');
             form.setValues({
                 email: userDetails.email,
                 name: userDetails.name || '',
@@ -117,15 +128,39 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
                 isTest: userDetails.is_test ?? false,
                 groupIds: userDetails.groups?.map((g) => g.id.toString()) || [],
                 roleIds: userDetails.roles?.map((r) => r.id.toString()) || [],
+                languageId: storedLanguageId,
             });
+            loadedLanguageIdRef.current = storedLanguageId;
+            languageChosenRef.current = false;
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional init-on-edit; `form` is a fresh object each render, so depending on it would re-run every render and clobber edits. `form.setValues` is stable.
     }, [mode, userDetails]);
+
+    // Fill the default language once the public list is there, unless the person already chose.
+    useEffect(() => {
+        if (!opened || !defaultLanguage || languageChosenRef.current) {
+            return;
+        }
+        const defaultId = defaultLanguage.id.toString();
+        if (mode === 'create') {
+            if (!form.values.languageId) {
+                form.setFieldValue('languageId', defaultId);
+            }
+            return;
+        }
+        if (mode === 'edit' && userDetails && userDetails.id_languages == null && !form.values.languageId) {
+            form.setFieldValue('languageId', defaultId);
+            loadedLanguageIdRef.current = defaultId;
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- fill the default once; `form` is a fresh object each render.
+    }, [opened, mode, defaultLanguage, userDetails]);
 
     // Reset form when modal closes and invalidate user query on edit
     useEffect(() => {
         if (!opened) {
             form.reset();
+            languageChosenRef.current = false;
+            loadedLanguageIdRef.current = '';
         } else if (mode === 'edit' && userId) {
             // Invalidate the user's details (the key `useUser` reads) so the form
             // never prefills from a cached copy that a bulk action has outdated:
@@ -150,6 +185,7 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
                     group_ids: values.groupIds.map(id => parseInt(id, 10)),
                     role_ids: values.roleIds.map(id => parseInt(id, 10)),
                     is_test: values.isTest,
+                    id_languages: Number(values.languageId),
                 };
                 await createUserMutation.mutateAsync(createData);
             } else if (userId) {
@@ -162,6 +198,9 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
                     role_ids: values.roleIds.map(id => parseInt(id, 10)),
                     is_test: values.isTest,
                 };
+                if (values.languageId && values.languageId !== loadedLanguageIdRef.current) {
+                    updateData.id_languages = Number(values.languageId);
+                }
                 await updateUserMutation.mutateAsync({ userId, userData: updateData });
             }
 
@@ -175,7 +214,7 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
         }
     };
 
-    const isLoading = isLoadingUser || isLoadingGroups || isLoadingRoles;
+    const isLoading = isLoadingUser || isLoadingGroups || isLoadingRoles || isLoadingLanguages;
     const isSubmitting = createUserMutation.isPending || updateUserMutation.isPending;
 
     // Prepare select data
@@ -188,6 +227,11 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
         value: role.id.toString(),
         label: role.name,
     })) || [];
+
+    const languageOptions = languages.map((language) => ({
+        value: language.id.toString(),
+        label: language.language,
+    }));
 
     const handleSave = () => {
         form.onSubmit(handleSubmit)();
@@ -242,7 +286,12 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
 
             {/* Two columns: identity on the left, access + preferences on the
                 right — the whole form fits without an inner scrollbar. */}
-            <form onSubmit={form.onSubmit(handleSubmit)} style={{ maxHeight: 'none', overflow: 'visible' }}>
+            <form
+                onSubmit={(event) => {
+                    form.onSubmit(handleSubmit)(event);
+                }}
+                style={{ maxHeight: 'none', overflow: 'visible' }}
+            >
                 <Grid gap="xl">
                     <Grid.Col span={{ base: 12, sm: 6 }}>
                         <Stack gap="md">
@@ -381,6 +430,18 @@ export function UserFormModal({ opened, onClose, userId, mode }: IUserFormModalP
                                         searchable
                                         clearable
                                         {...form.getInputProps('roleIds')}
+                                    />
+
+                                    <Select
+                                        label="Language"
+                                        placeholder="Select language"
+                                        data={languageOptions}
+                                        allowDeselect={false}
+                                        value={form.values.languageId || null}
+                                        onChange={(value) => {
+                                            languageChosenRef.current = true;
+                                            form.setFieldValue('languageId', value ?? '');
+                                        }}
                                     />
                                 </Stack>
                             </div>

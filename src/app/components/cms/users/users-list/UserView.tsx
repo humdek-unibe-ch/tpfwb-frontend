@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { Badge, Button, Group } from '@mantine/core';
 import { useState } from 'react';
-import { IconUser } from '@tabler/icons-react';
+import { IconEdit, IconTimeline, IconUser } from '@tabler/icons-react';
 import Link from 'next/link';
 import { ItemView } from '../../shared/item-view';
 import { AdminDateTime } from '../../shared/admin-date-time';
@@ -64,11 +64,16 @@ export function UserView({
       actions={
         <>
           {canUpdate && (
-            <Button variant="default" onClick={onEdit}>
+            <Button variant="default" leftSection={<IconEdit size={16} />} onClick={onEdit}>
               Edit
             </Button>
           )}
-          <Button component={Link} href={`/admin/users/${user.id}/timeline`} variant="default">
+          <Button
+            component={Link}
+            href={`/admin/users/${user.id}/timeline`}
+            variant="default"
+            leftSection={<IconTimeline size={16} />}
+          >
             Open timeline
           </Button>
         </>

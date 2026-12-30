@@ -80,7 +80,12 @@ interface IUsersPagination {
 export interface IUsersListResponse {
   users: IUserBasic[];
   pagination: IUsersPagination;
+  /** With `test_users: 'hide'`: how many test participants the same search and filters would also find; else 0. */
+  hidden_test_users: number;
 }
+
+/** Whether a list holds test participants; the server's default is `show`. */
+export type TTestUsersFilter = 'hide' | 'show' | 'only';
 
 /**
  * Status filter values. `all` is the UI default and is not sent to the API.
@@ -101,6 +106,7 @@ export interface IUsersListParams {
   id_groups?: number;
   /** Filter to holders of this role. */
   id_roles?: number;
+  test_users?: TTestUsersFilter;
   sort?: 'id' | 'email' | 'name' | 'user_name' | 'last_login' | 'created_at' | 'activated_at' | 'blocked' | 'status' | 'user_type';
   sortDirection?: 'asc' | 'desc';
 }
@@ -111,7 +117,7 @@ export interface IUsersListParams {
  * Scoped to the users the calling admin can see — the same visibility rules as
  * the list, so `total` always equals the unfiltered list's
  * `pagination.totalCount` for that admin. They ignore the active
- * search/status/group filters.
+ * search/status/group filters and follow only `test_users`.
  *
  * These are five independent counts, NOT a breakdown that sums to `total`.
  * Do not present them as parts of a whole (stacked bar, % of total).

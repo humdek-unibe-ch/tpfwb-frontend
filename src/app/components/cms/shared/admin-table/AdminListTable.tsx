@@ -11,7 +11,6 @@ import { useMediaQuery } from '@mantine/hooks';
 import { type AdminRow, type AdminTable } from './adminTable';
 import './columnMeta';
 import { AdminTableFooter } from './AdminTableFooter';
-import { AdminTableSkeletonRows } from './AdminTableSkeletonRows';
 import { ColumnsMenu } from './ColumnsMenu';
 import { ariaSort } from './SortHeader';
 import classes from './AdminListTable.module.css';
@@ -238,7 +237,7 @@ export function AdminListTable<TData extends RowData>({
                 />
               </Group>
             </>
-          ) : (
+          ) : errorState ? null : (
             <Skeleton height={14} width={170} radius="sm" />
           )}
         </div>
@@ -248,29 +247,32 @@ export function AdminListTable<TData extends RowData>({
 
   return (
     <div className={classes.wrapper} ref={wrapRef}>
-      <div className={classes.head} ref={headRef}>
+      <div className={classes.head}>
         <div className={classes.bar} data-testid="admin-list-bar">
           {topBar}
         </div>
-        <table className={classes.table} role="presentation" style={{ minWidth }}>
-          <ColGroup columns={visible} />
-          <thead role="presentation">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} role="presentation">
-                {headerGroup.headers.map((header, index) => (
-                  <th
-                    key={header.id}
-                    role="presentation"
-                    className={`${classes.header} ${isPinned(header.column) ? classes.pinned : ''}`}
-                    style={{ width: columnWidthCss(header.column), ...cellPinStyle(visible, index) }}
-                  >
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-        </table>
+        {/* Only the names go sideways with the table; the bar above them stays. */}
+        <div className={classes.headNames} ref={headRef}>
+          <table className={classes.table} role="presentation" style={{ minWidth }}>
+            <ColGroup columns={visible} />
+            <thead role="presentation">
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id} role="presentation">
+                  {headerGroup.headers.map((header, index) => (
+                    <th
+                      key={header.id}
+                      role="presentation"
+                      className={`${classes.header} ${isPinned(header.column) ? classes.pinned : ''}`}
+                      style={{ width: columnWidthCss(header.column), ...cellPinStyle(visible, index) }}
+                    >
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+          </table>
+        </div>
       </div>
 
       <div className={classes.body} ref={bodyRef}>
@@ -289,7 +291,16 @@ export function AdminListTable<TData extends RowData>({
             ))}
           </thead>
           <tbody>
-            {isFirstLoad && <AdminTableSkeletonRows columns={visible.length} />}
+            {/* Rows of their own: those of `AdminTableSkeletonRows` need Mantine's Table around them. */}
+            {isFirstLoad && Array.from({ length: 20 }, (_, row) => (
+              <tr key={row} className={classes.row} aria-hidden="true" data-testid="admin-table-skeleton-row">
+                {visible.map((column) => (
+                  <td key={column.id}>
+                    <Skeleton height={12} radius="sm" width="60%" />
+                  </td>
+                ))}
+              </tr>
+            ))}
             {!isFirstLoad && stateNode && (
               <tr>
                 <td className={classes.state} colSpan={Math.max(visible.length, 1)}>
@@ -327,7 +338,7 @@ export function AdminListTable<TData extends RowData>({
           itemLabel={itemLabel}
           pagination={pagination}
         />
-      ) : (
+      ) : errorState ? null : (
         <Group justify="space-between" wrap="wrap" gap="sm">
           <Skeleton height={14} width={170} radius="sm" />
           <Pagination total={1} size="sm" disabled withEdges={false} />

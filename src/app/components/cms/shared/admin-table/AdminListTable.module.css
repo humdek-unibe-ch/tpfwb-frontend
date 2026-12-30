@@ -16,8 +16,11 @@ SPDX-License-Identifier: MPL-2.0
   position: sticky;
   top: calc(var(--app-shell-header-offset, 0rem) + var(--admin-title-height, 56px));
   z-index: 3;
-  overflow: hidden;
   background-color: var(--admin-panel);
+}
+
+.headNames {
+  overflow: hidden;
 }
 
 .bar {
@@ -68,7 +71,9 @@ SPDX-License-Identifier: MPL-2.0
 .table {
   width: 100%;
   table-layout: fixed;
-  border-collapse: collapse;
+  /* Collapsed borders stay behind when a sticky cell moves. */
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .table th,
@@ -80,10 +85,8 @@ SPDX-License-Identifier: MPL-2.0
 }
 
 .header {
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
   color: var(--mantine-color-dimmed);
   white-space: nowrap;
   overflow: hidden;

@@ -2,104 +2,75 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-"use client";
+'use client';
 
-import { useState, useMemo, useCallback } from 'react';
-import { type SortingState, type OnChangeFn } from '@tanstack/react-table';
-import { useAdminTable, type AdminColumnDef } from '../../shared/admin-table/adminTable';
+import { useEffect, useMemo, useState } from 'react';
+import { Button, Stack } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
+import { IconBan, IconCircleCheck, IconClock, IconFileImport, IconUsers } from '@tabler/icons-react';
+import { useAllGroups } from '../../../../../hooks/useGroups';
+import { usePublicLanguages } from '../../../../../hooks/useLanguages';
+import { useAllRoles } from '../../../../../hooks/useRoles';
+import { useAuthUser } from '../../../../../hooks/useUserData';
 import {
-  Card,
-  Checkbox,
-  Group,
-  TextInput,
-  Select,
-  Badge,
-  ActionIcon,
-  Tooltip,
-  Text,
-  Stack,
-  Button,
-  Menu} from '@mantine/core';
-
-import {
-  IconSearch,
-  IconEdit,
-  IconTrash,
-  IconEraser,
-  IconLock,
-  IconLockOpen,
-  IconMail,
-  IconUserCheck,
-  IconDots,
-  IconPlus,
-  IconFileExport,
-  IconFileImport,
-  IconX,
-  IconTimeline,
-  IconHistory,
-  IconBan,
-  IconCircleCheck,
-  IconClock,
-  IconUsers,
-} from '@tabler/icons-react';
-import { useAdminColumnVisibility } from '../../../../store/adminTableColumns.store';
-import { useStatusTilesOpen } from '../../../../store/statusTiles.store';
-import Link from 'next/link';
-import { formatClockOffset } from '../../../../../hooks/useUserTimeline';
-import { HistoryActionIcon, RevisionHistoryModal } from '../../../shared/history';
-import {
-  useUsers,
-  useUsersStats,
   useBulkAddUsersToGroup,
+  useBulkDeleteUsers,
   useBulkRemoveUsersFromGroup,
   useBulkSendActivation,
-  useBulkDeleteUsers,
   useExportUsersCsv,
-  useImportUsersCsv,
+  useUser,
+  useUsers,
+  useUsersStats,
 } from '../../../../../hooks/useUsers';
-import { useAllGroups } from '../../../../../hooks/useGroups';
-import { useAllRoles } from '../../../../../hooks/useRoles';
-import type {
-  IUserBasic,
-  IUsersListParams,
-} from '../../../../../types/responses/admin/users.types';
-import { USER_STATUS_LABELS, UserStatusBadge, UserStatusFilterSelect } from '../../shared/user-status';
-import classes from './UsersList.module.css';
-import { PageHeader } from '../../../shared/common/PageHeader';
+import type { IUserBasic } from '../../../../../types/responses/admin/users.types';
+import { useAdminColumnVisibility } from '../../../../store/adminTableColumns.store';
+import { setFilterCardOpen } from '../../../../store/filterCard.store';
+import { useStatusTilesOpen } from '../../../../store/statusTiles.store';
 import { EmptyState } from '../../../shared/common/EmptyState';
-import { appliedFilterCount, FilterActions, FilterCard, FilterToggleButton, sameFilterValues } from '../../../shared/common/FilterControls';
-import { SortHeader, adminTableClasses as tableStyles, AdminDataTable } from '../../shared/admin-table';
-import { AdminDateTime } from '../../shared/admin-date-time';
+import {
+  appliedFilterCount,
+  FilterActions,
+  FilterCard,
+  FilterToggleButton,
+  sameFilterValues,
+} from '../../../shared/common/FilterControls';
+import { PageHeader } from '../../../shared/common/PageHeader';
+import { RevisionHistoryModal } from '../../../shared/history';
+import { AdminListTable, ListSearch } from '../../shared/admin-table';
+import { useAdminTable } from '../../shared/admin-table/adminTable';
 import { StatusTiles } from '../../shared/status-tiles';
-import { UsersBulkActionsBar } from './UsersBulkActionsBar';
-import { BulkGroupMembershipModal } from './BulkGroupMembershipModal';
+import { USER_STATUS_LABELS } from '../../shared/user-status';
 import { BulkDeleteUsersModal } from './BulkDeleteUsersModal';
-import { ImportUsersCsvModal } from './ImportUsersCsvModal';
+import { BulkGroupMembershipModal } from './BulkGroupMembershipModal';
+import { TestUsersHint } from './TestUsersHint';
+import { UserCellsProvider } from './UserCells';
+import { userColumns, USERS_HIDDEN_AT_FIRST } from './userColumns';
+import { displayNameOf, type IUserListRights, type IUserRowHandlers } from './userLabels';
+import { UserPhoneItem } from './UserPhoneItem';
+import { UsersFilterFields } from './UsersFilterFields';
+import { UsersSelectionBar } from './UsersSelectionBar';
+import { UsersTitleActions } from './UsersTitleActions';
+import { UserView } from './UserView';
+import { useUsersListState, type TUsersSort } from './useUsersListState';
+
+const SCREEN = 'users';
 
 interface IUsersListProps {
   onCreateUser?: () => void;
+  onImportUsers?: () => void;
   onEditUser?: (userId: number) => void;
   onDeleteUser?: (userId: number, email: string) => void;
-  onToggleBlock?: (userId: number, blocked: boolean) => void;
+  onToggleBlock?: (user: IUserBasic) => void;
   onSendActivationMail?: (userId: number) => void;
   onImpersonateUser?: (userId: number) => void;
   onCleanUserData?: (userId: number, email: string) => void;
-  permissions?: {
-    canRead?: boolean;
-    canCreate?: boolean;
-    canUpdate?: boolean;
-    canDelete?: boolean;
-    canBlock?: boolean;
-    canUnblock?: boolean;
-    canImpersonate?: boolean;
-  };
+  permissions?: Partial<IUserListRights> & { canCreate?: boolean };
 }
 
-const TEST_BADGE_TOOLTIP =
-  'Test participant: its records stay out of the data browser and exports unless asked';
-
+/** The Users screen: the model of every admin list (D405), drawn from `concepts/design/screens/users/screen.md`. */
 export function UsersList({
   onCreateUser,
+  onImportUsers,
   onEditUser,
   onDeleteUser,
   onToggleBlock,
@@ -108,829 +79,340 @@ export function UsersList({
   onCleanUserData,
   permissions = {},
 }: IUsersListProps) {
-  // Filter form state (what user is editing)
-  const [filterParams, setFilterParams] = useState<IUsersListParams>({
-    page: 1,
-    pageSize: 20,
-    search: "",
-    sort: "email",
-    sortDirection: "asc",
-  });
+  const list = useUsersListState();
+  const { applied, draft, ready, setPage } = list;
+  const isPhone = useMediaQuery('(max-width: 47.99em)') ?? false;
+  const statusTiles = useStatusTilesOpen(SCREEN);
 
-  // Applied params (what is sent to the API)
-  const [params, setParams] = useState<IUsersListParams>(filterParams);
+  const rights: IUserListRights = {
+    canUpdate: permissions.canUpdate ?? false,
+    canDelete: permissions.canDelete ?? false,
+    canBlock: permissions.canBlock ?? false,
+    canImpersonate: permissions.canImpersonate ?? false,
+  };
+  const canCreate = permissions.canCreate ?? false;
 
-  // Row selection for the bulk actions, keyed by user id.
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
-
-  // Bulk / CSV modals. `groupMode` doubles as the open flag for the group
-  // membership modal: null closed, otherwise the direction it operates in.
-  const [groupMode, setGroupMode] = useState<'add' | 'remove' | null>(null);
-  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
-  const [membershipHistoryOf, setMembershipHistoryOf] = useState<{ id: number; label: string } | null>(
-    null,
-  );
-  const [userHistoryOf, setUserHistoryOf] = useState<{ id: number; label: string } | null>(null);
-
-  // Fetch users data
-  const { data: usersData, isFetching, error, refetch } = useUsers(params, { keepPrevious: true });
-  const {
-    data: statsData,
-    isLoading: isLoadingStats,
-    isError: isStatsError,
-  } = useUsersStats();
-
-  // Groups drive the Group filter dropdown.
+  const { data: usersData, error, refetch, isPlaceholderData } = useUsers(applied, { enabled: ready, keepPrevious: true });
+  const { data: stats, isLoading: isLoadingStats, isError: isStatsError } = useUsersStats(applied.test_users);
   const { data: groupsData } = useAllGroups();
   const { data: rolesData } = useAllRoles();
+  const { languages, defaultLanguage } = usePublicLanguages();
+  const { user: self } = useAuthUser();
+  const ownPublicId = self?.id ?? null;
+  const users = usersData?.users ?? [];
+
+  // The page in the address may be gone, for example after everybody on the last one was deleted: go to the last page.
+  const lastPage = usersData?.pagination.totalPages ?? 0;
+  const isPastEnd = !isPlaceholderData && users.length === 0 && lastPage > 0 && (applied.page ?? 1) > lastPage;
+  useEffect(() => {
+    if (isPastEnd) setPage(lastPage);
+  }, [isPastEnd, lastPage, setPage]);
 
   const bulkAddToGroup = useBulkAddUsersToGroup();
   const bulkRemoveFromGroup = useBulkRemoveUsersFromGroup();
   const bulkSendActivation = useBulkSendActivation();
   const bulkDelete = useBulkDeleteUsers();
   const exportCsv = useExportUsersCsv();
-  const importCsv = useImportUsersCsv();
-
   const isBulkBusy =
-    bulkAddToGroup.isPending ||
-    bulkRemoveFromGroup.isPending ||
-    bulkSendActivation.isPending ||
-    bulkDelete.isPending;
+    bulkAddToGroup.isPending || bulkRemoveFromGroup.isPending || bulkSendActivation.isPending || bulkDelete.isPending;
 
-  // Table sorting state
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: filterParams.sort || "email", desc: filterParams.sortDirection === "desc" },
-  ]);
+  const [groupMode, setGroupMode] = useState<'add' | 'remove' | null>(null);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [historyOf, setHistoryOf] = useState<{ kind: 'user' | 'membership'; user: IUserBasic } | null>(null);
 
-  // Handle sorting change
-  const handleSortingChange = useCallback<OnChangeFn<SortingState>>(
-    (updaterOrValue) => {
-      const newSorting =
-        typeof updaterOrValue === "function"
-          ? updaterOrValue(sorting)
-          : updaterOrValue;
-
-      setSorting(newSorting);
-
-      if (newSorting.length > 0) {
-        const sortField = newSorting[0];
-        setParams((prev) => ({
-          ...prev,
-          sort: sortField.id as IUsersListParams["sort"],
-          sortDirection: sortField.desc ? "desc" : "asc",
-          page: 1, // Reset to first page when sorting
-        }));
-      }
-    },
-    [sorting],
-  );
-
-  // Handle search
-  const handleSearch = useCallback((search: string) => {
-    setFilterParams((prev) => ({
-      ...prev,
-      search,
-      page: 1, // Reset to first page when searching
-    }));
-  }, []);
-
-  // Handle search clear
-  const handleClearSearch = useCallback(() => {
-    setFilterParams((prev) => ({
-      ...prev,
-      search: "",
-      page: 1,
-    }));
-  }, []);
-
-  // Handle page change. Selection is per-page, so leaving the page drops it —
-  // acting on ids that are no longer on screen is not what the count implies.
-  const handlePageChange = useCallback((page: number) => {
+  // The ticks belong to the rows on screen: another search, filter, sorting or page clears them.
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  /** On a phone the tick boxes stand there after "Select". */
+  const [selecting, setSelecting] = useState(false);
+  const clearTicks = () => {
     setSelectedIds(new Set());
-    setParams((prev) => ({ ...prev, page }));
-  }, []);
+    setSelecting(false);
+  };
+  const appliedKey = JSON.stringify(applied);
+  const [seenAppliedKey, setSeenAppliedKey] = useState(appliedKey);
+  if (appliedKey !== seenAppliedKey) {
+    setSeenAppliedKey(appliedKey);
+    if (selectedIds.size > 0) setSelectedIds(new Set());
+  }
 
-  // Handle page size change
-  const handlePageSizeChange = useCallback((pageSize: string | null) => {
-    if (pageSize) {
-      setFilterParams((prev) => ({
-        ...prev,
-        pageSize: parseInt(pageSize, 10),
-        page: 1, // Reset to first page when changing page size
-      }));
-    }
-  }, []);
-
-  // Reset filters
-  const handleResetFilters = useCallback(() => {
-    const defaultParams: IUsersListParams = {
-      page: 1,
-      pageSize: 20,
-      search: "",
-      sort: "email",
-      sortDirection: "asc",
-    };
-    setFilterParams(defaultParams);
-    setParams(defaultParams);
-  }, []);
-
-  // Apply filters
-  const handleApplyFilters = useCallback(() => {
-    setSelectedIds(new Set());
-    setParams({ ...filterParams, page: 1 });
-  }, [filterParams]);
-
-  const handleSelectAll = useCallback((checked: boolean) => {
-    setSelectedIds(checked ? new Set((usersData?.users ?? []).map((u) => u.id)) : new Set());
-  }, [usersData]);
-
-  const handleToggleRow = useCallback((userId: number, checked: boolean) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (checked) {
-        next.add(userId);
-      } else {
-        next.delete(userId);
-      }
+  const allSelected = users.length > 0 && users.every((user) => selectedIds.has(user.id));
+  const someSelected = users.some((user) => selectedIds.has(user.id));
+  const selectAll = (checked: boolean) => setSelectedIds(checked ? new Set(users.map((user) => user.id)) : new Set());
+  const toggleRow = (id: number, checked: boolean) =>
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (checked) next.add(id);
+      else next.delete(id);
       return next;
     });
-  }, []);
 
-  const selectedUsers = useMemo(
-    () => (usersData?.users ?? []).filter((u) => selectedIds.has(u.id)),
-    [usersData, selectedIds],
+  // The view shows a person of the list, so it closes when they are no longer among the rows.
+  const [viewed, setViewed] = useState<{ id: number; opener: HTMLElement } | null>(null);
+  const viewedUser = viewed ? users.find((user) => user.id === viewed.id) : undefined;
+  if (viewed && usersData && !viewedUser) setViewed(null);
+  const viewedDetails = useUser(viewedUser?.id ?? 0);
+  const languageOf = (id: number | null | undefined): string =>
+    (languages.find((language) => language.id === id) ?? defaultLanguage)?.language ?? '—';
+
+  const handlers: IUserRowHandlers = {
+    onView: (user, opener) => setViewed({ id: user.id, opener }),
+    onEdit: (user) => onEditUser?.(user.id),
+    onHistory: (user) => setHistoryOf({ kind: 'user', user }),
+    onMembershipHistory: (user) => setHistoryOf({ kind: 'membership', user }),
+    onSendActivation: (user) => onSendActivationMail?.(user.id),
+    onImpersonate: (user) => onImpersonateUser?.(user.id),
+    onToggleBlock: (user) => onToggleBlock?.(user),
+    onClean: (user) => onCleanUserData?.(user.id, user.email),
+    onDelete: (user) => onDeleteUser?.(user.id, user.email),
+  };
+
+  // A click on Filters closes an open view and shows the card (D423), also when the card was open behind it.
+  const filtersClicked = () => {
+    if (!viewedUser) return;
+    setViewed(null);
+    setFilterCardOpen(SCREEN, true);
+  };
+
+  const canSelect = rights.canUpdate || rights.canDelete;
+  const columns = useMemo(() => userColumns(canSelect), [canSelect]);
+  // An id of its own: columns kept from before the redesign neither bring the ID back nor hide the icons (D416).
+  const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility(
+    'users-list',
+    USERS_HIDDEN_AT_FIRST,
   );
-
-  const handleBulkGroupMembership = useCallback(
-    (groupIds: number[]) => {
-      const mutation = groupMode === 'remove' ? bulkRemoveFromGroup : bulkAddToGroup;
-      mutation.mutate(
-        { userIds: [...selectedIds], groupIds },
-        {
-          onSuccess: () => {
-            setGroupMode(null);
-            setSelectedIds(new Set());
-          },
-        },
-      );
-    },
-    [groupMode, bulkAddToGroup, bulkRemoveFromGroup, selectedIds],
-  );
-
-  const handleBulkSendActivation = useCallback(() => {
-    bulkSendActivation.mutate([...selectedIds], {
-      onSuccess: () => setSelectedIds(new Set()),
-    });
-  }, [bulkSendActivation, selectedIds]);
-
-  const handleBulkDelete = useCallback(() => {
-    bulkDelete.mutate([...selectedIds], {
-      onSuccess: () => {
-        setBulkDeleteOpen(false);
-        setSelectedIds(new Set());
-      },
-    });
-  }, [bulkDelete, selectedIds]);
-
-  const handleImportCsv = useCallback(
-    (file: File) => {
-      importCsv.mutate(file, { onSuccess: () => setImportOpen(false) });
-    },
-    [importCsv],
-  );
-
-  const rows = usersData?.users ?? [];
-  const allSelected = rows.length > 0 && rows.every((u) => selectedIds.has(u.id));
-  const someSelected = rows.some((u) => selectedIds.has(u.id));
-  const canSelectUsers = permissions.canUpdate === true || permissions.canDelete === true;
-  const hasMoreActions = permissions.canUpdate === true || permissions.canImpersonate === true || permissions.canDelete === true;
-  const menuItemAboveDivider = permissions.canUpdate === true || permissions.canImpersonate === true;
-  const menuItemBelowDivider = permissions.canUpdate === true || permissions.canDelete === true;
-
-  // Define table columns
-  const columns = useMemo<AdminColumnDef<IUserBasic>[]>(
-    () => [
-      ...(canSelectUsers ? [{
-        id: "select",
-        meta: { width: 48 },
-        header: () => (
-          <Checkbox
-            aria-label="Select all users on this page"
-            checked={allSelected}
-            indeterminate={someSelected && !allSelected}
-            onChange={(e) => handleSelectAll(e.currentTarget.checked)}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            aria-label={`Select ${row.original.email}`}
-            checked={selectedIds.has(row.original.id)}
-            onChange={(e) => handleToggleRow(row.original.id, e.currentTarget.checked)}
-          />
-        ),
-        enableSorting: false,
-      } satisfies AdminColumnDef<IUserBasic>] : []),
-      {
-        accessorKey: "id",
-        meta: { label: 'ID', width: 70 },
-        enableHiding: false,
-        header: ({ column }) => <SortHeader label="ID" column={column} />,
-        cell: ({ row }) => (
-          <Text size="sm" c="dimmed">
-            {row.original.id}
-          </Text>
-        ),
-        enableSorting: true,
-      },
-      {
-        accessorKey: "name",
-        meta: { label: 'Name', width: 160 },
-        header: ({ column }) => <SortHeader label="Name" column={column} />,
-        cell: ({ row }) => (
-          <Text size="sm">{row.original.name || "—"}</Text>
-        ),
-        enableSorting: true,
-      },
-      {
-        accessorKey: "email",
-        meta: { label: 'User', pinned: true },
-        enableHiding: false,
-        header: ({ column }) => <SortHeader label="User" column={column} />,
-        cell: ({ row }) => {
-          const u = row.original;
-          const displayName = u.name || u.user_name || u.email;
-          const clockOffset = u.test_clock_offset_seconds ?? 0;
-          return (
-            <div className={classes.userText}>
-              <Group gap={6} wrap="nowrap" className={classes.userNameRow}>
-                <Text size="sm" fw={600} className={classes.userName}>
-                  {displayName}
-                </Text>
-                {u.is_test && (
-                  <Tooltip label={TEST_BADGE_TOOLTIP} withArrow>
-                    <Badge size="xs" variant="light" color="violet" radius="sm">
-                      Test
-                    </Badge>
-                  </Tooltip>
-                )}
-              </Group>
-              <Group gap={6} wrap="nowrap">
-                <Text size="xs" c="dimmed" className={classes.userEmail}>
-                  {u.email}
-                </Text>
-                {u.is_test && clockOffset > 0 && (
-                  <Text size="xs" c="violet">
-                    Clock +{formatClockOffset(clockOffset)}
-                  </Text>
-                )}
-              </Group>
-            </div>
-          );
-        },
-        enableSorting: true,
-      },
-      {
-        accessorKey: "user_name",
-        meta: { label: 'Username', width: 180 },
-        header: () => <span className={tableStyles.colHeader}>Username</span>,
-        cell: ({ row }) => (
-          <Text size="sm">{row.original.user_name || "—"}</Text>
-        ),
-      },
-      {
-        accessorKey: "code",
-        meta: { label: 'User code', width: 140 },
-        header: () => <span className={tableStyles.colHeader}>User Code</span>,
-        cell: ({ row }) =>
-          row.original.code ? (
-            <span className={tableStyles.monoCell}>{row.original.code}</span>
-          ) : (
-            <Text size="xs" c="dimmed">—</Text>
-          ),
-      },
-      {
-        accessorKey: "user_type",
-        meta: { label: 'Type', width: 100 },
-        header: ({ column }) => <SortHeader label="Type" column={column} />,
-        cell: ({ row }) => (
-          <Badge
-            variant="light"
-            color={row.original.user_type_code === "admin" ? "red" : "blue"}
-            size="sm"
-            radius="sm"
-            styles={{ label: { textTransform: "capitalize" } }}
-          >
-            {row.original.user_type}
-          </Badge>
-        ),
-        enableSorting: true,
-      },
-      {
-        accessorKey: "status",
-        meta: { label: 'Status', width: 110 },
-        header: ({ column }) => <SortHeader label="Status" column={column} />,
-        cell: ({ row }) => <UserStatusBadge status={row.original.status} blocked={row.original.blocked} />,
-        enableSorting: true,
-      },
-      {
-        accessorKey: "groups",
-        meta: { label: 'Groups', width: 140 },
-        header: () => <span className={tableStyles.colHeader}>Groups</span>,
-        cell: ({ row }) => {
-          const groups = row.original.groups?.split(/[,;]/).map((g) => g.trim()).filter(Boolean) ?? [];
-          if (groups.length === 0) return <Text size="xs" c="dimmed">—</Text>;
-          return (
-            <Group gap={4} wrap="wrap">
-              {groups.map((g) => (
-                <Badge key={g} variant="light" color="gray" size="sm" radius="sm">
-                  {g}
-                </Badge>
-              ))}
-            </Group>
-          );
-        },
-      },
-      {
-        accessorKey: "roles",
-        meta: { label: 'Roles', width: 150 },
-        header: () => <span className={tableStyles.colHeader}>Roles</span>,
-        cell: ({ row }) => {
-          const roles = row.original.roles?.split(/[,;]/).map((r) => r.trim()).filter(Boolean) ?? [];
-          if (roles.length === 0) return <Text size="xs" c="dimmed">—</Text>;
-          return (
-            <Group gap={4} wrap="wrap">
-              {roles.map((r) => (
-                <Badge key={r} variant="light" size="sm" radius="sm">
-                  {r}
-                </Badge>
-              ))}
-            </Group>
-          );
-        },
-      },
-      {
-        accessorKey: "created_at",
-        meta: { label: 'Registered', width: 140 },
-        header: ({ column }) => <SortHeader label="Registered" column={column} />,
-        cell: ({ row }) => <AdminDateTime value={row.original.created_at} zoneless="utc" size="xs" c="dimmed" />,
-        enableSorting: true,
-      },
-      {
-        accessorKey: "activated_at",
-        meta: { label: 'Activated', width: 140 },
-        header: ({ column }) => <SortHeader label="Activated" column={column} />,
-        cell: ({ row }) => (
-          row.original.activated_at
-            ? <AdminDateTime value={row.original.activated_at} zoneless="utc" size="xs" c="dimmed" />
-            : <Text size="xs" c="dimmed">—</Text>
-        ),
-        enableSorting: true,
-      },
-      {
-        accessorKey: "last_login",
-        meta: { label: 'Last login', width: 140 },
-        header: ({ column }) => <SortHeader label="Last login" column={column} />,
-        cell: ({ row }) => (
-          row.original.last_login
-            ? <AdminDateTime value={row.original.last_login} zoneless="utc" size="xs" c="dimmed" />
-            : <Text size="xs" c="dimmed">Never</Text>
-        ),
-        enableSorting: true,
-      },
-      {
-        accessorKey: "user_activity",
-        meta: { label: 'Activity', width: 100 },
-        header: () => <span className={tableStyles.colHeader}>Activity</span>,
-        cell: ({ row }) => (
-          <Text size="xs" c="dimmed">
-            {row.original.user_activity}
-          </Text>
-        ),
-      },
-      {
-        id: "actions",
-        meta: { width: 165 },
-        header: () => <span className={tableStyles.colHeader}>Actions</span>,
-        cell: ({ row }) => (
-          <Group gap={2} wrap="nowrap" className={tableStyles.actionsCell}>
-            {permissions.canRead !== false && (
-              <Tooltip label="Timeline" withArrow>
-                <ActionIcon
-                  component={Link}
-                  href={`/admin/users/${row.original.id}/timeline`}
-                  variant="subtle"
-                  color="gray"
-                  size="sm"
-                  aria-label="Timeline"
-                >
-                  <IconTimeline size={16} />
-                </ActionIcon>
-              </Tooltip>
-            )}
-
-            {permissions.canRead !== false && (
-              <HistoryActionIcon
-                itemLabel={row.original.name || row.original.user_name || row.original.email}
-                onOpen={() =>
-                  setUserHistoryOf({
-                    id: row.original.id,
-                    label: row.original.name || row.original.user_name || row.original.email,
-                  })
-                }
-              />
-            )}
-
-            {permissions.canRead !== false && (
-              <Tooltip label="Membership history" withArrow>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="sm"
-                  aria-label="Membership history"
-                  onClick={() =>
-                    setMembershipHistoryOf({
-                      id: row.original.id,
-                      label: row.original.name || row.original.user_name || row.original.email,
-                    })
-                  }
-                >
-                  <IconHistory size={16} />
-                </ActionIcon>
-              </Tooltip>
-            )}
-
-            {permissions.canUpdate && (
-              <Tooltip label="Edit user" withArrow>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="sm"
-                  aria-label="Edit user"
-                  onClick={() => onEditUser?.(row.original.id)}
-                >
-                  <IconEdit size={16} />
-                </ActionIcon>
-              </Tooltip>
-            )}
-
-            {(row.original.blocked ? permissions.canUnblock : permissions.canBlock) && (
-              <Tooltip label={row.original.blocked ? "Unblock user" : "Block user"} withArrow>
-                <ActionIcon
-                  variant="subtle"
-                  size="sm"
-                  color={row.original.blocked ? "green" : "red"}
-                  aria-label={row.original.blocked ? "Unblock user" : "Block user"}
-                  onClick={() =>
-                    onToggleBlock?.(row.original.id, !row.original.blocked)
-                  }
-                >
-                  {row.original.blocked ? (
-                    <IconLockOpen size={16} />
-                  ) : (
-                    <IconLock size={16} />
-                  )}
-                </ActionIcon>
-              </Tooltip>
-            )}
-
-            {hasMoreActions && (
-            <Menu shadow="md" width={200} position="bottom-end" withArrow>
-              <Menu.Target>
-                <ActionIcon variant="subtle" color="gray" size="sm" aria-label="More actions">
-                  <IconDots size={16} />
-                </ActionIcon>
-              </Menu.Target>
-
-              <Menu.Dropdown>
-                {permissions.canUpdate && (
-                  <Menu.Item
-                    leftSection={<IconMail size={14} />}
-                    onClick={() => onSendActivationMail?.(row.original.id)}
-                  >
-                    Send activation mail
-                  </Menu.Item>
-                )}
-                {permissions.canImpersonate && (
-                  <Menu.Item
-                    leftSection={<IconUserCheck size={14} />}
-                    onClick={() => onImpersonateUser?.(row.original.id)}
-                  >
-                    Impersonate user
-                  </Menu.Item>
-                )}
-                {menuItemAboveDivider && menuItemBelowDivider && <Menu.Divider />}
-                {permissions.canUpdate && (
-                  <Menu.Item
-                    leftSection={<IconEraser size={14} />}
-                    color="red"
-                    onClick={() =>
-                      onCleanUserData?.(row.original.id, row.original.email)
-                    }
-                  >
-                    Clean user data
-                  </Menu.Item>
-                )}
-                {permissions.canDelete && (
-                  <Menu.Item
-                    leftSection={<IconTrash size={14} />}
-                    color="red"
-                    onClick={() =>
-                      onDeleteUser?.(row.original.id, row.original.email)
-                    }
-                  >
-                    Delete user
-                  </Menu.Item>
-                )}
-              </Menu.Dropdown>
-            </Menu>
-            )}
-          </Group>
-        ),
-      },
-    ],
-    [
-      allSelected,
-      someSelected,
-      selectedIds,
-      handleSelectAll,
-      handleToggleRow,
-      onEditUser,
-      onDeleteUser,
-      onToggleBlock,
-      onSendActivationMail,
-      onImpersonateUser,
-      onCleanUserData,
-      permissions.canRead,
-      permissions.canBlock,
-      permissions.canDelete,
-      permissions.canImpersonate,
-      permissions.canUnblock,
-      permissions.canUpdate,
-      canSelectUsers,
-      hasMoreActions,
-      menuItemAboveDivider,
-      menuItemBelowDivider,
-    ],
-  );
-
-  // Initialize table
-  const statusTiles = useStatusTilesOpen('users');
-  const { columnVisibility, onColumnVisibilityChange, defaultColumnVisibility } = useAdminColumnVisibility('users', ['user_name', 'code', 'user_type', 'user_activity']);
+  const sorting = [{ id: applied.sort ?? 'email', desc: applied.sortDirection === 'desc' }];
   const table = useAdminTable({
-    data: usersData?.users || [],
+    data: users,
     columns,
+    getRowId: (row) => String(row.id),
     manualSorting: true,
     manualPagination: true,
-    state: {
-      sorting,
-      columnVisibility,
+    state: { sorting, columnVisibility },
+    onSortingChange: (updater) => {
+      const [next] = typeof updater === 'function' ? updater(sorting) : updater;
+      if (next) list.setSort(next.id as TUsersSort, next.desc);
     },
-    onSortingChange: handleSortingChange,
     onColumnVisibilityChange,
     initialState: { columnVisibility: defaultColumnVisibility },
     enableSortingRemoval: false,
   });
 
-  if (error) {
-    return (
-      <Card>
-        <Text c="red" ta="center">
-          Failed to load users. Please try again.
-        </Text>
-      </Card>
-    );
-  }
+  const appliedFilters = {
+    status: applied.status,
+    id_groups: applied.id_groups,
+    id_roles: applied.id_roles,
+    test_users: applied.test_users,
+  };
+  const appliedCount = appliedFilterCount(appliedFilters, { test_users: 'hide' });
+  const isNarrowed = Boolean(applied.search || applied.status || applied.id_groups || applied.id_roles);
+
+  const emptyText = () => {
+    if (isNarrowed || applied.test_users === 'only') return 'Try adjusting your search or filters';
+    return canCreate ? 'Get started by creating your first user' : 'There is nobody here you may see';
+  };
 
   return (
-    <div>
+    <>
       <Stack gap="md">
-        {/* Standardized Header */}
         <PageHeader
-          title="Users Management"
-          subtitle="Manage user accounts, permissions, and settings"
-          badge={statsData?.total}
+          title="Users"
+          sticky
+          badge={stats?.total}
           badgeLoading={isLoadingStats}
           badgeAriaLabel="users"
           badgeToggle={{ opened: statusTiles.opened, onToggle: statusTiles.toggle, controls: 'users-counts' }}
+          note={
+            <TestUsersHint
+              hidden={usersData?.hidden_test_users ?? 0}
+              isNarrowed={isNarrowed}
+              onShow={list.showTestUsers}
+            />
+          }
         >
-          <Group gap="xs">
-            <FilterToggleButton screenId="users" appliedCount={appliedFilterCount(params, {})} />
-            {permissions.canCreate && (
-              <Button
-                leftSection={<IconPlus size={16} />}
-                onClick={onCreateUser}
-              >
-                Add User
-              </Button>
-            )}
-            {permissions.canCreate && (
-              <Button
-                variant="default"
-                leftSection={<IconFileImport size={16} />}
-                onClick={() => setImportOpen(true)}
-              >
-                Import CSV
-              </Button>
-            )}
-            <Button
-              variant="default"
-              leftSection={<IconFileExport size={16} />}
-              onClick={() => exportCsv.mutate(params)}
-              loading={exportCsv.isPending}
-            >
-              Export
-            </Button>
-          </Group>
+          <UsersTitleActions
+            isPhone={isPhone}
+            table={table}
+            sort={{ id: applied.sort as TUsersSort, descending: applied.sortDirection === 'desc' }}
+            canCreate={canCreate}
+            canSelect={canSelect}
+            isExporting={exportCsv.isPending}
+            appliedFilters={appliedCount}
+            onFilters={filtersClicked}
+            onSort={list.setSort}
+            onSelect={() => setSelecting(true)}
+            onCreate={onCreateUser}
+            onImport={onImportUsers}
+            onExport={() => exportCsv.mutate(applied)}
+          />
         </PageHeader>
 
         <StatusTiles
           noun="users"
           tiles={[
-            { key: undefined, label: 'Total users', count: statsData?.total, color: 'accent', icon: IconUsers },
-            { key: 'active', label: USER_STATUS_LABELS.active, count: statsData?.active, color: 'green', icon: IconCircleCheck },
-            { key: 'invited', label: USER_STATUS_LABELS.invited, count: statsData?.invited, color: 'orange', icon: IconClock },
-            { key: 'imported', label: USER_STATUS_LABELS.imported, count: statsData?.imported, color: 'grape', icon: IconFileImport },
-            { key: 'blocked', label: USER_STATUS_LABELS.blocked, count: statsData?.blocked, color: 'red', icon: IconBan },
+            { key: undefined, label: 'Total users', count: stats?.total, color: 'accent', icon: IconUsers },
+            { key: 'active', label: USER_STATUS_LABELS.active, count: stats?.active, color: 'green', icon: IconCircleCheck },
+            { key: 'invited', label: USER_STATUS_LABELS.invited, count: stats?.invited, color: 'orange', icon: IconClock },
+            { key: 'imported', label: USER_STATUS_LABELS.imported, count: stats?.imported, color: 'grape', icon: IconFileImport },
+            { key: 'blocked', label: USER_STATUS_LABELS.blocked, count: stats?.blocked, color: 'red', icon: IconBan },
           ]}
           isLoading={isLoadingStats}
           isError={isStatsError}
-          activeKey={params.status}
+          activeKey={applied.status}
           id="users-counts"
           opened={statusTiles.opened}
           alwaysShowOther
         />
 
         <FilterCard
-          screenId="users"
+          screenId={SCREEN}
           actions={
             <FilterActions
-              onApply={handleApplyFilters}
-              onReset={handleResetFilters}
+              onApply={list.apply}
+              onReset={list.reset}
               onRefresh={refetch}
-              isApplyDisabled={sameFilterValues(filterParams, params)}
+              isApplyDisabled={sameFilterValues(draft, { ...appliedFilters, pageSize: applied.pageSize })}
             />
           }
         >
-          <TextInput
-            label="Search users"
-            placeholder="Search users by email, name, or code..."
-            leftSection={<IconSearch size={16} />}
-            rightSection={
-              filterParams.search ? (
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="sm"
-                  aria-label="Clear search"
-                  onClick={handleClearSearch}
-                >
-                  <IconX size={14} />
-                </ActionIcon>
-              ) : null
-            }
-            value={filterParams.search}
-            onChange={(e) => handleSearch(e.currentTarget.value)}
-            style={{ flex: '1 1 280px' }}
-          />
-
-          <UserStatusFilterSelect
-            value={filterParams.status}
-            onChange={(status) => setFilterParams((prev) => ({ ...prev, status, page: 1 }))}
-          />
-
-          <Select
-            label="Group"
-            placeholder="All"
-            value={filterParams.id_groups?.toString() ?? null}
-            onChange={(value) =>
-              setFilterParams((prev) => ({
-                ...prev,
-                id_groups: value ? Number(value) : undefined,
-                page: 1,
-              }))
-            }
-            data={(groupsData?.groups ?? []).map((group) => ({
-              value: group.id.toString(),
-              label: group.name,
-            }))}
-            searchable
-            clearable
-            w={160}
-          />
-
-          <Select
-            label="Role"
-            placeholder="All"
-            value={filterParams.id_roles?.toString() ?? null}
-            onChange={(value) =>
-              setFilterParams((prev) => ({
-                ...prev,
-                id_roles: value ? Number(value) : undefined,
-                page: 1,
-              }))
-            }
-            data={(rolesData?.roles ?? []).map((role) => ({
-              value: role.id.toString(),
-              label: role.name,
-            }))}
-            searchable
-            clearable
-            w={160}
-          />
-
-          <Select
-            label="Rows per page"
-            value={filterParams.pageSize?.toString()}
-            onChange={handlePageSizeChange}
-            data={[
-              { value: "10", label: "10" },
-              { value: "20", label: "20" },
-              { value: "50", label: "50" },
-              { value: "100", label: "100" },
-            ]}
-            withCheckIcon={false}
-            allowDeselect={false}
-            w={110}
+          <UsersFilterFields
+            value={draft}
+            onChange={list.setDraft}
+            groups={groupsData?.groups ?? []}
+            roles={rolesData?.roles ?? []}
           />
         </FilterCard>
 
-        {/* Table */}
-        <AdminDataTable
-          table={table}
-          itemLabel="users"
-          isFirstLoad={usersData === undefined && isFetching}
-          isEmpty={usersData !== undefined && (!usersData?.users || usersData.users.length === 0)}
-          emptyState={
-            <EmptyState
-              title="No users found"
-              description={
-                params.search || params.status || params.id_groups || params.id_roles
-                  ? "Try adjusting your search or filters"
-                  : "Get started by creating your first user"
-              }
-            />
-          }
-          pagination={usersData?.pagination ? { page: usersData?.pagination.page, pageSize: usersData?.pagination.pageSize, totalPages: usersData?.pagination.totalPages, totalCount: usersData?.pagination.totalCount, onPageChange: handlePageChange } : undefined}
-          aboveTable={
-            selectedIds.size > 0 && (
-              <UsersBulkActionsBar
-                selectedCount={selectedIds.size}
-                onAddToGroup={() => setGroupMode('add')}
-                onRemoveFromGroup={() => setGroupMode('remove')}
-                onSendActivation={handleBulkSendActivation}
-                onDelete={() => setBulkDeleteOpen(true)}
-                isBusy={isBulkBusy}
-                permissions={permissions}
+        <UserCellsProvider
+          value={{
+            rights,
+            handlers,
+            ownPublicId,
+            selectedIds,
+            allSelected,
+            someSelected,
+            onSelectAll: selectAll,
+            onToggleRow: toggleRow,
+          }}
+        >
+          <AdminListTable
+            table={table}
+            itemLabel="users"
+            isFirstLoad={(usersData === undefined && !error) || isPastEnd}
+            isEmpty={usersData !== undefined && users.length === 0 && !isPastEnd}
+            emptyState={<EmptyState title="No users found" description={emptyText()} />}
+            errorState={
+              error && usersData === undefined ? (
+                <EmptyState
+                  title="The users could not be loaded."
+                  description="Check your connection, then try again."
+                  action={
+                    <Button variant="default" onClick={() => void refetch()}>
+                      Try again
+                    </Button>
+                  }
+                />
+              ) : undefined
+            }
+            pagination={usersData?.pagination && !isPastEnd ? { ...usersData.pagination, onPageChange: setPage } : undefined}
+            search={
+              <ListSearch
+                value={applied.search ?? ''}
+                onSearch={list.setSearch}
+                label="Search users"
+                placeholder="Search by name, e-mail or code"
               />
-            )
-          }
-        />
+            }
+            searchAside={<FilterToggleButton screenId={SCREEN} appliedCount={appliedCount} iconOnly onToggle={filtersClicked} />}
+            selectionBar={
+              selectedIds.size > 0 ? (
+                <UsersSelectionBar
+                  count={selectedIds.size}
+                  rights={rights}
+                  isBusy={isBulkBusy}
+                  all={{ checked: allSelected, indeterminate: someSelected && !allSelected, onChange: selectAll }}
+                  onClear={clearTicks}
+                  onAddToGroup={() => setGroupMode('add')}
+                  onRemoveFromGroup={() => setGroupMode('remove')}
+                  onSendActivation={() => bulkSendActivation.mutate([...selectedIds], { onSuccess: clearTicks })}
+                  onDelete={() => setBulkDeleteOpen(true)}
+                />
+              ) : undefined
+            }
+            openRowId={viewedUser ? String(viewedUser.id) : undefined}
+            renderPhoneItem={(row) => (
+              <UserPhoneItem
+                row={row}
+                rights={rights}
+                handlers={handlers}
+                ownPublicId={ownPublicId}
+                selected={selectedIds.has(row.original.id)}
+                onToggle={(checked) => toggleRow(row.original.id, checked)}
+                selecting={selecting || selectedIds.size > 0}
+              />
+            )}
+          />
+        </UserCellsProvider>
       </Stack>
+
+      {viewed && viewedUser && (
+        <UserView
+          key={viewedUser.id}
+          user={viewedUser}
+          details={viewedDetails.data}
+          isLoading={viewedDetails.isPending}
+          error={viewedDetails.isError && !viewedDetails.data ? 'The details could not be loaded.' : undefined}
+          languageName={languageOf(viewedDetails.data?.id_languages)}
+          canUpdate={rights.canUpdate}
+          onEdit={() => onEditUser?.(viewedUser.id)}
+          onClose={() => setViewed(null)}
+          returnFocusTo={viewed.opener}
+        />
+      )}
 
       <BulkGroupMembershipModal
         opened={groupMode !== null}
         onClose={() => setGroupMode(null)}
         mode={groupMode ?? 'add'}
         selectedCount={selectedIds.size}
-        onConfirm={handleBulkGroupMembership}
+        onConfirm={(groupIds) => {
+          const mutation = groupMode === 'remove' ? bulkRemoveFromGroup : bulkAddToGroup;
+          mutation.mutate(
+            { userIds: [...selectedIds], groupIds },
+            {
+              onSuccess: () => {
+                setGroupMode(null);
+                clearTicks();
+              },
+            },
+          );
+        }}
         isLoading={bulkAddToGroup.isPending || bulkRemoveFromGroup.isPending}
       />
 
       <BulkDeleteUsersModal
         opened={bulkDeleteOpen}
         onClose={() => setBulkDeleteOpen(false)}
-        users={selectedUsers}
-        onConfirm={handleBulkDelete}
+        users={users.filter((user) => selectedIds.has(user.id))}
+        onConfirm={() =>
+          bulkDelete.mutate([...selectedIds], {
+            onSuccess: () => {
+              setBulkDeleteOpen(false);
+              clearTicks();
+            },
+          })
+        }
         isLoading={bulkDelete.isPending}
       />
 
-      <ImportUsersCsvModal
-        opened={importOpen}
-        onClose={() => setImportOpen(false)}
-        onConfirm={handleImportCsv}
-        isLoading={importCsv.isPending}
-      />
-
-      {membershipHistoryOf && (
+      {historyOf && (
         <RevisionHistoryModal
           opened
-          onClose={() => setMembershipHistoryOf(null)}
-          kind="membership"
-          itemId={membershipHistoryOf.id}
-          title={`History · groups and roles of ${membershipHistoryOf.label}`}
+          onClose={() => setHistoryOf(null)}
+          kind={historyOf.kind}
+          itemId={historyOf.user.id}
+          title={`History · ${historyOf.kind === 'user' ? 'user' : 'groups and roles of'} ${displayNameOf(historyOf.user)}`}
         />
       )}
-
-      {userHistoryOf && (
-        <RevisionHistoryModal
-          opened
-          onClose={() => setUserHistoryOf(null)}
-          kind="user"
-          itemId={userHistoryOf.id}
-          title={`History · user ${userHistoryOf.label}`}
-        />
-      )}
-    </div>
+    </>
   );
 }

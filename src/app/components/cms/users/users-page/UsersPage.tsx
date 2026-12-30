@@ -5,6 +5,9 @@ SPDX-License-Identifier: MPL-2.0
 "use client";
 
 import { useState, useEffect } from 'react';
+import { BlockUserModal } from '../users-list/BlockUserModal';
+import { ImportUsersCsvModal } from '../users-list/ImportUsersCsvModal';
+import { displayNameOf } from '../users-list/userLabels';
 import { useRouter } from 'next/navigation';
 import { UsersList } from '../users-list/UsersList';
 import { UserFormModal } from '../user-form-modal/UserFormModal';
@@ -15,8 +18,10 @@ import {
   useToggleUserBlock,
   useSendActivationMail,
   useImpersonateUser,
+  useImportUsersCsv,
   useCleanUserData
 } from '../../../../../hooks/useUsers';
+import type { IUserBasic, IUsersImportResult } from '../../../../../types/responses/admin/users.types';
 import { useAuth } from '../../../../../hooks/useAuth';
 import { ROUTES } from '../../../../../config/routes.config';
 import {
@@ -49,6 +54,14 @@ export function UsersPage() {
   const sendActivationMailMutation = useSendActivationMail();
   const impersonateUserMutation = useImpersonateUser();
   const cleanUserDataMutation = useCleanUserData();
+  const importCsvMutation = useImportUsersCsv();
+
+  const [userToBlock, setUserToBlock] = useState<IUserBasic | null>(null);
+  /** `result` holds the rows of the last file that failed; the dialog stays open and lists them (D424). */
+  const [importModal, setImportModal] = useState<{ opened: boolean; result: IUsersImportResult | null }>({
+    opened: false,
+    result: null,
+  });
 
   const [userFormModal, setUserFormModal] = useState<{
     opened: boolean;
@@ -145,11 +158,30 @@ export function UsersPage() {
     }
   };
 
-  // Handle toggle user block
-  const handleToggleBlock = (userId: number, blocked: boolean) => {
-    toggleBlockMutation.mutate({ 
-      userId, 
-      data: { blocked } 
+  // Blocking asks first, unblocking works at once (D407)
+  const handleToggleBlock = (user: IUserBasic) => {
+    if (user.blocked) {
+      toggleBlockMutation.mutate({ userId: user.id, data: { blocked: false } });
+    } else {
+      setUserToBlock(user);
+    }
+  };
+
+  const handleConfirmBlock = () => {
+    if (userToBlock) {
+      toggleBlockMutation.mutate(
+        { userId: userToBlock.id, data: { blocked: true } },
+        { onSuccess: () => setUserToBlock(null) },
+      );
+    }
+  };
+
+  const handleImport = (file: File) => {
+    importCsvMutation.mutate(file, {
+      onSuccess: (result) => {
+        const hasFailedRows = result.errors.length > 0;
+        setImportModal({ opened: hasFailedRows, result: hasFailedRows ? result : null });
+      },
     });
   };
 
@@ -186,6 +218,7 @@ export function UsersPage() {
     <>
       <UsersList
         onCreateUser={canCreateUsers ? handleCreateUser : undefined}
+        onImportUsers={canCreateUsers ? () => setImportModal({ opened: true, result: null }) : undefined}
         onEditUser={canUpdateUsers ? handleEditUser : undefined}
         onDeleteUser={canDeleteUsers ? handleDeleteUser : undefined}
         onToggleBlock={canBlockUsers ? handleToggleBlock : undefined}
@@ -193,13 +226,11 @@ export function UsersPage() {
         onImpersonateUser={canImpersonateUsers ? handleImpersonateUser : undefined}
         onCleanUserData={canUpdateUsers ? handleCleanUserData : undefined}
         permissions={{
-          canRead: canReadUsers,
           canCreate: canCreateUsers,
           canUpdate: canUpdateUsers,
           canDelete: canDeleteUsers,
-          canBlock: canBlockUsers,
           // One right for both directions: the block route needs admin.user.block.
-          canUnblock: canBlockUsers,
+          canBlock: canBlockUsers,
           canImpersonate: canImpersonateUsers,
         }}
       />
@@ -225,6 +256,21 @@ export function UsersPage() {
         onConfirm={handleConfirmCleanUserData}
         userEmail={cleanDataModal.userEmail || ''}
         isLoading={cleanUserDataMutation.isPending}
+      />
+
+      <BlockUserModal
+        user={userToBlock ? { name: displayNameOf(userToBlock), email: userToBlock.email } : null}
+        onClose={() => setUserToBlock(null)}
+        onConfirm={handleConfirmBlock}
+        isLoading={toggleBlockMutation.isPending}
+      />
+
+      <ImportUsersCsvModal
+        opened={importModal.opened}
+        onClose={() => setImportModal({ opened: false, result: null })}
+        onConfirm={handleImport}
+        isLoading={importCsvMutation.isPending}
+        result={importModal.result}
       />
     </>
   );

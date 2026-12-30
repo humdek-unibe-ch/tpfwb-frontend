@@ -4,15 +4,15 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import { Badge, Checkbox, Text } from '@mantine/core';
+import { Badge, Text } from '@mantine/core';
 import type { AdminColumnDef } from '../../shared/admin-table/adminTable';
 import { BadgeList, SortHeader } from '../../shared/admin-table';
 import { AdminDateTime } from '../../shared/admin-date-time';
 import { UserStatusBadge } from '../../shared/user-status';
 import type { IUserBasic } from '../../../../../types/responses/admin/users.types';
 import { UserIdentity } from './UserIdentity';
-import { UserRowActions } from './UserRowActions';
-import { splitNames, type IUserListRights, type IUserRowHandlers } from './userLabels';
+import { ActionsCell, SelectAllBox, SelectBox } from './UserCells';
+import { splitNames } from './userLabels';
 
 export const USERS_HIDDEN_AT_FIRST = [
   'id',
@@ -25,38 +25,16 @@ export const USERS_HIDDEN_AT_FIRST = [
   'user_activity',
 ];
 
-export function userColumns(options: {
-  rights: IUserListRights;
-  handlers: IUserRowHandlers;
-  ownPublicId: string | null;
-  selectedIds: Set<number>;
-  allSelected: boolean;
-  someSelected: boolean;
-  onSelectAll: (checked: boolean) => void;
-  onToggleRow: (id: number, checked: boolean) => void;
-}): AdminColumnDef<IUserBasic>[] {
-  const canSelect = options.rights.canUpdate || options.rights.canDelete;
+/** Keep the result (`useMemo`): new definitions draw every cell anew. */
+export function userColumns(canSelect: boolean): AdminColumnDef<IUserBasic>[] {
   return [
     ...(canSelect
       ? [
           {
             id: 'select',
             meta: { width: 44 },
-            header: () => (
-              <Checkbox
-                aria-label="Select all users on this page"
-                checked={options.allSelected}
-                indeterminate={options.someSelected && !options.allSelected}
-                onChange={(event) => options.onSelectAll(event.currentTarget.checked)}
-              />
-            ),
-            cell: ({ row }) => (
-              <Checkbox
-                aria-label={`Select ${row.original.email}`}
-                checked={options.selectedIds.has(row.original.id)}
-                onChange={(event) => options.onToggleRow(row.original.id, event.currentTarget.checked)}
-              />
-            ),
+            header: () => <SelectAllBox />,
+            cell: ({ row }) => <SelectBox user={row.original} />,
             enableSorting: false,
           } satisfies AdminColumnDef<IUserBasic>,
         ]
@@ -65,20 +43,24 @@ export function userColumns(options: {
       id: 'actions',
       meta: { icons: 4, label: 'Actions' },
       header: () => <span>Actions</span>,
-      cell: ({ row }) => (
-        <UserRowActions
-          user={row.original}
-          rights={options.rights}
-          handlers={options.handlers}
-          ownPublicId={options.ownPublicId}
-        />
-      ),
+      cell: ({ row }) => <ActionsCell user={row.original} />,
       enableSorting: false,
       enableHiding: false,
     },
     {
+      accessorKey: 'id',
+      meta: { label: 'ID', pinned: true, width: 70 },
+      header: ({ column }) => <SortHeader label="ID" column={column} />,
+      cell: ({ row }) => (
+        <Text size="sm" c="dimmed">
+          {row.original.id}
+        </Text>
+      ),
+      enableSorting: true,
+    },
+    {
       accessorKey: 'email',
-      meta: { label: 'User', pinned: true, minWidth: 300 },
+      meta: { label: 'User', pinned: true, minWidth: 270 },
       enableHiding: false,
       header: ({ column }) => <SortHeader label="User" column={column} />,
       cell: ({ row }) => <UserIdentity user={row.original} />,
@@ -116,17 +98,6 @@ export function userColumns(options: {
       meta: { label: 'Roles', width: 138 },
       header: () => <span>Roles</span>,
       cell: ({ row }) => <BadgeList items={splitNames(row.original.roles ?? '')} label="Roles" />,
-    },
-    {
-      accessorKey: 'id',
-      meta: { label: 'ID', width: 70 },
-      header: ({ column }) => <SortHeader label="ID" column={column} />,
-      cell: ({ row }) => (
-        <Text size="sm" c="dimmed">
-          {row.original.id}
-        </Text>
-      ),
-      enableSorting: true,
     },
     {
       accessorKey: 'name',

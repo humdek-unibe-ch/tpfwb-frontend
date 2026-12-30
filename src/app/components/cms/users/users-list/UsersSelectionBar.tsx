@@ -12,6 +12,7 @@ import type { IUserListRights } from './userLabels';
 export function UsersSelectionBar({
   count,
   rights,
+  isBusy = false,
   all,
   onClear,
   onAddToGroup,
@@ -21,6 +22,8 @@ export function UsersSelectionBar({
 }: {
   count: number;
   rights: IUserListRights;
+  /** While an action on the ticked people runs, no second one starts. */
+  isBusy?: boolean;
   all?: { checked: boolean; indeterminate: boolean; onChange: (checked: boolean) => void };
   onClear: () => void;
   onAddToGroup: () => void;
@@ -36,7 +39,7 @@ export function UsersSelectionBar({
       all={all}
       danger={
         rights.canDelete ? (
-          <Button color="red" variant="light" onClick={onDelete}>
+          <Button color="red" variant="light" disabled={isBusy} onClick={onDelete}>
             Delete
           </Button>
         ) : undefined
@@ -44,7 +47,7 @@ export function UsersSelectionBar({
       phoneMenu={
         <Menu>
           <Menu.Target>
-            <Button variant="subtle" color="gray" px={8} aria-label="More bulk actions">
+            <Button variant="subtle" color="gray" px={8} disabled={isBusy} aria-label="More bulk actions">
               <IconDots size={16} />
             </Button>
           </Menu.Target>
@@ -61,17 +64,17 @@ export function UsersSelectionBar({
       }
     >
       {rights.canUpdate && (
-        <Button variant="default" onClick={onAddToGroup}>
+        <Button variant="default" disabled={isBusy} onClick={onAddToGroup}>
           Add to group
         </Button>
       )}
       {rights.canUpdate && (
-        <Button variant="default" onClick={onRemoveFromGroup} visibleFrom="sm">
+        <Button variant="default" disabled={isBusy} onClick={onRemoveFromGroup} visibleFrom="sm">
           Remove from group
         </Button>
       )}
       {rights.canUpdate && (
-        <Button variant="default" onClick={onSendActivation} visibleFrom="sm">
+        <Button variant="default" disabled={isBusy} onClick={onSendActivation} visibleFrom="sm">
           Send activation
         </Button>
       )}

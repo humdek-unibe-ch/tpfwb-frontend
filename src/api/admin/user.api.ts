@@ -10,6 +10,7 @@ import type {
   IUsersListParams,
   IUserDetails,
   IUsersStats,
+  TTestUsersFilter,
   IBulkOperationResult,
   IUsersImportResult,
   ICleanUserDataResult
@@ -37,6 +38,7 @@ export const AdminUserApi = {
     if (params.status) searchParams.append('status', params.status);
     if (params.id_groups) searchParams.append('id_groups', params.id_groups.toString());
     if (params.id_roles) searchParams.append('id_roles', params.id_roles.toString());
+    if (params.test_users) searchParams.append('test_users', params.test_users);
     if (params.sort) searchParams.append('sort', params.sort);
     if (params.sortDirection) searchParams.append('sortDirection', params.sortDirection);
 
@@ -52,11 +54,13 @@ export const AdminUserApi = {
    *
    * Scoped server-side to the users the caller can see, and deliberately
    * unfiltered: they describe that whole visible set, not the current
-   * search/filter result, so the tiles stay stable while filtering.
+   * search/filter result, so the tiles stay stable while filtering. Only
+   * `test_users` narrows them, like the list.
    */
-  async getUsersStats(): Promise<IUsersStats> {
+  async getUsersStats(params: { test_users?: TTestUsersFilter } = {}): Promise<IUsersStats> {
     const response = await permissionAwareApiClient.get<IBaseApiResponse<IUsersStats>>(
-      API_CONFIG.ENDPOINTS.ADMIN_USERS_STATS
+      API_CONFIG.ENDPOINTS.ADMIN_USERS_STATS,
+      { params: params.test_users ? { test_users: params.test_users } : {} }
     );
     return response.data.data;
   },
@@ -123,6 +127,7 @@ export const AdminUserApi = {
     if (params.status) query['status'] = params.status;
     if (params.id_groups) query['id_groups'] = params.id_groups.toString();
     if (params.id_roles) query['id_roles'] = params.id_roles.toString();
+    if (params.test_users) query['test_users'] = params.test_users;
 
     const response = await permissionAwareApiClient.get<Blob>(
       API_CONFIG.ENDPOINTS.ADMIN_USERS_EXPORT_CSV,

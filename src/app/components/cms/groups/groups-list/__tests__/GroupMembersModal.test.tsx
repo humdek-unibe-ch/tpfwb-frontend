@@ -32,7 +32,7 @@ const member = (id: number, over: Partial<IUserBasic> = {}): IUserBasic => ({
 
 const page = (users: IUserBasic[], totalCount = users.length): IUsersListResponse => ({
     users,
-    pagination: { page: 1, pageSize: 20, totalCount, totalPages: Math.ceil(totalCount / 20), hasNext: false, hasPrevious: false },
+    pagination: { page: 1, pageSize: 20, totalCount, totalPages: Math.ceil(totalCount / 20), hasNext: false, hasPrevious: false }, hidden_test_users: 0,
 });
 
 function setup(group: { id: number; name: string } | null = { id: 7, name: 'Editors' }) {

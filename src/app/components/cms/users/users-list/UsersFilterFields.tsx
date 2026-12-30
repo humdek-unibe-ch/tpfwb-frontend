@@ -6,16 +6,14 @@ SPDX-License-Identifier: MPL-2.0
 
 import { Select } from '@mantine/core';
 import { UserStatusFilterSelect } from '../../shared/user-status';
-import type { TUserStatusFilter } from '../../../../../types/responses/admin/users.types';
-
-export type TTestUsersFilter = 'hide' | 'show' | 'only';
+import type { TTestUsersFilter, TUserStatusFilter } from '../../../../../types/responses/admin/users.types';
 
 export interface IUsersFilterValue {
   status?: Exclude<TUserStatusFilter, 'all'>;
   id_groups?: number;
   id_roles?: number;
   test_users: TTestUsersFilter;
-  pageSize: number;
+  pageSize: 10 | 20 | 50 | 100;
 }
 
 export function UsersFilterFields({
@@ -70,7 +68,7 @@ export function UsersFilterFields({
       <Select
         label="Rows per page"
         value={String(value.pageSize)}
-        onChange={(next) => onChange({ ...value, pageSize: next ? Number(next) : 20 })}
+        onChange={(next) => onChange({ ...value, pageSize: (Number(next) || 20) as IUsersFilterValue['pageSize'] })}
         data={[
           { value: '10', label: '10' },
           { value: '20', label: '20' },

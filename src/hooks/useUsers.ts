@@ -9,6 +9,7 @@ import type {
   IUsersListParams,
   IBulkOperationResult,
   ICleanUserDataResult,
+  TTestUsersFilter,
 } from '../types/responses/admin/users.types';
 import type {
   ICreateUserRequest,
@@ -26,7 +27,9 @@ export const USER_QUERY_KEYS = {
   all: ['users'] as const,
   lists: () => [...USER_QUERY_KEYS.all, 'list'] as const,
   list: (params: IUsersListParams) => [...USER_QUERY_KEYS.lists(), params] as const,
+  /** The root of every variant: invalidate this one. */
   stats: () => [...USER_QUERY_KEYS.all, 'stats'] as const,
+  statsOf: (testUsers?: TTestUsersFilter) => [...USER_QUERY_KEYS.stats(), ...(testUsers ? [testUsers] : [])] as const,
   details: () => [...USER_QUERY_KEYS.all, 'detail'] as const,
   detail: (id: number) => [...USER_QUERY_KEYS.details(), id] as const,
   groups: (id: number) => [...USER_QUERY_KEYS.all, 'groups', id] as const,
@@ -168,14 +171,14 @@ export function useUsers(params: IUsersListParams = {}, options?: { enabled?: bo
 /**
  * Hook to fetch the user counts for the stat tiles.
  *
- * Intentionally takes no params: the backend scopes them to the users the
- * caller can see, and they describe that whole visible set rather than the
- * filtered result, so they must not refetch as filters change.
+ * Takes only the test participants filter: the backend scopes the counts to the
+ * users the caller can see, and they describe that whole visible set rather than
+ * the filtered result, so they must not refetch as the other filters change.
  */
-export function useUsersStats() {
+export function useUsersStats(testUsers?: TTestUsersFilter) {
   return useQuery({
-    queryKey: USER_QUERY_KEYS.stats(),
-    queryFn: () => AdminUserApi.getUsersStats(),
+    queryKey: USER_QUERY_KEYS.statsOf(testUsers),
+    queryFn: () => AdminUserApi.getUsersStats({ test_users: testUsers }),
     staleTime: REACT_QUERY_CONFIG.CACHE_TIERS.USER_DATA.staleTime,
   });
 }
@@ -291,15 +294,15 @@ export function useImportUsersCsv() {
       void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.lists() });
       void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.stats() });
 
-      const hasErrors = result.errors.length > 0;
+      if (result.errors.length > 0) {
+        return;
+      }
       notifications.show({
-        title: hasErrors ? 'Import Finished With Errors' : 'Import Complete',
-        message: hasErrors
-          ? `Imported ${result.imported}, skipped ${result.skipped}. ${result.errors.length} row(s) failed.`
-          : `Imported ${result.imported} user(s).`,
-        icon: React.createElement(hasErrors ? IconX : IconCheck, { size: '1rem' }),
-        color: hasErrors ? 'orange' : 'green',
-        autoClose: hasErrors ? 10000 : 5000,
+        title: 'Import Complete',
+        message: `Imported ${result.imported} user(s).`,
+        icon: React.createElement(IconCheck, { size: '1rem' }),
+        color: 'green',
+        autoClose: 5000,
         position: 'top-center',
       });
     },

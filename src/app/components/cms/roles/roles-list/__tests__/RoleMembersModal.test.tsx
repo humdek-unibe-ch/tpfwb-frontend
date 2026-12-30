@@ -29,7 +29,7 @@ const page = (emails: string[]): IUsersListResponse => ({
         user_type_code: 'user',
         user_type: 'User',
     })),
-    pagination: { page: 1, pageSize: 20, totalCount: emails.length, totalPages: 1, hasNext: false, hasPrevious: false },
+    pagination: { page: 1, pageSize: 20, totalCount: emails.length, totalPages: 1, hasNext: false, hasPrevious: false }, hidden_test_users: 0,
 });
 
 describe('RoleMembersModal', () => {

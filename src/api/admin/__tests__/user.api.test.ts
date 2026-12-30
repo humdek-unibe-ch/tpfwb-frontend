@@ -37,4 +37,18 @@ describe('AdminUserApi filters', () => {
             responseType: 'blob',
         });
     });
+
+    it('sends the test participants filter with the list, the counts and the export', async () => {
+        getMock.mockResolvedValue({ data: { data: {} }, headers: {} });
+
+        await AdminUserApi.getUsers({ test_users: 'hide' });
+        await AdminUserApi.getUsersStats({ test_users: 'only' });
+        await AdminUserApi.exportUsersCsv({ test_users: 'show' });
+
+        expect(getMock.mock.calls.map(([, config]) => (config as { params: unknown }).params)).toEqual([
+            { test_users: 'hide' },
+            { test_users: 'only' },
+            { test_users: 'show' },
+        ]);
+    });
 });

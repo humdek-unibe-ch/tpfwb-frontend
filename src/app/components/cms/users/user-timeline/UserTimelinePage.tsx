@@ -9,6 +9,7 @@ import { Alert, Badge, Button, Group, Paper, Skeleton, Stack, Tabs, Text } from 
 import { useIntersection } from '@mantine/hooks';
 import { IconCalendarEvent, IconCircleX, IconHistory } from '@tabler/icons-react';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from 'nuqs';
+import { useListReturnHref } from '../../../../../hooks/useAdminListAddress';
 import { useTimelineOutlook, useUserTimeline, type TUserTimelineFilters } from '../../../../../hooks/useUserTimeline';
 import { useAuthUser } from '../../../../../hooks/useUserData';
 import { PERMISSIONS } from '../../../../../types/auth/jwt-payload.types';
@@ -43,6 +44,7 @@ const FILTER_PARSERS = {
 
 export function UserTimelinePage({ userId }: IUserTimelinePageProps) {
     const { permissionChecker } = useAuthUser();
+    const listHref = useListReturnHref('users', '/admin/users');
     // The filters live in the URL, so a filtered timeline can be linked; every filter is sent to the server.
     const [urlFilters, setUrlFilters] = useQueryStates(FILTER_PARSERS);
     const [tab, setTab] = useQueryState('tab', parseAsStringLiteral(TIMELINE_TABS).withDefault('history'));
@@ -183,7 +185,7 @@ export function UserTimelinePage({ userId }: IUserTimelinePageProps) {
 
     return (
         <Stack gap="md">
-            <PageHeader title={title} back={{ label: 'All users', href: '/admin/users' }}>
+            <PageHeader title={title} back={{ label: 'All users', href: listHref }}>
                 {/* Only the History tab has filters. */}
                 {tab === 'history' && (
                     <FilterToggleButton screenId="user-timeline" appliedCount={Object.keys(serverFilters).length} />

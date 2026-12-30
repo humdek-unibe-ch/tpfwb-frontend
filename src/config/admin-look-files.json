@@ -12,7 +12,10 @@
     "src/app/components/cms/shared/item-view/**",
     "src/app/components/shared/common/FilterControls.tsx",
     "src/app/components/shared/common/CustomModal/ConfirmActionModal.tsx",
-    "src/app/components/cms/pages/page-editor/**"
+    "src/app/components/cms/pages/page-editor/**",
+    "src/app/components/cms/users/users-list/**",
+    "src/app/components/cms/users/users-page/**",
+    "src/app/components/cms/users/user-form-modal/**"
   ],
   "blue_allowed": [
     "src/app/components/cms/assets/export-import-assets-modal/ExportImportAssetsModal.tsx",

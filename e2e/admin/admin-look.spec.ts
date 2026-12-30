@@ -148,7 +148,8 @@ test.describe('admin: the look', () => {
         pageShots(page);
         await signInAdmin(page);
         await open(page, '/admin/users');
-        const touchContext = await browser.newContext({ hasTouch: true, isMobile: true, viewport: SHOT_SIZES.phone, colorScheme: 'light' });
+        // A tablet: a finger, and wide enough for the table (a phone shows no table).
+        const touchContext = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 1024, height: 768 }, colorScheme: 'light' });
         const touch = await touchContext.newPage();
         await signInAdmin(touch);
 
@@ -198,7 +199,7 @@ test.describe('admin: the look', () => {
                 expect(await heightOf(rowOf(touch)), `${where}, finger`).toBeGreaterThanOrEqual(52);
             }
         }
-        // The Actions column is as wide as its buttons, so none is cut off.
+        // The actions stand at the left, before the name; their column is as wide as its buttons, so none is cut off.
         const more = rowOf(page).getByRole('button').last();
         await expect(more).toBeVisible({ timeout: 30_000 });
         const room = await more.evaluate((element) => {

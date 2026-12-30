@@ -4,6 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
+import { flexRender } from '@tanstack/react-table';
 import { Checkbox, Group, Stack, Text } from '@mantine/core';
 import type { AdminRow } from '../../shared/admin-table/adminTable';
 import { AdminDateTime } from '../../shared/admin-date-time';
@@ -37,7 +38,7 @@ export function UserPhoneItem({
     return !['select', 'actions', 'email', 'status'].includes(id);
   });
   return (
-    <Group align="flex-start" wrap="nowrap" gap="sm" py="xs">
+    <Group align="flex-start" wrap="nowrap" gap="sm" p="sm">
       {selecting && (rights.canUpdate || rights.canDelete) && (
         <Checkbox
           aria-label={`Select ${user.email}`}
@@ -59,15 +60,18 @@ export function UserPhoneItem({
             );
           }
           if (id === 'groups') {
-            return <BadgeList key={id} items={splitNames(user.groups ?? '')} label="Groups" />;
+            return user.groups ? <BadgeList key={id} items={splitNames(user.groups)} label="Groups" /> : null;
           }
           if (id === 'roles') {
-            return <BadgeList key={id} items={splitNames(user.roles ?? '')} label="Roles" />;
+            return user.roles ? <BadgeList key={id} items={splitNames(user.roles)} label="Roles" /> : null;
           }
           return (
-            <Text key={id} size="xs" c="dimmed">
-              {String(cell.getValue() ?? '—')}
-            </Text>
+            <Group key={id} gap={4}>
+              <Text size="xs" c="dimmed">
+                {cell.column.columnDef.meta?.label}
+              </Text>
+              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            </Group>
           );
         })}
       </Stack>

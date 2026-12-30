@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend with `@tpfwb/shared` 0.1.12.
-Last verified: 2026-12-28 (`PUT /auth/user/display-settings`; `display` on user-data); 2026-12-24 (the save after a lost answer sends version 1, F810); 2026-12-22 (data exports take `spreadsheet_safe` and `without_names`; the files zip takes `record_ids` or `scope=all`); 2026-12-22 (`submission_key` on form submit; `repeated`; `409 record_exists`); 2026-12-19 (`can_edit` on the page answer; `created_at` and `last_login` on user-data); 2026-12-18 (activity settings history, preview rows, column `valueType`).
+Last verified: 2026-12-29 (`test_users`, `hidden_test_users`, users stats, export and import); 2026-12-28 (`PUT /auth/user/display-settings`; `display` on user-data); 2026-12-24 (the save after a lost answer sends version 1, F810); 2026-12-22 (data exports take `spreadsheet_safe` and `without_names`; the files zip takes `record_ids` or `scope=all`); 2026-12-22 (`submission_key` on form submit; `repeated`; `409 record_exists`); 2026-12-19 (`can_edit` on the page answer; `created_at` and `last_login` on user-data); 2026-12-18 (activity settings history, preview rows, column `valueType`).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 > **Routing.** All endpoints are reached by the browser through the
@@ -56,7 +56,10 @@ Source of truth: Controllers, JSON schemas, route definitions, and exported type
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/admin/users` | Get all users |
+| GET | `/admin/users` | The people one may see: `page`, `pageSize`, `search`, `status`, `id_groups`, `id_roles`, `test_users` (`hide`, `show`, `only`; the server's default is `show`), `sort`, `sortDirection`. Answers `users`, `pagination` and `hidden_test_users` (with `hide`: how many test participants the same search and filters would also find); each user carries `is_system`. |
+| GET | `/admin/users/stats` | The five counts of the tiles; takes only `test_users`. |
+| GET | `/admin/users/export` | The list as CSV; the same search and filters, `test_users` included. |
+| POST | `/admin/users/import` | Import people from a CSV (`file`). Answers `imported`, `skipped` and `errors` (`row`, `message`). |
 | POST | `/admin/users` | Create user |
 | PUT | `/admin/users/{id}` | Update user |
 | DELETE | `/admin/users/{id}` | Delete user |

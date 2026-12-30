@@ -91,14 +91,16 @@ export class BackendPersona {
 }
 
 async function rawCall(method: string, path: string, body?: unknown, token?: string, headers: Record<string, string> = {}): Promise<IApiResult> {
+    // A form (a file upload) names its own content type, with the boundary in it.
+    const isForm = body instanceof FormData;
     const response = await fetch(`${API}${path}`, {
         method,
         headers: {
-            'Content-Type': 'application/json',
+            ...(isForm ? {} : { 'Content-Type': 'application/json' }),
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
             ...headers,
         },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined || isForm ? body : JSON.stringify(body),
     });
     let json: IApiResult['json'] = null;
     try {

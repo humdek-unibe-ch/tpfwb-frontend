@@ -2,7 +2,7 @@
 
 Audience: developers on `tpfwb-frontend` / `tpfwb-backend`
 Status: **Implemented in core 0.1.42**, paired with frontend 0.1.68. This doc is kept as the rationale record for the contract, not as an open request.
-Applies to: `tpfwb-backend` `AdminUserService` / `AdminUserController` and this frontend's Users Management page
+Applies to: `tpfwb-backend` `AdminUserService` / `AdminUserController` and this frontend's Users page
 Source of truth: the backend service (`AdminUserService::cleanUserData()`) — this doc mirrors it
 Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-07-29
 

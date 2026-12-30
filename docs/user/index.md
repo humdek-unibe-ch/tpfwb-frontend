@@ -3,7 +3,7 @@
 Audience: Non-technical CMS administrators and content operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend (admin UI).
-Last verified: 2026-12-28 (display settings).
+Last verified: 2026-12-29 (Users).
 Source of truth: Observable admin UI behavior of the current build.
 
 This is a non-technical orientation for people who manage content and users in the TPF Workbench admin UI. It describes what the admin UI lets you do; for implementation details, see the [developer docs](../developer/index.md).
@@ -19,7 +19,8 @@ This is a non-technical orientation for people who manage content and users in t
 - Save changes as a draft and publish a version when it is ready; earlier published versions can be compared and restored — see [page-versions.md](page-versions.md).
 - Manage languages, and translate pages, actions, menus and records on the **Translations** screen (export/import for agencies, pages to publish) — see [translations.md](translations.md).
 - Change the built-in texts (server messages, website labels, mobile app screens, mails) in every language on the **System texts** screen, and the global values (`{{globals.<name>}}`) on the **Global values** screen — see [system-texts.md](system-texts.md).
-- Manage users, groups, roles, and access permissions.
+- Find people, read and change their account, import and export them, and keep test participants apart — see [users.md](users.md).
+- Manage groups, roles, and access permissions.
 - Set up **Participant activity** (pages, clicks, who is tracked) and read the **Activity log** — see [activity-tracking.md](activity-tracking.md). Set this up **before** a study starts; missing data cannot be recovered.
 - Manage **Push apps** (Firebase service-account keys per app id) under System → Push apps. Keys are stored encrypted and never shown again.
 - Inspect a page and its sections with the admin inspector panel.

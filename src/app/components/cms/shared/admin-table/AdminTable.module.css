@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 
-/* Shared admin list-table styling: the bordered shell, the quiet uppercase
+/* Shared admin list-table styling: the bordered shell, the quiet
    header row, and generic cell helpers. Used by the Users, Groups, Roles and
    Registration Codes lists so the four pages stay visually identical. Each page
    keeps only its own domain-specific cell classes locally. */
@@ -77,17 +77,15 @@ td.pinnedCell {
 }
 
 /* ── Header row ─────────────────────────────────────────────────────────── */
-/* Quiet uppercase column labels. The typography sits on `.tableHeader` itself
+/* Quiet column labels in normal letters. The typography sits on `.tableHeader` itself
    so bare-text `<th>` labels get it too, and on `.colHeader`/`.sortHeader` for
    the wrapper-based headers used by the TanStack lists. */
 .tableHeader,
 .tableHeader :global(*),
 .colHeader,
 .sortHeader {
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
   color: var(--mantine-color-dimmed);
   white-space: nowrap;
 }

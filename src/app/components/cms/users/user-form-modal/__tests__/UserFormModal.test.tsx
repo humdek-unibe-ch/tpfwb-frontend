@@ -2,16 +2,19 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient } from '@tanstack/react-query';
+import { http, HttpResponse } from 'msw/http';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 import { UserFormModal } from '../UserFormModal';
 import { USER_QUERY_KEYS } from '../../../../../../hooks/useUsers';
 import { AdminUserApi } from '../../../../../../api/admin/user.api';
 import { REACT_QUERY_CONFIG } from '../../../../../../config/react-query.config';
 import type { IUserDetails } from '../../../../../../types/responses/admin/users.types';
+import { server } from '../../../../../../test-utils/msw/server';
+import { apiEnvelope } from '../../../../../../test-utils/msw/createHandlers';
 
 vi.mock('../../../../../../hooks/useGroups', () => ({
     useAllGroups: () => ({
@@ -178,5 +181,95 @@ describe('UserFormModal (test participant)', () => {
 
         const link = await screen.findByRole('link', { name: 'Open timeline' });
         expect(link).toHaveAttribute('href', '/admin/users/11/timeline');
+    });
+});
+
+describe('UserFormModal (language)', () => {
+    beforeEach(() => {
+        server.use(
+            http.get('*/api/languages', () =>
+                HttpResponse.json(
+                    apiEnvelope([
+                        {
+                            id: 1,
+                            locale: 'de-CH',
+                            language: 'Deutsch',
+                            csvSeparator: ';',
+                            isDefault: false,
+                        },
+                        {
+                            id: 2,
+                            locale: 'en-GB',
+                            language: 'English',
+                            csvSeparator: ',',
+                            isDefault: true,
+                        },
+                    ]),
+                ),
+            ),
+        );
+    });
+
+    async function fillCreateForm(user: ReturnType<typeof userEvent.setup>) {
+        await user.type(screen.getByLabelText(/^Email/), 'new@test.example');
+        await user.type(screen.getByLabelText(/^Full Name/), 'New Person');
+        await user.type(screen.getByLabelText(/^Username/), 'newperson');
+        await user.type(screen.getByLabelText(/^Validation Code/), 'code123');
+    }
+
+    it('sends the default language id on create without a click', async () => {
+        const user = userEvent.setup();
+        const createUser = vi.spyOn(AdminUserApi, 'createUser').mockResolvedValue(detailsWithGroups([]));
+
+        renderWithProviders(<UserFormModal opened mode="create" onClose={vi.fn()} />);
+
+        await waitFor(() =>
+            expect(screen.getByRole('combobox', { name: 'Language' })).toHaveValue('English'),
+        );
+        await fillCreateForm(user);
+        await user.click(screen.getByRole('button', { name: 'Create User' }));
+
+        await waitFor(() =>
+            expect(createUser).toHaveBeenCalledWith(expect.objectContaining({ id_languages: 2 })),
+        );
+    });
+
+    it('sends another language when the person chooses Deutsch', async () => {
+        const user = userEvent.setup();
+        const createUser = vi.spyOn(AdminUserApi, 'createUser').mockResolvedValue(detailsWithGroups([]));
+
+        renderWithProviders(<UserFormModal opened mode="create" onClose={vi.fn()} />);
+
+        await waitFor(() =>
+            expect(screen.getByRole('combobox', { name: 'Language' })).toHaveValue('English'),
+        );
+        await user.click(screen.getByRole('combobox', { name: 'Language' }));
+        await user.click(await screen.findByRole('option', { name: 'Deutsch', hidden: true }));
+        await fillCreateForm(user);
+        await user.click(screen.getByRole('button', { name: 'Create User' }));
+
+        await waitFor(() =>
+            expect(createUser).toHaveBeenCalledWith(expect.objectContaining({ id_languages: 1 })),
+        );
+    });
+
+    it('does not send id_languages when editing a person without a language', async () => {
+        const user = userEvent.setup();
+        vi.spyOn(AdminUserApi, 'getUserById').mockResolvedValue(detailsWithGroups([]));
+        const updateUser = vi.spyOn(AdminUserApi, 'updateUser').mockResolvedValue(detailsWithGroups([]));
+
+        renderWithProviders(<UserFormModal opened mode="edit" userId={7} onClose={vi.fn()} />);
+
+        await waitFor(() =>
+            expect(screen.getByRole('combobox', { name: 'Language' })).toHaveValue('English'),
+        );
+        const name = screen.getByLabelText(/^Full Name/);
+        await user.clear(name);
+        await user.type(name, 'Renamed Person');
+        await user.click(screen.getByRole('button', { name: 'Update User' }));
+
+        await waitFor(() => expect(updateUser).toHaveBeenCalled());
+        const payload = updateUser.mock.calls[0]?.[1] as Record<string, unknown>;
+        expect(payload).not.toHaveProperty('id_languages');
     });
 });

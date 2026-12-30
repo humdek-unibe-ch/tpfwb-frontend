@@ -12,6 +12,7 @@ import {
   IconTimeline,
 } from '@tabler/icons-react';
 import Link from 'next/link';
+import { useRef } from 'react';
 import type { IUserBasic } from '../../../../../types/responses/admin/users.types';
 import { displayNameOf, userActionBlocks, type IUserListRights, type IUserRowHandlers } from './userLabels';
 
@@ -54,7 +55,8 @@ export function UserRowActions({
   const name = displayNameOf(user);
   const blocks = userActionBlocks(user, ownPublicId);
   const canBlock = rights.canBlock;
-  const showDots = true;
+  // The view gives the focus back to what opened it; a menu entry is gone by then, the dots are not.
+  const dotsRef = useRef<HTMLButtonElement>(null);
 
   const view = (
     <Tooltip label="View" withArrow>
@@ -96,11 +98,11 @@ export function UserRowActions({
     </Tooltip>
   ) : null;
 
-  const dots = showDots ? (
+  const dots = (
     <Menu shadow="md" width={240} position="bottom-end" withArrow>
       <Menu.Target>
         <Tooltip label="More actions" withArrow>
-          <ActionIcon variant="subtle" color="gray" aria-label={`More actions for ${name}`}>
+          <ActionIcon ref={dotsRef} variant="subtle" color="gray" aria-label={`More actions for ${name}`}>
             <IconDots size={16} />
           </ActionIcon>
         </Tooltip>
@@ -108,7 +110,7 @@ export function UserRowActions({
       <Menu.Dropdown>
         {compact && (
           <>
-            <Menu.Item onClick={(event) => handlers.onView(user, event.currentTarget)}>View</Menu.Item>
+            <Menu.Item onClick={(event) => handlers.onView(user, dotsRef.current ?? event.currentTarget)}>View</Menu.Item>
             <Menu.Item component={Link} href={`/admin/users/${user.id}/timeline`}>
               Timeline
             </Menu.Item>
@@ -150,10 +152,10 @@ export function UserRowActions({
         )}
       </Menu.Dropdown>
     </Menu>
-  ) : null;
+  );
 
   return (
-    <Group gap={2} wrap="nowrap">
+    <Group gap={0} wrap="nowrap">
       {!compact && view}
       {!compact && timeline}
       {edit}

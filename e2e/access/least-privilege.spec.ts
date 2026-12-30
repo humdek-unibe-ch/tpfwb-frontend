@@ -537,7 +537,7 @@ test.describe('least privilege: read and update, view grant only on the QA items
             await page.waitForURL((url) => /^\/admin\/pages\/qa-feedback(\/settings)?$/.test(url.pathname), { timeout: 20_000 });
             await recorder.settle(page);
             result.walked.push('Pages (qa-feedback)');
-            const banner = page.getByText('You can view this page but not change it.');
+            const banner = page.getByText('You may look at this page but not change it.');
             if (!(await banner.isVisible().catch(() => false))) {
                 problems.push('Pages (qa-feedback): the read-only banner is not shown for a view-only grant');
             }
@@ -941,19 +941,30 @@ test.describe('least privilege: December blinded coordinator', () => {
         // ---- Users: the participant, its disabled write controls, the timeline (also with the action filter), the membership history
         const usersOpened = await openFromMenuAndScan(page, recorder, screenById('users'), [], problems, result, BLINDED_PERMISSIONS);
         expect(usersOpened, 'the Users screen opens from the menu').toBe(true);
-        await openFilters(page);
-        await page.getByRole('textbox', { name: /search users/i }).fill('QA Participant');
-        await page.getByRole('button', { name: /apply filters/i }).click();
+        const userSearch = page.getByRole('searchbox', { name: 'Search users' });
+        await userSearch.fill('QA Participant');
+        await userSearch.press('Enter');
         await recorder.settle(page);
         const userRow = page.getByRole('row', { name: /QA Participant|qa\.participant/i }).first();
         await expect(userRow, 'the participant of the randomized action is listed for the blinded persona').toBeVisible({ timeout: 20_000 });
-        // The web has no read-only user detail: Edit is the only way to a detail, and it is not drawn without update.
-        await expect(userRow.getByRole('button', { name: 'Edit user' }), 'Edit user is not drawn for a read-only persona').toHaveCount(0);
-        await expect(userRow.getByRole('button', { name: /^(un)?block user$/i }), 'Block user is not drawn for a read-only persona').toHaveCount(0);
+        await expect(userRow.getByRole('button', { name: /^Edit / }), 'Edit is not drawn for a read-only persona').toHaveCount(0);
+        await userRow.getByRole('button', { name: /^More actions for / }).click();
+        await expect(page.getByRole('menuitem'), 'the dots of a read-only persona hold the two histories').toHaveText(['History', 'Membership history']);
+        await page.keyboard.press('Escape');
         await checkSurface(page, recorder, { label: 'Users (list, user row without usable write controls)', screenId: 'users' }, problems, result, BLINDED_PERMISSIONS, SECRETS_WITHOUT_GROUP);
 
+        // The view shows a person to read; without update it offers no Edit.
+        recorder.screen = 'Users (view)';
+        await userRow.getByRole('button', { name: /^View / }).click();
+        const userView = page.getByRole('dialog');
+        await expect(userView.getByRole('link', { name: 'Open timeline' })).toBeVisible();
+        await expect(userView.getByRole('button', { name: 'Edit' }), 'the view has no Edit for a read-only persona').toHaveCount(0);
+        await recorder.settle(page);
+        await checkSurface(page, recorder, { label: 'Users (view)', screenId: 'users', scope: userView }, problems, result, BLINDED_PERMISSIONS, SECRETS_WITHOUT_GROUP);
+        await userView.getByRole('button', { name: 'Close view' }).click();
+
         recorder.screen = 'Users (timeline)';
-        await userRow.getByRole('link', { name: 'Timeline' }).click();
+        await userRow.getByRole('link', { name: /^Timeline of / }).click();
         await page.waitForURL(/\/admin\/users\/\d+\/timeline/, { timeout: 20_000 });
         await expect(page.getByText('Group change by a randomized action'), 'the group change of the randomized block shows the neutral text').toBeVisible({ timeout: 20_000 });
         await expect(page.getByText('Email planned'), 'the planned mail of the randomized block is on the timeline').toBeVisible();
@@ -973,13 +984,14 @@ test.describe('least privilege: December blinded coordinator', () => {
         await recorder.settle(page);
 
         recorder.screen = 'Users (membership history)';
-        await page.getByRole('row', { name: /QA Participant|qa\.participant/i }).first().getByRole('button', { name: 'Membership history' }).click();
+        await page.getByRole('row', { name: /QA Participant|qa\.participant/i }).first().getByRole('button', { name: /^More actions for / }).click();
+        await page.getByRole('menuitem', { name: 'Membership history' }).click();
         const history = page.getByRole('dialog');
         await expect(history.getByText('Group change by a randomized action'), 'the membership history shows the group change of the randomized block neutrally').toBeVisible({ timeout: 20_000 });
         await checkSurface(page, recorder, { label: 'Users (membership history)', screenId: 'users', scope: history }, problems, result, BLINDED_PERMISSIONS);
         await closeDialog(page, recorder);
 
-        result.notes.push('Users: the web has no read-only user detail (Edit is not drawn without update); the row, timeline and membership history are the user surfaces');
+        result.notes.push('Users: the row, the view, the timeline and the membership history are the user surfaces');
         result.notes.push('Users: the table lists the group names of a user the caller may see, the arm group included (limit of C19/F350, decided 2026-11-29); every other name of the randomized action is checked');
         summarise(BLINDED_EMAIL, recorder, result);
         assertNoProblems(problems, recorder);
@@ -1078,19 +1090,15 @@ test.describe('least privilege: December user reader opens timeline', () => {
         const opened = await openFromMenuAndScan(page, recorder, usersScreen, [], problems, result, held);
         expect(opened, 'the Users screen opens from the menu').toBe(true);
 
-        await openFilters(page);
-        const search = page.getByRole('textbox', { name: /search users/i });
-        if ((await search.count()) > 0) {
-            await search.fill('QA Participant');
-            const apply = page.getByRole('button', { name: /apply filters/i });
-            if ((await apply.count()) > 0) await apply.click();
-            await recorder.settle(page);
-        }
+        const search = page.getByRole('searchbox', { name: 'Search users' });
+        await search.fill('QA Participant');
+        await search.press('Enter');
+        await recorder.settle(page);
         const row = page.getByRole('row', { name: /QA Participant|qa\.participant/i }).first();
         if ((await row.count()) === 0) {
             problems.push('Users: qa.participant is not listed for the user-read persona');
         } else {
-            const timeline = row.getByRole('button', { name: 'Timeline' }).or(row.getByRole('link', { name: 'Timeline' }));
+            const timeline = row.getByRole('link', { name: /^Timeline of / });
             if ((await timeline.count()) === 0) {
                 problems.push('Users: Timeline control is missing');
             } else {

@@ -23,12 +23,14 @@ function Harness({
   selectionBar,
   errorState,
   isEmpty = false,
+  isFirstLoad = false,
   sorting = false,
 }: {
   rows?: IRow[];
   selectionBar?: string;
   errorState?: string;
   isEmpty?: boolean;
+  isFirstLoad?: boolean;
   sorting?: boolean;
 }) {
   const table = useAdminTable({
@@ -40,7 +42,7 @@ function Harness({
     <AdminListTable
       table={table}
       itemLabel="rows"
-      isFirstLoad={false}
+      isFirstLoad={isFirstLoad}
       isEmpty={isEmpty}
       emptyState="No rows"
       errorState={errorState}
@@ -68,6 +70,12 @@ function stubPhone(matches: boolean) {
 describe('AdminListTable', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('shows grey rows while the first rows load', () => {
+    renderWithProviders(<Harness isFirstLoad rows={[]} isEmpty />);
+    expect(screen.getAllByTestId('admin-table-skeleton-row')).toHaveLength(20);
+    expect(screen.queryByText('No rows')).not.toBeInTheDocument();
   });
 
   it('testOrderAndBars', () => {

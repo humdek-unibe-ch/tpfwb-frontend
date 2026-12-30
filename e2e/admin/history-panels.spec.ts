@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * P12 owns the Firebase apps screen (`firebase_app`); this spec covers the ten
  * kinds that exist now. Run against the kept-alive QA stack (`npm run test:dev`).
  */
-import type { Browser, Page } from '@playwright/test';
+import type { Browser, Locator, Page } from '@playwright/test';
 import { waitUntilSettled } from '../utils/formList';
 import { gotoLogin, loginAs, submitLogin } from '../utils/loginAs';
 import { qaEnv } from '../utils/env';
@@ -66,7 +66,7 @@ async function openSettingsHistory(page: Page, keyword: string): Promise<void> {
 }
 
 async function waitForUsersRows(page: Page): Promise<void> {
-    const history = page.getByRole('button', { name: /^History of / }).first();
+    const history = page.getByRole('button', { name: /^More actions for / }).first();
     try {
         await waitForAdminMenu(page, 45_000);
         await expect(history).toBeVisible({ timeout: 45_000 });
@@ -90,12 +90,20 @@ async function pictureHistory(page: Page, shots: ReturnType<typeof pageShots>, s
     return isEmpty;
 }
 
+/** The history of a user is the first entry of the row's dots. */
+async function openUserHistory(page: Page, dots: Locator): Promise<void> {
+    await dots.click();
+    const first = page.getByRole('menuitem').first();
+    await expect(first).toHaveText('History');
+    await first.click();
+}
+
 async function pictureOtherHistoryState(
     page: Page,
     shots: ReturnType<typeof pageShots>,
-    hunt: { title: RegExp; skipLabel: string; wantEmpty: boolean; state: string },
+    hunt: { title: RegExp; skipLabel: string; wantEmpty: boolean; state: string; inDots?: boolean },
 ): Promise<void> {
-    const buttons = page.getByRole('button', { name: /^History of / });
+    const buttons = page.getByRole('button', { name: hunt.inDots ? /^More actions for / : /^History of / });
     const count = await buttons.count();
     for (let index = 0; index < count; index += 1) {
         const button = buttons.nth(index);
@@ -103,7 +111,7 @@ async function pictureOtherHistoryState(
         if (label === hunt.skipLabel) {
             continue;
         }
-        await button.click();
+        await (hunt.inDots ? openUserHistory(page, button) : button.click());
         await expect(page.getByRole('dialog')).toContainText(hunt.title);
         const empty = page.getByRole('dialog').getByText('No revisions yet.');
         const filled = page.getByRole('dialog').getByTestId('revision-row');
@@ -166,17 +174,21 @@ test.describe('admin: history panels, runner, users sort', () => {
         });
 
         await page.goto('/admin/users');
-        await expect(page.getByRole('heading', { name: 'Users Management' })).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByRole('heading', { name: 'Users', exact: true })).toBeVisible({ timeout: 15_000 });
         await waitUntilSettled(page);
         await waitForUsersRows(page);
+        // Registered is hidden at first.
+        await page.getByRole('button', { name: /^Columns/ }).click();
+        await page.getByRole('group', { name: 'Show columns' }).getByRole('checkbox', { name: 'Registered' }).check();
+        await page.keyboard.press('Escape');
         await page.getByRole('button', { name: 'Sort by Registered' }).click();
         await waitUntilSettled(page);
         await waitForUsersRows(page);
         await shots.take('users-list', 'desktop', 'sorted by Registered');
-        const firstUserHistory = page.getByRole('button', { name: /^History of / }).first();
+        const firstUserHistory = page.getByRole('button', { name: /^More actions for / }).first();
         await expect(firstUserHistory).toBeVisible();
         const userLabel = (await firstUserHistory.getAttribute('aria-label')) ?? '';
-        await firstUserHistory.click();
+        await openUserHistory(page, firstUserHistory);
         await expect(page.getByRole('dialog')).toContainText(/History · user /);
         const userEmpty = await pictureHistory(page, shots, 'user with entries');
         await closeHistory(page);
@@ -185,6 +197,7 @@ test.describe('admin: history panels, runner, users sort', () => {
             skipLabel: userLabel,
             wantEmpty: !userEmpty,
             state: userEmpty ? 'user with entries' : 'user empty',
+            inDots: true,
         });
 
         await openSettingsHistory(page, 'tpfwb-cms-preferences');
