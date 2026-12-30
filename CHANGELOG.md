@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The view of one person has a bar in the colour of the theme on top, so that an open panel is easy to see, and a slim scrollbar when it does not fit; on every list the filter buttons stand on the line of the fields when there is room, otherwise below at the right (D446)
+- Everything one can click in the admin shows the hand (D451)
+- Fixed: a very long e-mail in the Users list ran into Status and made the page wider than a phone (F862)
+- The Users screen is new (D423): the search always in view, the icons of a row before the name, a view of one person without opening Edit, one scrollbar, and people below each other on a phone. A reload, Back and "All users" keep search, filters, sorting and page (F835). Test participants are hidden until asked for. Blocking asks first; actions the server always refuses are off and say why (F836); a CSV import lists its failed rows and takes the corrected file (F837); Create and Edit have a language (F638). Columns chosen before start afresh once
+- A reload shows the finished screen at once (D445): the page editor and the Users list arrive with their data, the page editor's tree with the width the person chose, dates in the browser's time zone, and "Log in" for a guest. Widths, folds, shown columns and open filters are kept in cookies of the device instead of browser storage (D444); choices made before start afresh once
+- Fixed: built-in labels ("6 entries", "Page not found") were English for a moment on every page load of a visitor with another language, since the plugin text API; a signed-in person's first picture now follows the language of their account
+- Fixed: in the icon bar menu, "Search", Ctrl+K and "Expand menu" did nothing on the Dashboard; the column with the search now opens there too
 - The page editor is new (D437, D440): the tree of sections beside the settings of the open item, all actions on the row, one Publish button, a preview that floats over the editor and scrolls to the open section, and one area at a time on a phone. A page opens with its settings at the right (`/admin/pages/<page>/settings`, D441), which show the groups that see the page; a phone begins with the tree
 - The page editor marks text that is not saved and asks Save, Discard or Stay before it would be lost; Ctrl+S saves the open section too (F850)
 - Fixed: a text typed in the moment an editor field took a new value was shown but not saved; text and code editors can no longer be typed in by people who may only read the page
