@@ -50,6 +50,10 @@ describe('adminTheme', () => {
         expect(css).not.toContain('--mantine-color-blue-6:');
     });
 
+    it('shows the hand on everything one can click', () => {
+        expect(blockOf(adminThemeCss('ink'), ADMIN_SCOPE)).toContain('--mantine-cursor-type: pointer;');
+    });
+
     it('is bigger for a finger than for a mouse', () => {
         const css = adminThemeCss('ink');
         const mouse = blockOf(css, ADMIN_SCOPE);

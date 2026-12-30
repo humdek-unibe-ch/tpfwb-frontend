@@ -286,6 +286,8 @@ export function adminTheme(accent: TAdminAccent): MantineThemeOverride {
         fontWeights: { medium: '500' },
         primaryColor: 'accent',
         colors: { accent: colorsTuple(ACCENTS[accent].light.fill) },
+        // Everything one can click has the hand (D451); what is off has the arrow (AdminTheme.module.css).
+        cursorType: 'pointer',
         defaultRadius: 6,
         // `radius="md"` is what the screens pass for cards and dialogs: the same corner as everything else.
         radius: { md: rem(6) },
