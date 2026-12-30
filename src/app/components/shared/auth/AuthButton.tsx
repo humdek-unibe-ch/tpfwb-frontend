@@ -4,12 +4,13 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Button, Menu, Avatar, Group, Text, Box, UnstyledButton, Skeleton, VisuallyHidden } from '@mantine/core';
 import { IconLogin, IconLogout, IconUser, IconSettings, IconChevronDown } from '@tabler/icons-react';
 import { useRouter } from 'next/navigation';
 import { useLogout } from '@refinedev/core';
 import { useAuthStatus, useAuthUser } from '../../../../hooks/useUserData';
+import { GuestVisitContext } from '../../contexts/GuestVisitContext';
 import { ROUTES } from '../../../../config/routes.config';
 import {
     isPreviewInternalPath,
@@ -28,6 +29,7 @@ export function AuthButton() {
     // before hydration, so first-paint already knows the real state.
     const { isAuthenticated, isLoading: isAuthLoading } = useAuthStatus();
     const { user } = useAuthUser();
+    const isGuestVisit = useContext(GuestVisitContext);
     const { mutate: logout } = useLogout();
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const router = useRouter();
@@ -51,7 +53,7 @@ export function AuthButton() {
         logout({ redirectPath: ROUTES.LOGIN });
     };
 
-    if (isAuthLoading || isLoggingOut) {
+    if ((isAuthLoading && !isGuestVisit) || isLoggingOut) {
         // Match the rendered authenticated trigger so we don't get a width
         // jump on hydration: Avatar (~24px) + name/email column + chevron.
         return <Skeleton height={36} width={180} radius="sm" />;

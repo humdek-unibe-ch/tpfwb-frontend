@@ -142,7 +142,7 @@ t('web.on_behalf.saved_for', { name }); // fills {{name}}
 ```
 
 `useSystemText()` (`src/hooks/useSystemText.ts`) loads the texts once per language (query key
-`SYSTEM_TEXTS(languageId)`, prefetched by the slug layout through `getSystemTextsSSR`) and keeps them until the
+`SYSTEM_TEXTS(languageId)`, prefetched for every page by `ServerProviders` through `getSystemTextsSSR`) and keeps them until the
 `texts` sync tag marks them stale. Until they arrive, and outside a `LanguageProvider`, every key is its generated
 English default, so a component never shows a key. The keys are typed (`TWebSystemTextKey` of `@tpfwb/shared`).
 Admins change the texts on the System texts screen (see the [System texts guide](../../user/system-texts.md)).

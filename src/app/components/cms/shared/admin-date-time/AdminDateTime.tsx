@@ -7,6 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 import type { ReactNode } from 'react';
 import { Text, Tooltip, type TextProps } from '@mantine/core';
 import { useIsClient } from '../../../../../hooks/useIsClient';
+import { useDeviceTimeZone } from '../../../../store/deviceStore';
 import {
     formatAdminDateTime,
     formatAdminDateTimeFull,
@@ -26,11 +27,12 @@ interface IAdminDateTimeProps extends TextProps {
 
 /**
  * A time in the admin's one format ("Today, 14:05"), in the viewer's time zone, with seconds and zone on hover.
- * The server and the hydration render show UTC ("4 Dec 2026, 13:05 UTC") because the viewer's zone is unknown
- * there; the local text follows right after hydration, so both renders match.
+ * The server knows the zone from a cookie of this browser, so the first picture is right. Only on the very first visit
+ * it shows UTC ("4 Dec 2026, 13:05 UTC"), and the local text follows after hydration.
  */
 export function AdminDateTime({ value, zoneless = 'local', fallback = '—', size = 'sm', ...textProps }: IAdminDateTimeProps) {
     const isClient = useIsClient();
+    const knownZone = useDeviceTimeZone();
     const date = parseBackendDateTime(value, zoneless);
     if (!date) {
         return <Text size={size} {...textProps}>{fallback}</Text>;
@@ -38,7 +40,7 @@ export function AdminDateTime({ value, zoneless = 'local', fallback = '—', siz
     return (
         <Tooltip label={formatAdminDateTimeFull(date)} withArrow disabled={!isClient}>
             <Text component="time" dateTime={date.toISOString()} size={size} className="whitespace-nowrap" {...textProps}>
-                {isClient ? formatAdminDateTime(date) : formatAdminDateTimeUtc(date)}
+                {isClient ? formatAdminDateTime(date) : knownZone ? formatAdminDateTime(date, { timeZone: knownZone }) : formatAdminDateTimeUtc(date)}
             </Text>
         </Tooltip>
     );

@@ -52,7 +52,8 @@ import {
     SYMFONY_INTERNAL_URL,
 } from '../../config/server.config';
 import { parseAdminLook } from '../../config/admin-look.config';
-import { ADMIN_LOOK_COOKIE, IMPERSONATE_COOKIE } from '../../config/cookie-names';
+import type { TDeviceCookies } from '../store/deviceStore';
+import { ADMIN_LOOK_COOKIE, DEVICE_COOKIES, IMPERSONATE_COOKIE } from '../../config/cookie-names';
 import { REFERRER_HOST_HEADER, externalReferrerHost } from '../../utils/referrer-host.utils';
 import { PAGE_VIEW_HEADER, PAGE_VIEW_HEADER_VALUE } from '../../utils/page-view.utils';
 import { navigationAuthScopeFromUserId } from '../../utils/navigation-query.utils';
@@ -252,7 +253,7 @@ export const getNavigationSSR = cache(async (languageId: number): Promise<INavig
 
 /**
  * The system texts of the web audience in one language (`GET /texts/web`), for the
- * `SYSTEM_TEXTS(languageId)` prefetch of the slug layout.
+ * `SYSTEM_TEXTS(languageId)` prefetch of `ServerProviders`.
  */
 export const getSystemTextsSSR = cache(async (languageId: number): Promise<ISystemTextsResponse | null> => {
     const envelope = await fetchJson<{ data?: ISystemTextsResponse }>(`/texts/web?language_id=${languageId}`);
@@ -333,8 +334,11 @@ async function getPageByKeywordSSR(
  * by the admin SSR layout to prefill the navbar so the admin console doesn't
  * need to flash an empty tree on first paint.
  */
-export async function getAdminPagesSSR(): Promise<unknown> {
-    return fetchJson(`/admin/pages`);
+export const getAdminPagesSSR = cache(async (): Promise<unknown> => fetchJson(`/admin/pages`));
+
+/** The `data` of one admin read, for the preload of a screen (`admin-preload.ts`); `null` when it is refused or fails. */
+export async function getAdminDataSSR<T>(path: string): Promise<T | null> {
+    return (await fetchJson<{ data?: T }>(path))?.data ?? null;
 }
 
 /**
@@ -468,12 +472,13 @@ export const getPublicLanguagesSSR = cache(async (): Promise<ILanguage[] | null>
  * Resolve the active language for an SSR request.
  *
  * Priority:
- *   1. Numeric `tpfwb_lang` cookie, *if* it refers to a language still present
+ *   1. The language of the signed-in person's account.
+ *   2. Numeric `tpfwb_lang` cookie, *if* it refers to a language still present
  *      in the languages list (defends against renames/removals).
- *   2. Locale string hint cookie `tpfwb_accept_locale` (written by the proxy
+ *   3. Locale string hint cookie `tpfwb_accept_locale` (written by the proxy
  *      from `Accept-Language`) matched against `language.locale` — exact
  *      match first, then language-prefix match (e.g. `en` matches `en-GB`).
- *   3. First language in the list (treated as the system default).
+ *   4. First language in the list (treated as the system default).
  *
  * Returns `{ id, locale, htmlLang }`. `htmlLang` is the locale's primary
  * subtag (e.g. `en` from `en-GB`) which is what the `<html lang>` attribute
@@ -498,7 +503,14 @@ export const resolveLanguageSSR = cache(async (): Promise<{
 
     let selected: ILanguage | undefined;
 
-    const cookieId = jar.get(LANG_COOKIE)?.value;
+    // The same order as `LanguageProvider` in the browser: the person's account wins over the cookie.
+    if (jar.get(AUTH_COOKIE)?.value) {
+        const userData = (await getAuthMeSSR()) as { data?: { language?: { id?: number | null } | null } } | null;
+        const ownId = userData?.data?.language?.id;
+        if (ownId) selected = languages.find((l) => Number(l.id) === Number(ownId));
+    }
+
+    const cookieId = selected ? undefined : jar.get(LANG_COOKIE)?.value;
     const parsedId = cookieId ? parseInt(cookieId, 10) : NaN;
     if (Number.isFinite(parsedId)) {
         selected = languages.find((l) => Number(l.id) === parsedId);
@@ -673,6 +685,17 @@ export const resolveColorSchemeSSR = cache(async (): Promise<MantineColorScheme>
     const raw = jar.get(COLOR_SCHEME_COOKIE)?.value;
     if (raw === 'light' || raw === 'dark' || raw === 'auto') return raw;
     return 'auto';
+});
+
+/** What this device remembers about how screens are laid out (`createDeviceStore`), for the first picture. */
+export const resolveDeviceCookiesSSR = cache(async (): Promise<TDeviceCookies> => {
+    const jar = await cookies();
+    return Object.fromEntries(
+        Object.entries(DEVICE_COOKIES).flatMap(([key, name]) => {
+            const value = jar.get(name)?.value;
+            return value ? [[key, value]] : [];
+        }),
+    );
 });
 
 /**

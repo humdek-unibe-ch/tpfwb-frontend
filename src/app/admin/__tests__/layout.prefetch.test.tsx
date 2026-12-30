@@ -18,6 +18,8 @@ vi.mock('../../_lib/server-fetch', () => ({
     getAdminPagesSSR: async () => ({
         data: [{ id_pages: 7, keyword: 'home', id_parent_page: null, id_page_types: 3, is_system: false, crud: 15 }],
     }),
+    getAdminDataSSR: async () => null,
+    resolveDeviceCookiesSSR: async () => ({}),
     getSystemLookupsSSR: async () => ({ data: [] }),
     resolveAdminLookSSR: async () => ({ layout: 'rail', accent: 'ink', menu_collapsed: false, shade_branch: false }),
     unwrapSsrList: (raw: { data: unknown[] }) => raw.data,

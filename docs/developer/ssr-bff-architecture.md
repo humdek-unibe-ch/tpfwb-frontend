@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-28 (light or dark and the admin look come from the account, section 6.3); 2026-12-23 (Refine has no data provider; `@refinedev/simple-rest` is gone).
+Last verified: 2026-12-29 (section 6.3a, the first picture is the final one); 2026-12-28 (light or dark and the admin look come from the account, section 6.3); 2026-12-23 (Refine has no data provider; `@refinedev/simple-rest` is gone).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 This document explains **why** the TPF Workbench frontend is structured the
@@ -343,6 +343,7 @@ If you think you need a new key, first ask: can you derive it with a
 | **URL-driven state** (filters, tabs, pagination) | `nuqs` (URL) |
 | **SSR-visible UI preference** (preview mode) | Cookie + `PreviewModeProvider` |
 | **A person's display settings** (light or dark; the admin's menu layout, colour, collapsed menu, shade) | Their account, in `['user-data']` as `display`; written by `useDisplaySettings` |
+| **How a screen is laid out on this device** (width of the page editor's tree, folds, columns, open filters) | Cookie through `createDeviceStore` (`src/app/store/deviceStore.tsx`) |
 | **Client-only UI preference** (live preview toolbar) | Zustand with `persist` (`livePreview.store.ts`) |
 | **Admin selection state** (`selectedKeyword`) | Zustand (`admin.store.ts`) |
 | **Ephemeral widget state** (dropdown open, form dirty) | `useState` |
@@ -369,6 +370,37 @@ or local state.** Never duplicate server data into Zustand.
 - While an administrator acts as another person, `['user-data']` is the
   other person's. The administrator's own look stays, from the cookies, and
   nothing is saved in either account.
+
+### 6.3a The first picture is the final one
+
+What the server draws must not change its language, move or resize once
+JavaScript runs (rule 12.10). `e2e/admin/first-picture.spec.ts` records
+every frame of a reload and fails when something does.
+
+- **A screen's main data is read on the server.** `page.tsx` is a Server
+  Component that wraps the screen in
+  `<HydrationBoundary state={await preload…()}>`. The preloads stand in
+  `src/app/_lib/admin-preload.ts`, under the keys the screen's hooks read.
+- **Filters, sorting and page stand in the address,** so the server reads the
+  same rows as the list. The parsers and the request built from them have one
+  home, `src/config/admin-first-read.ts` (Users: `USERS_ADDRESS`,
+  `usersListParams`). A search is the exception: the address holds only a key
+  (`s`), its text lives in the tab, and the rows come after the first picture.
+- **Nothing above a `HydrationBoundary` reads its keys.** React Query puts
+  data into an entry that somebody already reads only after the first
+  picture. So what `ClientProviders` or anything in it reads is seeded in
+  `ServerProviders`, as the system texts are.
+- **What the device remembers is a cookie, never `localStorage`,** through
+  `createDeviceStore`. The admin layout hands the cookies to the first
+  draw. Each holds at most 1200 encoded characters, and only looks.
+- **Dates** use the browser's time zone from the cookie `tpfwb_ui_zone`.
+  Only the first visit of a browser shows UTC for a moment.
+- **No `<Suspense fallback>` around a whole screen:** React streams a large
+  one with the fallback first, also when everything is there.
+- **What only the browser can know gets its final place at once:** a
+  skeleton of the same size, filled once. Example: the settings beside the
+  tree of the page editor, whose form lives in a browser store.
+- A control that waits for the edit lock is drawn at once (`showsEdit`).
 
 ### 6.4 Invalidation strategy
 

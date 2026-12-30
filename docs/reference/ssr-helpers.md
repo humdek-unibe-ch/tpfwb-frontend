@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-28 (`resolveColorSchemeSSR`, `resolveAdminLookSSR`); 2026-12-07.
+Last verified: 2026-12-29 (preloads, device cookies, language of the account); 2026-12-28 (`resolveColorSchemeSSR`, `resolveAdminLookSSR`); 2026-12-07.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 A flat reference of the new helpers introduced by the v0.1.0 refactor.
@@ -25,10 +25,13 @@ import them from a Client Component** — the file is server-only.
 
 | Helper                                    | Returns                                                         | Notes                                                                                                     |
 |-------------------------------------------|-----------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
-| `resolveLanguageSSR()`                    | `{ id, locale, htmlLang, languages }`                           | Priority chain: `tpfwb_lang` cookie → `tpfwb_accept_locale` hint → first language from `/languages`. Never returns a hardcoded id. |
+| `resolveLanguageSSR()`                    | `{ id, locale, htmlLang, languages }`                           | Priority chain: the signed-in person's account → `tpfwb_lang` cookie → `tpfwb_accept_locale` hint → first language from `/languages`. Never returns a hardcoded id. |
 | `resolvePreviewSSR()`                     | `boolean`                                                        | Reads `tpfwb_preview` cookie; gated on the user actually being an admin (cookie alone is not enough).        |
 | `resolveColorSchemeSSR()`                 | `'light' \| 'dark' \| 'auto'`                                    | The signed-in person's `display.color_scheme`; else, and while acting as another person, the `tpfwb_color_scheme` cookie; else `'auto'`. |
 | `resolveAdminLookSSR()`                   | `IAdminLook`                                                     | The signed-in person's `display.admin`; while acting as another person or while the backend is away the `tpfwb_admin_look` cookie; else `DEFAULT_ADMIN_LOOK`. Used by the admin layout. |
+| `resolveDeviceCookiesSSR()` | `TDeviceCookies` | What this device remembers about how screens are laid out. Used by the admin layout. |
+| `getAdminDataSSR(path)` | `data` of the answer, or `null` | One admin read for a preload; `null` when refused or failed. |
+| `preloadPageEditor(keyword, open)`, `preloadUsers(searchParams)` | `DehydratedState` | `admin-preload.ts`: the data of a screen for its first picture. `preloadUsers` asks for what the address names (`USERS_ADDRESS` in `src/config/admin-first-read.ts`, read by the list too); with a search (`s`) it reads only the counts, because the text lives in the tab. |
 | `getAuthMeSSR()`                          | `IAuthMeResponse \| null`                                       | Calls Symfony `/auth/me` on behalf of the request. Caller decides what `null` means (anonymous vs error). |
 | `getPublicLanguagesSSR()`                 | `ILanguage[] \| null`                                            | Public — used to seed `['public-languages']`.                                                             |
 | `getNavigationSSR(languageId)`            | `INavigationPayload`                                             | Menu trees from `GET /navigation`; seeds the SSR header/footer chrome. Replaces the legacy `getMenuPagesSSR` helper. |
@@ -97,6 +100,7 @@ themselves live in `src/config/cookie-names.ts` and re-exports from
 | `PREVIEW_COOKIE`               | `tpfwb_preview`       | `PreviewModeContext` via `writeBrowserCookie`                                                   |
 | `COLOR_SCHEME_COOKIE`          | `tpfwb_color_scheme`  | `cookieColorSchemeManager` via `writeBrowserCookie`                                             |
 | `ADMIN_LOOK_COOKIE`            | `tpfwb_admin_look`    | `AdminLookProvider` via `writeBrowserCookie`; JSON copy of the admin look, no secret            |
+| `DEVICE_COOKIES`               | `tpfwb_ui_tree`, `_folds`, `_menu`, `_columns`, `_tiles`, `_filters`, `_zone` | `createDeviceStore` and `DeviceCookiesProvider`; how the admin's screens are laid out on this device, looks only |
 
 ## See also
 

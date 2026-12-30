@@ -58,6 +58,7 @@ import { getQueryClient } from './query-client';
 import { ImpersonationBanner } from '../app/components/shared/common/ImpersonationBanner';
 import { ColorSchemePersist } from '../app/components/shared/common/ColorSchemePersist';
 import { ColorSchemeSync } from '../app/components/shared/common/ColorSchemeSync';
+import { GuestVisitContext } from '../app/components/contexts/GuestVisitContext';
 import { ActivityProvider } from './ActivityProvider';
 
 function RefineWrapper({
@@ -145,6 +146,8 @@ interface IClientProvidersProps {
      * start from it, so the UI kit agrees with the root `<html>`.
      */
     initialColorScheme?: MantineColorScheme;
+    /** The server saw no session cookie (`GuestVisitContext`). */
+    isGuestVisit?: boolean;
 }
 
 function ClientProviders({
@@ -154,6 +157,7 @@ function ClientProviders({
     initialLanguages,
     initialPreviewMode = false,
     initialColorScheme = 'auto',
+    isGuestVisit = false,
 }: IClientProvidersProps) {
     // `useState` pins the client for the component lifetime so StrictMode's
     // double-invoke can't replace it. `getQueryClient()` itself returns a
@@ -198,7 +202,9 @@ function ClientProviders({
                             <PreviewModeProvider initialPreviewMode={initialPreviewMode}>
                                 <ActivityProvider>
                                     <PluginsProvider>
-                                        <RefineWrapper queryClient={queryClient}>{children}</RefineWrapper>
+                                        <GuestVisitContext.Provider value={isGuestVisit}>
+                                            <RefineWrapper queryClient={queryClient}>{children}</RefineWrapper>
+                                        </GuestVisitContext.Provider>
                                     </PluginsProvider>
                                 </ActivityProvider>
                             </PreviewModeProvider>

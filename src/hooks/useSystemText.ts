@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * System texts of the web audience: the built-in visitor labels in the visitor's language.
  *
- * Loaded once per language (`GET /texts/web`, prefetched by the slug layout) and kept until the
+ * Loaded once per language (`GET /texts/web`, prefetched by `ServerProviders`) and kept until the
  * `texts` sync tag marks it stale. Until the answer arrives, and outside a `LanguageProvider`,
  * every key resolves to the generated English default.
  *

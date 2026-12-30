@@ -4,10 +4,11 @@ SPDX-License-Identifier: MPL-2.0
 */
 "use client";
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Alert, Button, Group, Text } from '@mantine/core';
 import { IconLock } from '@tabler/icons-react';
 import { usePageFields } from '../../../../../hooks/usePageDetails';
+import { rememberPageDraftVersion } from '../../../../../utils/page-draft-version.utils';
 import { useAuthUser } from '../../../../../hooks/useUserData';
 import { usePageEditLock, type IPageEditLock } from '../../../../../hooks/usePageEditLock';
 import { ReadOnlyContext } from '../../../shared/common/read-only-context';
@@ -33,6 +34,8 @@ export interface IPageEditRights {
   canUpdate: boolean;
   canDelete: boolean;
   canPublish: boolean;
+  /** `canUpdate`, and also while the lock is still being asked for: what editing needs is drawn at once (rule 12.10). */
+  showsEdit: boolean;
   /** Server said delete is allowed; show the control even while the lock pauses it. */
   allowDelete: boolean;
   /** Server said publish is allowed; show the control even while the lock pauses it. */
@@ -57,6 +60,7 @@ const NO_RIGHTS: IPageEditRights = {
   canUpdate: false,
   canDelete: false,
   canPublish: false,
+  showsEdit: false,
   allowDelete: false,
   allowPublish: false,
   isKnown: false,
@@ -68,6 +72,11 @@ const PageRightsContext = createContext<IPageEditRights>(NO_RIGHTS);
 export function PageRightsProvider({ pageId, children }: { pageId: number | null | undefined; children: ReactNode }) {
   const { data } = usePageFields(pageId ?? null, !!pageId);
   const rights = data?.rights;
+  // A page the server read ahead did not come through `AdminPageApi`, which keeps the number for the next write.
+  const draftVersion = data?.draft_version;
+  useEffect(() => {
+    if (pageId && data?.page.id === pageId) rememberPageDraftVersion(pageId, draftVersion);
+  }, [pageId, data?.page.id, draftVersion]);
   const canUpdateRight = rights?.can_update === true;
   const watchOnly =
     !canUpdateRight && (rights?.can_delete === true || rights?.can_publish === true);
@@ -82,6 +91,7 @@ export function PageRightsProvider({ pageId, children }: { pageId: number | null
             canUpdate: rights.can_update === true && !lockStopsWrites,
             canDelete: rights.can_delete === true && !lockStopsWrites,
             canPublish: rights.can_publish === true && !lockStopsWrites,
+            showsEdit: rights.can_update === true && phase !== 'blocked',
             allowDelete: rights.can_delete === true,
             allowPublish: rights.can_publish === true,
             isKnown: true,

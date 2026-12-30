@@ -31,9 +31,10 @@ SPDX-License-Identifier: MPL-2.0
 import type { Metadata } from 'next';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { REACT_QUERY_CONFIG } from '../../config/react-query.config';
-import { getSystemLookupsSSR, getAdminPagesSSR, resolveAdminLookSSR, unwrapSsrList } from '../_lib/server-fetch';
+import { getAdminDataSSR, getSystemLookupsSSR, getAdminPagesSSR, resolveAdminLookSSR, resolveDeviceCookiesSSR, unwrapSsrList } from '../_lib/server-fetch';
 import { requireAdminAccessSSR } from '../_lib/admin-guard';
 import { getQueryClient } from '../../providers/query-client';
+import { DeviceCookiesProvider } from '../store/deviceStore';
 import { AdminLookProvider } from '../components/cms/admin-shell/look/AdminLookProvider';
 
 /**
@@ -69,8 +70,9 @@ export default async function AdminRouteLayout({ children }: { children: React.R
     await requireAdminAccessSSR();
 
     const queryClient = getQueryClient();
-    const [initialLook] = await Promise.all([
+    const [initialLook, deviceCookies] = await Promise.all([
         resolveAdminLookSSR(),
+        resolveDeviceCookiesSSR(),
         queryClient
             .prefetchQuery({
                 // The navbar's list without deleted pages; the key must equal `useAdminPages`'s.
@@ -81,6 +83,10 @@ export default async function AdminRouteLayout({ children }: { children: React.R
                 },
             })
             .catch(() => undefined),
+        // The group "Deleted pages" of the menu; refused without the delete right, and then left out.
+        getAdminDataSSR<unknown[]>('/admin/pages?deleted=only').then((pages) => {
+            if (pages) queryClient.setQueryData(REACT_QUERY_CONFIG.QUERY_KEYS.ADMIN_PAGES_LIST({ deleted: 'only' }), pages);
+        }),
         queryClient
             .prefetchQuery({
                 queryKey: REACT_QUERY_CONFIG.QUERY_KEYS.LOOKUPS,
@@ -95,7 +101,9 @@ export default async function AdminRouteLayout({ children }: { children: React.R
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            <AdminLookProvider initialLook={initialLook}>{children}</AdminLookProvider>
+            <DeviceCookiesProvider value={deviceCookies}>
+                <AdminLookProvider initialLook={initialLook}>{children}</AdminLookProvider>
+            </DeviceCookiesProvider>
         </HydrationBoundary>
     );
 }

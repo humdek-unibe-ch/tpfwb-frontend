@@ -23,6 +23,7 @@ import { getQueryClient } from './query-client';
 import {
     getAuthMeSSR,
     getPublicLanguagesSSR,
+    getSystemTextsSSR,
     resolveColorSchemeSSR,
     resolveLanguageSSR,
     resolvePreviewSSR,
@@ -52,6 +53,14 @@ export async function ServerProviders({ children }: { children: React.ReactNode 
     ]);
 
     const queryClient = getQueryClient();
+
+    // The built-in visitor labels in this language, here and not in a page's layout: components above the page
+    // (`PluginsProvider`) read them too, and an entry somebody above already reads takes the server's data only
+    // after the first picture, which then shows the English defaults. A failed fetch is not seeded, so the client asks.
+    const systemTexts = initialLanguageId > 0 ? await getSystemTextsSSR(initialLanguageId) : null;
+    if (systemTexts) {
+        queryClient.setQueryData(REACT_QUERY_CONFIG.QUERY_KEYS.SYSTEM_TEXTS(initialLanguageId), systemTexts);
+    }
 
     if (Array.isArray(languages) && languages.length > 0) {
         queryClient.setQueryData(REACT_QUERY_CONFIG.QUERY_KEYS.PUBLIC_LANGUAGES, languages);
@@ -87,6 +96,7 @@ export async function ServerProviders({ children }: { children: React.ReactNode 
             initialLanguages={languages}
             initialPreviewMode={initialPreviewMode}
             initialColorScheme={initialColorScheme}
+            isGuestVisit={!hasAuthCookie}
         >
             {children}
         </ClientProviders>
