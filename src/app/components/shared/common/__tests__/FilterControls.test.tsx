@@ -59,7 +59,7 @@ describe('sameFilterValues', () => {
 });
 
 describe('FilterCard', () => {
-    it('puts the buttons on a line of their own after the fields, so fields and buttons never share a half-filled line', () => {
+    it('keeps the buttons in a group of their own after the fields, so they go below together when one line is too short', () => {
         renderWithProviders(
             <FilterCard actions={<FilterActions onApply={vi.fn()} onReset={vi.fn()} onRefresh={vi.fn()} />}>
                 <input aria-label="Search things" />

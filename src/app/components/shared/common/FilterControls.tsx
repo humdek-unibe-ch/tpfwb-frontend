@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 "use client";
 
 import { useState, type ReactNode } from 'react';
-import { ActionIcon, Badge, Button, Card, Collapse, Group, Stack } from '@mantine/core';
+import { ActionIcon, Badge, Button, Card, Collapse, Group } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { IconFilter, IconRefresh, IconRestore } from '@tabler/icons-react';
 import { useFilterCardOpen } from '../../../store/filterCard.store';
@@ -133,21 +133,21 @@ interface IFilterCardProps {
 }
 
 /**
- * The filter card of every list screen (DESIGN.md): the labelled fields side by side, wrapping onto more lines
- * when they do not fit, and the buttons on a line of their own at the right, so a half-filled line never mixes
- * fields and buttons. A field that should take the free width sets `style={{ flex: '1 1 <min>px' }}`.
+ * The filter card of every list screen (DESIGN.md): the labelled fields side by side and the buttons at the right
+ * of the same line. When all of it does not fit on one line, the buttons go below, at the right, and the fields
+ * wrap over the full width, so a half-filled line never mixes fields and buttons. A field that should take the free width sets `style={{ flex: '1 1 <min>px' }}`.
  */
 export function FilterCard({ children, actions, screenId }: IFilterCardProps) {
   const reduceMotion = useReducedMotion();
   const folding = useFilterCardOpen(screenId ?? '');
   const card = (
     <Card withBorder p="md">
-      <Stack gap="md">
-        <Group gap="md" align="flex-end">
+      <Group gap="md" align="flex-end">
+        <Group gap="md" align="flex-end" flex="1 1 auto">
           {children}
         </Group>
-        <Group justify="flex-end">{actions}</Group>
-      </Stack>
+        <Group justify="flex-end" ml="auto">{actions}</Group>
+      </Group>
     </Card>
   );
   if (!screenId) return card;
