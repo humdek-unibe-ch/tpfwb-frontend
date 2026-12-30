@@ -4,10 +4,12 @@ SPDX-License-Identifier: MPL-2.0
 */
 
 /* The title row takes back the padding of the page container (`--admin-page-pad`, set by AdminPageContainer), so
-   its line reaches both edges of the screen. */
+   its line reaches both edges of the screen. While a view is open, the place of the page's hidden scrollbar
+   (`--admin-scrollbar-room`, set by ItemView) belongs to it too. */
 .header {
   flex: none;
   margin: calc(var(--admin-page-pad, 0px) * -1) calc(var(--admin-page-pad, 0px) * -1) 0;
+  margin-inline-end: calc(var(--admin-page-pad, 0px) * -1 - var(--admin-scrollbar-room, 0px));
 }
 
 /* As high as the logo row: one line runs under both. */
@@ -21,6 +23,7 @@ SPDX-License-Identifier: MPL-2.0
   padding: 4px var(--admin-page-pad, 0px);
   /* The frame moves the title aside while "Expand menu" stands left of it. */
   padding-inline-start: var(--admin-title-start, var(--admin-page-pad, 0px));
+  padding-inline-end: calc(var(--admin-page-pad, 0px) + var(--admin-scrollbar-room, 0px));
   border-bottom: 1px solid var(--admin-line);
   background-color: var(--admin-panel);
 }
@@ -79,6 +82,11 @@ SPDX-License-Identifier: MPL-2.0
 
   .notePhone {
     display: block;
+  }
+
+  /* The note may draw nothing: then no empty strip stays under the title row. */
+  .notePhone:empty {
+    display: none;
   }
 }
 

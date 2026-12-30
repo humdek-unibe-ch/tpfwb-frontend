@@ -4,9 +4,9 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Button } from '@mantine/core';
+import { Button, Menu } from '@mantine/core';
 import { renderWithProviders } from '../../../../../../test-utils/renderWithProviders';
 import { ItemView } from '../ItemView';
 
@@ -93,6 +93,39 @@ describe('ItemView', () => {
     await userEvent.keyboard('{Escape}');
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('heading', { level: 2, name: 'Lena Brunner' })).toBeInTheDocument();
+  });
+
+  it('testEscClosesTheMenuFirst', async () => {
+    const onClose = vi.fn();
+    renderWithProviders(
+      <>
+        <View onClose={onClose} />
+        <Menu>
+          <Menu.Target>
+            <Button>Dots</Button>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Item>History</Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Dots' }));
+    expect(await screen.findByRole('menuitem', { name: 'History' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'History' })).not.toBeInTheDocument());
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('hides the scrollbar of the page while it is open and gives it back', () => {
+    const root = document.documentElement;
+    const { unmount } = renderWithProviders(<View />);
+    expect(root.style.scrollbarWidth).toBe('none');
+    unmount();
+    expect(root.style.scrollbarWidth).not.toBe('none');
+    expect(document.body.style.paddingRight).toBe('');
   });
 
   it('shows the name at once and no section value while loading', () => {

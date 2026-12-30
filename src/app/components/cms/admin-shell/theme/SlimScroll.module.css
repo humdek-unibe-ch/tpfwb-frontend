@@ -1,0 +1,44 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* The scrollbar of everything that scrolls inside the page (rule 12.8, D450, D452): slim, in a place of its own beside the
+   content, and shown while one points at it. A finger cannot point, so there it always shows. Around it,
+   `data-slim-scroll-host` marks the part one has to point at, such as a whole panel with its head.
+   Chrome, Edge and Safari draw the first form (no arrows), Firefox the second. */
+.slim {
+  --admin-thumb: transparent;
+
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.slim:hover,
+[data-slim-scroll-host]:hover .slim {
+  --admin-thumb: var(--mantine-color-default-border);
+}
+
+@media (hover: none) {
+  .slim {
+    --admin-thumb: var(--mantine-color-default-border);
+  }
+}
+
+.slim::-webkit-scrollbar {
+  width: 10px;
+}
+
+.slim::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--mantine-radius-default);
+  background-color: var(--admin-thumb);
+  background-clip: content-box;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .slim {
+    scrollbar-color: var(--admin-thumb) transparent;
+    scrollbar-width: thin;
+  }
+}

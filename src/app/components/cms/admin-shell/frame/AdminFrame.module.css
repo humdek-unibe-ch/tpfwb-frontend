@@ -12,39 +12,6 @@ SPDX-License-Identifier: MPL-2.0
     list-style: none;
 }
 
-/* A slim scrollbar that keeps its own place beside the rows and shows only while one points at the list.
-   Chrome, Edge and Safari draw the first form (no arrows), Firefox the second. */
-.scroll,
-.flyoutScroll {
-    --admin-thumb: transparent;
-}
-
-.scroll:hover,
-.flyoutScroll:hover {
-    --admin-thumb: var(--mantine-color-default-border);
-}
-
-.scroll::-webkit-scrollbar,
-.flyoutScroll::-webkit-scrollbar {
-    width: 10px;
-}
-
-.scroll::-webkit-scrollbar-thumb,
-.flyoutScroll::-webkit-scrollbar-thumb {
-    border: 3px solid transparent;
-    border-radius: var(--mantine-radius-default);
-    background-color: var(--admin-thumb);
-    background-clip: content-box;
-}
-
-@supports not selector(::-webkit-scrollbar) {
-    .scroll,
-    .flyoutScroll {
-        scrollbar-color: var(--admin-thumb) transparent;
-        scrollbar-width: thin;
-    }
-}
-
 /* ---------- What holds other rows (HolderRow): strong, in the text colour, with an arrow ---------- */
 
 .holder {
@@ -398,8 +365,6 @@ SPDX-License-Identifier: MPL-2.0
     min-height: 0;
     margin-top: 8px;
     padding: 2px 2px 10px 12px;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
 }
 
 /* Inside the one menu everything of an area stands a step further in. */
@@ -412,8 +377,6 @@ SPDX-License-Identifier: MPL-2.0
 .flyoutScroll {
     max-height: min(70vh, 600px);
     margin: 8px 2px 8px 12px;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
 }
 
 /* ---------- Icon bar ---------- */
@@ -523,7 +486,8 @@ SPDX-License-Identifier: MPL-2.0
     display: flex;
     align-items: center;
     gap: 12px;
-    padding-inline-end: 12px;
+    /* Its end stays where it is while a view hides the scrollbar of the page (ItemView). */
+    padding-inline-end: calc(12px + var(--admin-scrollbar-room, 0px));
     background-color: var(--admin-panel);
 }
 

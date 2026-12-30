@@ -6,6 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useMenuAddress } from './useShownArea';
+import slimScroll from '../theme/SlimScroll.module.css';
 import classes from './AdminFrame.module.css';
 
 /**
@@ -35,7 +36,7 @@ export function MenuScroll({ form = 'column', children }: { form?: 'column' | 'f
     }, [address]);
 
     return (
-        <div className={form === 'column' ? classes.scroll : classes.flyoutScroll} onWheel={touch} onPointerDown={touch} onKeyDown={touch}>
+        <div className={`${slimScroll.slim} ${form === 'column' ? classes.scroll : classes.flyoutScroll}`} onWheel={touch} onPointerDown={touch} onKeyDown={touch}>
             <div ref={contentRef}>{children}</div>
         </div>
     );
