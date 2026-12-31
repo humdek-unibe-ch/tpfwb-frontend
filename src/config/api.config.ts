@@ -1017,7 +1017,7 @@ export const API_CONFIG = {
         },
         ADMIN_ANALYTICS_TODAY: {
             route: '/admin/analytics/today',
-            permissions: [PERMISSIONS.ADMIN_ANALYTICS_READ]
+            permissions: [PERMISSIONS.ADMIN_ANALYTICS_READ, PERMISSIONS.ADMIN_SCHEDULED_JOB_READ]
         },
 
         // Admin cache endpoints

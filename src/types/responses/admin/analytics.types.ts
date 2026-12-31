@@ -75,3 +75,31 @@ export interface IAnalyticsToday {
         mobile_views_today: number;
     };
 }
+
+/** Contract C1 of the Dashboard: today's numbers, with usage parts null without `admin.analytics.read`. */
+export interface IDashboardToday {
+    date: string;
+    scheduled_jobs: {
+        due_today: number;
+        executed_today: number;
+        by_status: Record<string, number>;
+        test_due_today: number;
+    };
+    data: {
+        entries_today: number;
+        users_submitted_today: number;
+        test_entries_today: number;
+        total_tables: number;
+        total_rows: number;
+    } | null;
+    people: {
+        signed_in_today: number;
+        test_signed_in_today: number;
+    } | null;
+    visits: {
+        views_today: number;
+        unique_visitors_today: number;
+        web_views_today: number;
+        mobile_views_today: number;
+    } | null;
+}
