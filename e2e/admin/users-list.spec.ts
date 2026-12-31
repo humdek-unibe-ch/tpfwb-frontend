@@ -299,6 +299,13 @@ test.describe('admin: Users', () => {
         await eye(3).click();
         await expect(view(3).getByText(emailOf(3))).toBeVisible();
         await expect(view(1)).toBeHidden();
+        // The name stands in the bar: beside the cross and above the first fact (D463).
+        const name = await view(3).getByRole('heading', { level: 2, name: nameOf(3) }).boundingBox();
+        const cross = await closeView(page).boundingBox();
+        const facts = await view(3).getByText(/Last login/).boundingBox();
+        if (!name || !cross || !facts) throw new Error('The view has no name, cross or facts.');
+        expect(name.y + name.height).toBeLessThanOrEqual(facts.y);
+        expect(Math.abs(name.y + name.height / 2 - (cross.y + cross.height / 2))).toBeLessThanOrEqual(1);
         await windowShot(page, 'desktop', 'view');
 
         // Neither the icons nor the state of a person lie under the view, also on a laptop with the menu open.
@@ -336,9 +343,31 @@ test.describe('admin: Users', () => {
         await shots.take('users', 'desktop', 'list-dark');
         await eye(3).click();
         await windowShot(page, 'desktop', 'view-dark');
+        await windowShot(page, 'phone', 'view-dark');
+        await page.setViewportSize(SHOT_SIZES.desktop);
         await page.keyboard.press('Escape');
         await setMode(page, 'Light');
         await windowShot(page, 'laptop', 'list');
+
+        // A long name is cut and never squeezes the state or the cross; the whole one stands in a tooltip.
+        const longName = `${nameOf(5)} with a name that is much too long for the bar of the view`;
+        const admin = await asAdmin();
+        const id = (await listOf(admin, emailOf(5))).users.find((user) => user.email === emailOf(5))?.id;
+        await admin.ok('PUT', `/admin/users/${id}`, { name: longName });
+        await page.setViewportSize(SHOT_SIZES.desktop);
+        await openUsers(page);
+        await find(page, emailOf(5));
+        await page.getByRole('button', { name: `View ${longName}` }).click();
+        const heading = page.getByRole('dialog', { name: longName }).getByRole('heading', { level: 2 });
+        for (const size of ['desktop', 'phone'] as const) {
+            await windowShot(page, size, 'view-long-name');
+            expect(await heading.evaluate((element) => element.scrollWidth > element.clientWidth), size).toBe(true);
+            await expect(closeView(page)).toBeInViewport({ ratio: 1 });
+            await expect(page.getByRole('dialog', { name: longName }).getByText('Imported')).toBeInViewport({ ratio: 1 });
+        }
+        await page.setViewportSize(SHOT_SIZES.desktop);
+        await heading.hover();
+        await expect(page.getByRole('tooltip')).toHaveText(longName);
     });
 
     test('dialogs: blocking asks, a failed row stays, Create and Edit do not scroll; empty and not loaded', async ({ page }) => {

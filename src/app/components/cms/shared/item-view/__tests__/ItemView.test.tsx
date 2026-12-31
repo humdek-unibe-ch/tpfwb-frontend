@@ -15,7 +15,6 @@ const items = Array.from({ length: 14 }, (_, index) => `Group ${index + 1}`);
 function View(props: Partial<Parameters<typeof ItemView>[0]> = {}) {
   return (
     <ItemView
-      kind="User"
       icon={<span>icon</span>}
       name="Lena Brunner"
       facts={['Code 12', 'Last login never']}

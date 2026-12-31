@@ -56,8 +56,7 @@ export function UserView({
 
   return (
     <ItemView
-      kind="User"
-      icon={<IconUser size={32} />}
+      icon={<IconUser size={20} />}
       name={displayNameOf(user)}
       state={<UserStatusBadge status={user.status} blocked={user.blocked} />}
       facts={facts}

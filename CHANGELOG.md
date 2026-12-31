@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The view of one person has the name with icon and state in its bar, no longer the word "User"; a long name is cut with dots and stands whole in a tooltip (D463, F880)
 - The view of one person has a bar in the colour of the theme on top, so that an open panel is easy to see, and a slim scrollbar when it does not fit; on every list the filter buttons stand on the line of the fields when there is room, otherwise below at the right (D446)
 - Everything one can click in the admin shows the hand (D451)
 - Fixed: a very long e-mail in the Users list ran into Status and made the page wider than a phone (F862)

@@ -187,6 +187,9 @@ describe('UsersList (test participants and entry points)', () => {
 
         await user.click(screen.getByRole('button', { name: 'View Test User' }));
         const view = screen.getByRole('dialog', { name: 'Test User' });
+        const bar = within(view).getByRole('button', { name: 'Close view' }).parentElement;
+        expect(bar).toContainElement(within(view).getByRole('heading', { level: 2, name: 'Test User' }));
+        expect(within(view).queryByText('User')).not.toBeInTheDocument();
         expect(within(view).getByRole('link', { name: 'Open timeline' })).toBeInTheDocument();
         expect(within(view).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Close view']);
     });
