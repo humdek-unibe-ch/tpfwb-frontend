@@ -1,0 +1,84 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+.title {
+    margin: 0 0 8px;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+}
+
+.empty {
+    margin: 0;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+}
+
+.name {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+
+/* Name and detail give way, so that the numbers stay in view however long a name is. */
+.table td:has(> .name) {
+    width: 40%;
+    min-width: 72px;
+    max-width: 0;
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--mantine-font-size-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.item {
+    padding: 8px 0;
+}
+
+.item + .item {
+    border-top: 1px solid var(--admin-line);
+}
+
+.row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.left,
+.right {
+    min-width: 0;
+}
+
+.right {
+    flex: none;
+    text-align: right;
+}
+
+.quiet {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    overflow-wrap: anywhere;
+}
+
+.bar {
+    margin-top: 8px;
+}
+
+.table td:has(> .share) {
+    width: 20%;
+    max-width: none;
+}
+
+.share {
+    min-width: 48px;
+}

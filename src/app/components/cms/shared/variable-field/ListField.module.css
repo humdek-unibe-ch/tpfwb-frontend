@@ -1,0 +1,83 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+.input {
+  text-align: start;
+}
+
+.input[data-readonly] {
+  background-color: var(--admin-page);
+}
+
+/* One line. A note that finds no room falls into a second one, which is not seen. */
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  column-gap: 8px;
+  height: calc(var(--input-height) - 2px);
+  overflow: hidden;
+}
+
+.text,
+.placeholder,
+.valueNote {
+  overflow: hidden;
+  height: 100%;
+  line-height: calc(var(--input-height) - 2px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text,
+.placeholder {
+  max-width: 100%;
+}
+
+.placeholder {
+  color: var(--mantine-color-placeholder);
+}
+
+.valueNote {
+  flex: 1 1 64px;
+  min-width: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.arrow {
+  color: var(--mantine-color-dimmed);
+}
+
+/* As high as the list of the text field, and like it without room for a scrollbar that is not needed. */
+.dropdown .options {
+  max-height: 264px;
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+[data-combobox-selected] > .option > .optionNote {
+  color: inherit;
+}
+
+.optionNote {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.empty {
+  padding: 8px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+}

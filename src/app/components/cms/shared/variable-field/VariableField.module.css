@@ -1,0 +1,188 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* ---------- A chosen variable ---------- */
+
+/* In the middle of the field to the pixel: `vertical-align: middle` would follow the letters around it. */
+.block {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 24px;
+  margin-block: calc((var(--input-height) - 2px - 24px) / 2);
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--admin-press);
+  color: var(--mantine-color-text);
+  font-size: calc(var(--mantine-font-size-sm) - 1px);
+  line-height: 1;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+/* The light colour of the theme (D478). The braces are only drawn: a screen reader hears the name. */
+.block[data-known='true'] {
+  background-color: var(--admin-tint);
+  color: var(--admin-tint-text);
+}
+
+.block[data-known='true']::before {
+  content: '{{' / '';
+  opacity: 0.65;
+}
+
+.block[data-known='true']::after {
+  content: '}}' / '';
+  opacity: 0.65;
+}
+
+.block[data-known='false'] {
+  border: 1px dashed var(--mantine-color-dimmed);
+}
+
+.warning {
+  flex: none;
+  color: var(--admin-warn);
+}
+
+.blockLabel {
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+}
+
+/* ---------- The field: one line that never grows ---------- */
+
+/* The line itself has the room at both sides, so long text runs up to the edge and every click hits the text. */
+.input {
+  display: flex;
+  align-items: center;
+  padding-inline: 0;
+}
+
+.input > div {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-with-right-section] > .input {
+  padding-inline-end: var(--input-right-section-size);
+}
+
+.input[data-readonly] {
+  background-color: var(--admin-page);
+}
+
+/* Longer text scrolls sideways with the cursor, without a scrollbar, like the text of every one-line field. */
+.editor {
+  height: calc(var(--input-height) - 2px);
+  padding-inline: var(--input-padding);
+  overflow: auto hidden;
+  color: var(--mantine-color-text);
+  line-height: calc(var(--input-height) - 2px);
+  outline: none;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  white-space: pre;
+}
+
+.editor::-webkit-scrollbar {
+  display: none;
+}
+
+.editor p {
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+/* A cursor between two blocks, or between a block and the edge, stays visible. */
+.editor .block {
+  max-width: none;
+  margin-inline: 1px;
+}
+
+.editor :global(.is-editor-empty)::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--mantine-color-placeholder);
+  pointer-events: none;
+}
+
+.note {
+  margin: 4px 0 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.4;
+}
+
+.error {
+  color: var(--mantine-color-error);
+}
+
+/* ---------- The list ---------- */
+
+.dropdown {
+  padding: 4px;
+}
+
+.listHead {
+  padding: 4px 8px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* At most six entries are in view. Few entries keep no room for a scrollbar. */
+.dropdown .options {
+  --option-height: 44px;
+
+  max-height: calc(6 * var(--option-height));
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--option-height);
+  padding: 0 8px;
+  border-radius: var(--mantine-radius-sm);
+  cursor: pointer;
+}
+
+.option[aria-selected='true'] {
+  background-color: var(--admin-tint);
+  color: var(--admin-tint-text);
+}
+
+.option[aria-selected='true'] .optionNote {
+  color: inherit;
+}
+
+.optionLabel,
+.optionNote {
+  overflow: hidden;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionLabel {
+  font-size: var(--mantine-font-size-sm);
+}
+
+.optionNote {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}

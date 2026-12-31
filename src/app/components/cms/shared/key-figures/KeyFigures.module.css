@@ -1,0 +1,78 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* Every group has a line at its left. The row is shifted left and cut at the left edge only, so the line of the
+   first group of each row is not seen and a keyboard ring above and below stays whole. */
+.root {
+    --key-figures-space: 12px;
+
+    clip-path: inset(-16px -16px -16px 0);
+}
+
+.groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    row-gap: 4px;
+    margin-left: calc(-1 * var(--key-figures-space) - 1px);
+    line-height: 28px;
+}
+
+.group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 4px;
+    padding-inline: var(--key-figures-space);
+    border-left: 1px solid var(--admin-line);
+}
+
+.name,
+.label,
+.comma {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+}
+
+.name {
+    margin-right: 4px;
+}
+
+.figure {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.value {
+    font-size: var(--mantine-font-size-xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.comma {
+    margin-left: -4px;
+}
+
+/* The question mark takes the room of its icon; what one hits reaches over it. */
+.hintPlace {
+    position: relative;
+    align-self: center;
+    flex: none;
+    width: 14px;
+    height: 14px;
+}
+
+.hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.hintPlace + .comma {
+    margin-left: -2px;
+}

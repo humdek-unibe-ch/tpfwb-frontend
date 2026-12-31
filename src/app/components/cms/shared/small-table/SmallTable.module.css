@@ -1,0 +1,53 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+.table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The thin line is part of the 33 px. */
+.table :is(th, td) {
+  box-sizing: border-box;
+  height: 33px;
+  max-width: 260px;
+  padding: 0 16px 0 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--admin-line);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table th {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+}
+
+.note {
+  margin-inline-start: 6px;
+  font-weight: 400;
+}
+
+/* The new name is stronger than the old one beside it. */
+.table th:has(.note) {
+  color: var(--mantine-color-text);
+}
+
+.table th .note {
+  color: var(--mantine-color-dimmed);
+}
+
+.table .number {
+  max-width: none;
+}
