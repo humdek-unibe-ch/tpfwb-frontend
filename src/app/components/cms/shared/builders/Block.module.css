@@ -1,0 +1,51 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+.block {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--mantine-radius-default);
+  background-color: var(--admin-panel);
+}
+
+.block[data-tone='grey'] {
+  background-color: var(--admin-page);
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.title[data-closed] {
+  margin-bottom: 0;
+}
+
+.fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.note {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+}
+
+.arrow {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.arrow[data-open] {
+  transform: rotate(180deg);
+}

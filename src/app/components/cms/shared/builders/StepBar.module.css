@@ -1,0 +1,132 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+.bar {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--mantine-radius-default);
+  background-color: transparent;
+  color: var(--mantine-color-text);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.step:hover {
+  background-color: var(--admin-hover);
+}
+
+.step[aria-selected='true'] {
+  background-color: var(--admin-tint);
+  color: var(--admin-tint-text);
+}
+
+.step:focus-visible {
+  outline: 2px solid var(--admin-accent-text);
+  outline-offset: 2px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.name,
+.line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 16px;
+}
+
+.step[aria-selected='true'] .line {
+  color: inherit;
+}
+
+.problem {
+  flex: none;
+  color: var(--admin-bad);
+}
+
+@media (min-width: 48em) {
+  /* Three arrows that point to the next step. */
+  .bar {
+    gap: 0;
+  }
+
+  .bar .step {
+    margin-inline-end: -8px;
+    padding-inline: 28px 20px;
+    border-radius: 0;
+    background-color: var(--admin-page);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%);
+  }
+
+  .bar .step:first-child {
+    padding-inline-start: 16px;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+  }
+
+  .bar .step:last-child {
+    margin-inline-end: 0;
+  }
+
+  .bar .step:hover {
+    background-color: var(--admin-hover);
+  }
+
+  .bar .step[aria-selected='true'] {
+    background-color: var(--admin-tint);
+  }
+
+  .bar .step:focus-visible {
+    outline-offset: -4px;
+  }
+}
+
+/* On a phone the closed steps are their numbers; a screen reader still hears the names. */
+@media (max-width: 47.99em) {
+  .bar {
+    display: flex;
+  }
+
+  .step {
+    flex: none;
+    justify-content: center;
+    min-width: 48px;
+    align-items: center;
+  }
+
+  .step[aria-selected='true'] {
+    flex: 1;
+    align-items: stretch;
+  }
+
+  .step[aria-selected='false'] :is(.name, .line) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}

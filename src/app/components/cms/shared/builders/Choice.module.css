@@ -1,0 +1,35 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* Joined and as high as a field; the open part has the tint (D462). One step stronger than the selectors of
+   AdminTheme.module.css, whose own look is the same by now but for the sides. */
+.root.root {
+  box-sizing: border-box;
+  height: var(--admin-control);
+  padding: 0;
+  border: 1px solid var(--mantine-color-default-border);
+  background-color: var(--admin-panel);
+}
+
+.root .open {
+  border-radius: var(--mantine-radius-default);
+  background-color: var(--admin-tint);
+}
+
+.root .label {
+  min-height: calc(var(--admin-control) - 2px);
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+
+.root .label[data-active],
+.root .label[data-active]:hover {
+  color: var(--admin-tint-text);
+}
+
+.root .label[data-active]::before {
+  border-radius: var(--mantine-radius-default);
+  background-color: var(--admin-tint);
+}

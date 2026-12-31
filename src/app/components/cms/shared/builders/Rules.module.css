@@ -1,0 +1,102 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.head,
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--admin-control);
+}
+
+.atEnd {
+  margin-inline-start: auto;
+}
+
+.lead {
+  font-weight: 500;
+}
+
+.quiet {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* The same four columns in every line, so the fields of one level stand below each other. An error grows below its
+   field and moves nothing beside it. */
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 10fr) var(--admin-icon-button);
+  gap: 8px;
+  align-items: start;
+}
+
+.cell {
+  min-width: 0;
+}
+
+.trash {
+  justify-self: end;
+  margin-block: calc((var(--admin-control) - var(--admin-icon-button)) / 2);
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.and {
+  color: var(--mantine-color-dimmed);
+  line-height: var(--admin-control);
+}
+
+/* The section lets every click through to the picker, but not the one on its button. */
+.pickerEnd {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pickerIcon {
+  color: var(--mantine-color-dimmed);
+}
+
+.useVariable {
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+/* On a phone the fields of a rule stand below each other in one block, its trash beside the first one. */
+@media (max-width: 47.99em) {
+  .line {
+    grid-template-columns: minmax(0, 1fr) var(--admin-icon-button);
+    padding: 8px;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--mantine-radius-default);
+    background-color: var(--admin-panel);
+  }
+
+  .cell {
+    grid-column: 1;
+  }
+
+  .cell:empty {
+    display: none;
+  }
+
+  .trash {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

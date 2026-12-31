@@ -1,0 +1,22 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* As high as the line of the label: the empty rim of the icon button does not count. */
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+}
+
+.label {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+.sign {
+  flex: none;
+  margin-block: -11px;
+}

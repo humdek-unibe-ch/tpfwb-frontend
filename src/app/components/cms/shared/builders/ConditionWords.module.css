@@ -1,0 +1,74 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+.text {
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.text p {
+  margin: 0;
+}
+
+.text strong {
+  font-weight: 600;
+}
+
+.text em {
+  color: var(--admin-warn);
+  font-style: normal;
+}
+
+/* Rows in one frame; the rows of a group stand further in, below its coloured head. */
+.lines {
+  margin: 8px 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--mantine-radius-default);
+  list-style: none;
+}
+
+.lines .lines {
+  margin: 0;
+  padding-inline-start: 24px;
+  border: 0;
+  border-radius: 0;
+}
+
+.lines > li + li {
+  border-top: 1px solid var(--admin-line);
+}
+
+.rule,
+.text .groupHead {
+  padding: 5px 12px;
+}
+
+.text .groupHead {
+  border-bottom: 1px solid var(--admin-line);
+  background-color: var(--admin-head);
+}
+
+/* A variable is as high as a line of text, so every row is equally high. */
+.rule > span {
+  height: 21px;
+  margin: 0;
+}
+
+.text .unknown {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--admin-warn);
+}
+
+.unknown svg {
+  flex: none;
+  margin-top: 2px;
+}
