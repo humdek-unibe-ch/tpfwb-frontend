@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
  * 1. The redesigned files (`redesigned` in `src/config/admin-look-files.json`; a redesign round adds its own) set
  *    none of these themselves. Widths, heights and distances may be numbers.
  * 2. Blue is a state or a kind, never the accent: it stands only in the files of `blue_allowed`.
+ * 3. A redesigned file builds no table, side panel or dialog of its own: it uses `AdminListTable`, `ItemView` or
+ *    `ModalWrapper`. An exception stands in `own_parts_allowed` and needs the user's yes.
  *
  * `src/app/components/cms/admin-shell/theme/` is the one place where the values stand.
  */
@@ -39,6 +41,18 @@ const BLUE_RULE: IRule = {
     use: 'no color, "accent" or --admin-accent-text; a real state or kind: add the file to blue_allowed',
 };
 
+const OWN_PARTS: Record<string, string> = {
+    Table: 'AdminListTable',
+    AdminDataTable: 'AdminListTable',
+    table: 'AdminListTable',
+    Drawer: 'ItemView',
+    Modal: 'ModalWrapper',
+    Dialog: 'ModalWrapper',
+    dialog: 'ModalWrapper',
+};
+
+const MANTINE_IMPORT = /import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*['"]@mantine\/core['"]/g;
+
 function filesOf(patterns: string[]): string[] {
     return globSync(patterns)
         .map((file) => file.replaceAll('\\', '/'))
@@ -61,6 +75,21 @@ function breaksIn(file: string, rules: IRule[]): string[] {
     );
 }
 
+function ownPartsIn(source: string): string[] {
+    const found = new Set<string>();
+    for (const [, names] of source.matchAll(MANTINE_IMPORT)) {
+        for (const entry of names.split(',')) {
+            const name = entry.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0];
+            if (['Table', 'Drawer', 'Modal', 'Dialog'].includes(name)) found.add(name);
+        }
+    }
+    if (/<AdminDataTable\b/.test(source)) found.add('AdminDataTable');
+    for (const tag of ['table', 'dialog']) {
+        if (new RegExp(`<${tag}[\\s>]`).test(source)) found.add(tag);
+    }
+    return [...found].sort();
+}
+
 describe('the admin look', () => {
     it('lets a redesigned file set no colour, font size, corner or shadow of its own', () => {
         const files = filesOf(lookFiles.redesigned);
@@ -79,6 +108,42 @@ describe('the admin look', () => {
         const unused = lookFiles.blue_allowed
             .filter((file) => !files.includes(file) || breaksIn(file, [BLUE_RULE]).length === 0)
             .map((file) => `${file} has no blue any more -> take it out of blue_allowed`);
+        expect([...breaks, ...unused], [...breaks, ...unused].join('\n')).toEqual([]);
+    });
+
+    it('finds an own table, side panel or dialog', () => {
+        expect(ownPartsIn(`import { Button, Table } from '@mantine/core';`)).toEqual(['Table']);
+        expect(
+            ownPartsIn(`import {
+ Drawer as Side,
+ Modal
+} from '@mantine/core';`),
+        ).toEqual(['Drawer', 'Modal']);
+        expect(ownPartsIn(`<AdminDataTable rows={rows} />`)).toEqual(['AdminDataTable']);
+        expect(ownPartsIn(`<table className="x">`)).toEqual(['table']);
+    });
+
+    it('leaves shared parts and other imports alone', () => {
+        expect(ownPartsIn(`import { TableOfContents } from '@mantine/core';`)).toEqual([]);
+        expect(ownPartsIn(`import { AdminListTable } from '../../shared/admin-table';`)).toEqual([]);
+        expect(ownPartsIn(`<ItemView kind="User" />`)).toEqual([]);
+    });
+
+    it('lets a redesigned file build no table, side panel or dialog of its own', () => {
+        const files = filesOf(lookFiles.redesigned).filter((file) => /\.tsx?$/.test(file));
+        const allowed: Record<string, string[]> = lookFiles.own_parts_allowed;
+        const breaks = files.flatMap((file) => {
+            const skip = new Set(allowed[file] ?? []);
+            return ownPartsIn(codeLines(file).join('\n'))
+                .filter((name) => !skip.has(name))
+                .map((name) => `${file} uses ${name} -> use ${OWN_PARTS[name]}`);
+        });
+        const unused = Object.entries(allowed).flatMap(([file, names]) => {
+            const used = files.includes(file) ? ownPartsIn(codeLines(file).join('\n')) : [];
+            return names
+                .filter((name) => !used.includes(name))
+                .map((name) => `${file} no longer uses ${name} -> take it out of own_parts_allowed`);
+        });
         expect([...breaks, ...unused], [...breaks, ...unused].join('\n')).toEqual([]);
     });
 });

@@ -10,6 +10,14 @@
     "src/app/components/cms/shared/admin-table/SelectionBar.tsx",
     "src/app/components/cms/shared/admin-table/BadgeList.tsx",
     "src/app/components/cms/shared/item-view/**",
+    "src/app/components/cms/shared/side-panel/**",
+    "src/app/components/cms/shared/small-table/**",
+    "src/app/components/cms/shared/builders/**",
+    "src/app/components/cms/shared/variable-field/**",
+    "src/app/components/cms/shared/block-card/**",
+    "src/app/components/cms/shared/status-bar/**",
+    "src/app/components/cms/shared/key-figures/**",
+    "src/app/components/cms/shared/short-ranking/**",
     "src/app/components/shared/common/FilterControls.tsx",
     "src/app/components/shared/common/CustomModal/ConfirmActionModal.tsx",
     "src/app/components/cms/pages/page-editor/**",
@@ -17,6 +25,11 @@
     "src/app/components/cms/users/users-page/**",
     "src/app/components/cms/users/user-form-modal/**"
   ],
+  "own_parts_allowed": {
+    "src/app/components/cms/admin-shell/frame/FramePhone.tsx": ["Drawer"],
+    "src/app/components/cms/shared/admin-table/AdminListTable.tsx": ["table"],
+    "src/app/components/cms/shared/small-table/SmallTable.tsx": ["Table"]
+  },
   "blue_allowed": [
     "src/app/components/cms/assets/export-import-assets-modal/ExportImportAssetsModal.tsx",
     "src/app/components/cms/audit/audit-logs-stats/AuditLogsStats.tsx",
