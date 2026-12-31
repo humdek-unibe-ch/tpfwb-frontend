@@ -1,0 +1,34 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* One line, as high as every bar; its own line is part of the height (rule 12.9). */
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: var(--admin-bar);
+  padding: 0 16px;
+  border-top: 1px solid var(--admin-line);
+  background-color: var(--admin-tint);
+  color: var(--admin-tint-text);
+}
+
+.note {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--mantine-color-text);
+}

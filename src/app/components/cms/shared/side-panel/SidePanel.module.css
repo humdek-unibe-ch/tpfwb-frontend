@@ -1,0 +1,106 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+
+/* A sheet: a little free below the title row, round at the top left, flush with the right and the bottom (D449). */
+.panel {
+  --view-gap: 8px;
+  --panel-width: 420px;
+
+  position: fixed;
+  right: 0;
+  bottom: var(--side-panel-bottom, 0px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: var(--panel-width);
+  top: calc(var(--app-shell-header-offset, 0rem) + var(--admin-title-height, 56px) + var(--view-gap));
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: var(--mantine-radius-lg) 0 0 0;
+  background-color: var(--admin-panel);
+  box-shadow: var(--mantine-shadow-lg);
+  outline: none;
+}
+
+.panel[data-size='edit'] {
+  --panel-width: min(860px, 100vw);
+}
+
+/* As high as the bar of the table beside it (`.bar` in AdminListTable.module.css). */
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: calc(var(--admin-control) + 20px);
+  padding: 10px 16px;
+  background-color: var(--admin-tint);
+  color: var(--admin-tint-text);
+}
+
+.icon {
+  display: flex;
+  flex: none;
+}
+
+.title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A long title is cut; it never squeezes the state. */
+.state {
+  display: flex;
+  flex: none;
+}
+
+.bar .close {
+  flex: none;
+  margin-inline-start: auto;
+  color: inherit;
+}
+
+/* The grey of a pointed-at button hardly shows on the tint. */
+.bar .close:hover {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.bar .close:active {
+  background-color: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.top,
+.foot {
+  flex: none;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overscroll-behavior: contain;
+  /* The slim scrollbar takes the other 10 px at the right. */
+  padding: 16px 6px 16px 16px;
+  background-color: var(--admin-panel);
+}
+
+@media (max-width: 47.99em) {
+  .panel {
+    --view-gap: 0px;
+
+    left: 0;
+    width: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
