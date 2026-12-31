@@ -3,7 +3,7 @@
 Audience: frontend developers and anyone who asks an AI coding agent to build or review an admin screen.
 Status: active.
 Applies to: frontend 0.2.1 and later.
-Last verified: 2026-12-28.
+Last verified: 2026-12-31.
 Source of truth: `.agents/skills/impeccable/`, `PRODUCT.md`, `DESIGN.md` and the "Admin UI Consistency Rules" in `AGENTS.md`.
 
 Admin screens are built and reviewed with one design skill and two short context files in the repository root. The skill brings the design method; the two files bring what is specific to TPF Workbench, so any agent produces screens that look and behave like the rest of the admin.
@@ -53,7 +53,7 @@ There is no demo page of the look. The clickable demo and the page of shared par
 ## Keeping the files true
 
 - Change `DESIGN.md` and `.impeccable/design.json` in the same change as the theme file.
-- Change `DESIGN.md` in the same change as a shared part (a new prop, a new shared component, a changed default), so the next screen uses it.
+- Change `DESIGN.md` in the same change as a shared part (a new prop, a new shared component, a changed default), so the next screen uses it. Its list "Which component for what" names one component per job; a new shared component gets its row after the user's OK on the demo it comes from.
 - When a review finds the same mistake twice, add it to "Do's and Don'ts" in `DESIGN.md`.
 - Keep both files general: rules that only fit one screen belong in that screen's code or docs, not here.
 - Change `PRODUCT.md` only when the users, devices or principles change.

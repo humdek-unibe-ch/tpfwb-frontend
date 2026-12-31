@@ -212,7 +212,7 @@ Navigation is a cross-repo contract: the backend `GET /navigation` payload (menu
 - **Child-page navigation (branch nav):** pages with menu children use the shared `branchNav` helpers to resolve the effective mode (item override → menu default): `sidebar` | `pills` | `none`, plus `show_breadcrumbs` and the `show_pager` toggles (menu default + per-item override) for the prev/next pager cards. The renderers live under `src/app/components/frontend/layout/branch-nav/`.
 - **Admin builder:** `src/app/components/cms/navigation/` (`NavigationBuilderPage`, items list + dnd, item modals, settings panel, export/import panel, structural preview). Menu writes go through `AdminNavigationApi` and must patch the overview cache (`patchNavigationOverview`) + schedule the public refresh (`schedulePublicNavigationRefresh`).
 - **Admin menu:** `useAdminMenu` (`src/app/components/cms/admin-shell/frame/`) is the one list; the three layouts, the phone drawer and the admin search draw from it and the screen registry. Every entry id is namespaced (`content:12`, `system:login`, `nav:users`) to avoid React key collisions.
-- **Admin look:** a screen sets no colour, font size, corner or shadow of its own; blue is a state, never the accent. `admin-look.test.ts` refuses both; a redesigned screen adds its files to `src/config/admin-look-files.json`.
+- **Admin look:** a screen sets no colour, font size, corner or shadow of its own; blue is a state, never the accent. `admin-look.test.ts` refuses both, and in redesigned files it also refuses an own table, side panel or dialog (the shared parts are `AdminListTable`, `ItemView` and `ModalWrapper`); a redesigned screen adds its files to `src/config/admin-look-files.json`. An exception stands in `own_parts_allowed` and needs the user's yes.
 - **Live preview parity:** `LivePreviewWebPane` must render the real `WebsiteHeaderLayout` (same presets, branding, headless handling) — never a simplified copy. The mobile preview pane relies on menu data being available to the preview token (backend `MobilePreviewAccessGuard` allows `navigation_get_v1`).
 - **Bundles/examples:** navigation example bundles live in `examples/navigation/` (canonical; backend mirrors under `tests/fixtures/examples/`). Update `menu-demo.bundle.json` in both repos when the bundle contract changes.
 
@@ -284,10 +284,11 @@ Linting is mandatory whenever code is changed. ESLint uses the flat config in `e
   `docs/developer/admin-ui-design-context.md`.
 - **The admin has one look** (workspace `concepts/rules.md`, rule 12.2).
   Build every admin screen from the shared parts and add no second
-  style of something that exists: `ModalWrapper` for modals;
-  `PageHeader`, the filter card with `FilterActions`, the admin table
-  (`adminTableClasses`, `SortHeader`, `AdminTableFooter`) and
-  `EmptyState` for list screens; the same row action icons in the same
+  style of something that exists. The list "Which component for what"
+  in `DESIGN.md` names the one component for each job (rule 12.14); a
+  job it does not have is asked. For example `ModalWrapper` for modals;
+  `PageHeader`, the filter card with `FilterActions`, `AdminListTable`
+  and `EmptyState` for list screens; the same row action icons in the same
   order (view, download, edit, delete), with the same sizes and
   variants as the neighbouring screens.
 - If a screen needs something a shared part cannot do, extend the

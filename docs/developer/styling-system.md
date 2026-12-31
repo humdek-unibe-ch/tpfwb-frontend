@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Next.js frontend.
-Last verified: 2026-12-28 (the two themes, the admin's scope and gate); 2026-12-24 (contrast of dimmed text, placeholders, links and the primary shade, D377).
+Last verified: 2026-12-30 (`SidePanel` and `SmallTable` are shared parts); 2026-12-30 (the gate also refuses an own table, side panel or dialog); 2026-12-28 (the two themes, the admin's scope and gate); 2026-12-24 (contrast of dimmed text, placeholders, links and the primary shade, D377).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Contrast (D377)
@@ -156,8 +156,9 @@ What the admin looks like is written in `DESIGN.md`.
 
 `src/app/components/cms/__tests__/admin-look.test.ts` runs in `npm test` and reads `src/config/admin-look-files.json`:
 
-- `redesigned`: in these files a colour value, a font size, a corner or a shadow of their own fails the test. Widths, heights and distances may be numbers. A redesign round adds its files.
+- `redesigned`: in these files a colour value, a font size, a corner or a shadow of their own fails the test. Widths, heights and distances may be numbers. A redesign round adds its files. In these files the test also refuses an own table, side panel or dialog; the shared parts are `AdminListTable`, `ItemView` with its frame `SidePanel` (`cms/shared/side-panel/`, with the foot `SaveFoot`), `ModalWrapper` and, for a few rows only to look at, `SmallTable` (`cms/shared/small-table/`).
 - `blue_allowed`: the only files under `src/app/components/cms/` that may use blue, for a state or a kind. A file without blue must leave the list.
+- `own_parts_allowed`: the only redesigned files that may use a named own part. An exception needs the user's yes. A file that no longer uses the named part must leave the list.
 
 The folder `admin-shell/theme/` is the one place where the values stand.
 
