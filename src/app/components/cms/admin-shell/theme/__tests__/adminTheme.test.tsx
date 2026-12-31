@@ -44,6 +44,20 @@ describe('adminTheme', () => {
         expect(blockOf(css, ADMIN_SCOPE)).toContain('--mantine-font-family: "Inter Variable"');
     });
 
+    it('colours heads with the theme and keeps Ink grey', () => {
+        for (const accent of ['ink', 'indigo', 'teal'] as const) {
+            const css = adminThemeCss(accent);
+            for (const scheme of ['light', 'dark'] as const) {
+                const block = blockOf(css, `${ADMIN_SCOPE}[data-mantine-color-scheme="${scheme}"]`);
+                if (accent === 'ink') {
+                    expect(block).toContain('--admin-head: var(--admin-shade);');
+                } else {
+                    expect(block).toContain('--admin-head: color-mix(in srgb, var(--admin-tint) 50%, transparent);');
+                }
+            }
+        }
+    });
+
     it('leaves alone what it does not change, so the contrast fixes of the website hold in the admin too', () => {
         const css = adminThemeCss('ink');
         expect(css).not.toContain('--mantine-color-red-light-color:');

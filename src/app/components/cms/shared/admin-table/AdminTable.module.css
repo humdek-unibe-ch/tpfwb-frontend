@@ -92,7 +92,7 @@ td.pinnedCell {
 
 .tableHeader {
   /* The shade is see-through in dark; it lies on the panel, so nothing shows through a sticky bar. */
-  background: linear-gradient(var(--admin-shade), var(--admin-shade)), var(--mantine-color-body);
+  background: linear-gradient(var(--admin-head), var(--admin-head)), var(--mantine-color-body);
 }
 
 /* ── Footer bar ─────────────────────────────────────────────────────────── */
@@ -102,7 +102,7 @@ td.pinnedCell {
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
   border-top: 1px solid var(--mantine-color-default-border);
   /* The shade is see-through in dark; it lies on the panel, so nothing shows through a sticky bar. */
-  background: linear-gradient(var(--admin-shade), var(--admin-shade)), var(--mantine-color-body);
+  background: linear-gradient(var(--admin-head), var(--admin-head)), var(--mantine-color-body);
 }
 
 /* The same bar above the table (AdminTableFooter position="top"). */
@@ -110,7 +110,7 @@ td.pinnedCell {
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
   border-bottom: 1px solid var(--mantine-color-default-border);
   /* The shade is see-through in dark; it lies on the panel, so nothing shows through a sticky bar. */
-  background: linear-gradient(var(--admin-shade), var(--admin-shade)), var(--mantine-color-body);
+  background: linear-gradient(var(--admin-head), var(--admin-head)), var(--mantine-color-body);
 }
 
 /* ── Body cells ─────────────────────────────────────────────────────────── */

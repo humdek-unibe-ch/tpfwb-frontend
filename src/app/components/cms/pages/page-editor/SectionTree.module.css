@@ -128,7 +128,7 @@ SPDX-License-Identifier: MPL-2.0
 
 .item[data-block-start] > .block {
     --row-radius: 5px 5px 0 0;
-    --row-rest: color-mix(in srgb, var(--admin-tint) 50%, transparent);
+    --row-rest: var(--admin-head);
     --row-pointed: color-mix(in srgb, var(--admin-tint) 75%, transparent);
 
     border-top: 1px solid var(--mantine-color-default-border);

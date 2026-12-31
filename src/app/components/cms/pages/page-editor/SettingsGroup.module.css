@@ -10,8 +10,8 @@ SPDX-License-Identifier: MPL-2.0
     box-sizing: border-box;
     height: var(--editor-band);
     border-bottom: 1px solid var(--admin-line);
-    /* Half the tint: found at a glance, and lighter than the open row of the tree. */
-    background-color: color-mix(in srgb, var(--admin-tint) 50%, transparent);
+    /* The head colour of every screen: grey in Ink, half the tint otherwise (D468). */
+    background-color: var(--admin-head);
 }
 
 .head:hover {

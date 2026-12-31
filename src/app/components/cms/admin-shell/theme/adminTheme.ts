@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
  * are the same in all. Sizes depend on mouse or finger, not on the width of the screen (D404).
  *
  * `AdminThemeProvider` applies it; participant pages keep the root `theme.ts`.
+ * A theme colours what one acts on, everything chosen and, half as strong, the heads of blocks and the column
+ * names; Ink keeps them grey (D468).
  */
 import {
     ActionIcon,
@@ -205,6 +207,13 @@ function railVariables(accent: TAdminAccent, colours: IAccentColours): Record<st
     return accent === 'ink'
         ? { '--admin-rail-open': '#FFFFFF', '--admin-rail-open-text': '#18181B' }
         : { '--admin-rail-open': colours.fill, '--admin-rail-open-text': colours.onAccent };
+}
+
+/** Heads of blocks and column names: grey in Ink, half the tint in Indigo and Teal (D468). */
+function headVariables(accent: TAdminAccent): Record<string, string> {
+    return accent === 'ink'
+        ? { '--admin-head': 'var(--admin-shade)' }
+        : { '--admin-head': 'color-mix(in srgb, var(--admin-tint) 50%, transparent)' };
 }
 
 const NEUTRAL_COLOURS = new Set(['gray', 'dark']);
@@ -406,8 +415,8 @@ export function adminVariables(accent: TAdminAccent): CSSVariablesResolver {
     const { light, dark } = ACCENTS[accent];
     return () => ({
         variables: { ...MOUSE_SIZES },
-        light: { ...LIGHT_SURFACES, ...accentVariables(light), ...railVariables(accent, light) },
-        dark: { ...DARK_SURFACES, ...accentVariables(dark), ...railVariables(accent, dark) },
+        light: { ...LIGHT_SURFACES, ...accentVariables(light), ...railVariables(accent, light), ...headVariables(accent) },
+        dark: { ...DARK_SURFACES, ...accentVariables(dark), ...railVariables(accent, dark), ...headVariables(accent) },
     });
 }
 

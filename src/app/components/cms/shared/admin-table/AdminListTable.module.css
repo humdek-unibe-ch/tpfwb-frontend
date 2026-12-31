@@ -91,7 +91,7 @@ SPDX-License-Identifier: MPL-2.0
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  background: linear-gradient(var(--admin-shade), var(--admin-shade)), var(--admin-panel);
+  background: linear-gradient(var(--admin-head), var(--admin-head)), var(--admin-panel);
   border-bottom: 1px solid var(--admin-line);
 }
 
@@ -126,7 +126,7 @@ SPDX-License-Identifier: MPL-2.0
 }
 
 .header.pinned {
-  background: linear-gradient(var(--admin-shade), var(--admin-shade)), var(--admin-panel);
+  background: linear-gradient(var(--admin-head), var(--admin-head)), var(--admin-panel);
 }
 
 .state {

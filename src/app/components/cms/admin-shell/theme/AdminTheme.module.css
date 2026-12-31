@@ -195,32 +195,34 @@ SPDX-License-Identifier: MPL-2.0
 }
 
 .segments {
-    padding: 3px;
-    background-color: var(--admin-hover);
+    padding: 0;
+    border: 1px solid var(--mantine-color-default-border);
+    background-color: var(--admin-panel);
+    box-sizing: border-box;
 }
 
 .segmentOpen {
     box-shadow: none;
-    background-color: var(--mantine-color-accent-filled);
+    background-color: var(--admin-tint);
 }
 
 .segment {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: calc(var(--admin-control) - 6px);
+    min-height: calc(var(--admin-control) - 2px);
     padding-block: 0;
     color: var(--mantine-color-text);
 }
 
 .segment[data-active],
 .segment[data-active]:hover {
-    color: var(--admin-on-accent);
+    color: var(--admin-tint-text);
 }
 
 .segment[data-active]::before {
     box-shadow: none;
-    background-color: var(--mantine-color-accent-filled);
+    background-color: var(--admin-tint);
 }
 
 .tabs {
